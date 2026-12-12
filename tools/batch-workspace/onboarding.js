@@ -113,11 +113,11 @@
     return '<div class="ob-card" data-demo="' + esc(def.id) + '">' +
       '<span class="ob-card-icon">' + (def.icon || '📦') + '</span>' +
       '<span class="ob-card-body">' +
-      '<span class="ob-card-title">' + esc(def.name.replace(/^示例：/, '')) + '</span>' +
+      '<span class="ob-card-title">' + esc(def.name.replace(/^Example:\s*/, '')) + '</span>' +
       '<span class="ob-card-path">' + esc(def.desc) + '</span>' +
       '<span class="ob-card-meta">' + esc(DP.metaText(def)) + '</span>' +
       '</span>' +
-      '<button type="button" class="ob-card-go" data-go="' + esc(def.id) + '">试试这个 →</button>' +
+      '<button type="button" class="ob-card-go" data-go="' + esc(def.id) + '">Try this →</button>' +
       '</div>';
   }
 
@@ -128,13 +128,13 @@
     overlay.className = 'ob-overlay';
     overlay.id = 'ob-overlay';
     overlay.innerHTML =
-      '<div class="ob-modal" role="dialog" aria-modal="true" aria-label="欢迎使用 Toolion 工作区">' +
-      '<button type="button" class="ob-mobile-skip" data-skip="1">跳过</button>' +
-      '<h2>👋 欢迎使用 Toolion 工作区</h2>' +
-      '<p class="ob-sub">工作区把 Toolion 的工具串成完整流程。先用一个示例体验一下，很快就能跑完。</p>' +
+      '<div class="ob-modal" role="dialog" aria-modal="true" aria-label="Welcome to Toolion Workspace">' +
+      '<button type="button" class="ob-mobile-skip" data-skip="1">Skip</button>' +
+      '<h2>👋 Welcome to Toolion Workspace</h2>' +
+      '<p class="ob-sub">The workspace links Toolion tools into a complete workflow. Try a demo first — you can finish it quickly.</p>' +
       '<hr>' +
       defs.map(cardHtml).join('') +
-      '<button type="button" class="ob-skip" data-skip="1">跳过，我自己开始</button>' +
+      '<button type="button" class="ob-skip" data-skip="1">Skip and start on my own</button>' +
       '</div>';
     document.body.appendChild(overlay);
 
@@ -161,7 +161,7 @@
     var def = DP.find(TYPE, id);
     if (!def) return;
     if (WS && typeof WS.createDemo === 'function') {
-      try { WS.createDemo(def); } catch (e) { console.warn('[onboarding] createDemo 失败', e); }
+      try { WS.createDemo(def); } catch (e) { console.warn('[onboarding] createDemo failed', e); }
     }
   }
 
@@ -178,23 +178,23 @@
       card.classList.add('demo-card');
       var badge = document.createElement('div');
       badge.className = 'demo-badge';
-      badge.textContent = '示例';
+      badge.textContent = 'Demo';
       card.insertBefore(badge, card.firstChild);
       var actions = document.createElement('div');
       actions.className = 'demo-actions';
       actions.innerHTML =
-        '<button type="button" class="btn btn-ghost btn-sm" data-demo-convert="' + esc(id) + '">转为真实项目</button>' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-demo-remove="' + esc(id) + '">移除示例</button>';
+        '<button type="button" class="btn btn-ghost btn-sm" data-demo-convert="' + esc(id) + '">Convert to real project</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-demo-remove="' + esc(id) + '">Remove demo</button>';
       actions.addEventListener('click', function (e) { e.stopPropagation(); });
       actions.querySelector('[data-demo-convert]').addEventListener('click', function (e) {
         e.stopPropagation();
-        if (!confirm('转为真实项目后，示例数据将被清空，步骤结构保留。继续？')) return;
+        if (!confirm('After converting to a real project, the demo data will be cleared and the step structure kept. Continue?')) return;
         if (WS && WS.convertDemo) WS.convertDemo(id);
-        markAwaitReal(proj.name.replace(/^示例：/, ''));
+        markAwaitReal(proj.name.replace(/^Example:\s*/, ''));
       });
       actions.querySelector('[data-demo-remove]').addEventListener('click', function (e) {
         e.stopPropagation();
-        if (!confirm('移除示例项目？示例数据会被清空，但工具本身不受影响。')) return;
+        if (!confirm('Remove the demo project? The demo data will be cleared, but the tools themselves are unaffected.')) return;
         if (WS && WS.removeDemo) WS.removeDemo(id);
       });
       card.appendChild(actions);
@@ -227,23 +227,23 @@
     banner.className = 'demo-complete-banner';
     banner.id = 'demo-complete-banner';
     banner.innerHTML =
-      '<div class="demo-complete-title">🎉 你跑完了示例项目！</div>' +
-      '<div class="demo-complete-sub">现在用你自己的数据试试：</div>' +
+      '<div class="demo-complete-title">🎉 You finished the demo project!</div>' +
+      '<div class="demo-complete-sub">Now try it with your own data:</div>' +
       '<div class="demo-complete-actions">' +
-      '<button type="button" class="btn btn-primary btn-sm" data-act="convert">📁 转为真实项目（清空示例数据）</button>' +
-      '<button type="button" class="btn btn-secondary btn-sm" data-act="new">➕ 新建项目（保留示例作参考）</button>' +
-      '<button type="button" class="btn btn-ghost btn-sm" data-act="view-insights">👀 先看看洞察报告</button>' +
+      '<button type="button" class="btn btn-primary btn-sm" data-act="convert">📁 Convert to real project (clear demo data)</button>' +
+      '<button type="button" class="btn btn-secondary btn-sm" data-act="new">➕ New project (keep demo as reference)</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-act="view-insights">👀 Take a look at the insight report first</button>' +
       '</div>';
     box.parentNode.insertBefore(banner, box);
     banner.querySelector('[data-act="convert"]').addEventListener('click', function () {
-      if (!confirm('转为真实项目后，示例数据将被清空，步骤结构保留。继续？')) return;
+      if (!confirm('After converting to a real project, the demo data will be cleared and the step structure kept. Continue?')) return;
       if (WS && WS.convertDemo) WS.convertDemo(proj.id);
-      markAwaitReal(proj.name.replace(/^示例：/, ''));
+      markAwaitReal(proj.name.replace(/^Example:\s*/, ''));
     });
     banner.querySelector('[data-act="new"]').addEventListener('click', function () {
       var b = $('btn-new-project');
       if (b) b.click();
-      markAwaitReal(proj.name.replace(/^示例：/, ''));
+      markAwaitReal(proj.name.replace(/^Example:\s*/, ''));
     });
     banner.querySelector('[data-act="view-insights"]').addEventListener('click', function () {
       var target = document.querySelector('.insight-report, [data-insight-report], #insight-report, #project-report');
@@ -281,9 +281,9 @@
     tip.className = 'demo-nextday';
     tip.id = 'demo-nextday';
     tip.innerHTML =
-      '<span class="nd-text">💡 提示：你昨天创建了「' + esc(info.name || '新项目') + '」，需要帮忙吗？</span>' +
-      '<button type="button" class="btn btn-ghost btn-sm" data-nd="later">继续用示例数据体验</button>' +
-      '<button type="button" class="btn btn-primary btn-sm" data-nd="real">开始真实使用</button>';
+      '<span class="nd-text">💡 Tip: You created "' + esc(info.name || 'New project') + '" yesterday. Need any help?</span>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-nd="later">Keep exploring with demo data</button>' +
+      '<button type="button" class="btn btn-primary btn-sm" data-nd="real">Start using for real</button>';
     host.insertBefore(tip, host.firstChild);
     function close() { tip.remove(); lsDel(AWAIT_KEY); }
     tip.querySelector('[data-nd="later"]').addEventListener('click', close);

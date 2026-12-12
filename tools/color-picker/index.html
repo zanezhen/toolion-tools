@@ -1,13 +1,17 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>颜色选择器 / 调色板生成器 | 从图片提取主色 · 配色方案</title>
-  <meta name="description"
-    content="颜色选择器 + 调色板生成器：支持从图片提取主色、生成配色方案，输出 HEX/RGB/HSL，适用于设计与开发场景，本地处理无需上传。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Color Picker / Palette Generator | Toolion</title>
+  <meta name="description" content="Extract dominant colors from images and generate palettes. Output HEX/RGB/HSL. For design and development scenarios.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -68,7 +72,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/color-picker').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -234,118 +244,118 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="cp_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="cp_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="cp_title">颜色选择器 / 调色板生成器</div>
-        <div class="nav-subtitle" data-i18n="cp_navsub">从图片提取主色 · 生成配色方案 · HEX/RGB/HSL</div>
+        <div class="nav-title" data-i18n="cp_title">Color Picker / Palette Generator</div>
+        <div class="nav-subtitle" data-i18n="cp_navsub">Extract dominant colors · Generate palettes · HEX/RGB/HSL</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="cp_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="cp_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="cp_themeDark" data-i18n-light="cp_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="cp_themeDark" data-i18n-light="cp_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="cp_title">颜色选择器 / 调色板生成器</h1>
-      <p class="sub" data-i18n="cp_head_sub">从图片提取主色、生成配色方案，输出 HEX/RGB/HSL，适用于设计与开发场景，本地处理无需上传。</p>
+      <h1 data-i18n="cp_title">Color Picker / Palette Generator</h1>
+      <p class="sub" data-i18n="cp_head_sub">Extract dominant colors and generate color schemes from images, output HEX/RGB/HSL, for design and development, all processed locally with no upload.</p>
     </header>
 
     <div class="layout">
-      <!-- 左侧上传面板 -->
+      
       <section class="card input-panel">
-        <h2 data-i18n="cp_upload">上传图片</h2>
+        <h2 data-i18n="cp_upload">Upload Image</h2>
         <div class="dropzone" id="dropzone">
-          <input type="file" id="file-input" accept="image/*" hidden>
+          <input type="file" id="file-input" accept="image/*" hidden="">
           <div class="dz-icon">🖼️</div>
-          <h3 data-i18n="cp_drop_title">点击或将图片拖拽到此处</h3>
-          <p data-i18n="cp_drop_hint">支持 JPG, PNG, WebP，将在本地提取颜色</p>
+          <h3 data-i18n="cp_drop_title">Click or drag an image here</h3>
+          <p data-i18n="cp_drop_hint">Supports JPG, PNG, WebP; colors are extracted locally</p>
         </div>
         
         <div class="image-preview-wrap" id="image-preview-wrap">
-          <img id="image-preview" src="" alt="图片预览">
-          <button type="button" class="btn-change" id="btn-change" data-i18n="cp_change">更换图片</button>
+          <img id="image-preview" src="" alt="Image preview">
+          <button type="button" class="btn-change" id="btn-change" data-i18n="cp_change">Change Image</button>
         </div>
         
         <canvas id="canvas" style="display: none;"></canvas>
       </section>
 
-      <!-- 右侧结果面板 -->
+      
       <aside class="card result-panel">
-        <h2 data-i18n="cp_palette_title">主色调色板</h2>
+        <h2 data-i18n="cp_palette_title">Dominant Color Palette</h2>
         <div class="palette-grid" id="palette-grid">
           <div class="empty-state">
             <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/>
-              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+              <circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
             </svg>
-            <p data-i18n="cp_empty">请上传图片后生成调色板</p>
+            <p data-i18n="cp_empty">Upload an image to generate a palette</p>
           </div>
         </div>
       </aside>
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="cp_disclaimer_prefix">免责声明：</strong><span data-i18n="cp_disclaimer_body">本工具使用原生 Canvas 提取颜色，所有处理均在浏览器本地完成，不会上传任何图片。提取结果可能受图片压缩、色彩空间等因素影响，请以设计软件吸色结果为准。</span></p>
+      <p><strong data-i18n="cp_disclaimer_prefix">Disclaimer: </strong><span data-i18n="cp_disclaimer_body">This tool uses native Canvas to extract colors; all processing is done locally in your browser and no images are uploaded. Results may be affected by image compression, color space and other factors; please refer to your design software color picker for accuracy.</span></p>
     </div>
 
-    <!-- ============ 相关工具 ============ -->
+    
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="cp_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="cp_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="https://www.toolion.cn/imageflow/">
-          <span class="related-name" data-i18n="cp_rel1_name">ImageFlow 图像处理</span>
-          <span class="related-desc" data-i18n="cp_rel1_desc">自动压缩、格式转换、尺寸调整</span>
+        <a class="related-item" href="https://www.toolion.cn/en/imageflow/">
+          <span class="related-name" data-i18n="cp_rel1_name">ImageFlow Image Processing</span>
+          <span class="related-desc" data-i18n="cp_rel1_desc">Auto compress, format conversion, resize</span>
         </a>
-        <a class="related-item" href="../../tools/imageflow-pure/">
-          <span class="related-name" data-i18n="cp_rel2_name">ImageFlow（纯前端版）</span>
-          <span class="related-desc" data-i18n="cp_rel2_desc">纯前端图像处理，无需上传，本地完成</span>
+        <a class="related-item" href="../imageflow-pure/">
+          <span class="related-name" data-i18n="cp_rel2_name">ImageFlow (Pure Frontend)</span>
+          <span class="related-desc" data-i18n="cp_rel2_desc">Pure frontend image processing, no upload, done locally</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/imagecraft/">
-          <span class="related-name" data-i18n="cp_rel3_name">ImageCraft 批量图片设计</span>
-          <span class="related-desc" data-i18n="cp_rel3_desc">批量水印、滤镜、文字叠加</span>
+        <a class="related-item" href="https://www.toolion.cn/en/imagecraft/">
+          <span class="related-name" data-i18n="cp_rel3_name">ImageCraft Batch Image Design</span>
+          <span class="related-desc" data-i18n="cp_rel3_desc">Batch watermark, filters, text overlay</span>
         </a>
-        <a class="related-item" href="../../tools/imagecraft-pure/">
-          <span class="related-name" data-i18n="cp_rel4_name">ImageCraft（纯前端版）</span>
-          <span class="related-desc" data-i18n="cp_rel4_desc">纯前端批量处理，无需上传，本地完成</span>
+        <a class="related-item" href="../imagecraft-pure/">
+          <span class="related-name" data-i18n="cp_rel4_name">ImageCraft (Pure Frontend)</span>
+          <span class="related-desc" data-i18n="cp_rel4_desc">Pure frontend batch processing, no upload, done locally</span>
         </a>
-        <a class="related-item" href="../../tools/contrast-checker/">
-          <span class="related-name" data-i18n="cp_rel5_name">对比度检查器</span>
-          <span class="related-desc" data-i18n="cp_rel5_desc">WCAG 无障碍标准对比度检测</span>
+        <a class="related-item" href="../contrast-checker/">
+          <span class="related-name" data-i18n="cp_rel5_name">Contrast Checker</span>
+          <span class="related-desc" data-i18n="cp_rel5_desc">WCAG accessibility contrast checking</span>
         </a>
-        <a class="related-item" href="../../tools/color-blindness-simulator/">
-          <span class="related-name" data-i18n="cp_rel6_name">色盲模拟器</span>
-          <span class="related-desc" data-i18n="cp_rel6_desc">色觉障碍模拟与无障碍设计辅助</span>
+        <a class="related-item" href="../color-blindness-simulator/">
+          <span class="related-name" data-i18n="cp_rel6_name">Color Blindness Simulator</span>
+          <span class="related-desc" data-i18n="cp_rel6_desc">Color vision deficiency simulation and accessibility design aid</span>
         </a>
-        <a class="related-item" href="../../tools/css-gradient-generator/">
-          <span class="related-name" data-i18n="cp_rel7_name">CSS 渐变生成器</span>
-          <span class="related-desc" data-i18n="cp_rel7_desc">可视化调节线性/径向渐变</span>
+        <a class="related-item" href="../css-gradient-generator/">
+          <span class="related-name" data-i18n="cp_rel7_name">CSS Gradient Generator</span>
+          <span class="related-desc" data-i18n="cp_rel7_desc">Visually adjust linear/radial gradients</span>
         </a>
-        <a class="related-item" href="../../tools/qr-art-decode/">
-          <span class="related-name" data-i18n="cp_rel8_name">二维码美化与批量解码</span>
-          <span class="related-desc" data-i18n="cp_rel8_desc">艺术二维码生成与批量识别</span>
+        <a class="related-item" href="../qr-art-decode/">
+          <span class="related-name" data-i18n="cp_rel8_name">QR Code Beautify &amp; Batch Decode</span>
+          <span class="related-desc" data-i18n="cp_rel8_desc">Artistic QR code generation and batch recognition</span>
         </a>
-        <a class="related-item" href="../../tools/image-to-pdf/">
-          <span class="related-name" data-i18n="cp_rel9_name">图片批量转 PDF</span>
-          <span class="related-desc" data-i18n="cp_rel9_desc">多图片合并为 PDF，本地处理</span>
+        <a class="related-item" href="../image-to-pdf/">
+          <span class="related-name" data-i18n="cp_rel9_name">Batch Images to PDF</span>
+          <span class="related-desc" data-i18n="cp_rel9_desc">Merge multiple images into a PDF, processed locally</span>
         </a>
-        <a class="related-item" href="../../tools/pdf-img-convert/">
-          <span class="related-name" data-i18n="cp_rel10_name">PDF 转图片 / 图片转 PDF</span>
-          <span class="related-desc" data-i18n="cp_rel10_desc">PDF 与图片互相转换，本地处理</span>
+        <a class="related-item" href="../pdf-img-convert/">
+          <span class="related-name" data-i18n="cp_rel10_name">PDF to Images / Images to PDF</span>
+          <span class="related-desc" data-i18n="cp_rel10_desc">Convert between PDF and images, processed locally</span>
         </a>
       </div>
     </section>
   </div>
 
-  <div class="toast" id="toast" data-i18n="cp_toast">已复制色值</div>
+  <div class="toast" id="toast" data-i18n="cp_toast">Color value copied</div>
 
   <script>
     (function () {
@@ -607,5 +617,62 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

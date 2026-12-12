@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OCR 文字识别 | 在线图片转文字工具</title>
-  <meta name="description"
-    content="OCR 文字识别工具，上传图片即可识别其中的文字，支持中英文、日文、韩文等多种语言，可编辑、复制与导出识别结果，本地处理无需上传，免费无需登录。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>OCR Text Recognition | Toolion</title>
+  <meta name="description" content="OCR text recognition tool. Upload an image to extract text, supporting Chinese, English, Japanese, Korean and more. Editable, copyable and exportable results. All processing in browser, no upload required, free and no registration.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -112,7 +115,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/ocr-text').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -299,174 +308,174 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="ocr_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="ocr_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="ocr_title">OCR 文字识别</div>
-        <div class="nav-subtitle" data-i18n="ocr_navsub">图片转文字 · 本地识别</div>
+        <div class="nav-title" data-i18n="ocr_title">OCR Text Recognition</div>
+        <div class="nav-subtitle" data-i18n="ocr_navsub">Image to text · Local recognition</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="ocr_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="ocr_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="ocr_themeDark" data-i18n-light="ocr_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="ocr_themeDark" data-i18n-light="ocr_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="ocr_head_title">OCR 文字识别 / PDF 转文字</h1>
-      <p class="sub" data-i18n="ocr_head_sub">上传图片或 PDF 即可识别其中的文字，支持中英文、日文、韩文等多种语言与批量识别，可编辑、复制与导出结果，全部在浏览器本地完成，无需上传。</p>
+      <h1 data-i18n="ocr_head_title">OCR Text Recognition / PDF to Text</h1>
+      <p class="sub" data-i18n="ocr_head_sub">Upload an image or PDF to recognize the text within, supporting Chinese, English, Japanese, Korean and more with batch recognition; edit, copy and export results, all done locally in your browser with no upload.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title" data-i18n="ocr_upload_title">上传图片</h2>
+        <h2 id="input-title" data-i18n="ocr_upload_title">Upload image</h2>
 
-        <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="点击、粘贴或拖拽图片/PDF 到此处上传，可一次选择多张" data-i18n-aria="ocr_upload_aria">
-          <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/avif,application/pdf,.pdf" multiple hidden>
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <p data-i18n="ocr_upload">点击、粘贴或拖拽图片 / PDF 到此处</p>
-          <p class="hint" data-i18n="ocr_upload_hint">支持 PNG / JPG / WEBP / BMP / GIF / PDF，可一次选择多张（最多 20 份，单份 ≤ 50 MB；PDF 最多 200 页）</p>
+        <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="Click, paste or drag an image/PDF here to upload; you can select multiple at once" data-i18n-aria="ocr_upload_aria">
+          <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/avif,application/pdf,.pdf" multiple="" hidden="">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <p data-i18n="ocr_upload">Click, paste or drag an image / PDF here</p>
+          <p class="hint" data-i18n="ocr_upload_hint">Supports PNG / JPG / WEBP / BMP / GIF / PDF; select multiple at once (up to 20 files, ≤ 50 MB each; PDF up to 200 pages)</p>
         </div>
 
-        <ul class="file-list" id="file-list" hidden></ul>
+        <ul class="file-list" id="file-list" hidden=""></ul>
 
         <div class="field-grid">
           <div class="field">
-            <label for="lang-select" data-i18n="ocr_lang">识别语言</label>
+            <label for="lang-select" data-i18n="ocr_lang">Recognition language</label>
             <select id="lang-select">
-              <option value="chi_sim+eng" selected data-i18n="ocr_lang_chi_sim_eng">简体中文 + 英文</option>
-              <option value="eng" data-i18n="ocr_lang_eng">英文</option>
-              <option value="chi_sim" data-i18n="ocr_lang_chi_sim">简体中文</option>
-              <option value="chi_tra+eng" data-i18n="ocr_lang_chi_tra_eng">繁体中文 + 英文</option>
-              <option value="jpn" data-i18n="ocr_lang_jpn">日文</option>
-              <option value="kor" data-i18n="ocr_lang_kor">韩文</option>
-              <option value="fra" data-i18n="ocr_lang_fra">法语</option>
-              <option value="deu" data-i18n="ocr_lang_deu">德语</option>
-              <option value="spa" data-i18n="ocr_lang_spa">西班牙语</option>
+              <option value="chi_sim+eng" data-i18n="ocr_lang_chi_sim_eng">Simplified Chinese + English</option>
+              <option value="eng" selected data-i18n="ocr_lang_eng">English</option>
+              <option value="chi_sim" data-i18n="ocr_lang_chi_sim">Simplified Chinese</option>
+              <option value="chi_tra+eng" data-i18n="ocr_lang_chi_tra_eng">Traditional Chinese + English</option>
+              <option value="jpn" data-i18n="ocr_lang_jpn">Japanese</option>
+              <option value="kor" data-i18n="ocr_lang_kor">Korean</option>
+              <option value="fra" data-i18n="ocr_lang_fra">French</option>
+              <option value="deu" data-i18n="ocr_lang_deu">German</option>
+              <option value="spa" data-i18n="ocr_lang_spa">Spanish</option>
             </select>
           </div>
           <div class="field">
-            <label for="psm-select" data-i18n="ocr_psm">页面分割模式</label>
+            <label for="psm-select" data-i18n="ocr_psm">Page segmentation mode</label>
             <select id="psm-select">
-              <option value="3" selected data-i18n="ocr_psm_3">自动（多行混排，默认）</option>
-              <option value="6" data-i18n="ocr_psm_6">统一文本块（整块文字）</option>
-              <option value="4" data-i18n="ocr_psm_4">单列文本（分栏 / 表格）</option>
-              <option value="7" data-i18n="ocr_psm_7">单行文本</option>
-              <option value="11" data-i18n="ocr_psm_11">稀疏文本（截图、票据）</option>
-              <option value="13" data-i18n="ocr_psm_13">原始行（不做版面分析）</option>
+              <option value="3" selected="" data-i18n="ocr_psm_3">Automatic (mixed multi-line, default)</option>
+              <option value="6" data-i18n="ocr_psm_6">Uniform text block (whole block)</option>
+              <option value="4" data-i18n="ocr_psm_4">Single column (columns / tables)</option>
+              <option value="7" data-i18n="ocr_psm_7">Single line</option>
+              <option value="11" data-i18n="ocr_psm_11">Sparse text (screenshots, receipts)</option>
+              <option value="13" data-i18n="ocr_psm_13">Raw line (no layout analysis)</option>
             </select>
           </div>
           <div class="field">
-            <label for="preprocess-select" data-i18n="ocr_preprocess">图像预处理</label>
+            <label for="preprocess-select" data-i18n="ocr_preprocess">Image preprocessing</label>
             <select id="preprocess-select">
-              <option value="none" selected data-i18n="ocr_pre_none">无（原图直接识别）</option>
-              <option value="enhance" data-i18n="ocr_pre_enhance">灰度 + 对比度增强（低质量图片）</option>
-              <option value="binary" data-i18n="ocr_pre_binary">二值化黑白（清晰文档）</option>
+              <option value="none" selected="" data-i18n="ocr_pre_none">None (recognize original image)</option>
+              <option value="enhance" data-i18n="ocr_pre_enhance">Grayscale + contrast enhancement (low-quality images)</option>
+              <option value="binary" data-i18n="ocr_pre_binary">Binarize to black &amp; white (clear documents)</option>
             </select>
           </div>
           <div class="field">
-            <label for="dpi-select" data-i18n="ocr_dpi">PDF 渲染 DPI</label>
+            <label for="dpi-select" data-i18n="ocr_dpi">PDF render DPI</label>
             <select id="dpi-select">
-              <option value="150" data-i18n="ocr_dpi_150">150 DPI（更快）</option>
-              <option value="200" selected data-i18n="ocr_dpi_200">200 DPI（平衡）</option>
-              <option value="300" data-i18n="ocr_dpi_300">300 DPI（更清晰）</option>
+              <option value="150" data-i18n="ocr_dpi_150">150 DPI (faster)</option>
+              <option value="200" selected="" data-i18n="ocr_dpi_200">200 DPI (balanced)</option>
+              <option value="300" data-i18n="ocr_dpi_300">300 DPI (clearer)</option>
             </select>
           </div>
         </div>
 
         <div class="btn-row">
-          <button type="button" class="btn btn-primary" id="btn-ocr" disabled>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8h10"/><path d="M7 12h10"/><path d="M7 16h6"/></svg>
-            <span data-i18n="ocr_start">开始识别</span>
+          <button type="button" class="btn btn-primary" id="btn-ocr" disabled="">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M7 8h10"></path><path d="M7 12h10"></path><path d="M7 16h6"></path></svg>
+            <span data-i18n="ocr_start">Start recognition</span>
           </button>
-          <button type="button" class="btn" id="btn-clear" disabled data-i18n="ocr_clear">清空</button>
+          <button type="button" class="btn" id="btn-clear" disabled="" data-i18n="ocr_clear">Clear</button>
         </div>
 
         <div class="progress-wrap" id="progress-wrap">
           <div class="progress-text">
-            <span id="progress-label" data-i18n="ocr_preparing">准备中...</span>
+            <span id="progress-label" data-i18n="ocr_preparing">Preparing...</span>
             <span id="progress-percent">0%</span>
           </div>
           <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-inner" id="progress-inner"></div></div>
           <div class="progress-actions">
-            <button type="button" class="btn btn-cancel" id="btn-cancel" hidden data-i18n="ocr_cancel">取消识别</button>
+            <button type="button" class="btn btn-cancel" id="btn-cancel" hidden="" data-i18n="ocr_cancel">Cancel recognition</button>
           </div>
         </div>
       </section>
 
       <aside class="card result-panel" aria-labelledby="result-title">
-        <h2 id="result-title" data-i18n="ocr_result_title">识别结果</h2>
+        <h2 id="result-title" data-i18n="ocr_result_title">Recognition result</h2>
 
         <div class="empty-result" id="result-empty">
-          <span data-i18n="ocr_empty_result">识别完成后，文字将显示在此处，可编辑、复制或导出。</span>
+          <span data-i18n="ocr_empty_result">After recognition, the text will appear here; you can edit, copy or export it.</span>
         </div>
 
-        <div id="result-data" hidden>
+        <div id="result-data" hidden="">
           <div class="result-toolbar">
             <button type="button" class="btn" id="btn-copy">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              <span data-i18n="ocr_copy">复制</span>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span data-i18n="ocr_copy">Copy</span>
             </button>
             <button type="button" class="btn" id="btn-download">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span data-i18n="ocr_download">导出 .txt</span>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span data-i18n="ocr_download">Export .txt</span>
             </button>
           </div>
-          <textarea class="result-text" id="result-text" placeholder="识别结果..." data-i18n-placeholder="ocr_result_ph" aria-label="识别结果文本" data-i18n-aria="ocr_result_aria" spellcheck="false"></textarea>
+          <textarea class="result-text" id="result-text" placeholder="Recognition result..." data-i18n-placeholder="ocr_result_ph" aria-label="Recognition result text" data-i18n-aria="ocr_result_aria" spellcheck="false"></textarea>
           <div class="result-meta" id="result-meta"></div>
         </div>
       </aside>
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="ocr_note_prefix">说明：</strong><span data-i18n="ocr_note_body">本工具使用 Tesseract OCR 引擎在浏览器本地完成识别，图片与 PDF 不会上传到服务器，可离线重复识别。PDF 会先在本地按所选 DPI 渲染为图像再送入 OCR，页数越多、DPI 越高越耗时；首次使用某个语言时需下载语言模型（数 MB 至数十 MB），之后会缓存在浏览器中。识别准确度受图片清晰度、文字方向、PDF 内嵌文字层情况与语言设置影响，低质量图片可尝试开启「图像预处理」。若 PDF 本身含可选中文字层，建议优先使用 PDF 转文本工具，准确率更高。</span></p>
+      <p><strong data-i18n="ocr_note_prefix">Note: </strong><span data-i18n="ocr_note_body">This tool uses the Tesseract OCR engine to recognize text locally in your browser; images and PDFs are never uploaded to a server and can be re-recognized offline. A PDF is first rendered to an image locally at the selected DPI and then sent to OCR; more pages and higher DPI take longer. The first time a language is used, its language model (a few MB to tens of MB) must be downloaded and is then cached in your browser. Recognition accuracy depends on image clarity, text orientation, whether the PDF has an embedded text layer, and the language settings; for low-quality images, try enabling "Image preprocessing". If a PDF already contains a selectable text layer, we recommend using the PDF to Text tool first for higher accuracy.</span></p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="ocr_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="ocr_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/pdf-img-convert/">
-          <span class="related-name" data-i18n="ocr_rel1_name">PDF 转图片 / 图片转 PDF</span>
-          <span class="related-desc" data-i18n="ocr_rel1_desc">PDF 页面转图片，或图片合并为 PDF</span>
+        <a class="related-item" href="../pdf-img-convert/">
+          <span class="related-name" data-i18n="ocr_rel1_name">PDF to Image / Image to PDF</span>
+          <span class="related-desc" data-i18n="ocr_rel1_desc">Convert PDF pages to images, or merge images into a PDF</span>
         </a>
-        <a class="related-item" href="../../tools/pdf-encrypt-rotate/">
-          <span class="related-name" data-i18n="ocr_rel2_name">PDF 加密与页面旋转</span>
-          <span class="related-desc" data-i18n="ocr_rel2_desc">给 PDF 加密码保护、批量旋转页面</span>
+        <a class="related-item" href="../pdf-encrypt-rotate/">
+          <span class="related-name" data-i18n="ocr_rel2_name">PDF Encrypt &amp; Page Rotate</span>
+          <span class="related-desc" data-i18n="ocr_rel2_desc">Add password protection to PDFs and batch-rotate pages</span>
         </a>
-        <a class="related-item" href="../../tools/image-to-pdf/">
-          <span class="related-name" data-i18n="ocr_rel3_name">图片批量转 PDF</span>
-          <span class="related-desc" data-i18n="ocr_rel3_desc">多张图片合并为一个 PDF 文件</span>
+        <a class="related-item" href="../image-to-pdf/">
+          <span class="related-name" data-i18n="ocr_rel3_name">Batch Images to PDF</span>
+          <span class="related-desc" data-i18n="ocr_rel3_desc">Merge multiple images into a single PDF file</span>
         </a>
-        <a class="related-item" href="../../tools/heic-webp-to-jpg/">
-          <span class="related-name" data-i18n="ocr_rel4_name">HEIC/WebP 转 JPG</span>
-          <span class="related-desc" data-i18n="ocr_rel4_desc">HEIC、WebP 图片转换为 JPG</span>
+        <a class="related-item" href="../heic-webp-to-jpg/">
+          <span class="related-name" data-i18n="ocr_rel4_name">HEIC/WebP to JPG</span>
+          <span class="related-desc" data-i18n="ocr_rel4_desc">Convert HEIC and WebP images to JPG</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/docconv/">
-          <span class="related-name" data-i18n="ocr_rel5_name">文档格式转换</span>
-          <span class="related-desc" data-i18n="ocr_rel5_desc">docx / html / md 转 PDF、文本、HTML</span>
+        <a class="related-item" href="https://www.toolion.cn/en/docconv/">
+          <span class="related-name" data-i18n="ocr_rel5_name">Document Format Conversion</span>
+          <span class="related-desc" data-i18n="ocr_rel5_desc">Convert docx / html / md to PDF, text, HTML</span>
         </a>
-        <a class="related-item" href="../../tools/word-count/">
-          <span class="related-name" data-i18n="ocr_rel6_name">字数统计</span>
-          <span class="related-desc" data-i18n="ocr_rel6_desc">实时统计字符、单词、行数与阅读时间</span>
+        <a class="related-item" href="../word-count/">
+          <span class="related-name" data-i18n="ocr_rel6_name">Word Count</span>
+          <span class="related-desc" data-i18n="ocr_rel6_desc">Real-time character, word, line and reading time statistics</span>
         </a>
-        <a class="related-item" href="../../tools/text-diff/">
-          <span class="related-name" data-i18n="ocr_rel7_name">文本 Diff 对比</span>
-          <span class="related-desc" data-i18n="ocr_rel7_desc">逐行/逐字对比两段文本的差异</span>
+        <a class="related-item" href="../text-diff/">
+          <span class="related-name" data-i18n="ocr_rel7_name">Text Diff</span>
+          <span class="related-desc" data-i18n="ocr_rel7_desc">Compare two texts line by line and character by character</span>
         </a>
-        <a class="related-item" href="../../tools/markdown-editor/">
-          <span class="related-name" data-i18n="ocr_rel8_name">Markdown 编辑器</span>
-          <span class="related-desc" data-i18n="ocr_rel8_desc">左侧编写、右侧实时预览，本地保存</span>
+        <a class="related-item" href="https://www.toolion.cn/en/markdown-editor/">
+          <span class="related-name" data-i18n="ocr_rel8_name">Markdown Editor</span>
+          <span class="related-desc" data-i18n="ocr_rel8_desc">Write on the left, live preview on the right, saved locally</span>
         </a>
-        <a class="related-item" href="../../tools/qr-art-decode/">
-          <span class="related-name" data-i18n="ocr_rel9_name">二维码美化与批量解码</span>
-          <span class="related-desc" data-i18n="ocr_rel9_desc">生成艺术二维码，批量识别二维码</span>
+        <a class="related-item" href="../qr-art-decode/">
+          <span class="related-name" data-i18n="ocr_rel9_name">QR Art &amp; Batch Decode</span>
+          <span class="related-desc" data-i18n="ocr_rel9_desc">Generate art QR codes and batch-read QR codes</span>
         </a>
       </div>
     </section>
@@ -1415,6 +1424,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

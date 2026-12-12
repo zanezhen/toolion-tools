@@ -1,22 +1,29 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="index, follow" />
-  <title>纯前端批量图片处理工具 - 图片不上传，本地水印/压缩/格式转换 | ImageCraft</title>
-  <meta name="description"
-    content="免费纯前端批量图片处理：拖入图片即可在浏览器本地加水印、压缩、转 WebP/JPEG/PNG、套滤镜、应用尺寸模板，一键打包 ZIP 下载。图片全程不上传服务器，无需注册。">
-  <meta name="keywords" content="纯前端图片处理, 图片不上传, 本地图片压缩, 图片批量水印, 图片格式转换, 图片滤镜, 尺寸模板, 浏览器图片处理, 隐私图片处理, ImageCraft 纯前端版">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <meta name="robots" content="index, follow">
+  <title>ImageCraft (Pure Frontend) | Toolion</title>
+  <meta name="description" content="Pure frontend batch image processing tool. Supports resize, compress, format conversion, watermark, filter, template. All processing in browser, no upload.">
+  
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
-  <meta property="og:title" content="纯前端批量图片处理工具 - 图片不上传，本地水印/压缩/格式转换 | ImageCraft" />
-  <meta property="og:description" content="拖入图片即可在浏览器本地加水印、压缩、转 WebP/JPEG/PNG、套滤镜、应用尺寸模板，一键打包 ZIP 下载。图片全程不上传服务器。" />
-  <meta property="og:type" content="website" />
-<!-- 引入 zip 打包和文件保存库 -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js" defer></script>
+  <meta property="og:title" content="ImageCraft (Pure Frontend)">
+  <meta property="og:description" content="Pure frontend batch image processing tool. Supports resize, compress, format conversion, watermark, filter, template. All processing in browser, no upload.">
+  <meta property="og:type" content="website">
+  
+
+  <script id="imagecraft-pure-seo-jsonld" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"ImageCraft (Pure Frontend)","url":"https://www.toolion.cn/en/imagecraft-pure/","applicationCategory":"ImageEditingApplication","operatingSystem":"All","browserRequirements":"JavaScript Required","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Pure frontend batch image processing tool. Supports resize, compress, format conversion, watermark, filter, template. All processing in browser, no upload.","featureList":["Pure client-side local processing","No image upload to server","Bulk image upload","Resize (cover / contain / fill)","Size Templates","Image compression (adjustable quality)","Format conversion (JPEG / PNG / WebP)","13 filter effects","Text watermark (tile / rotate / custom color)","Image watermark (tile / scale / opacity)","Single image download","ZIP download","Free to use","No registration required"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.toolion.cn/en/"},{"@type":"ListItem","position":2,"name":"Batch Image Processing","item":"https://www.toolion.cn/en/imagecraft/"},{"@type":"ListItem","position":3,"name":"ImageCraft (Pure Frontend)","item":"https://www.toolion.cn/en/imagecraft-pure/"}]},{"@type":"HowTo","name":"How to batch process images fully on the frontend (watermark / compress / convert)","totalTime":"PT2M","step":[{"@type":"HowToStep","name":"Upload images","text":"Drag and drop or click the upload area in the \"Asset Library\" to select images (multiple selection supported); images are loaded only in your local browser and are never uploaded to a server."},{"@type":"HowToStep","name":"Configure parameters or pick a template","text":"In \"Processing Settings\", turn on the features you need: resize, compress, format conversion, filters, text watermark, and image watermark; or apply a preset size with one click in \"Size Templates\" (such as Instagram, Etsy, Amazon main image, 1080p, 4K, A4, and more)."},{"@type":"HowToStep","name":"Select and export","text":"In the asset library, select an image and click \"Process & Download Single\", or click \"Batch Process & Download ZIP\" to process all images or just the selected ones; the results are saved locally right away."}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Will images be uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. All processing is done with Canvas inside your browser; images never leave your machine and never pass through any server. As long as the page is loaded, it works even offline."}},{"@type":"Question","name":"What processing capabilities are supported?","acceptedAnswer":{"@type":"Answer","text":"Resizing (cover / contain / fill plus size templates), compression quality (1–100 adjustable), format conversion (JPEG / PNG / WebP), 13 filters (grayscale, sepia, warm, cool, vivid, fade, invert, blur, sharpen, etc.), text watermark (size, color, opacity, rotation, position, tile) and image watermark (pick from library, scale, opacity, position, tile). Export supports single download or ZIP."}},{"@type":"Question","name":"Is there a batch count limit?","acceptedAnswer":{"@type":"Answer","text":"No hard limit; how many you can process depends on available browser memory and per-image size. We recommend no more than a few dozen per batch and under 20MB each, otherwise processing may slow down or fail."}},{"@type":"Question","name":"Do I need to register or pay?","acceptedAnswer":{"@type":"Answer","text":"No. The pure frontend version is completely free with no registration; just open the page and use it."}},{"@type":"Question","name":"How does this differ from the standard ImageCraft?","acceptedAnswer":{"@type":"Answer","text":"The pure frontend version does all processing locally in your browser, with no server upload and no login, ideal for privacy-sensitive images; the standard version processes on the server, requires login, and supports larger batch limits and Pro benefits, suited to account management and cross-device batch processing."}}]}]}</script>
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer=""></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js" defer=""></script>
 
   <style>
     :root {
@@ -404,7 +411,7 @@
         icp_process_one: '⚡ 处理并下载单张', icp_process_batch: '📦 批量处理并打包下载 ZIP',
         icp_howto_title: '如何用纯前端方式批量处理图片（水印 / 压缩 / 格式转换）',
         icp_howto1_t: '上传图片', icp_howto1_d: '：拖拽或点击「素材库」上传区选择图片，支持多选，图片只在本机浏览器加载，不会上传服务器。',
-        icp_howto2_t: '配置处理参数或选择模板', icp_howto2_d: '：在「处理设置」中打开需要的功能开关——调整尺寸、压缩、格式转换、滤镜、文字水印、图片水印；或在「尺寸模板」中一键套用预设尺寸（如 Instagram、小红书、淘宝主图、1080p、4K、A4 等）。',
+        icp_howto2_t: '配置处理参数或选择模板', icp_howto2_d: '：在「处理设置」中打开需要的功能开关——调整尺寸、压缩、格式转换、滤镜、文字水印、图片水印；或在「尺寸模板」中一键套用预设尺寸（如 Instagram、Etsy、Amazon主图、1080p、4K、A4 等）。',
         icp_howto3_t: '选中并导出', icp_howto3_d: '：在素材库勾选一张图片后点「处理并下载单张」，或直接点「批量处理并打包下载 ZIP」处理全部或已勾选的图片，结果会立即保存到本地。',
         icp_faq_title: '常见问题',
         icp_faq1_q: '图片会上传到服务器吗？', icp_faq1_a: '不会。所有处理都在你的浏览器内用 Canvas 完成，图片从头到尾都不离开本机，也不经过任何服务器。断网状态下只要页面已加载即可正常使用。',
@@ -435,8 +442,8 @@
         icp_batch_partial: '{n} 张图片处理失败，其余已打包', icp_zipping: '正在打包 ZIP...',
         icp_batch_done: '批量处理完成', icp_batch_fail: '批量处理失败',
         'icp_tmpl_ins-post': 'Instagram 帖子', 'icp_tmpl_ins-story': 'Instagram 快拍',
-        'icp_tmpl_wechat-cover': '公众号首图', 'icp_tmpl_xiaohongshu': '小红书配图',
-        'icp_tmpl_taobao-main': '淘宝/天猫主图', 'icp_tmpl_jd-main': '京东主图',
+        'icp_tmpl_wechat-cover': '公众号首图', 'icp_tmpl_xiaohongshu': 'Etsy配图',
+        'icp_tmpl_taobao-main': 'Amazon/Amazon主图', 'icp_tmpl_jd-main': 'Walmart主图',
         'icp_tmpl_hd': 'HD 高清', 'icp_tmpl_fhd': 'Full HD 全高清',
         'icp_tmpl_4k': '4K 超高清', 'icp_tmpl_a4': 'A4 纸'
       };
@@ -469,7 +476,7 @@
         icp_process_one: '⚡ Process & Download One', icp_process_batch: '📦 Batch Process & Download ZIP',
         icp_howto_title: 'How to batch process images fully on the frontend (watermark / compress / convert)',
         icp_howto1_t: 'Upload images', icp_howto1_d: ': drag or click the "Assets" upload area to select images, multiple supported; images load only in your local browser and are never uploaded.',
-        icp_howto2_t: 'Configure parameters or pick a template', icp_howto2_d: ': in "Processing Settings" enable the features you need—resize, compress, convert, filters, text watermark, image watermark; or apply a preset size in "Size Templates" (e.g. Instagram, Xiaohongshu, Taobao main image, 1080p, 4K, A4).',
+        icp_howto2_t: 'Configure parameters or pick a template', icp_howto2_d: ': in "Processing Settings" enable the features you need—resize, compress, convert, filters, text watermark, image watermark; or apply a preset size in "Size Templates" (e.g. Instagram, Etsy, Amazon main image, 1080p, 4K, A4).',
         icp_howto3_t: 'Select and export', icp_howto3_d: ': check an image in the library and click "Process & Download One", or click "Batch Process & Download ZIP" to process all or selected images; results are saved locally immediately.',
         icp_faq_title: 'FAQ',
         icp_faq1_q: 'Will images be uploaded to a server?', icp_faq1_a: 'No. All processing is done with Canvas inside your browser; images never leave your machine and never pass through any server. As long as the page is loaded, it works even offline.',
@@ -500,8 +507,8 @@
         icp_batch_partial: '{n} images failed; the rest were packaged', icp_zipping: 'Packaging ZIP...',
         icp_batch_done: 'Batch processing complete', icp_batch_fail: 'Batch processing failed',
         'icp_tmpl_ins-post': 'Instagram Post', 'icp_tmpl_ins-story': 'Instagram Story',
-        'icp_tmpl_wechat-cover': 'WeChat Cover', 'icp_tmpl_xiaohongshu': 'Xiaohongshu Image',
-        'icp_tmpl_taobao-main': 'Taobao/Tmall Main', 'icp_tmpl_jd-main': 'JD Main',
+        'icp_tmpl_wechat-cover': 'WeChat Cover', 'icp_tmpl_xiaohongshu': 'Etsy Image',
+        'icp_tmpl_taobao-main': 'Amazon/Amazon Main', 'icp_tmpl_jd-main': 'JD Main',
         'icp_tmpl_hd': 'HD', 'icp_tmpl_fhd': 'Full HD',
         'icp_tmpl_4k': '4K Ultra HD', 'icp_tmpl_a4': 'A4 Paper'
       };
@@ -513,108 +520,108 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="icp_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="icp_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
         <div class="nav-title">ImageCraft</div>
-        <div class="nav-subtitle" data-i18n="icp_navsub">批量图片处理与设计 · 全部在浏览器本地完成</div>
+        <div class="nav-subtitle" data-i18n="icp_navsub">Batch image processing &amp; design · all done locally in the browser</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="icp_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="icp_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="icp_themeDark" data-i18n-light="icp_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="icp_themeDark" data-i18n-light="icp_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="icp_headline">纯前端批量图片处理：不上传服务器，本地完成水印 / 压缩 / 格式转换 / 尺寸调整</h1>
-      <p class="sub" data-i18n="icp_head_sub">ImageCraft 纯前端版全部在浏览器内处理图片——拖入图片即可批量加水印、压缩、转 WebP/JPEG/PNG、套滤镜或套用尺寸模板，一键打包下载 ZIP，图片不会离开你的设备。</p>
+      <h1 data-i18n="icp_headline">Pure Frontend Batch Image Processing: No server upload; watermark / compress / convert / resize locally</h1>
+      <p class="sub" data-i18n="icp_head_sub">ImageCraft Pure Frontend processes images entirely in your browser—drop in images to batch add watermarks, compress, convert to WebP/JPEG/PNG, apply filters or size templates, then download a ZIP in one click. Your images never leave your device.</p>
     </header>
 
     <div class="layout">
-      <!-- ============ 左侧：控制台 ============ -->
+      
       <div class="main-panel">
         
-        <!-- 1. 素材库 -->
+        
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-            <h2 style="margin:0; font-size:1.1rem;"><span data-i18n="icp_assets">素材库</span> <span id="asset-count" style="font-size:14px; color:var(--ink-mute); font-weight:normal; margin-left:8px;">0 张图片</span></h2>
-            <button id="btn-select-all" class="btn btn-secondary" style="padding:6px 12px; font-size:13px; display:none;" onclick="toggleSelectAll()" data-i18n="icp_select_all">全选</button>
+            <h2 style="margin:0; font-size:1.1rem;"><span data-i18n="icp_assets">Assets</span> <span id="asset-count" style="font-size:14px; color:var(--ink-mute); font-weight:normal; margin-left:8px;">0 images</span></h2>
+            <button id="btn-select-all" class="btn btn-secondary" style="padding:6px 12px; font-size:13px; display:none;" onclick="toggleSelectAll()" data-i18n="icp_select_all">Select All</button>
           </div>
           
           <div class="upload-zone" id="upload-zone">
             <div class="icon">📁</div>
-            <div class="hint" data-i18n="icp_drop_hint">拖拽图片到此处，或点击选择文件</div>
-            <div class="subhint" data-i18n="icp_drop_sub">纯本地处理，不会上传服务器，支持多图</div>
-            <input type="file" id="file-input" accept="image/*" multiple style="display:none;">
+            <div class="hint" data-i18n="icp_drop_hint">Drag images here, or click to select files</div>
+            <div class="subhint" data-i18n="icp_drop_sub">Processed locally, never uploaded, multiple images supported</div>
+            <input type="file" id="file-input" accept="image/*" multiple="" style="display:none;">
           </div>
 
           <div class="asset-grid" id="asset-list"></div>
         </div>
 
-        <!-- 2. 处理设置 -->
+        
         <div class="card">
           <div class="tabs">
-            <button class="tab active" onclick="switchTab('process')" data-i18n="icp_tab_process">处理设置</button>
-            <button class="tab" onclick="switchTab('templates')" data-i18n="icp_tab_templates">尺寸模板</button>
+            <button class="tab active" onclick="switchTab('process')" data-i18n="icp_tab_process">Processing Settings</button>
+            <button class="tab" onclick="switchTab('templates')" data-i18n="icp_tab_templates">Size Templates</button>
           </div>
 
           <div id="tab-process" class="tab-pane active">
-            <!-- 调整尺寸 -->
+            
             <div class="accordion" id="acc-resize">
               <div class="accordion-header" onclick="toggleAccordion('resize')">
                 <div class="accordion-icon" style="background:linear-gradient(135deg, #3b82f6, #06b6d4);">📐</div>
-                <div class="accordion-title" data-i18n="icp_resize">调整尺寸</div>
+                <div class="accordion-title" data-i18n="icp_resize">Resize</div>
                 <div class="switch" id="sw-resize" onclick="toggleSwitch(event, 'resize')"></div>
               </div>
               <div class="accordion-body">
                 <div class="form-row">
-                  <div class="form-group"><label data-i18n="icp_width">宽度 (px)</label><input type="number" class="form-input" id="set-resize-w" placeholder="自动" data-i18n-placeholder="icp_auto" onchange="updateSetting('resize', 'width', this.value)"></div>
-                  <div class="form-group"><label data-i18n="icp_height">高度 (px)</label><input type="number" class="form-input" id="set-resize-h" placeholder="自动" data-i18n-placeholder="icp_auto" onchange="updateSetting('resize', 'height', this.value)"></div>
+                  <div class="form-group"><label data-i18n="icp_width">Width (px)</label><input type="number" class="form-input" id="set-resize-w" placeholder="Auto" data-i18n-placeholder="icp_auto" onchange="updateSetting('resize', 'width', this.value)"></div>
+                  <div class="form-group"><label data-i18n="icp_height">Height (px)</label><input type="number" class="form-input" id="set-resize-h" placeholder="Auto" data-i18n-placeholder="icp_auto" onchange="updateSetting('resize', 'height', this.value)"></div>
                 </div>
                 <div class="form-group">
-                  <label data-i18n="icp_fit">适应模式</label>
+                  <label data-i18n="icp_fit">Fit Mode</label>
                   <select class="form-select" id="set-resize-fit" onchange="updateSetting('resize', 'fit', this.value)">
-                    <option value="cover" data-i18n="icp_fit_cover">覆盖裁剪 (cover)</option>
-                    <option value="contain" data-i18n="icp_fit_contain">等比包含 (contain)</option>
-                    <option value="fill" data-i18n="icp_fit_fill">拉伸填充 (fill)</option>
+                    <option value="cover" data-i18n="icp_fit_cover">Cover (crop)</option>
+                    <option value="contain" data-i18n="icp_fit_contain">Contain</option>
+                    <option value="fill" data-i18n="icp_fit_fill">Fill (stretch)</option>
                   </select>
                 </div>
               </div>
             </div>
 
-            <!-- 压缩 -->
+            
             <div class="accordion" id="acc-compress">
               <div class="accordion-header" onclick="toggleAccordion('compress')">
                 <div class="accordion-icon" style="background:linear-gradient(135deg, #10b981, #14b8a6);">🗜️</div>
-                <div class="accordion-title" data-i18n="icp_compress">压缩质量</div>
+                <div class="accordion-title" data-i18n="icp_compress">Compression Quality</div>
                 <div class="switch" id="sw-compress" onclick="toggleSwitch(event, 'compress')"></div>
               </div>
               <div class="accordion-body">
                 <div class="form-group">
-                  <label><span data-i18n="icp_quality">质量</span> <span id="val-compress">80</span>%</label>
+                  <label><span data-i18n="icp_quality">Quality</span> <span id="val-compress">80</span>%</label>
                   <input type="range" id="set-compress-q" min="1" max="100" value="80" oninput="updateSetting('compress', 'quality', parseInt(this.value)); document.getElementById('val-compress').innerText = this.value;">
                 </div>
               </div>
             </div>
 
-            <!-- 格式转换 -->
+            
             <div class="accordion" id="acc-convert">
               <div class="accordion-header" onclick="toggleAccordion('convert')">
                 <div class="accordion-icon" style="background:linear-gradient(135deg, #8b5cf6, #d946ef);">🔄</div>
-                <div class="accordion-title" data-i18n="icp_convert">格式转换</div>
+                <div class="accordion-title" data-i18n="icp_convert">Format Conversion</div>
                 <div class="switch" id="sw-convert" onclick="toggleSwitch(event, 'convert')"></div>
               </div>
               <div class="accordion-body">
                 <div class="form-group">
-                  <label data-i18n="icp_target_format">目标格式</label>
+                  <label data-i18n="icp_target_format">Target Format</label>
                   <select class="form-select" id="set-convert-format" onchange="updateSetting('convert', 'format', this.value)">
                     <option value="jpeg">JPEG</option>
                     <option value="png">PNG</option>
@@ -624,117 +631,117 @@
               </div>
             </div>
 
-            <!-- 滤镜 -->
+            
             <div class="accordion" id="acc-filter">
               <div class="accordion-header" onclick="toggleAccordion('filter')">
                 <div class="accordion-icon" style="background:linear-gradient(135deg, #d946ef, #a855f7);">🎨</div>
-                <div class="accordion-title" data-i18n="icp_filter">滤镜效果</div>
+                <div class="accordion-title" data-i18n="icp_filter">Filters</div>
                 <div class="switch" id="sw-filter" onclick="toggleSwitch(event, 'filter')"></div>
               </div>
               <div class="accordion-body">
                 <div class="form-group" style="margin-bottom:12px;">
                   <select class="form-select" id="set-filter-type" onchange="updateSetting('filter', 'type', this.value)">
-                    <option value="none" data-i18n="icp_f_none">原图</option>
-                    <option value="grayscale" data-i18n="icp_f_gray">黑白</option>
-                    <option value="sepia" data-i18n="icp_f_sepia">复古</option>
-                    <option value="vintage" data-i18n="icp_f_vintage">怀旧</option>
-                    <option value="warm" data-i18n="icp_f_warm">暖色</option>
-                    <option value="cool" data-i18n="icp_f_cool">冷色</option>
-                    <option value="dramatic" data-i18n="icp_f_dramatic">戏剧</option>
+                    <option value="none" data-i18n="icp_f_none">Original</option>
+                    <option value="grayscale" data-i18n="icp_f_gray">Grayscale</option>
+                    <option value="sepia" data-i18n="icp_f_sepia">Sepia</option>
+                    <option value="vintage" data-i18n="icp_f_vintage">Vintage</option>
+                    <option value="warm" data-i18n="icp_f_warm">Warm</option>
+                    <option value="cool" data-i18n="icp_f_cool">Cool</option>
+                    <option value="dramatic" data-i18n="icp_f_dramatic">Dramatic</option>
                     <option value="noir">Noir</option>
-                    <option value="vivid" data-i18n="icp_f_vivid">鲜艳</option>
-                    <option value="fade" data-i18n="icp_f_fade">褪色</option>
-                    <option value="invert" data-i18n="icp_f_invert">反色</option>
-                    <option value="blur" data-i18n="icp_f_blur">模糊</option>
-                    <option value="sharpen" data-i18n="icp_f_sharpen">锐化</option>
+                    <option value="vivid" data-i18n="icp_f_vivid">Vivid</option>
+                    <option value="fade" data-i18n="icp_f_fade">Fade</option>
+                    <option value="invert" data-i18n="icp_f_invert">Invert</option>
+                    <option value="blur" data-i18n="icp_f_blur">Blur</option>
+                    <option value="sharpen" data-i18n="icp_f_sharpen">Sharpen</option>
                   </select>
                 </div>
                 <div class="form-group">
-                  <label><span data-i18n="icp_intensity">强度</span> <span id="val-filter">70</span>%</label>
+                  <label><span data-i18n="icp_intensity">Intensity</span> <span id="val-filter">70</span>%</label>
                   <input type="range" id="set-filter-intensity" min="0" max="100" value="70" oninput="updateSetting('filter', 'intensity', parseInt(this.value)/100); document.getElementById('val-filter').innerText = this.value;">
                 </div>
               </div>
             </div>
 
-            <!-- 文字水印 -->
+            
             <div class="accordion" id="acc-textWatermark">
               <div class="accordion-header" onclick="toggleAccordion('textWatermark')">
                 <div class="accordion-icon" style="background:linear-gradient(135deg, #f59e0b, #f97316);">🔤</div>
-                <div class="accordion-title" data-i18n="icp_textwm">文字水印</div>
+                <div class="accordion-title" data-i18n="icp_textwm">Text Watermark</div>
                 <div class="switch" id="sw-textWatermark" onclick="toggleSwitch(event, 'textWatermark')"></div>
               </div>
               <div class="accordion-body">
                 <div class="form-group" style="margin-bottom:12px;">
-                  <label data-i18n="icp_twm_text">水印文字</label>
-                  <input type="text" class="form-input" id="set-twm-text" placeholder="输入文字..." data-i18n-placeholder="icp_twm_text_ph" oninput="updateSetting('textWatermark', 'text', this.value)">
+                  <label data-i18n="icp_twm_text">Watermark Text</label>
+                  <input type="text" class="form-input" id="set-twm-text" placeholder="Enter text..." data-i18n-placeholder="icp_twm_text_ph" oninput="updateSetting('textWatermark', 'text', this.value)">
                 </div>
                 <div class="form-row">
                   <div class="form-group">
-                    <label data-i18n="icp_font_size">字号</label>
+                    <label data-i18n="icp_font_size">Font Size</label>
                     <input type="number" class="form-input" id="set-twm-size" value="24" onchange="updateSetting('textWatermark', 'fontSize', parseInt(this.value))">
                   </div>
                   <div class="form-group">
-                    <label data-i18n="icp_color">颜色</label>
+                    <label data-i18n="icp_color">Color</label>
                     <input type="color" class="form-input form-input-color" id="set-twm-color" value="#ffffff" onchange="updateSetting('textWatermark', 'color', this.value)">
                   </div>
                   <div class="form-group">
-                    <label data-i18n="icp_opacity">透明度</label>
+                    <label data-i18n="icp_opacity">Opacity</label>
                     <input type="number" class="form-input" id="set-twm-opacity" value="50" min="0" max="100" onchange="updateSetting('textWatermark', 'opacity', parseInt(this.value)/100)">
                   </div>
                 </div>
                 <div class="form-row">
                   <div class="form-group">
-                    <label data-i18n="icp_position">位置</label>
+                    <label data-i18n="icp_position">Position</label>
                     <select class="form-select" id="set-twm-pos" onchange="updateSetting('textWatermark', 'position', this.value)">
-                      <option value="bottom-right" data-i18n="icp_pos_br">右下角</option>
-                      <option value="bottom-left" data-i18n="icp_pos_bl">左下角</option>
-                      <option value="top-right" data-i18n="icp_pos_tr">右上角</option>
-                      <option value="top-left" data-i18n="icp_pos_tl">左上角</option>
-                      <option value="center" data-i18n="icp_pos_center">居中</option>
-                      <option value="tile" data-i18n="icp_pos_tile">平铺全图</option>
+                      <option value="bottom-right" data-i18n="icp_pos_br">Bottom-right</option>
+                      <option value="bottom-left" data-i18n="icp_pos_bl">Bottom-left</option>
+                      <option value="top-right" data-i18n="icp_pos_tr">Top-right</option>
+                      <option value="top-left" data-i18n="icp_pos_tl">Top-left</option>
+                      <option value="center" data-i18n="icp_pos_center">Center</option>
+                      <option value="tile" data-i18n="icp_pos_tile">Tile</option>
                     </select>
                   </div>
                   <div class="form-group">
-                    <label data-i18n="icp_rotation">旋转角度</label>
+                    <label data-i18n="icp_rotation">Rotation</label>
                     <input type="number" class="form-input" id="set-twm-rotate" value="-30" onchange="updateSetting('textWatermark', 'rotation', parseInt(this.value))">
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- 图片水印 -->
+            
             <div class="accordion" id="acc-imageWatermark">
               <div class="accordion-header" onclick="toggleAccordion('imageWatermark')">
                 <div class="accordion-icon" style="background:linear-gradient(135deg, #ef4444, #f43f5e);">🖼️</div>
-                <div class="accordion-title" data-i18n="icp_imagewm">图片水印</div>
+                <div class="accordion-title" data-i18n="icp_imagewm">Image Watermark</div>
                 <div class="switch" id="sw-imageWatermark" onclick="toggleSwitch(event, 'imageWatermark')"></div>
               </div>
               <div class="accordion-body">
                 <div class="form-group" style="margin-bottom:12px;">
-                  <label data-i18n="icp_iwm_select">从素材库选择水印图片</label>
+                  <label data-i18n="icp_iwm_select">Select watermark image from assets</label>
                   <select class="form-select" id="set-iwm-asset" onchange="updateSetting('imageWatermark', 'assetId', this.value)">
-                    <option value="" data-i18n="icp_please_select">请选择...</option>
+                    <option value="" data-i18n="icp_please_select">Please select...</option>
                   </select>
                 </div>
                 <div class="form-row">
                   <div class="form-group">
-                    <label data-i18n="icp_scale">缩放比例 (%)</label>
+                    <label data-i18n="icp_scale">Scale (%)</label>
                     <input type="number" class="form-input" id="set-iwm-scale" value="15" onchange="updateSetting('imageWatermark', 'scale', parseInt(this.value)/100)">
                   </div>
                   <div class="form-group">
-                    <label data-i18n="icp_opacity_pct">透明度 (%)</label>
+                    <label data-i18n="icp_opacity_pct">Opacity (%)</label>
                     <input type="number" class="form-input" id="set-iwm-opacity" value="50" onchange="updateSetting('imageWatermark', 'opacity', parseInt(this.value)/100)">
                   </div>
                 </div>
                 <div class="form-group">
-                  <label data-i18n="icp_position">位置</label>
+                  <label data-i18n="icp_position">Position</label>
                   <select class="form-select" id="set-iwm-pos" onchange="updateSetting('imageWatermark', 'position', this.value)">
-                    <option value="bottom-right" data-i18n="icp_pos_br">右下角</option>
-                    <option value="bottom-left" data-i18n="icp_pos_bl">左下角</option>
-                    <option value="top-right" data-i18n="icp_pos_tr">右上角</option>
-                    <option value="top-left" data-i18n="icp_pos_tl">左上角</option>
-                    <option value="center" data-i18n="icp_pos_center">居中</option>
-                    <option value="tile" data-i18n="icp_pos_tile">平铺全图</option>
+                    <option value="bottom-right" data-i18n="icp_pos_br">Bottom-right</option>
+                    <option value="bottom-left" data-i18n="icp_pos_bl">Bottom-left</option>
+                    <option value="top-right" data-i18n="icp_pos_tr">Top-right</option>
+                    <option value="top-left" data-i18n="icp_pos_tl">Top-left</option>
+                    <option value="center" data-i18n="icp_pos_center">Center</option>
+                    <option value="tile" data-i18n="icp_pos_tile">Tile</option>
                   </select>
                 </div>
               </div>
@@ -749,33 +756,33 @@
 
       </div>
 
-      <!-- ============ 右侧：操作与预览 ============ -->
+      
       <div class="result-panel">
         <div class="card">
-          <h2 style="margin:0 0 16px; font-size:1.1rem;" data-i18n="icp_preview_title">处理预览与导出</h2>
+          <h2 style="margin:0 0 16px; font-size:1.1rem;" data-i18n="icp_preview_title">Preview &amp; Export</h2>
           
           <div class="preview-box" id="preview-box">
-            <span class="empty-tip" data-i18n="icp_preview_empty">选中单张图片即可预览</span>
+            <span class="empty-tip" data-i18n="icp_preview_empty">Select a single image to preview</span>
           </div>
 
           <div class="active-methods" id="active-methods">
-            <!-- 已启用的功能标签 -->
+            
           </div>
 
           <div class="stats-row">
-            <span data-i18n="icp_stat_selected">已选中图片</span>
-            <span id="stat-selected-count">0 张</span>
+            <span data-i18n="icp_stat_selected">Selected</span>
+            <span id="stat-selected-count">0 files</span>
           </div>
           <div class="stats-row" style="margin-bottom:16px;">
-            <span data-i18n="icp_stat_total">素材库图片</span>
-            <span id="stat-total-count">0 张</span>
+            <span data-i18n="icp_stat_total">In Library</span>
+            <span id="stat-total-count">0 files</span>
           </div>
 
-          <button class="btn btn-primary btn-block" style="margin-bottom:10px;" onclick="processSingle()" id="btn-process-one" disabled>
-            <span data-i18n="icp_process_one">⚡ 处理并下载单张</span>
+          <button class="btn btn-primary btn-block" style="margin-bottom:10px;" onclick="processSingle()" id="btn-process-one" disabled="">
+            <span data-i18n="icp_process_one">⚡ Process &amp; Download One</span>
           </button>
-          <button class="btn btn-secondary btn-block" onclick="processBatch()" id="btn-process-batch" disabled>
-            <span data-i18n="icp_process_batch">📦 批量处理并打包下载 ZIP</span>
+          <button class="btn btn-secondary btn-block" onclick="processBatch()" id="btn-process-batch" disabled="">
+            <span data-i18n="icp_process_batch">📦 Batch Process &amp; Download ZIP</span>
           </button>
         </div>
       </div>
@@ -783,94 +790,94 @@
 
     <!-- ============ HowTo ============ -->
     <section class="card howto-section" aria-labelledby="howto-title">
-      <h2 id="howto-title" data-i18n="icp_howto_title">如何用纯前端方式批量处理图片（水印 / 压缩 / 格式转换）</h2>
+      <h2 id="howto-title" data-i18n="icp_howto_title">How to batch process images fully on the frontend (watermark / compress / convert)</h2>
       <ol class="howto-steps">
-        <li><strong data-i18n="icp_howto1_t">上传图片</strong><span data-i18n="icp_howto1_d">：拖拽或点击「素材库」上传区选择图片，支持多选，图片只在本机浏览器加载，不会上传服务器。</span></li>
-        <li><strong data-i18n="icp_howto2_t">配置处理参数或选择模板</strong><span data-i18n="icp_howto2_d">：在「处理设置」中打开需要的功能开关——调整尺寸、压缩、格式转换、滤镜、文字水印、图片水印；或在「尺寸模板」中一键套用预设尺寸（如 Instagram、小红书、淘宝主图、1080p、4K、A4 等）。</span></li>
-        <li><strong data-i18n="icp_howto3_t">选中并导出</strong><span data-i18n="icp_howto3_d">：在素材库勾选一张图片后点「处理并下载单张」，或直接点「批量处理并打包下载 ZIP」处理全部或已勾选的图片，结果会立即保存到本地。</span></li>
+        <li><strong data-i18n="icp_howto1_t">Upload images</strong><span data-i18n="icp_howto1_d">: drag or click the "Assets" upload area to select images, multiple supported; images load only in your local browser and are never uploaded.</span></li>
+        <li><strong data-i18n="icp_howto2_t">Configure parameters or pick a template</strong><span data-i18n="icp_howto2_d">: in "Processing Settings" enable the features you need—resize, compress, convert, filters, text watermark, image watermark; or apply a preset size in "Size Templates" (e.g. Instagram, Etsy, Amazon main image, 1080p, 4K, A4).</span></li>
+        <li><strong data-i18n="icp_howto3_t">Select and export</strong><span data-i18n="icp_howto3_d">: check an image in the library and click "Process &amp; Download One", or click "Batch Process &amp; Download ZIP" to process all or selected images; results are saved locally immediately.</span></li>
       </ol>
     </section>
 
     <!-- ============ FAQ ============ -->
     <section class="card faq-section" aria-labelledby="faq-title">
-      <h2 id="faq-title" data-i18n="icp_faq_title">常见问题</h2>
+      <h2 id="faq-title" data-i18n="icp_faq_title">FAQ</h2>
       <ul class="faq-list">
         <li class="faq-item">
-          <p class="faq-q" data-i18n="icp_faq1_q">图片会上传到服务器吗？</p>
-          <p class="faq-a" data-i18n="icp_faq1_a">不会。所有处理都在你的浏览器内用 Canvas 完成，图片从头到尾都不离开本机，也不经过任何服务器。断网状态下只要页面已加载即可正常使用。</p>
+          <p class="faq-q" data-i18n="icp_faq1_q">Will images be uploaded to a server?</p>
+          <p class="faq-a" data-i18n="icp_faq1_a">No. All processing is done with Canvas inside your browser; images never leave your machine and never pass through any server. As long as the page is loaded, it works even offline.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="icp_faq2_q">支持哪些处理能力？</p>
-          <p class="faq-a" data-i18n="icp_faq2_a">支持尺寸调整（cover / contain / fill 三种适应模式及尺寸模板）、压缩质量（1–100 可调）、格式转换（输出 JPEG / PNG / WebP）、13 种滤镜（黑白、复古、暖色、冷色、鲜艳、褪色、反色、模糊、锐化等）、文字水印（字号、颜色、透明度、旋转、位置、平铺）、图片水印（从素材库选择、缩放、透明度、位置、平铺）。导出支持单张下载或 ZIP 打包下载。</p>
+          <p class="faq-q" data-i18n="icp_faq2_q">What processing capabilities are supported?</p>
+          <p class="faq-a" data-i18n="icp_faq2_a">Resizing (cover / contain / fill plus size templates), compression quality (1–100 adjustable), format conversion (JPEG / PNG / WebP), 13 filters (grayscale, sepia, warm, cool, vivid, fade, invert, blur, sharpen, etc.), text watermark (size, color, opacity, rotation, position, tile) and image watermark (pick from library, scale, opacity, position, tile). Export supports single download or ZIP.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="icp_faq3_q">批量处理有数量限制吗？</p>
-          <p class="faq-a" data-i18n="icp_faq3_a">没有硬性数量限制，能处理多少取决于浏览器可用内存和单张图片大小。建议单次不超过几十张、单张不超过 20MB，否则可能出现处理变慢或失败。</p>
+          <p class="faq-q" data-i18n="icp_faq3_q">Is there a batch count limit?</p>
+          <p class="faq-a" data-i18n="icp_faq3_a">No hard limit; how many you can process depends on available browser memory and per-image size. We recommend no more than a few dozen per batch and under 20MB each, otherwise processing may slow down or fail.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="icp_faq4_q">需要注册或付费吗？</p>
-          <p class="faq-a" data-i18n="icp_faq4_a">不需要。纯前端版完全免费、免注册，打开页面即可使用。</p>
+          <p class="faq-q" data-i18n="icp_faq4_q">Do I need to register or pay?</p>
+          <p class="faq-a" data-i18n="icp_faq4_a">No. The pure frontend version is completely free with no registration; just open the page and use it.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="icp_faq5_q">和 ImageCraft 普通版有什么区别？</p>
-          <p class="faq-a" data-i18n="icp_faq5_a">纯前端版所有处理都在你的浏览器本地完成，不上传服务器，不需要登录，适合对图片隐私敏感的场景；普通版由服务器处理，需要登录，支持更大的批量上限和 Pro 权益，适合需要账号管理、跨设备批量处理的场景。</p>
+          <p class="faq-q" data-i18n="icp_faq5_q">How does this differ from the standard ImageCraft?</p>
+          <p class="faq-a" data-i18n="icp_faq5_a">The pure frontend version does all processing locally in your browser, with no server upload and no login, ideal for privacy-sensitive images; the standard version processes on the server, requires login, and supports larger batch limits and Pro benefits, suited to account management and cross-device batch processing.</p>
         </li>
       </ul>
     </section>
 
-    <!-- ============ 相关工具 ============ -->
+    
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" style="margin-bottom: 16px; font-size: 1.1rem;" data-i18n="icp_related">相关工具</h2>
+      <h2 id="related-title" style="margin-bottom: 16px; font-size: 1.1rem;" data-i18n="icp_related">Related Tools</h2>
       <div class="related-grid">
-        <a href="https://www.toolion.cn/imageflow/" class="related-item">
-          <span class="related-name" data-i18n="icp_rel1_name">图像处理服务</span>
-          <span class="related-desc" data-i18n="icp_rel1_desc">自动压缩、格式转换、尺寸调整，支持同步和异步处理模式</span>
+        <a href="https://www.toolion.cn/en/imageflow/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel1_name">Image Processing Service</span>
+          <span class="related-desc" data-i18n="icp_rel1_desc">Auto compress, format conversion, resize, with sync and async modes</span>
         </a>
-        <a href="https://www.toolion.cn/imagecraft/" class="related-item">
-          <span class="related-name" data-i18n="icp_rel2_name">批量图片设计工具</span>
-          <span class="related-desc" data-i18n="icp_rel2_desc">批量水印、滤镜、文字叠加、尺寸模板，打包下载</span>
+        <a href="https://www.toolion.cn/en/imagecraft/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel2_name">Batch Image Design Tool</span>
+          <span class="related-desc" data-i18n="icp_rel2_desc">Batch watermark, filters, text overlay, size templates, packaged download</span>
         </a>
-        <a href="../../tools/imageflow-pure/" class="related-item">
-          <span class="related-name" data-i18n="icp_rel3_name">ImageFlow（纯前端版）</span>
-          <span class="related-desc" data-i18n="icp_rel3_desc">纯前端图像处理，无需上传，全部在浏览器本地完成</span>
+        <a href="../imageflow-pure/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel3_name">ImageFlow (Pure Frontend)</span>
+          <span class="related-desc" data-i18n="icp_rel3_desc">Pure frontend image processing, no upload, all done locally in the browser</span>
         </a>
-        <a href="../../tools/color-picker/" class="related-item">
-          <span class="related-name" data-i18n="icp_rel4_name">颜色选择器/调色板生成器</span>
-          <span class="related-desc" data-i18n="icp_rel4_desc">从图片提取主色，生成配色方案</span>
+        <a href="../color-picker/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel4_name">Color Picker / Palette Generator</span>
+          <span class="related-desc" data-i18n="icp_rel4_desc">Extract dominant colors, generate color schemes</span>
         </a>
-        <a href="../../tools/color-blindness-simulator/" class="related-item">
-          <span class="related-name" data-i18n="icp_rel5_name">色盲模拟器</span>
-          <span class="related-desc" data-i18n="icp_rel5_desc">色觉障碍模拟与无障碍设计辅助</span>
+        <a href="../color-blindness-simulator/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel5_name">Color Blindness Simulator</span>
+          <span class="related-desc" data-i18n="icp_rel5_desc">Color vision deficiency simulation and accessibility design aid</span>
         </a>
-        <a href="../../tools/contrast-checker/" class="related-item">
-          <span class="related-name" data-i18n="icp_rel6_name">对比度检查器</span>
-          <span class="related-desc" data-i18n="icp_rel6_desc">WCAG 无障碍标准对比度检测</span>
+        <a href="../contrast-checker/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel6_name">Contrast Checker</span>
+          <span class="related-desc" data-i18n="icp_rel6_desc">WCAG accessibility contrast checking</span>
         </a>
-        <a href="../../tools/css-gradient-generator/" class="related-item">
-          <span class="related-name" data-i18n="icp_rel7_name">CSS 渐变生成器</span>
-          <span class="related-desc" data-i18n="icp_rel7_desc">生成 CSS 渐变代码，支持多种渐变类型</span>
+        <a href="../css-gradient-generator/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel7_name">CSS Gradient Generator</span>
+          <span class="related-desc" data-i18n="icp_rel7_desc">Generate CSS gradient code with multiple gradient types</span>
         </a>
-        <a href="../../tools/qr-art-decode/" class="related-item">
-          <span class="related-name" data-i18n="icp_rel8_name">QR 艺术解码</span>
-          <span class="related-desc" data-i18n="icp_rel8_desc">识别二维码/条码，支持艺术二维码解析</span>
+        <a href="../qr-art-decode/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel8_name">QR Art Decode</span>
+          <span class="related-desc" data-i18n="icp_rel8_desc">Recognize QR/bar codes with artistic QR code parsing</span>
         </a>
-        <a href="../../tools/image-to-pdf/" class="related-item">
-          <span class="related-name" data-i18n="icp_rel9_name">图片转PDF</span>
-          <span class="related-desc" data-i18n="icp_rel9_desc">将多张图片合并为 PDF 文档</span>
+        <a href="../image-to-pdf/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel9_name">Images to PDF</span>
+          <span class="related-desc" data-i18n="icp_rel9_desc">Merge multiple images into a PDF document</span>
         </a>
-        <a href="../../tools/pdf-img-convert/" class="related-item">
-          <span class="related-name" data-i18n="icp_rel10_name">PDF 图片转换</span>
-          <span class="related-desc" data-i18n="icp_rel10_desc">PDF 与图片格式相互转换</span>
+        <a href="../pdf-img-convert/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel10_name">PDF Image Conversion</span>
+          <span class="related-desc" data-i18n="icp_rel10_desc">Convert between PDF and image formats</span>
         </a>
       </div>
     </section>
   </div>
 
-  <!-- 预览大图弹窗 -->
+  
   <div class="modal-overlay" id="preview-modal">
     <div class="modal-content">
       <button class="modal-close" onclick="closeModal()">✕</button>
-      <img id="modal-img" src="" alt="预览">
+      <img id="modal-img" src="" alt="Preview">
     </div>
   </div>
 
@@ -878,8 +885,8 @@
 
   <noscript>
     <div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;color:#14213d;">
-      <h2 style="font-size:1.1rem;margin:0 0 8px;">需要启用 JavaScript</h2>
-      <p>ImageCraft 纯前端版的图片处理能力依赖浏览器的 Canvas API，需要启用 JavaScript 才能使用。启用后，拖入图片即可在本地完成批量加水印、压缩、格式转换、滤镜、尺寸调整，图片不会上传服务器。</p>
+      <h2 style="font-size:1.1rem;margin:0 0 8px;">JavaScript Required</h2>
+      <p>ImageCraft (pure client-side) relies on the browser's Canvas API for image processing and requires JavaScript. Once enabled, drag in images to batch watermark, compress, convert formats, apply filters and resize — all locally; images are never uploaded to a server.</p>
     </div>
   </noscript>
 
@@ -906,9 +913,9 @@
       { id: 'ins-post', name: 'Instagram 帖子', w: 1080, h: 1080 },
       { id: 'ins-story', name: 'Instagram 快拍', w: 1080, h: 1920 },
       { id: 'wechat-cover', name: '公众号首图', w: 900, h: 383 },
-      { id: 'xiaohongshu', name: '小红书配图', w: 1080, h: 1440 },
-      { id: 'taobao-main', name: '淘宝/天猫主图', w: 800, h: 800 },
-      { id: 'jd-main', name: '京东主图', w: 800, h: 800 },
+      { id: 'xiaohongshu', name: 'Etsy配图', w: 1080, h: 1440 },
+      { id: 'taobao-main', name: 'Amazon/Amazon主图', w: 800, h: 800 },
+      { id: 'jd-main', name: 'Walmart主图', w: 800, h: 800 },
       { id: 'hd', name: 'HD 高清', w: 1280, h: 720 },
       { id: 'fhd', name: 'Full HD 全高清', w: 1920, h: 1080 },
       { id: '4k', name: '4K 超高清', w: 3840, h: 2160 },
@@ -1542,5 +1549,62 @@
     }
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

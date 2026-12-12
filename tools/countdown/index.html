@@ -1,17 +1,25 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="cd_title">倒数日/纪念日 | 倒数与已过天数在线计算</title>
-  <meta name="description"
-    content="输入目标日期，计算距离该日期的倒数天数或已过天数，支持多个纪念日同时管理，适用于生日、纪念日、考试、假期等场景。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title data-i18n="cd_title">Countdown / Anniversary | Toolion</title>
+  <meta name="description" content="Enter a target date to calculate countdown days or elapsed days. Supports managing multiple anniversaries, suitable for birthdays, anniversaries, exams, holidays and other scenarios.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/i18n.js"></script>
   <script src="../../assets/theme.js"></script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/countdown').catch(function () { });
+    }
+  </script>
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -256,248 +264,248 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="cd_backHome"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to home" data-i18n-title="cd_backHome"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="cd_navTitle">倒数日/纪念日</div>
-        <div class="nav-subtitle" data-i18n="cd_navSubtitle">倒数与已过天数 · 纪念日管理</div>
+        <div class="nav-title" data-i18n="cd_navTitle">Countdown / Anniversary</div>
+        <div class="nav-subtitle" data-i18n="cd_navSubtitle">Countdown &amp; days since · Anniversary manager</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="cd_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="cd_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label">暗色</span>
+        <span id="theme-label">Dark</span>
       </button>
       <button type="button" id="lang-switch-btn" class="theme-toggle-btn" title="Switch language">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        <span id="lang-label" data-i18n="langSwitch">EN</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+        <span id="lang-label" data-i18n="langSwitch">中文</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="cd_h1">倒数日/纪念日</h1>
-      <p class="sub" data-i18n="cd_sub">输入目标日期，计算距离该日期的倒数天数或已过天数，支持多个纪念日同时管理，适用于生日、纪念日、考试、假期等场景。</p>
+      <h1 data-i18n="cd_h1">Countdown / Anniversary</h1>
+      <p class="sub" data-i18n="cd_sub">Enter a target date to calculate the countdown or days since. Manage multiple anniversaries at once — handy for birthdays, anniversaries, exams, holidays and more.</p>
     </header>
 
     <div class="layout">
-      <!-- ============ 输入面板 ============ -->
+      
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title" data-i18n="cd_inputTitle">纪念日信息</h2>
+        <h2 id="input-title" data-i18n="cd_inputTitle">Anniversary info</h2>
 
         <div class="field">
-          <label for="evName" data-i18n="cd_nameLabel">纪念日名称</label>
-          <input type="text" id="evName" placeholder="例如：结婚纪念日、春节、生日" data-i18n-placeholder="cd_namePlaceholder" maxlength="20" autocomplete="off">
+          <label for="evName" data-i18n="cd_nameLabel">Anniversary name</label>
+          <input type="text" id="evName" placeholder="e.g. Wedding anniversary, Spring Festival, Birthday" data-i18n-placeholder="cd_namePlaceholder" maxlength="20" autocomplete="off">
         </div>
 
         <div class="divider"></div>
 
         <fieldset>
-          <legend data-i18n="cd_typeLegend">日期类型</legend>
-          <div class="segmented" role="radiogroup" aria-label="日期类型" data-i18n-aria="cd_typeLegend">
-            <label><input type="radio" name="evType" value="solar" checked><span data-i18n="cd_solar">公历</span></label>
-            <label><input type="radio" name="evType" value="lunar"><span data-i18n="cd_lunar">农历</span></label>
+          <legend data-i18n="cd_typeLegend">Date type</legend>
+          <div class="segmented" role="radiogroup" aria-label="Date type" data-i18n-aria="cd_typeLegend">
+            <label><input type="radio" name="evType" value="solar" checked=""><span data-i18n="cd_solar">Solar</span></label>
+            <label><input type="radio" name="evType" value="lunar"><span data-i18n="cd_lunar">Lunar</span></label>
           </div>
         </fieldset>
 
         <fieldset>
-          <legend data-i18n="cd_targetLegend">目标日期</legend>
+          <legend data-i18n="cd_targetLegend">Target date</legend>
 
           <div id="solarInput" class="field-grid">
             <div class="field">
-              <label for="evSolarDate" data-i18n="cd_solarDateLabel">公历日期</label>
+              <label for="evSolarDate" data-i18n="cd_solarDateLabel">Solar date</label>
               <input type="date" id="evSolarDate" min="1900-01-31" max="2100-12-31">
-              <span class="hint" data-i18n="cd_solarDateHint">支持 1900-01-31 至 2100-12-31</span>
+              <span class="hint" data-i18n="cd_solarDateHint">Supports 1900-01-31 to 2100-12-31</span>
             </div>
           </div>
 
-          <div id="lunarInput" class="field-grid" hidden>
+          <div id="lunarInput" class="field-grid" hidden="">
             <div class="field">
-              <label for="evLunarYear" data-i18n="cd_lunarYearLabel">农历年</label>
+              <label for="evLunarYear" data-i18n="cd_lunarYearLabel">Lunar year</label>
               <select id="evLunarYear"></select>
             </div>
             <div class="field">
-              <label for="evLunarMonth" data-i18n="cd_lunarMonthLabel">农历月</label>
+              <label for="evLunarMonth" data-i18n="cd_lunarMonthLabel">Lunar month</label>
               <select id="evLunarMonth"></select>
             </div>
             <div class="field">
-              <label for="evLunarDay" data-i18n="cd_lunarDayLabel">农历日</label>
+              <label for="evLunarDay" data-i18n="cd_lunarDayLabel">Lunar day</label>
               <select id="evLunarDay"></select>
             </div>
           </div>
         </fieldset>
 
         <fieldset>
-          <legend data-i18n="cd_repeatLegend">重复与备注</legend>
+          <legend data-i18n="cd_repeatLegend">Repeat &amp; note</legend>
           <div class="field-grid">
             <div class="field">
-              <label for="evRepeat" data-i18n="cd_repeatMethodLabel">重复方式</label>
+              <label for="evRepeat" data-i18n="cd_repeatMethodLabel">Repeat</label>
               <select id="evRepeat">
-                <option value="none" data-i18n="cd_repeatNone">不重复（一次性）</option>
-                <option value="yearly" selected data-i18n="cd_repeatYearly">每年重复</option>
-                <option value="monthly" data-i18n="cd_repeatMonthly">每月重复</option>
+                <option value="none" data-i18n="cd_repeatNone">Does not repeat (one-time)</option>
+                <option value="yearly" selected="" data-i18n="cd_repeatYearly">Repeats yearly</option>
+                <option value="monthly" data-i18n="cd_repeatMonthly">Repeats monthly</option>
               </select>
-              <span class="hint" data-i18n="cd_repeatHint">农历事件不支持每月重复</span>
+              <span class="hint" data-i18n="cd_repeatHint">Lunar events do not support monthly repeat</span>
             </div>
             <div class="field">
-              <label for="evNote" data-i18n="cd_noteLabel">备注（可选）</label>
-              <input type="text" id="evNote" placeholder="例如：农历正月初一" data-i18n-placeholder="cd_notePlaceholder" maxlength="40" autocomplete="off">
+              <label for="evNote" data-i18n="cd_noteLabel">Note (optional)</label>
+              <input type="text" id="evNote" placeholder="e.g. Lunar 1st month 1st day" data-i18n-placeholder="cd_notePlaceholder" maxlength="40" autocomplete="off">
             </div>
           </div>
         </fieldset>
 
-        <button type="button" class="btn btn-primary" id="btnAdd" data-i18n="cd_addBtn">＋ 添加纪念日</button>
+        <button type="button" class="btn btn-primary" id="btnAdd" data-i18n="cd_addBtn">＋ Add anniversary</button>
         <p class="err" id="errMsg" role="alert"></p>
       </section>
 
-      <!-- ============ 结果面板 ============ -->
+      
       <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
-        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px" data-i18n="cd_resultTitle">计算结果</h2>
-        <p class="today-line" id="todayLine">今天：—</p>
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px" data-i18n="cd_resultTitle">Calculation result</h2>
+        <p class="today-line" id="todayLine">Today: —</p>
         <div class="result-hero">
-          <div class="label" id="heroLabel" data-i18n="cd_recentAnniv">最近的纪念日</div>
-          <div class="value" id="outTotal">—<small>天</small></div>
+          <div class="label" id="heroLabel" data-i18n="cd_recentAnniv">Nearest anniversary</div>
+          <div class="value" id="outTotal">—<small>d</small></div>
         </div>
         <ul class="breakdown">
-          <li><span class="k" data-i18n="cd_kEventName">事件名称</span><span class="v" id="outEventName">—</span></li>
-          <li><span class="k" data-i18n="cd_kTargetDate">目标日期</span><span class="v" id="outTargetDate">—</span></li>
-          <li><span class="k" data-i18n="cd_kWeekday">星期</span><span class="v" id="outWeekday">—</span></li>
-          <li><span class="k" data-i18n="cd_kWeeks">周数</span><span class="v" id="outWeeks">—</span></li>
-          <li><span class="k" data-i18n="cd_kMonths">月数</span><span class="v" id="outMonths">—</span></li>
-          <li><span class="k" data-i18n="cd_kYears">年数</span><span class="v save" id="outYears">—</span></li>
-          <li><span class="k" data-i18n="cd_kRepeat">重复方式</span><span class="v" id="outRepeat">—</span></li>
+          <li><span class="k" data-i18n="cd_kEventName">Event name</span><span class="v" id="outEventName">—</span></li>
+          <li><span class="k" data-i18n="cd_kTargetDate">Target date</span><span class="v" id="outTargetDate">—</span></li>
+          <li><span class="k" data-i18n="cd_kWeekday">Weekday</span><span class="v" id="outWeekday">—</span></li>
+          <li><span class="k" data-i18n="cd_kWeeks">Weeks</span><span class="v" id="outWeeks">—</span></li>
+          <li><span class="k" data-i18n="cd_kMonths">Months</span><span class="v" id="outMonths">—</span></li>
+          <li><span class="k" data-i18n="cd_kYears">Years</span><span class="v save" id="outYears">—</span></li>
+          <li><span class="k" data-i18n="cd_kRepeat">Repeat</span><span class="v" id="outRepeat">—</span></li>
         </ul>
       </aside>
     </div>
 
-    <!-- ============ 对比卡片 ============ -->
+    
     <section class="card compare" id="compare" aria-labelledby="compare-title">
-      <h2 id="compare-title" data-i18n="cd_compareTitle">最近的纪念日</h2>
+      <h2 id="compare-title" data-i18n="cd_compareTitle">Nearest anniversaries</h2>
       <div class="compare-grid">
         <article class="strategy" id="cardA">
           <h3><span class="sname" id="aName">—</span><span class="tag" id="aTag">—</span></h3>
-          <div class="srow"><span class="k" data-i18n="cd_kNextDate">下次日期</span><span class="v" id="aPay">—</span></div>
-          <div class="srow"><span class="k" data-i18n="cd_kCountdown">倒数天数</span><span class="v save" id="aInterest">—</span></div>
-          <div class="srow"><span class="k" data-i18n="cd_kWeekMonthYear">周/月/年</span><span class="v" id="aTime">—</span></div>
+          <div class="srow"><span class="k" data-i18n="cd_kNextDate">Next date</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="cd_kCountdown">Countdown</span><span class="v save" id="aInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="cd_kWeekMonthYear">Week/Month/Year</span><span class="v" id="aTime">—</span></div>
         </article>
         <article class="strategy" id="cardB">
           <h3><span class="sname" id="bName">—</span><span class="tag" id="bTag">—</span></h3>
-          <div class="srow"><span class="k" data-i18n="cd_kNextDate">下次日期</span><span class="v" id="bPay">—</span></div>
-          <div class="srow"><span class="k" data-i18n="cd_kCountdown">倒数天数</span><span class="v save" id="bInterest">—</span></div>
-          <div class="srow"><span class="k" data-i18n="cd_kWeekMonthYear">周/月/年</span><span class="v" id="bTime">—</span></div>
+          <div class="srow"><span class="k" data-i18n="cd_kNextDate">Next date</span><span class="v" id="bPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="cd_kCountdown">Countdown</span><span class="v save" id="bInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="cd_kWeekMonthYear">Week/Month/Year</span><span class="v" id="bTime">—</span></div>
         </article>
       </div>
     </section>
 
-    <!-- ============ 图表 ============ -->
+    
     <section class="card chart" aria-labelledby="chart-title">
-      <h2 id="chart-title" data-i18n="cd_chartTitle">倒数天数一览</h2>
+      <h2 id="chart-title" data-i18n="cd_chartTitle">Countdown overview</h2>
       <div class="chart-legend">
-        <span><i class="swatch p"></i><span data-i18n="cd_chartUpcoming">即将到来</span></span>
-        <span><i class="swatch i"></i><span data-i18n="cd_chartToday">今天</span></span>
+        <span><i class="swatch p"></i><span data-i18n="cd_chartUpcoming">Upcoming</span></span>
+        <span><i class="swatch i"></i><span data-i18n="cd_chartToday">Today</span></span>
       </div>
       <figure class="chart-figure">
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 280" role="img" aria-label="纪念日倒数天数一览" data-i18n-aria="cd_chartAria"></svg>
-        <figcaption id="chartCaption" data-i18n="cd_chartCaption">条形长度表示距离目标日期的天数，最多展示最近 6 个即将到来的纪念日。</figcaption>
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 280" role="img" aria-label="Countdown days overview of anniversaries" data-i18n-aria="cd_chartAria"></svg>
+        <figcaption id="chartCaption" data-i18n="cd_chartCaption">Bar length represents the days until the target date, showing up to the 6 nearest upcoming anniversaries.</figcaption>
       </figure>
     </section>
 
-    <!-- ============ 列表 ============ -->
+    
     <section class="card amort" aria-labelledby="amort-title">
-      <h2 id="amort-title" data-i18n="cd_tableTitle">全部纪念日</h2>
+      <h2 id="amort-title" data-i18n="cd_tableTitle">All anniversaries</h2>
       <div class="table-scroll">
         <table id="amortTable">
           <thead>
-            <tr><th data-i18n="cd_thName">纪念日</th><th data-i18n="cd_thNextDate">下次日期</th><th data-i18n="cd_thCountdown">倒数天数</th><th data-i18n="cd_thRepeat">重复</th><th data-i18n="cd_thActions">操作</th></tr>
+            <tr><th data-i18n="cd_thName">Anniversary</th><th data-i18n="cd_thNextDate">Next date</th><th data-i18n="cd_thCountdown">Countdown</th><th data-i18n="cd_thRepeat">Repeat</th><th data-i18n="cd_thActions">Actions</th></tr>
           </thead>
           <tbody id="amortBody">
-            <tr class="empty-row"><td colspan="5" data-i18n="cd_tableEmpty">还没有纪念日，先添加一个吧。</td></tr>
+            <tr class="empty-row"><td colspan="5" data-i18n="cd_tableEmpty">No anniversaries yet — add one above.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- ============ 说明 ============ -->
+    
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title" data-i18n="cd_contentTitle">使用说明</h2>
-      <p data-i18n="cd_contentIntro">本工具用于管理多个纪念日，自动计算距离每个纪念日的倒数天数或已经过去的天数。所有数据保存在浏览器本地，不会上传服务器，刷新或关闭页面后仍然保留。</p>
+      <h2 id="content-title" data-i18n="cd_contentTitle">How to use</h2>
+      <p data-i18n="cd_contentIntro">This tool manages multiple anniversaries and automatically calculates the countdown or days since each one. All data is stored locally in your browser and is never uploaded; it persists after refresh or closing the page.</p>
 
-      <h3 data-i18n="cd_h3SolarLunar">公历与农历</h3>
+      <h3 data-i18n="cd_h3SolarLunar">Solar &amp; lunar</h3>
       <ul>
-        <li><strong data-i18n="cd_contentSolar">公历事件：按公历日期计算，支持「不重复」「每年重复」「每月重复」三种方式。</strong></li>
-        <li><strong data-i18n="cd_contentLunar">农历事件：按农历日期记录，支持「不重复」与「每年重复」。每年重复时会自动换算为当年的农历同日对应的公历日期。</strong></li>
-        <li><strong data-i18n="cd_contentLeap">农历闰月：若该年存在闰月，月份下拉框中会出现「闰 X 月」选项。闰月出生的人，每年重复时若当年没有该闰月，会自动按同名的普通月计算。</strong></li>
+        <li><strong data-i18n="cd_contentSolar">Solar events: calculated by solar date, supporting "no repeat", "yearly" and "monthly".</strong></li>
+        <li><strong data-i18n="cd_contentLunar">Lunar events: recorded by lunar date, supporting "no repeat" and "yearly". Yearly repeat automatically converts to the solar date of the same lunar day in that year.</strong></li>
+        <li><strong data-i18n="cd_contentLeap">Lunar leap month: if the year has a leap month, a "Leap X month" option appears in the month dropdown. For leap-month birthdays, if a year has no such leap month, the regular month of the same name is used.</strong></li>
       </ul>
 
-      <h3 data-i18n="cd_h3Repeat">重复方式</h3>
+      <h3 data-i18n="cd_h3Repeat">Repeat modes</h3>
       <ul>
-        <li><strong data-i18n="cd_contentNone">不重复：一次性事件，过了目标日期后显示「已过 N 天」。</strong></li>
-        <li><strong data-i18n="cd_contentYearly">每年重复：每年在同一日期再次发生，用于生日、结婚纪念日、春节等。</strong></li>
-        <li><strong data-i18n="cd_contentMonthly">每月重复：每月在同一日号再次发生，仅支持公历。遇到月份天数不足时（如 31 日遇到小月），按该月最后一天计算。</strong></li>
+        <li><strong data-i18n="cd_contentNone">No repeat: a one-time event; after the target date it shows "N days since".</strong></li>
+        <li><strong data-i18n="cd_contentYearly">Yearly: recurs on the same date every year — for birthdays, wedding anniversaries, Spring Festival, etc.</strong></li>
+        <li><strong data-i18n="cd_contentMonthly">Monthly: recurs on the same day number every month, solar only. If a month is too short (e.g. the 31st in a short month), the last day of that month is used.</strong></li>
       </ul>
 
-      <div class="example" data-i18n="cd_contentExample">示例：添加农历「正月初一」春节，选择「每年重复」，2024 年对应公历 <b>2024-02-10</b>，2025 年对应 <b>2025-01-29</b>，工具会自动逐年换算。</div>
+      <div class="example" data-i18n="cd_contentExample">Example: add the lunar "1st month 1st day" (Spring Festival) with "yearly" repeat — 2024 maps to 2024-02-10 and 2025 to 2025-01-29; the tool converts year by year automatically.</div>
 
-      <h3 data-i18n="cd_h3Storage">数据保存</h3>
-      <p data-i18n="cd_contentStorage">纪念日保存在浏览器的 localStorage 中，清除浏览器数据或使用隐私模式可能导致记录丢失。换设备或换浏览器后不会自动同步。</p>
+      <h3 data-i18n="cd_h3Storage">Data storage</h3>
+      <p data-i18n="cd_contentStorage">Anniversaries are stored in your browser’s localStorage; clearing browser data or using private mode may lose records. They do not sync across devices or browsers.</p>
     </section>
 
     <!-- ============ FAQ ============ -->
     <section class="card faq" aria-labelledby="faq-title">
-      <h2 id="faq-title" data-i18n="cd_faqTitle">常见问题</h2>
-      <details open>
-        <summary data-i18n="cd_faq1Q">农历生日每年重复，闰月出生的人怎么算？</summary>
-        <p data-i18n="cd_faq1A">本工具在每年重复时，如果当年存在该闰月，会使用闰月同日；如果当年没有该闰月，会自动改用同名的普通月同日。农历三十遇到小月（只有 29 天）时，按该月最后一天计算。</p>
+      <h2 id="faq-title" data-i18n="cd_faqTitle">FAQ</h2>
+      <details open="">
+        <summary data-i18n="cd_faq1Q">For a yearly lunar birthday, how is a leap-month birth handled?</summary>
+        <p data-i18n="cd_faq1A">On yearly repeat, if the year has that leap month, the same leap-month day is used; otherwise the regular month of the same name is used. If the lunar 30th falls in a short month (29 days), the last day of that month is used.</p>
       </details>
       <details>
-        <summary data-i18n="cd_faq2Q">一次性事件过期后还能看到吗？</summary>
-        <p data-i18n="cd_faq2A">可以。过期的一次性事件会排在列表末尾，状态显示为「已过去」，并显示已经过去的天数。如果你不想保留，可以在列表中点击删除。</p>
+        <summary data-i18n="cd_faq2Q">Can I still see a one-time event after it expires?</summary>
+        <p data-i18n="cd_faq2A">Yes. Expired one-time events are listed at the end with a "days since" status and the number of days passed. You can delete them from the list if you don’t want to keep them.</p>
       </details>
       <details>
-        <summary data-i18n="cd_faq3Q">2 月 29 日出生的人，每年重复怎么算？</summary>
-        <p data-i18n="cd_faq3A">公历 2 月 29 日出生并选择每年重复时，非闰年按 2 月 28 日计算，闰年按 2 月 29 日计算，这是国内常见的生日处理惯例。</p>
+        <summary data-i18n="cd_faq3Q">How is yearly repeat handled for a Feb 29 birthday?</summary>
+        <p data-i18n="cd_faq3A">For a solar Feb 29 birthday with yearly repeat, non-leap years use Feb 28 and leap years use Feb 29 — a common convention for birthdays.</p>
       </details>
       <details>
-        <summary data-i18n="cd_faq4Q">每月重复遇到 31 日怎么办？</summary>
-        <p data-i18n="cd_faq4A">如果目标日是 31 日，遇到只有 30 天的月份按 30 日计算；2 月按当月最后一天（28 日或 29 日）计算。其他日号同理，按当月最大可用日号截断。</p>
+        <summary data-i18n="cd_faq4Q">What if a monthly repeat hits the 31st?</summary>
+        <p data-i18n="cd_faq4A">If the target day is the 31st, a 30-day month uses the 30th; February uses its last day (28th or 29th). Other day numbers are likewise clamped to the last available day of the month.</p>
       </details>
       <details>
-        <summary data-i18n="cd_faq5Q">记录会同步到其他设备吗？</summary>
-        <p data-i18n="cd_faq5A">不会。本工具使用浏览器 localStorage 本地保存，不登录、不上传，换设备或换浏览器后需要重新添加。</p>
+        <summary data-i18n="cd_faq5Q">Do records sync to other devices?</summary>
+        <p data-i18n="cd_faq5A">No. This tool stores data locally in your browser’s localStorage — no login, no upload. You need to re-add records on a different device or browser.</p>
       </details>
     </section>
 
     <div class="disclaimer">
-      <p data-i18n="cd_disclaimer"><strong>免责声明：</strong>本工具仅提供日期计算，计算结果基于用户输入，不构成任何法律或官方证明。请以实际日历为准。</p>
+      <p data-i18n="cd_disclaimer">Disclaimer: This tool provides date calculations only. Results are based on your input and do not constitute any legal or official proof. Please refer to the actual calendar.</p>
     </div>
 
         <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="cd_relatedTitle">相关工具</h2>
+      <h2 id="related-title" data-i18n="cd_relatedTitle">Related tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/age-calculator/">
-          <span class="related-name" data-i18n="cd_relAgeName">年龄计算器</span>
-          <span class="related-desc" data-i18n="cd_relAgeDesc">周岁与虚岁 · 生日倒计时</span>
+        <a class="related-item" href="../age-calculator/">
+          <span class="related-name" data-i18n="cd_relAgeName">Age calculator</span>
+          <span class="related-desc" data-i18n="cd_relAgeDesc">Actual &amp; nominal age · birthday countdown</span>
         </a>
-        <a class="related-item" href="../../tools/date-interval/">
-          <span class="related-name" data-i18n="cd_relIntervalName">日期间隔计算器</span>
-          <span class="related-desc" data-i18n="cd_relIntervalDesc">两个日期之间的天数差</span>
+        <a class="related-item" href="../date-interval/">
+          <span class="related-name" data-i18n="cd_relIntervalName">Date interval calculator</span>
+          <span class="related-desc" data-i18n="cd_relIntervalDesc">Days between two dates</span>
         </a>
-        <a class="related-item" href="../../tools/week-calculator/">
-          <span class="related-name" data-i18n="cd_relWeekName">周数查询</span>
-          <span class="related-desc" data-i18n="cd_relWeekDesc">年份周数查询 · ISO 8601 标准</span>
+        <a class="related-item" href="../week-calculator/">
+          <span class="related-name" data-i18n="cd_relWeekName">Week number lookup</span>
+          <span class="related-desc" data-i18n="cd_relWeekDesc">Yearly week numbers · ISO 8601</span>
         </a>
-        <a class="related-item" href="../../tools/world-clock/">
-          <span class="related-name" data-i18n="cd_relClockName">世界时钟</span>
-          <span class="related-desc" data-i18n="cd_relClockDesc">World Clock · 多时区实时时间</span>
+        <a class="related-item" href="../world-clock/">
+          <span class="related-name" data-i18n="cd_relClockName">World clock</span>
+          <span class="related-desc" data-i18n="cd_relClockDesc">World Clock · real-time multi-timezone</span>
         </a>
-        <a class="related-item" href="../../tools/sleep-calculator/">
-          <span class="related-name" data-i18n="cd_relSleepName">睡眠计算器</span>
-          <span class="related-desc" data-i18n="cd_relSleepDesc">根据睡眠周期计算最佳就寝与起床时间</span>
+        <a class="related-item" href="../sleep-calculator/">
+          <span class="related-name" data-i18n="cd_relSleepName">Sleep calculator</span>
+          <span class="related-desc" data-i18n="cd_relSleepDesc">Find the best bedtime based on sleep cycles</span>
         </a>
       </div>
     </section>
@@ -1306,6 +1314,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

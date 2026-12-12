@@ -7,7 +7,7 @@
 
 export const HOUR = 3600000;
 
-export const IS_EN = /^\/en(\/|$)/.test(typeof location !== 'undefined' ? location.pathname : '');
+export const IS_EN = true;
 
 export const RULES = {
   hungerDecayPerHour: 5,      // 100 → 8 约 18 小时

@@ -1,13 +1,11 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>复利计算器 | 复利终值、本息与收益在线计算</title>
-  <meta name="description"
-    content="复利计算器：根据本金、年利率、复利频率与持有年限，计算复利终值、总本息与收益，科学规划理财与储蓄。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Compound Interest Calculator | Future Value, Principal &amp; Interest, and Returns Online</title>
+  <meta name="description" content="Compound Interest Calculator: based on principal, annual rate, compounding frequency, and holding period, calculate the future value, total principal &amp; interest, and returns to plan your finances and savings scientifically.">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+
 
   <style>
     :root {
@@ -105,7 +103,7 @@
       margin: 0 0 10px
     }
 
-    /* ---------- 主布局 ---------- */
+    /* ---------- Main layout ---------- */
     .layout {
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -123,7 +121,7 @@
       top: 20px
     }
 
-    /* ---------- 分段选择 ---------- */
+    /* ---------- Segmented choice ---------- */
     .segmented {
       display: flex;
       gap: 4px;
@@ -174,7 +172,7 @@
       line-height: 1.5
     }
 
-    /* ---------- 表单 ---------- */
+    /* ---------- Form ---------- */
     .field-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -282,7 +280,7 @@
       margin: 20px 0 0
     }
 
-    /* ---------- 结果面板 ---------- */
+    /* ---------- Result panel ---------- */
     .result-hero {
       background: linear-gradient(135deg, #6b21a8, #8b5cf6);
       color: #fff;
@@ -401,7 +399,7 @@
       margin-top: 6px
     }
 
-    /* ---------- 图表 ---------- */
+    /* ---------- Chart ---------- */
     .chart {
       padding: 22px
     }
@@ -435,7 +433,7 @@
       line-height: 1.6
     }
 
-    /* ---------- 支撑内容 ---------- */
+    /* ---------- Supporting content ---------- */
     .content {
       padding: 22px
     }
@@ -506,7 +504,7 @@
       font-size: 14px
     }
 
-    /* ---------- 免责声明 ---------- */
+    /* ---------- Disclaimer ---------- */
     .disclaimer {
       margin-top: 16px;
       padding: 14px 16px;
@@ -518,7 +516,7 @@
       line-height: 1.6
     }
 
-    /* ---------- 相关工具 ---------- */
+    /* ---------- Related tools ---------- */
     .related-tools {
       padding: 22px
     }
@@ -558,7 +556,7 @@
       color: var(--ink-mute)
     }
 
-    /* ---------- 导航栏 ---------- */
+    /* ---------- Navbar ---------- */
     .navbar {
       position: sticky;
       top: 0;
@@ -662,7 +660,7 @@
       height: 15px
     }
 
-    /* ---------- 页脚 ---------- */
+    /* ---------- Footer ---------- */
     .site-footer {
       margin-top: 40px;
       padding: 24px 20px;
@@ -684,7 +682,7 @@
       text-decoration: underline
     }
 
-    /* ---------- 响应式 ---------- */
+    /* ---------- Responsive ---------- */
     @media (max-width:900px) {
       .layout {
         grid-template-columns: 1fr
@@ -720,7 +718,7 @@
       }
     }
 
-    /* ---------- 复利计算器补充 ---------- */
+    /* ---------- Compound calculator additions ---------- */
     [data-theme="dark"] .segmented,
     [data-theme="dark"] .stat,
     [data-theme="dark"] .example,
@@ -747,29 +745,35 @@
     }
   </style>
   <script src="../../assets/theme.js"></script>
-</head>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/compound-calculator').catch(function () { });
+    }
+  </script>
+
+  
+  
+  
+  </head>
 
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title">复利计算器</div>
-        <div class="nav-subtitle">复利终值 · 本息与收益 · 定期定投</div>
+        <div class="nav-title">Compound Interest Calculator</div>
+        <div class="nav-subtitle">Future Value · Principal &amp; Interest · Recurring Contributions</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path
-            d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path
-            d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path
-            d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label">暗色</span>
+        <span id="theme-label">Dark</span>
       </button>
     </div>
   </nav>
@@ -777,202 +781,202 @@
   <div class="wrap">
 
     <header class="page-head">
-      <h1>复利计算器：复利终值、本息与收益在线计算</h1>
-      <p class="sub">根据本金、年利率、复利频率与持有年限，计算复利终值与总收益，支持定期定投，科学规划理财与储蓄。输入会自动同步到地址栏，可直接复制分享。</p>
+      <h1>Compound Interest Calculator: Future Value, Principal &amp; Interest, and Returns Online</h1>
+      <p class="sub">Enter the principal, annual rate, compounding frequency, and holding period to calculate the future value and total returns. Recurring contributions are supported to help you plan your finances and savings. Your inputs are automatically synced to the address bar so you can copy and share them directly.</p>
     </header>
 
     <div class="layout">
 
-      <!-- ============ 输入面板 ============ -->
+      <!-- ============ Input panel ============ -->
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title">投资信息</h2>
+        <h2 id="input-title">Investment Details</h2>
 
         <div class="field-grid">
           <div class="field">
-            <label for="inPrincipal">期初本金</label>
+            <label for="inPrincipal">Initial Principal</label>
             <div class="affix">
               <input type="number" id="inPrincipal" min="0" step="1000" value="10000" inputmode="decimal">
-              <span class="unit">元</span>
+              <span class="unit">$</span>
             </div>
           </div>
           <div class="field">
-            <label for="inRate">年利率</label>
+            <label for="inRate">Annual Rate</label>
             <div class="affix">
               <input type="number" id="inRate" min="0" max="100" step="0.1" value="5" inputmode="decimal">
               <span class="unit">%</span>
             </div>
           </div>
           <div class="field">
-            <label for="inYears">持有年限</label>
+            <label for="inYears">Holding Period</label>
             <div class="affix">
               <input type="number" id="inYears" min="0" max="100" step="1" value="10" inputmode="decimal">
-              <span class="unit">年</span>
+              <span class="unit">yr</span>
             </div>
           </div>
           <div class="field">
-            <label for="inFreq">复利频率</label>
+            <label for="inFreq">Compounding Frequency</label>
             <select id="inFreq">
-              <option value="1">每年复利</option>
-              <option value="2">每半年复利</option>
-              <option value="4">每季度复利</option>
-              <option value="12" selected>每月复利</option>
-              <option value="365">每日复利</option>
+              <option value="1">Compounded annually</option>
+              <option value="2">Compounded semi-annually</option>
+              <option value="4">Compounded quarterly</option>
+              <option value="12" selected="">Compounded monthly</option>
+              <option value="365">Compounded daily</option>
             </select>
           </div>
         </div>
 
         <fieldset>
-          <legend>定期定投（可选）</legend>
+          <legend>Recurring Contributions (Optional)</legend>
           <div class="field-grid">
             <div class="field">
-              <label for="inContribution">每期定投金额</label>
+              <label for="inContribution">Contribution per Period</label>
               <div class="affix">
                 <input type="number" id="inContribution" min="0" step="100" value="0" inputmode="decimal">
-                <span class="unit">元</span>
+                <span class="unit">$</span>
               </div>
-              <span class="hint">按复利频率每期投入，0 表示不定投</span>
+              <span class="hint">Contributed each period at the compounding frequency; 0 means no recurring contributions</span>
             </div>
             <div class="field">
-              <label>定投时点</label>
-              <div class="segmented" role="radiogroup" aria-label="定投时点">
+              <label>Contribution Timing</label>
+              <div class="segmented" role="radiogroup" aria-label="Contribution Timing">
                 <label>
-                  <input type="radio" name="contrib-timing" value="end" checked>
-                  <span>期末</span>
+                  <input type="radio" name="contrib-timing" value="end" checked="">
+                  <span>End</span>
                 </label>
                 <label>
                   <input type="radio" name="contrib-timing" value="begin">
-                  <span>期初</span>
+                  <span>Beginning</span>
                 </label>
               </div>
-              <span class="hint">期末：每期结束时投入</span>
+              <span class="hint">End: contributed at the end of each period</span>
             </div>
           </div>
         </fieldset>
       </section>
 
-      <!-- ============ 结果面板 ============ -->
+      <!-- ============ Result panel ============ -->
       <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
-        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">计算结果</h2>
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">Results</h2>
 
         <div class="result-hero">
-          <div class="label" id="outTotalLabel">复利终值</div>
+          <div class="label" id="outTotalLabel">Future Value</div>
           <div class="value" id="outTotal">—</div>
           <div class="hero-sub" id="outHeroSub"></div>
         </div>
 
         <div class="stat-grid">
           <div class="stat">
-            <div class="k">总投入</div>
+            <div class="k">Total Contribution</div>
             <div class="v" id="outInvested">—</div>
           </div>
           <div class="stat">
-            <div class="k">总收益</div>
+            <div class="k">Total Return</div>
             <div class="v" id="outProfit">—</div>
           </div>
           <div class="stat">
-            <div class="k">累计收益率</div>
+            <div class="k">Cumulative Return</div>
             <div class="v" id="outReturn">—</div>
           </div>
           <div class="stat">
-            <div class="k">本息倍数</div>
+            <div class="k">Principal &amp; Interest Multiple</div>
             <div class="v" id="outMultiple">—</div>
           </div>
         </div>
 
         <ul class="breakdown">
-          <li><span class="k">期初本金</span><span class="v" id="outPrincipal">—</span></li>
-          <li><span class="k">定投总额</span><span class="v" id="outContribTotal">—</span></li>
-          <li><span class="k">总投入</span><span class="v" id="outInvested2">—</span></li>
-          <li><span class="k">利息收益</span><span class="v" id="outInterest">—</span></li>
+          <li><span class="k">Initial Principal</span><span class="v" id="outPrincipal">—</span></li>
+          <li><span class="k">Total Contributions</span><span class="v" id="outContribTotal">—</span></li>
+          <li><span class="k">Total Contribution</span><span class="v" id="outInvested2">—</span></li>
+          <li><span class="k">Interest Earned</span><span class="v" id="outInterest">—</span></li>
         </ul>
       </aside>
 
     </div>
 
-    <!-- ============ 支撑内容 ============ -->
+    <!-- ============ Supporting content ============ -->
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title">使用说明</h2>
+      <h2 id="content-title">How to Use</h2>
 
-      <p>复利是指把每一期产生的利息并入本金，让利息在下一期继续产生利息，也就是常说的“利滚利”。在利率和时间相同的情况下，复利带来的终值会显著高于单利。这个计算器根据本金、年利率、复利频率和持有年限，计算复利终值、总投入与总收益，并支持按复利频率进行定期定投。</p>
+      <p>Compound interest means adding the interest earned in each period to the principal, so that the interest itself continues to earn interest in the next period — commonly known as "interest on interest." Given the same rate and time, compound interest produces a future value that is significantly higher than simple interest. This calculator uses the principal, annual rate, compounding frequency, and holding period to compute the future value, total contribution, and total returns, and supports recurring contributions at the compounding frequency.</p>
 
-      <h2>复利计算公式</h2>
-      <p>不考虑定投时，复利终值公式为：</p>
+      <h2>Compound Interest Formula</h2>
+      <p>Without recurring contributions, the future value formula is:</p>
       <div class="example">
         <strong>FV = P × (1 + r / n)<sup>n × t</sup></strong><br>
-        其中 P 是本金，r 是年利率（小数），n 是每年复利次数，t 是持有年数。
+        where P is the principal, r is the annual rate (as a decimal), n is the number of compounding periods per year, and t is the number of years held.
       </div>
 
-      <p>如果每期额外投入固定金额，期末定投的终值为：</p>
+      <p>If a fixed amount is added each period, the future value of end-of-period contributions is:</p>
       <div class="example">
         <strong>FV = PMT × [ (1 + r / n)<sup>n × t</sup> − 1 ] ÷ (r / n)</strong><br>
-        期初定投在此基础上再乘以 (1 + r / n)。
+        For beginning-of-period contributions, multiply this result by (1 + r / n).
       </div>
 
-      <h2>复利频率的影响</h2>
-      <p>名义年利率相同的情况下，复利次数越多，实际年化收益越高。例如年利率 5%，每年复利一次的有效年利率就是 5%；每月复利一次，有效年利率约为 5.116%；每日复利约为 5.127%。所以，看清产品使用的是名义利率还是有效年利率，比单纯比较数字更重要。</p>
+      <h2>The Effect of Compounding Frequency</h2>
+      <p>With the same nominal annual rate, more frequent compounding produces a higher effective annual yield. For example, at a 5% annual rate, compounding once a year gives an effective annual rate of exactly 5%; monthly compounding gives about 5.116%; and daily compounding gives about 5.127%. This is why knowing whether a product quotes a nominal rate or an effective annual rate matters more than simply comparing the numbers.</p>
 
       <div class="example">
-        <strong>示例：</strong>本金 10,000 元，年利率 5%，持有 10 年。<br>
-        每年复利：10,000 × 1.05<sup>10</sup> ≈ 16,288.95 元；<br>
-        每月复利：10,000 × (1 + 0.05/12)<sup>120</sup> ≈ 16,470.09 元。
+        <strong>Example:</strong> principal $10,000, annual rate 5%, held for 10 years.<br>
+        Compounded annually: 10,000 × 1.05<sup>10</sup> ≈ $16,288.95;<br>
+        Compounded monthly: 10,000 × (1 + 0.05/12)<sup>120</sup> ≈ $16,470.09.
       </div>
 
-      <h2>定期定投怎么算</h2>
-      <p>本工具把定投频率与复利频率设为一致：选择每月复利，就默认每月投入一次；选择每年复利，就默认每年投入一次。每期定投金额可以是 0，表示不做定投。定投时点选择“期末”，表示每期结束时投入；“期初”表示每期开始时投入，后者的终值会略高一些。</p>
+      <h2>How Recurring Contributions Are Calculated</h2>
+      <p>This tool sets the contribution frequency equal to the compounding frequency: choosing monthly compounding means contributing once a month, and choosing annual compounding means contributing once a year. The contribution amount per period can be 0, meaning no recurring contributions. Choosing "End" as the contribution timing means contributing at the end of each period; "Beginning" means contributing at the start of each period, and the latter produces a slightly higher future value.</p>
 
-      <h2>常见问题</h2>
+      <h2>Frequently Asked Questions</h2>
 
       <details>
-        <summary>复利频率越高，收益一定越高吗？</summary>
-        <p>在名义年利率相同的前提下，复利次数越多，有效年利率越高，终值也越大。但现实中不同理财产品的利率口径可能不同，有的用名义利率，有的用七日年化、万份收益等，不能直接比较。另外，高频率复利带来的额外收益其实很小，例如 5% 年利率下每月复利与每年复利的差距约 0.1 个百分点，时间越长差距才会越明显。</p>
+        <summary>Does a higher compounding frequency always mean higher returns?</summary>
+        <p>Assuming the same nominal annual rate, more frequent compounding produces a higher effective annual rate and thus a larger future value. In practice, however, different financial products quote rates differently — some use a nominal rate, others use a 7-day annualized yield or earnings per 10,000 units, and so on — so they cannot be compared directly. Also, the extra return from more frequent compounding is actually very small: at a 5% annual rate, the difference between monthly and annual compounding is about 0.1 percentage points, and it only becomes more noticeable over longer periods.</p>
       </details>
 
       <details>
-        <summary>为什么结果和银行或平台算的不一样？</summary>
-        <p>本工具是纯数学复利模型，不考虑申购费、管理费、托管费、税收、利率变动、分红方式等因素。实际产品的收益计算往往更复杂，例如基金按净值计算、存款可能分段计息。结果仅供规划参考，不能替代产品合同或官方计算。</p>
+        <summary>Why does the result differ from what a bank or platform calculates?</summary>
+        <p>This tool is a pure mathematical compound interest model and does not account for factors such as subscription fees, management fees, custody fees, taxes, rate changes, or dividend methods. Real products often calculate returns in more complex ways — for example, funds use net asset value, and deposits may accrue interest in tiers. The results are for planning reference only and cannot replace a product contract or an official calculation.</p>
       </details>
 
       <details>
-        <summary>年利率为 0 时会怎样？</summary>
-        <p>当年利率为 0 时，复利不会产生任何利息，终值等于总投入，收益为 0，本息倍数为 1。定投部分也只是把每期投入累加起来，不产生增长。</p>
+        <summary>What happens when the annual rate is 0?</summary>
+        <p>When the annual rate is 0, compounding produces no interest, the future value equals the total contribution, the return is 0, and the principal-and-interest multiple is 1. Recurring contributions simply accumulate without any growth.</p>
       </details>
 
       <details>
-        <summary>累计收益率和年化收益率有什么区别？</summary>
-        <p>本工具显示的是累计收益率，即总收益 ÷ 总投入，反映整个持有期内的总回报。年化收益率则把总回报折算成每年平均的复合增长率，更适合比较不同期限的投资。对于一次性投入，年化收益率可用 (FV / P)<sup>1/t</sup> − 1 估算；对于定期定投，由于资金分批投入，年化收益率的计算需要用到内部收益率（IRR），不能简单用上述公式。</p>
+        <summary>What is the difference between cumulative return and annualized return?</summary>
+        <p>This tool shows the cumulative return, that is, total return ÷ total contribution, which reflects the total return over the entire holding period. The annualized return converts total return into an average compound growth rate per year, which is better suited to comparing investments of different durations. For a single lump-sum contribution, the annualized return can be estimated as (FV / P)<sup>1/t</sup> − 1; for recurring contributions, because capital is invested in batches, calculating the annualized return requires the internal rate of return (IRR) and cannot be done simply with the formula above.</p>
       </details>
 
       <details>
-        <summary>持有年限可以填小数吗？</summary>
-        <p>可以填小数，例如 2.5 年。计算器会用 n × t 得到总期数，再代入公式。对于定投部分，总投入会按 PMT × n × t 计算，显示为小数。如果希望定投次数是整数，建议把年限填为整数，或选择与年限匹配的复利频率。</p>
+        <summary>Can the holding period be a decimal?</summary>
+        <p>Yes, decimals are allowed, for example 2.5 years. The calculator computes the total number of periods as n × t and plugs it into the formula. For recurring contributions, the total contribution is calculated as PMT × n × t and displayed as a decimal. If you want the number of contributions to be a whole number, enter an integer number of years or choose a compounding frequency that matches the period.</p>
       </details>
 
       <details>
-        <summary>这个计算器支持连续复利吗？</summary>
-        <p>本工具提供每年、每半年、每季度、每月、每日五种复利频率，暂不支持连续复利。连续复利的终值公式为 FV = P × e<sup>r × t</sup>，是复利次数趋于无穷时的极限。在常见利率水平下，连续复利与每日复利的结果非常接近。</p>
+        <summary>Does this calculator support continuous compounding?</summary>
+        <p>This tool offers five compounding frequencies — annually, semi-annually, quarterly, monthly, and daily — and does not currently support continuous compounding. The future value formula for continuous compounding is FV = P × e<sup>r × t</sup>, the limit as the number of compounding periods approaches infinity. At common rate levels, continuous compounding and daily compounding produce very similar results.</p>
       </details>
 
-      <h2>使用建议</h2>
-      <p>复利的效果高度依赖时间。越早开始、持有越久，利息滚入本金的部分越多，终值增长也越明显。但也要注意，复利计算假设收益持续为正；现实中投资收益有波动，甚至可能亏损。把计算器当作规划工具，而不是收益承诺，会更稳妥。</p>
+      <h2>Suggestions for Use</h2>
+      <p>The power of compounding depends heavily on time. The earlier you start and the longer you hold, the more interest is folded back into the principal, and the more pronounced the growth in future value. Bear in mind, though, that compound interest calculations assume returns remain positive; in reality, investment returns fluctuate and can even result in losses. It is safer to treat the calculator as a planning tool rather than a promise of returns.</p>
     </section>
 
     <div class="disclaimer">
       <p>
-        <strong>免责声明：</strong>本工具仅提供基于复利公式的参考计算，计算结果基于用户输入，不构成投资建议或产品推荐。实际投资收益受市场波动、费用、税收等因素影响，请审慎决策。
+        <strong>Disclaimer:</strong> This tool provides reference calculations based on the compound interest formula only. The results are based on user input and do not constitute investment advice or product recommendations. Actual investment returns are affected by factors such as market fluctuations, fees, and taxes; please make decisions prudently.
       </p>
     </div>
 
-    <!-- ============ 相关工具 ============ -->
+    <!-- ============ Related tools ============ -->
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title">相关工具</h2>
+      <h2 id="related-title">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/loan-calculator/">
-          <span class="related-name">贷款计算器</span>
-          <span class="related-desc">房贷车贷月供在线计算，支持等额本息、等额本金。</span>
+        <a class="related-item" href="../loan-calculator/">
+          <span class="related-name">Loan Calculator</span>
+          <span class="related-desc">Calculate mortgage and auto loan payments online, with support for equal installment (annuity) and equal principal.</span>
         </a>
-              <a class="related-item" href="../../tools/bookkeeping/">
-          <span class="related-name">记账（轻量版）</span>
-          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+              <a class="related-item" href="../bookkeeping/">
+          <span class="related-name">Bookkeeping (Lite)</span>
+          <span class="related-desc">Minimal income and expense tracking, with monthly statistics and trend charts</span>
         </a>
 </div>
     </section>
@@ -983,7 +987,7 @@
     (function () {
       'use strict';
 
-      /* ---------- 工具函数 ---------- */
+      /* ---------- Utility functions ---------- */
       function $(id) { return document.getElementById(id); }
 
       function num(v, fallback) {
@@ -993,7 +997,7 @@
 
       function fmtMoney(n) {
         if (!isFinite(n)) return '—';
-        return n.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+        return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
       }
 
       function fmtPct(n) {
@@ -1001,20 +1005,20 @@
         return (n * 100).toFixed(2) + '%';
       }
 
-      var FREQ_NAME = { 1: '每年', 2: '每半年', 4: '每季度', 12: '每月', 365: '每日' };
+      var FREQ_NAME = { 1: 'annually', 2: 'semi-annually', 4: 'quarterly', 12: 'monthly', 365: 'daily' };
       var FREQ_ALLOWED = [1, 2, 4, 12, 365];
 
-      /* ---------- 状态 ---------- */
+      /* ---------- State ---------- */
       var state = {
         principal: 10000,
-        rate: 5,          // 年利率（%）
+        rate: 5,          // annual rate (%)
         years: 10,
-        freq: 12,         // 每年复利次数
-        contribution: 0,  // 每期定投金额
+        freq: 12,         // compounding periods per year
+        contribution: 0,  // contribution amount per period
         timing: 'end'     // 'end' | 'begin'
       };
 
-      /* ---------- URL 参数同步 ---------- */
+      /* ---------- URL parameter sync ---------- */
       function readFromURL() {
         var p;
         try { p = new URLSearchParams(location.search); } catch (e) { return; }
@@ -1043,7 +1047,7 @@
         if (!window.history || !history.replaceState) return;
         try {
           var p = new URLSearchParams();
-          // 修复 3：只在非默认值时写入，让链接更干净
+          // Fix 3: only write non-default values to keep the link clean
           if (state.principal !== 10000) p.set('p', state.principal);
           if (state.rate !== 5) p.set('r', state.rate);
           if (state.years !== 10) p.set('t', state.years);
@@ -1054,10 +1058,10 @@
           var qs = p.toString();
           var url = location.pathname + (qs ? '?' + qs : '') + location.hash;
           history.replaceState(null, '', url);
-        } catch (e) { /* 忽略 */ }
+        } catch (e) { /* ignore */ }
       }
 
-      /* ---------- DOM 同步 ---------- */
+      /* ---------- DOM sync ---------- */
       function applyStateToDOM() {
         $('inPrincipal').value = state.principal;
         $('inRate').value = state.rate;
@@ -1072,7 +1076,7 @@
       }
 
       function syncStateFromDOM() {
-        // 修复 1：处理输入框被清空时的状态归零逻辑，避免旧值复现导致无法输入
+        // Fix 1: handle the zeroing logic when an input is cleared, to avoid old values reappearing and blocking input
         var el;
         
         el = $('inPrincipal');
@@ -1098,7 +1102,7 @@
         if (checked) state.timing = checked.value;
       }
 
-      /* ---------- 核心计算 ---------- */
+      /* ---------- Core calculation ---------- */
       function compute() {
         var P = state.principal;
         var r = state.rate / 100;
@@ -1110,7 +1114,7 @@
         var i = r / n;
         var N = n * t;
 
-        // 有效年利率
+        // effective annual rate
         var ear = Math.pow(1 + i, n) - 1;
 
         if (t <= 0) {
@@ -1127,10 +1131,10 @@
           };
         }
 
-        // 本金终值
+        // future value of principal
         var fvP = P * Math.pow(1 + i, N);
 
-        // 定投终值
+        // future value of contributions
         var fvA = 0;
         var contribTotal = 0;
 
@@ -1163,36 +1167,36 @@
         };
       }
 
-      /* ---------- 渲染 ---------- */
+      /* ---------- Rendering ---------- */
       function render(res) {
-        $('outTotal').textContent = fmtMoney(res.fv);
+        $('outTotal').textContent = '$' + fmtMoney(res.fv);
 
         var freqName = FREQ_NAME[state.freq] || '';
         var parts = [
-          '本金 ' + fmtMoney(state.principal) + ' 元',
-          '年利率 ' + state.rate + '%',
-          state.years + ' 年',
-          freqName + '复利',
-          '有效年利率 ' + (res.ear * 100).toFixed(2) + '%'
+          'Principal $' + fmtMoney(state.principal),
+          'annual rate ' + state.rate + '%',
+          state.years + ' years',
+          'compounded ' + freqName,
+          'effective annual rate ' + (res.ear * 100).toFixed(2) + '%'
         ];
-        // 修复 2：定投文案加上频率前缀
+        // Fix 2: add a frequency prefix to the contribution text
         if (state.contribution > 0) {
-          parts.push(freqName + '定投 ' + fmtMoney(state.contribution) + ' 元');
+          parts.push('Recurring contribution $' + fmtMoney(state.contribution) + ' ' + freqName);
         }
         $('outHeroSub').textContent = parts.join(' · ');
 
-        $('outInvested').textContent = fmtMoney(res.invested) + ' 元';
-        $('outProfit').textContent = fmtMoney(res.profit) + ' 元';
+        $('outInvested').textContent = '$' + fmtMoney(res.invested);
+        $('outProfit').textContent = '$' + fmtMoney(res.profit);
         $('outReturn').textContent = res.invested > 0 ? fmtPct(res.ret) : '—';
-        $('outMultiple').textContent = res.invested > 0 ? res.multiple.toFixed(2) + ' 倍' : '—';
+        $('outMultiple').textContent = res.invested > 0 ? res.multiple.toFixed(2) + '×' : '—';
 
-        $('outPrincipal').textContent = fmtMoney(res.principal) + ' 元';
-        $('outContribTotal').textContent = fmtMoney(res.contribTotal) + ' 元';
-        $('outInvested2').textContent = fmtMoney(res.invested) + ' 元';
-        $('outInterest').textContent = fmtMoney(res.interest) + ' 元';
+        $('outPrincipal').textContent = '$' + fmtMoney(res.principal);
+        $('outContribTotal').textContent = '$' + fmtMoney(res.contribTotal);
+        $('outInvested2').textContent = '$' + fmtMoney(res.invested);
+        $('outInterest').textContent = '$' + fmtMoney(res.interest);
       }
 
-      /* ---------- 主流程 ---------- */
+      /* ---------- Main flow ---------- */
       function recalc() {
         var res = compute();
         render(res);
@@ -1226,7 +1230,7 @@
         }
       }
 
-      /* ---------- 初始化 ---------- */
+      /* ---------- Initialization ---------- */
       readFromURL();
       applyStateToDOM();
       bindEvents();
@@ -1241,7 +1245,7 @@
 
       function updateThemeLabel(theme) {
         if (themeLabel) {
-          themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+          themeLabel.textContent = theme === 'light' ? 'Dark' : 'Light';
         }
       }
 
@@ -1261,6 +1265,64 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

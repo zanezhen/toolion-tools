@@ -1,15 +1,20 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>摊销表查询 | 贷款剩余本金、已付利息与逐月明细</title>
-  <meta name="description" content="输入贷款本金、利率、年限与已还期数，查看任意时点的剩余本金、已付利息、剩余利息与月供构成，并生成按年分组的逐月摊销明细。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Amortization Table Lookup | Remaining Principal, Interest Paid, and Monthly Detail</title>
+  <meta name="description" content="Enter the loan principal, rate, term, and number of periods already paid to view the remaining principal, interest paid, remaining interest, and payment composition at any point in time, and generate a monthly amortization detail grouped by year.">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+
 
   <script src="../../assets/theme.js"></script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/amortization-table').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       --bg: #f4f6fa;
       --card: #fff;
@@ -201,7 +206,7 @@
       letter-spacing: -.005em
     }
 
-    /* ---------- 主布局 ---------- */
+    /* ---------- Main layout ---------- */
     .layout {
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -219,7 +224,7 @@
       top: 20px
     }
 
-    /* ---------- 还款方式切换 ---------- */
+    /* ---------- Repayment method switch ---------- */
     .segmented {
       display: flex;
       gap: 4px;
@@ -270,7 +275,7 @@
       line-height: 1.5;
     }
 
-    /* ---------- 表单 ---------- */
+    /* ---------- Forms ---------- */
     .field-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -355,7 +360,7 @@
       text-transform: uppercase
     }
 
-    /* ---------- 结果面板 ---------- */
+    /* ---------- Result panel ---------- */
     .result-hero {
       background: linear-gradient(135deg, #0f4c81, #1a6aa8);
       color: #fff;
@@ -390,7 +395,7 @@
       margin-top: 6px
     }
 
-    /* ---------- 进度条 ---------- */
+    /* ---------- Progress bar ---------- */
     .progress-wrap {
       margin: 0 0 16px
     }
@@ -501,7 +506,7 @@
       margin-top: 6px
     }
 
-    /* ---------- 图表 ---------- */
+    /* ---------- Chart ---------- */
     .chart {
       padding: 22px
     }
@@ -524,7 +529,7 @@
       line-height: 1.6
     }
 
-    /* ---------- 摊销表 ---------- */
+    /* ---------- Amortization table ---------- */
     .amort {
       padding: 22px
     }
@@ -697,7 +702,7 @@
       padding: 20px
     }
 
-    /* ---------- 支撑内容 ---------- */
+    /* ---------- Supporting content ---------- */
     .content {
       padding: 22px
     }
@@ -780,7 +785,7 @@
       font-size: 14px
     }
 
-    /* ---------- 免责声明 ---------- */
+    /* ---------- Disclaimer ---------- */
     .disclaimer {
       margin-top: 16px;
       padding: 14px 16px;
@@ -796,7 +801,7 @@
       color: var(--ink-soft);
     }
 
-    /* ---------- 相关工具 ---------- */
+    /* ---------- Related tools ---------- */
     .related-tools {
       padding: 22px
     }
@@ -836,7 +841,7 @@
       color: var(--ink-mute);
     }
 
-    /* ---------- 导航栏 ---------- */
+    /* ---------- Navbar ---------- */
     .navbar {
       position: sticky;
       top: 0;
@@ -952,7 +957,7 @@
       height: 15px;
     }
 
-    /* ---------- 页脚 ---------- */
+    /* ---------- Footer ---------- */
     .site-footer {
       margin-top: 40px;
       padding: 24px 20px;
@@ -974,7 +979,7 @@
       text-decoration: underline;
     }
 
-    /* ---------- 响应式 ---------- */
+    /* ---------- Responsive ---------- */
     @media (max-width:900px) {
       .layout {
         grid-template-columns: 1fr
@@ -1015,29 +1020,30 @@
       }
     }
   </style>
-</head>
+
+  
+  
+  
+  </head>
 
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title">摊销表查询</div>
-        <div class="nav-subtitle">剩余本金 · 已付利息 · 剩余利息 · 逐月明细</div>
+        <div class="nav-title">Amortization Table Lookup</div>
+        <div class="nav-subtitle">Remaining principal · Interest paid · Remaining interest · Monthly detail</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Switch theme">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path
-            d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path
-            d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path
-            d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label">暗色</span>
+        <span id="theme-label">Dark</span>
       </button>
     </div>
   </nav>
@@ -1045,67 +1051,63 @@
   <div class="wrap">
 
     <header class="page-head">
-      <h1>摊销表查询：任意时点的剩余本金与逐月还款明细</h1>
-      <p class="sub">输入贷款信息，拖动“已还期数”查看该时点的剩余本金、已付利息与剩余利息；摊销表按年分组，当前年份自动展开，可跳转到任意期数。输入会自动同步到地址栏。</p>
+      <h1>Amortization Table Lookup: Remaining Principal and Monthly Repayment Detail at Any Point in Time</h1>
+      <p class="sub">Enter the loan information and drag "Periods already paid" to view the remaining principal, interest paid, and remaining interest at that point; the amortization table is grouped by year, with the current year expanded automatically, and you can jump to any period. Inputs are synced to the address bar automatically.</p>
     </header>
 
     <div class="layout">
 
-      <!-- ============ 输入面板 ============ -->
+      <!-- ============ Input panel ============ -->
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title">贷款信息</h2>
+        <h2 id="input-title">Loan information</h2>
 
         <fieldset style="margin-top:0">
-          <legend>还款方式</legend>
-          <div class="segmented" role="radiogroup" aria-label="还款方式">
+          <legend>Repayment method</legend>
+          <div class="segmented" role="radiogroup" aria-label="Repayment method">
             <label>
-              <input type="radio" name="repayMode" value="equal-payment" checked>
-              <span>等额本息</span>
+              <input type="radio" name="repayMode" value="equal-payment" checked="">
+              <span>Equal installment (annuity)</span>
             </label>
             <label>
               <input type="radio" name="repayMode" value="equal-principal">
-              <span>等额本金</span>
+              <span>Equal principal</span>
             </label>
           </div>
-          <p class="mode-note" id="modeNote">等额本息：每月月供固定，前期利息占比高，总利息较高，月供可预期。</p>
+          <p class="mode-note" id="modeNote">Equal installment (annuity): the monthly payment is fixed each month, interest makes up a high proportion early on, the total interest is higher, and the monthly payment is predictable.</p>
         </fieldset>
 
         <div class="field-grid" style="margin-top:18px">
           <div class="field">
-            <label for="principal">贷款金额 <span class="hint">原始本金</span></label>
-            <div class="affix"><input id="principal" name="principal" type="number" min="0" step="10000" value="1000000"
-                inputmode="numeric"><span class="unit">元</span></div>
+            <label for="principal">Loan amount <span class="hint">Original principal</span></label>
+            <div class="affix"><input id="principal" name="principal" type="number" min="0" step="10000" value="1000000" inputmode="numeric"><span class="unit">$</span></div>
           </div>
           <div class="field">
-            <label for="rate">年利率 <span class="hint">年化名义利率</span></label>
-            <div class="affix"><input id="rate" name="rate" type="number" min="0" max="30" step="0.05" value="3.5"
-                inputmode="decimal"><span class="unit">%</span></div>
+            <label for="rate">Annual rate <span class="hint">Nominal annual rate</span></label>
+            <div class="affix"><input id="rate" name="rate" type="number" min="0" max="30" step="0.05" value="3.5" inputmode="decimal"><span class="unit">%</span></div>
           </div>
           <div class="field">
-            <label for="years">贷款年限</label>
-            <div class="affix"><input id="years" name="years" type="number" min="1" max="40" step="1" value="30"
-                inputmode="numeric"><span class="unit">年</span></div>
+            <label for="years">Loan term</label>
+            <div class="affix"><input id="years" name="years" type="number" min="1" max="40" step="1" value="30" inputmode="numeric"><span class="unit">years</span></div>
           </div>
         </div>
 
         <fieldset>
-          <legend>查询时点</legend>
+          <legend>Point in time to query</legend>
           <div class="field">
-            <label for="paidMonths">已还期数 <span class="hint">拖动滑块查询任意时点</span></label>
-            <div class="affix"><input id="paidMonths" name="paidMonths" type="number" min="0" step="1" value="60"
-                inputmode="numeric"><span class="unit">期</span></div>
-            <input type="range" id="paidMonthsRange" min="0" max="360" step="1" value="60" aria-label="已还期数滑块">
+            <label for="paidMonths">Periods already paid <span class="hint">Drag the slider to query any point in time</span></label>
+            <div class="affix"><input id="paidMonths" name="paidMonths" type="number" min="0" step="1" value="60" inputmode="numeric"><span class="unit">periods</span></div>
+            <input type="range" id="paidMonthsRange" min="0" max="360" step="1" value="60" aria-label="Periods already paid slider">
           </div>
         </fieldset>
       </section>
 
-      <!-- ============ 结果面板 ============ -->
+      <!-- ============ Result panel ============ -->
       <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
-        <h2 id="result-title" style="position:absolute;left:-9999px">查询结果</h2>
+        <h2 id="result-title" style="position:absolute;left:-9999px">Query result</h2>
 
         <div class="result-hero">
-          <div class="label" id="outBalanceLabel">剩余本金</div>
-          <div class="value" id="outBalance">—<small>元</small></div>
+          <div class="label" id="outBalanceLabel">Remaining principal</div>
+          <div class="value" id="outBalance">—<small>$</small></div>
           <div class="hero-sub" id="outHeroSub"></div>
         </div>
 
@@ -1120,189 +1122,189 @@
         </div>
 
         <ul class="breakdown">
-          <li><span class="k" id="outMonthlyLabel">当前月供</span><span class="v" id="outMonthly">—</span></li>
-          <li><span class="k">已付利息</span><span class="v" id="outPaidInterest">—</span></li>
-          <li><span class="k">剩余利息</span><span class="v" id="outRemainInterest">—</span></li>
-          <li><span class="k">总利息</span><span class="v" id="outTotalInterest">—</span></li>
-          <li><span class="k">总还款</span><span class="v" id="outTotalPaid">—</span></li>
+          <li><span class="k" id="outMonthlyLabel">Current monthly payment</span><span class="v" id="outMonthly">—</span></li>
+          <li><span class="k">Interest paid</span><span class="v" id="outPaidInterest">—</span></li>
+          <li><span class="k">Remaining interest</span><span class="v" id="outRemainInterest">—</span></li>
+          <li><span class="k">Total interest</span><span class="v" id="outTotalInterest">—</span></li>
+          <li><span class="k">Total repayment</span><span class="v" id="outTotalPaid">—</span></li>
         </ul>
 
-        <a class="cta" href="#amortSection" aria-label="查看逐月摊销明细">
-          <span>查看逐月摊销明细</span><span class="arrow">→</span>
+        <a class="cta" href="#amortSection" aria-label="View the monthly amortization detail">
+          <span>View the monthly amortization detail</span><span class="arrow">→</span>
         </a>
-        <p class="cta-note">当前为站内跳转。面向国内用户时，金融产品营销链接须指向持牌机构自营平台，接入前请确认合规路径。</p>
+        <p class="cta-note">This is currently an in-site jump. For domestic users, marketing links for financial products must point to the licensed institution's own platform; please confirm the compliant path before integration.</p>
       </aside>
 
     </div>
 
-    <!-- ============ 剩余本金曲线 ============ -->
+    <!-- ============ Remaining principal curve ============ -->
     <section class="card chart" aria-labelledby="chart-title">
-      <h2 id="chart-title">剩余本金变化曲线</h2>
+      <h2 id="chart-title">Remaining principal curve</h2>
       <figure class="chart-figure">
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 220" role="img" aria-label="剩余本金随还款期数变化的面积图"></svg>
-        <figcaption>曲线从原始本金逐月下降到 0，虚线标出当前查询时点。等额本息下曲线前缓后陡，等额本金下接近直线。图表跟随上方输入实时更新。</figcaption>
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 220" role="img" aria-label="Area chart of the remaining principal over the number of repayment periods"></svg>
+        <figcaption>The curve falls from the original principal month by month down to 0, with a dashed line marking the current query point. Under equal installment (annuity) the curve is gentle early and steep later; under equal principal it is close to a straight line. The chart updates in real time as you change the inputs above.</figcaption>
       </figure>
     </section>
 
-    <!-- ============ 摊销表 ============ -->
+    <!-- ============ Amortization table ============ -->
     <section class="card amort" id="amortSection" aria-labelledby="amort-title">
-      <h2 id="amort-title">逐月摊销明细</h2>
+      <h2 id="amort-title">Monthly amortization detail</h2>
 
       <div class="table-tools">
-        <label for="jumpInput">跳转到第</label>
+        <label for="jumpInput">Jump to</label>
         <input type="number" id="jumpInput" min="1" step="1" value="60" inputmode="numeric">
-        <label for="jumpInput">期</label>
-        <button type="button" class="btn-sm" id="jumpBtn">跳转</button>
-        <button type="button" class="btn-sm" id="expandAllBtn">展开全部</button>
-        <button type="button" class="btn-sm" id="collapseOthersBtn">只留当前年</button>
+        <label for="jumpInput">period</label>
+        <button type="button" class="btn-sm" id="jumpBtn">Go</button>
+        <button type="button" class="btn-sm" id="expandAllBtn">Expand all</button>
+        <button type="button" class="btn-sm" id="collapseOthersBtn">Keep current year only</button>
       </div>
 
       <div class="table-scroll">
         <table id="amortTable">
           <thead>
             <tr>
-              <th>期数</th>
-              <th>月供</th>
-              <th>本金</th>
-              <th>利息</th>
-              <th>剩余本金</th>
+              <th>Period</th>
+              <th>Monthly payment</th>
+              <th>Principal</th>
+              <th>Interest</th>
+              <th>Remaining principal</th>
             </tr>
           </thead>
           <tbody id="amortBody">
             <tr class="empty-row">
-              <td colspan="5">输入贷款信息后显示逐月摊销明细</td>
+              <td colspan="5">Enter the loan information to display the monthly amortization detail</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- ============ 支撑内容 ============ -->
+    <!-- ============ Supporting content ============ -->
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title">计算说明与解读</h2>
+      <h2 id="content-title">Calculation notes and interpretation</h2>
 
-      <h2>摊销表怎么看？</h2>
+      <h2>How do I read an amortization table?</h2>
       <p>
-        摊销表逐月列出<strong>月供、本金、利息与剩余本金</strong>。每一期的利息等于上一期剩余本金乘以月利率；月供减去利息，就是这一期偿还的本金；剩余本金减去本期本金，得到新的余额。等额本息下月供固定，利息逐月减少、本金逐月增加；等额本金下每月本金固定，利息与月供逐月递减。
+        An amortization table lists the <strong>monthly payment, principal, interest, and remaining principal</strong> month by month. The interest for each period equals the previous period's remaining principal multiplied by the monthly rate; the monthly payment minus the interest is the principal repaid in that period; subtracting this period's principal from the remaining principal gives the new balance. Under equal installment (annuity) the monthly payment is fixed, with interest decreasing month by month and principal increasing month by month; under equal principal the principal is fixed each month, and the interest and monthly payment decrease month by month.
       </p>
-      <div class="example">示例：贷款 <b>100 万元</b>、<b>3.5%</b>、<b>30 年</b>、等额本息。第 <b>1 期</b>利息 <b>2,916.67 元</b>、本金
-        <b>1,573.78 元</b>，剩余本金 <b>998,426.22 元</b>；到第 <b>180 期</b>（第 15 年），剩余本金约 <b>59.4 万元</b>，已付利息约 <b>40.5 万元</b>。
+      <div class="example">Example: a loan of <b>$1,000,000</b> at <b>3.5%</b> over <b>30 years</b>, equal installment (annuity). In <b>period 1</b> the interest is <b>$2,916.67</b> and the principal is
+        <b>$1,573.78</b>, leaving a remaining principal of <b>$998,426.22</b>; by <b>period 180</b> (year 15), the remaining principal is about <b>$594,000</b> and the interest paid is about <b>$405,000</b>.
       </div>
 
-      <h2>为什么前期利息占比高？</h2>
+      <h2>Why is the interest proportion high in the early stage?</h2>
       <p>
-        利息始终按<strong>剩余本金</strong>计算。还款前期剩余本金接近原始本金，每期利息自然较高；随着本金逐月偿还，剩余本金下降，利息随之减少。等额本息下月供固定，所以前期“利息多、本金少”，后期反过来。这也解释了为什么<strong>提前还款越早越划算</strong>——前期冲抵的是高息本金。
+        Interest is always calculated on the <strong>remaining principal</strong>. In the early repayment stage the remaining principal is close to the original principal, so the interest each period is naturally higher; as the principal is repaid month by month, the remaining principal falls and the interest decreases accordingly. Under equal installment (annuity) the monthly payment is fixed, so early on "more interest, less principal", and the reverse later. This also explains why <strong>the earlier you prepay, the more worthwhile it is</strong>—what is offset early on is high-interest principal.
       </p>
-      <div class="example">示例：同上贷款，第 <b>1 期</b>月供中利息占 <b>65%</b>、本金占 <b>35%</b>；到第 <b>240 期</b>（第 20 年），利息占比降至约
-        <b>38%</b>、本金升至 <b>62%</b>。整个 30 年，前 15 年偿还的利息约占总利息的 <b>65%</b>。</div>
+      <div class="example">Example: for the same loan, in <b>period 1</b> the interest accounts for <b>65%</b> of the monthly payment and the principal for <b>35%</b>; by <b>period 240</b> (year 20), the interest proportion falls to about
+        <b>38%</b> and the principal rises to <b>62%</b>. Over the entire 30 years, the interest repaid in the first 15 years accounts for about <b>65%</b> of the total interest.</div>
 
-      <h2>等额本金与等额本息的摊销表差异</h2>
+      <h2>Differences in the amortization table between equal principal and equal installment (annuity)</h2>
       <p>
-        相同贷款金额、利率、年限下，<strong>等额本金的剩余本金曲线接近直线</strong>——每月偿还固定本金，利息逐月递减；<strong>等额本息的剩余本金曲线前缓后陡</strong>——前期本金还得少，后期加速。等额本金总利息更低，但前期月供更高；等额本息月供固定，现金流更可预期。
+        With the same loan amount, rate, and term, <strong>the remaining principal curve of equal principal is close to a straight line</strong>—a fixed principal is repaid each month and the interest decreases month by month; <strong>the remaining principal curve of equal installment (annuity) is gentle early and steep later</strong>—less principal is repaid early on, accelerating later. Equal principal has a lower total interest but higher early monthly payments; equal installment (annuity) has a fixed monthly payment, making the cash flow more predictable.
       </p>
-      <div class="example">示例：贷款 <b>100 万元</b>、<b>3.5%</b>、<b>30 年</b>。等额本息总利息约 <b>61.7 万元</b>，第 15 年末剩余本金约 <b>59.4
-          万元</b>；等额本金总利息约 <b>52.6 万元</b>，第 15 年末剩余本金 <b>50 万元</b>。等额本金少付约 <b>9 万元</b>利息，代价是前几年月供高出约 <b>1,200 元</b>。
+      <div class="example">Example: a loan of <b>$1,000,000</b> at <b>3.5%</b> over <b>30 years</b>. Under equal installment (annuity) the total interest is about <b>$617,000</b> and the remaining principal at the end of year 15 is about <b>$594,000</b>;
+          under equal principal the total interest is about <b>$526,000</b> and the remaining principal at the end of year 15 is <b>$500,000</b>. Equal principal pays about <b>$90,000</b> less in interest, at the cost of a monthly payment about <b>$1,200</b> higher in the first few years.
       </div>
 
-      <h2>为什么和银行 App 的剩余本金对不上？</h2>
+      <h2>Why doesn't the remaining principal match my bank app?</h2>
       <p>
-        本工具按标准公式计算，不考虑银行可能存在的<strong>还款日差异、罚息、手续费、提前还款抵扣顺序</strong>等因素。若差异较大，建议以贷款合同和银行出具的还款计划为准，并核对“已还期数”是否与银行记录一致——差一期，剩余本金就会有几百到上千元的出入。
+        This tool calculates using standard formulas and does not account for factors the bank may apply, such as <strong>differences in payment dates, penalty interest, fees, and the order in which a prepayment is offset</strong>. If the difference is large, the loan contract and the repayment schedule issued by the bank should prevail, and you should check whether the "periods already paid" matches the bank's records—a difference of one period means the remaining principal will differ by a few hundred to over a thousand dollars.
       </p>
-      <div class="example">示例：若银行记录已还 <b>61 期</b>，而本工具输入的是 <b>60 期</b>，等额本息下第 61 期本金约 <b>1,578 元</b>，剩余本金就会相差约 <b>1,578
-          元</b>。核对期数是排查差异的第一步。</div>
+      <div class="example">Example: if the bank's records show <b>61 periods</b> already paid while this tool has <b>60 periods</b> entered, then under equal installment (annuity) the principal for period 61 is about <b>$1,578</b>, so the remaining principal will differ by about <b>$1,578
+          </b>. Checking the number of periods is the first step in troubleshooting the difference.</div>
     </section>
 
     <!-- ============ FAQ ============ -->
     <section class="card faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">常见问题</h2>
+      <h2 id="faq-title">Frequently asked questions</h2>
 
-      <details open>
-        <summary>摊销表怎么看？</summary>
-        <p>摊销表逐月列出月供、本金、利息与剩余本金。每一期的利息等于上一期剩余本金乘以月利率，月供减去利息就是这一期偿还的本金，剩余本金随之减少。还款前期利息占比高，随着剩余本金下降，利息逐月减少、本金逐月增加。</p>
+      <details open="">
+        <summary>How do I read an amortization table?</summary>
+        <p>An amortization table lists the monthly payment, principal, interest, and remaining principal month by month. The interest for each period equals the previous period's remaining principal multiplied by the monthly rate; the monthly payment minus the interest is the principal repaid in that period, and the remaining principal decreases accordingly. Interest makes up a high proportion in the early repayment stage; as the remaining principal falls, the interest decreases month by month and the principal increases month by month.</p>
       </details>
 
       <details>
-        <summary>为什么还款前期利息占比高？</summary>
-        <p>利息始终按剩余本金计算。还款前期剩余本金接近原始本金，每期利息自然较高；随着本金逐月偿还，剩余本金下降，利息随之减少。等额本息下月供固定，所以前期利息占比高、本金占比低，后期反过来。</p>
+        <summary>Why is the interest proportion high in the early repayment stage?</summary>
+        <p>Interest is always calculated on the remaining principal. In the early repayment stage the remaining principal is close to the original principal, so the interest each period is naturally higher; as the principal is repaid month by month, the remaining principal falls and the interest decreases accordingly. Under equal installment (annuity) the monthly payment is fixed, so interest makes up a high proportion and principal a low proportion early on, and the reverse later.</p>
       </details>
 
       <details>
-        <summary>剩余本金和我银行 App 显示的不一样？</summary>
-        <p>本工具按标准等额本息或等额本金公式计算，不考虑银行可能存在的还款日差异、罚息、手续费、提前还款抵扣顺序等因素。若差异较大，建议以贷款合同和银行出具的还款计划为准，并核对已还期数是否与银行记录一致。</p>
+        <summary>Why is the remaining principal different from what my bank app shows?</summary>
+        <p>This tool calculates using the standard equal installment (annuity) or equal principal formula and does not account for factors the bank may apply, such as differences in payment dates, penalty interest, fees, or the order in which a prepayment is offset. If the difference is large, the loan contract and the repayment schedule issued by the bank should prevail, and you should check whether the number of periods already paid matches the bank's records.</p>
       </details>
 
       <details>
-        <summary>等额本金和等额本息的摊销表有什么不同？</summary>
-        <p>等额本息每期月供固定，本金逐月递增、利息逐月递减；等额本金每期本金固定，利息逐月递减，月供也随之逐月递减。相同贷款金额、利率、年限下，等额本金总利息更低，但前期月供更高。</p>
+        <summary>How does the amortization table differ between equal principal and equal installment (annuity)?</summary>
+        <p>Under equal installment (annuity) the monthly payment is fixed each period, with principal increasing month by month and interest decreasing month by month; under equal principal the principal is fixed each period, the interest decreases month by month, and the monthly payment also decreases month by month. With the same loan amount, rate, and term, equal principal has a lower total interest but higher early monthly payments.</p>
       </details>
 
       <details>
-        <summary>提前还款后摊销表怎么变？</summary>
-        <p>提前还款冲抵本金后，剩余本金下降，后续每期利息随之减少。缩短年限策略下月供不变、期数减少；减少月供策略下期数不变、月供降低。两种策略的新摊销表都可以在提前还款计算器中查看。</p>
+        <summary>How does the amortization table change after a prepayment?</summary>
+        <p>After a prepayment is applied to the principal, the remaining principal falls and the interest in each subsequent period decreases accordingly. Under the shorten-term strategy the monthly payment stays the same and the number of periods decreases; under the reduce-payment strategy the number of periods stays the same and the monthly payment drops. The new amortization table under either strategy can be viewed in the prepayment calculator.</p>
       </details>
     </section>
 
     <div class="disclaimer">
       <p>
-        <strong>免责声明：</strong>本工具仅提供数学计算，计算结果基于用户输入，不构成贷款建议或产品推荐，不代表任何金融机构的实际报价。页面不包含贷款产品的营销或转接链接。实际剩余本金、已付利息与还款计划以贷款合同和银行出具的账单为准。
+        <strong>Disclaimer:</strong> This tool provides mathematical calculations only. The results are based on user inputs and do not constitute loan advice or product recommendations, nor do they represent the actual quotes of any financial institution. This page contains no marketing or referral links for loan products. The actual remaining principal, interest paid, and repayment schedule are subject to the loan contract and the statements issued by the bank.
       </p>
     </div>
 
-    <!-- ============ 相关工具 ============ -->
+    <!-- ============ Related tools ============ -->
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title">相关工具</h2>
+      <h2 id="related-title">Related tools</h2>
             <div class="related-grid">
-        <a class="related-item" href="../../tools/loan-calculator/">
-          <span class="related-name">房贷计算器</span>
-          <span class="related-desc">PITI 月供、等额本息/等额本金、商业/公积金/组合贷与逐月摊销表</span>
+        <a class="related-item" href="../loan-calculator/">
+          <span class="related-name">Mortgage Calculator</span>
+          <span class="related-desc">PITI monthly payment, equal installment (annuity)/equal principal, commercial/government-subsidized/combination loans, and a monthly amortization table</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-calculator/">
-          <span class="related-name">提前还款计算器</span>
-          <span class="related-desc">提前还一笔钱，对比缩短年限与减少月供的利息节省</span>
+        <a class="related-item" href="../prepayment-calculator/">
+          <span class="related-name">Prepayment Calculator</span>
+          <span class="related-desc">Make a lump-sum prepayment and compare the interest savings of shortening the term versus reducing the monthly payment</span>
         </a>
-        <a class="related-item" href="../../tools/loan-compare/">
-          <span class="related-name">贷款方案对比</span>
-          <span class="related-desc">并排比较两家银行或两种利率方案的总成本差异</span>
+        <a class="related-item" href="../loan-compare/">
+          <span class="related-name">Loan Comparison</span>
+          <span class="related-desc">Compare the total cost difference of two banks or two rate options side by side</span>
         </a>
-        <a class="related-item" href="../../tools/apr-calculator/">
-          <span class="related-name">APR 真实年化计算器</span>
-          <span class="related-desc">输入手续费与评估费，反解贷款的真实年化成本</span>
+        <a class="related-item" href="../apr-calculator/">
+          <span class="related-name">APR True Annualized Rate Calculator</span>
+          <span class="related-desc">Enter origination and appraisal fees to back-solve the true annualized cost of a loan</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-strategy/">
-          <span class="related-name">提前还款策略对比器</span>
-          <span class="related-desc">对比多种提前还款策略的利息节省与还清时间</span>
+        <a class="related-item" href="../prepayment-strategy/">
+          <span class="related-name">Prepayment Strategy Comparator</span>
+          <span class="related-desc">Compare the interest savings and payoff time of various prepayment strategies</span>
         </a>
-        <a class="related-item" href="../../tools/lpr-repricing/">
-          <span class="related-name">LPR 重定价模拟器</span>
-          <span class="related-desc">模拟 LPR 基点调整后的贷款月供与总利息变化</span>
+        <a class="related-item" href="../lpr-repricing/">
+          <span class="related-name">Benchmark Rate Repricing Simulator</span>
+          <span class="related-desc">Simulate the change in a loan's monthly payment and total interest after a benchmark rate basis-point adjustment</span>
         </a>
-        <a class="related-item" href="../../tools/combo-loan-payoff/">
-          <span class="related-name">组合贷先还哪一笔</span>
-          <span class="related-desc">商贷与公积金贷提前还款优先级模拟</span>
+        <a class="related-item" href="../combo-loan-payoff/">
+          <span class="related-name">Which Combination Loan to Pay Off First</span>
+          <span class="related-desc">Simulate the prepayment priority between a commercial loan and a government-subsidized loan</span>
         </a>
-        <a class="related-item" href="../../tools/irr-calculator/">
-          <span class="related-name">车贷/消费贷真实年化（IRR）反算器</span>
-          <span class="related-desc">输入贷款金额、月供、期数与前期费用，反解贷款的真实年化利率</span>
+        <a class="related-item" href="../irr-calculator/">
+          <span class="related-name">Auto Loan/Consumer Loan True Annualized Rate (IRR) Back-Solver</span>
+          <span class="related-desc">Enter the loan amount, monthly payment, number of periods, and upfront fees to back-solve the true annualized rate of a loan</span>
         </a>
-        <a class="related-item" href="../../tools/bonus-tax/">
-          <span class="related-name">年终奖“二选一”对比计算器</span>
-          <span class="related-desc">对比单独计税与并入综合所得的个税差异，含跳档预警</span>
+        <a class="related-item" href="../bonus-tax/">
+          <span class="related-name">Year-End Bonus "Choose One of Two" Comparator</span>
+          <span class="related-desc">Compare the income tax difference between separate taxation and inclusion in consolidated income, with bracket-jump warnings</span>
         </a>
-        <a class="related-item" href="../../tools/flexible-employment-social-security/">
-          <span class="related-name">灵活就业社保回本计算器</span>
-          <span class="related-desc">模拟社保缴费后的养老金回收年限</span>
+        <a class="related-item" href="../flexible-employment-social-security/">
+          <span class="related-name">Flexible-Employment Social Insurance Payback Calculator</span>
+          <span class="related-desc">Simulate the payback period of the pension after social insurance contributions</span>
         </a>
-        <a class="related-item" href="../../tools/deposit-compare/">
-          <span class="related-name">存款“平替”收益对比器</span>
-          <span class="related-desc">对比存款与理财产品预期收益</span>
+        <a class="related-item" href="../deposit-compare/">
+          <span class="related-name">Deposit "Alternative" Yield Comparator</span>
+          <span class="related-desc">Compare the expected yields of deposits and wealth-management products</span>
         </a>
-        <a class="related-item" href="../../tools/pension-account/">
-          <span class="related-name">个人养老金账户节税与收益计算器</span>
-          <span class="related-desc">每年12000元缴纳的节税效果与账户收益</span>
+        <a class="related-item" href="../pension-account/">
+          <span class="related-name">Personal Pension Account Tax-Saving and Yield Calculator</span>
+          <span class="related-desc">The tax-saving effect and account returns of contributing $12,000 per year</span>
         </a>
-              <a class="related-item" href="../../tools/bookkeeping/">
-          <span class="related-name">记账（轻量版）</span>
-          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+              <a class="related-item" href="../bookkeeping/">
+          <span class="related-name">Bookkeeping (Light Version)</span>
+          <span class="related-desc">Minimal income and expense bookkeeping, with monthly statistics and trend charts</span>
         </a>
 </div>
     </section>
@@ -1313,7 +1315,7 @@
     (function () {
       'use strict';
 
-      /* ---------- 工具函数 ---------- */
+      /* ---------- Helper functions ---------- */
       var fmt = function (n, d) {
         d = d || 0;
         if (!isFinite(n)) return '—';
@@ -1325,25 +1327,25 @@
       };
       var shortNum = function (v) {
         if (!isFinite(v)) return '—';
-        if (v >= 10000) {
-          var w = v / 10000;
-          if (Math.abs(w - Math.round(w)) < 0.05) return Math.round(w) + '万';
-          return w.toFixed(1) + '万';
+        if (v >= 1000) {
+          var w = v >= 1000000 ? v / 1000000 : v / 1000;
+          if (Math.abs(w - Math.round(w)) < 0.05) return Math.round(w) + (v >= 1000000 ? 'M' : 'K');
+          return w.toFixed(1) + (v >= 1000000 ? 'M' : 'K');
         }
         return Math.round(v).toString();
       };
 
-      /* ---------- 核心计算 ---------- */
+      /* ---------- Core calculation ---------- */
       function calcPayment(P, i, N) {
         if (N <= 0 || P <= 0) return 0;
         if (i === 0) return P / N;
         var f = Math.pow(1 + i, N);
-        // 修复：防止极端利率导致 Infinity 报错
+        // Fix: prevent extreme rates from causing an Infinity error
         if (!isFinite(f)) return 0; 
         return P * i * f / (f - 1);
       }
 
-      /* 等额本息：已还 k 期后的剩余本金 */
+      /* Equal installment (annuity): remaining principal after k periods paid */
       function balanceEP(P, i, N, k) {
         if (k <= 0) return P;
         if (k >= N) return 0;
@@ -1354,27 +1356,27 @@
         return Math.max(0, P * f - m * (f - 1) / i);
       }
 
-      /* 等额本息：前 k 期已付利息 */
+      /* Equal installment (annuity): interest paid in the first k periods */
       function paidInterestEP(P, i, N, k) {
         if (k <= 0) return 0;
         var m = calcPayment(P, i, N);
         return m * k - (P - balanceEP(P, i, N, k));
       }
 
-      /* 等额本金：已还 k 期后的剩余本金 */
+      /* Equal principal: remaining principal after k periods paid */
       function balanceEP2(P, N, k) {
         if (k <= 0) return P;
         if (k >= N) return 0;
         return P * (1 - k / N);
       }
 
-      /* 等额本金：前 k 期已付利息 */
+      /* Equal principal: interest paid in the first k periods */
       function paidInterestEP2(P, i, N, k) {
         if (k <= 0) return 0;
         return i * (k * P - (P / N) * k * (k - 1) / 2);
       }
 
-      /* 生成完整摊销表 */
+      /* Generate the full amortization table */
       function buildFullSchedule(P, i, N, mode) {
         var rows = [];
         if (mode === 'equal-payment') {
@@ -1431,17 +1433,17 @@
       var lastRows = [];
       var lastCurrentK = 60;
 
-      // 修复：修正等额本金模式下的标签文案
+      // Fix: correct the label text under equal principal mode
       var MODE_TEXT = {
         'equal-payment': {
-          note: '等额本息：每月月供固定，前期利息占比高，总利息较高，月供可预期。',
-          monthlyLabel: '当前月供',
-          balanceLabel: '剩余本金'
+          note: 'Equal installment (annuity): the monthly payment is fixed each month, interest makes up a high proportion early on, the total interest is higher, and the monthly payment is predictable.',
+          monthlyLabel: 'Current monthly payment',
+          balanceLabel: 'Remaining principal'
         },
         'equal-principal': {
-          note: '等额本金：每月偿还本金固定，利息逐月减少，月供逐月递减，总利息较低，但前期月供压力较大。',
-          monthlyLabel: '当期月供',
-          balanceLabel: '剩余本金'
+          note: 'Equal principal: a fixed principal is repaid each month, the interest decreases month by month, the monthly payment decreases month by month, and the total interest is lower, but the early monthly payment pressure is greater.',
+          monthlyLabel: 'Current-period monthly payment',
+          balanceLabel: 'Remaining principal'
         }
       };
 
@@ -1452,7 +1454,7 @@
         return 'equal-payment';
       }
 
-      /* ---------- URL 参数同步 ---------- */
+      /* ---------- URL parameter sync ---------- */
       var urlKeys = ['principal', 'rate', 'years', 'paidMonths'];
 
       function readFromURL() {
@@ -1486,7 +1488,7 @@
         try { history.replaceState(null, '', url); } catch (e) { }
       }
 
-      /* ---------- 图表 ---------- */
+      /* ---------- Chart ---------- */
       function renderChart(P, i, N, mode, k) {
         var W = 760, H = 220;
         var padL = 64, padR = 16, padT = 16, padB = 32;
@@ -1494,7 +1496,7 @@
         var plotH = H - padT - padB;
 
         if (P <= 0 || N <= 0) {
-          chartSvg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" font-size="14" fill="var(--ink-mute)">请输入有效的贷款信息</text>';
+          chartSvg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" font-size="14" fill="var(--ink-mute)">Enter valid loan information</text>';
           return;
         }
 
@@ -1532,7 +1534,7 @@
         });
         parts.push('<path d="' + linePath + '" fill="none" stroke="var(--chart-line)" stroke-width="2"/>');
 
-        /* 当前时点 */
+        /* Current point in time */
         var curB = mode === 'equal-payment' ? balanceEP(P, i, N, k) : balanceEP2(P, N, k);
         curB = Math.max(0, curB);
         var curX = padL + (k / N) * plotW;
@@ -1544,9 +1546,9 @@
         var labelX = curX + 8;
         var labelAnchor = 'start';
         if (curX > W - 110) { labelX = curX - 8; labelAnchor = 'end'; }
-        parts.push('<text x="' + labelX + '" y="' + (curY - 8) + '" text-anchor="' + labelAnchor + '" font-size="11" font-weight="600" fill="var(--ink)">剩余 ' + shortNum(curB) + '</text>');
+        parts.push('<text x="' + labelX + '" y="' + (curY - 8) + '" text-anchor="' + labelAnchor + '" font-size="11" font-weight="600" fill="var(--ink)">Remaining ' + shortNum(curB) + '</text>');
 
-        /* X 轴刻度 */
+        /* X-axis ticks */
         var xTicks = [];
         if (N <= 4) {
             for (var xk = 0; xk <= N; xk++) xTicks.push(xk);
@@ -1558,20 +1560,20 @@
           if (seenX[kk]) return;
           seenX[kk] = true;
           var x = padL + (kk / N) * plotW;
-          var label = kk === 0 ? '放款' : (kk === N ? '结清' : (kk / 12).toFixed(1) + '年');
+          var label = kk === 0 ? 'Disbursed' : (kk === N ? 'Paid off' : (kk / 12).toFixed(1) + ' yr');
           parts.push('<text x="' + x + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--ink-mute)">' + label + '</text>');
         });
 
         chartSvg.innerHTML = parts.join('');
       }
 
-      /* ---------- 摊销表渲染 ---------- */
+      /* ---------- Amortization table rendering ---------- */
       function renderTable(rows, k) {
         lastRows = rows;
         lastCurrentK = k;
 
         if (!rows.length) {
-          amortBody.innerHTML = '<tr class="empty-row"><td colspan="5">请输入有效的贷款信息</td></tr>';
+          amortBody.innerHTML = '<tr class="empty-row"><td colspan="5">Enter valid loan information</td></tr>';
           return;
         }
 
@@ -1597,8 +1599,8 @@
           html += '<tr class="year-row"><td colspan="5">';
           html += '<button type="button" class="year-toggle" aria-expanded="' + (!collapsed) + '">';
           html += '<span class="year-arrow">' + arrow + '</span>';
-          html += '<span class="year-label">第 ' + (y + 1) + ' 年 · 第 ' + start + '-' + end + ' 期</span>';
-          html += '<span class="year-summary">还款 ' + fmt(sumPayment, 0) + ' · 本金 ' + fmt(sumPrincipal, 0) + ' · 利息 ' + fmt(sumInterest, 0) + '</span>';
+          html += '<span class="year-label">Year ' + (y + 1) + ' · Periods ' + start + '-' + end + '</span>';
+          html += '<span class="year-summary">Payment ' + fmt(sumPayment, 0) + ' · Principal ' + fmt(sumPrincipal, 0) + ' · Interest ' + fmt(sumInterest, 0) + '</span>';
           html += '</button>';
           html += '</td></tr>';
 
@@ -1607,7 +1609,7 @@
             var cls = (m % 2 === 0) ? 'even' : 'odd';
             if (m === k) cls += ' current';
             html += '<tr data-month="' + m + '" class="' + cls + '">';
-            html += '<td>第 ' + m + ' 期</td>';
+            html += '<td>Period ' + m + '</td>';
             html += '<td>' + fmt(row.payment, 2) + '</td>';
             html += '<td>' + fmt(row.principal, 2) + '</td>';
             html += '<td>' + fmt(row.interest, 2) + '</td>';
@@ -1620,7 +1622,7 @@
 
         amortBody.innerHTML = html;
 
-        /* 绑定年份折叠 */
+        /* Bind year collapse */
         var toggles = amortBody.querySelectorAll('.year-toggle');
         for (var g = 0; g < toggles.length; g++) {
           toggles[g].addEventListener('click', function () {
@@ -1633,7 +1635,7 @@
         }
       }
 
-      /* ---------- 跳转到指定期数 ---------- */
+      /* ---------- Jump to a specified period ---------- */
       function jumpToMonth(k) {
         var row = amortBody.querySelector('tr[data-month="' + k + '"]');
         if (!row) return;
@@ -1654,18 +1656,18 @@
         setTimeout(function () { row.classList.remove('flash'); }, 1300);
       }
 
-      /* ---------- 主计算 ---------- */
+      /* ---------- Main calculation ---------- */
       function recalc() {
         var mode = currentMode();
         var text = MODE_TEXT[mode];
         modeNote.textContent = text.note;
         
         var P = num(inputs.principal.value, 0);
-        var rate = Math.min(num(inputs.rate.value, 0), 100); // 安全防护，避免极端溢出
+        var rate = Math.min(num(inputs.rate.value, 0), 100); // safeguard to avoid extreme overflow
         var years = num(inputs.years.value, 1);
         var N = Math.max(1, Math.round(years * 12));
 
-        /* 同步滑块范围 */
+        /* Sync the slider range */
         inputs.paidMonthsRange.max = N;
         inputs.paidMonths.max = N;
 
@@ -1674,7 +1676,7 @@
         inputs.paidMonths.value = k;
         inputs.paidMonthsRange.value = k;
         
-        // 修复：只有在输入框失去焦点时才覆盖它的值，避免干扰用户输入
+        // Fix: only overwrite the input's value when it loses focus, to avoid interfering with user input
         if (document.activeElement !== jumpInput) {
             jumpInput.value = k > 0 ? k : 1;
         }
@@ -1683,7 +1685,7 @@
         var i = rate / 100 / 12;
 
         if (P <= 0 || !isFinite(P)) {
-          out.balance.innerHTML = '—<small>元</small>';
+          out.balance.innerHTML = '—<small>$</small>';
           out.heroSub.textContent = '';
           out.progressFill.style.width = '0%';
           out.progressText.textContent = '—';
@@ -1721,39 +1723,39 @@
           paidInterest = paidInterestEP2(P, i, N, k);
           remainInterest = Math.max(0, totalInterest - paidInterest);
           
-          /* 当前月供 = 下一期月供；若已还完，取最后一期 */
+          /* Current monthly payment = next period's payment; if fully repaid, take the last period */
           if (k < N) {
             currentMonthly = rows[k].payment;
-            out.monthlyLabel.textContent = '第 ' + (k + 1) + ' 期月供';
+            out.monthlyLabel.textContent = 'Period ' + (k + 1) + ' monthly payment';
           } else {
             currentMonthly = rows[N - 1].payment;
-            out.monthlyLabel.textContent = '最后一期月供';
+            out.monthlyLabel.textContent = 'Final period monthly payment';
           }
         }
 
-        /* 结果面板 */
-        out.balance.innerHTML = fmt(balance, 2) + '<small>元</small>';
-        out.heroSub.textContent = '已还 ' + k + ' 期，剩余 ' + (N - k) + ' 期';
-        out.monthly.textContent = fmt(currentMonthly, 2) + ' 元';
-        out.paidInterest.textContent = fmt(paidInterest, 0) + ' 元';
-        out.remainInterest.textContent = fmt(remainInterest, 0) + ' 元';
-        out.totalInterest.textContent = fmt(totalInterest, 0) + ' 元';
-        out.totalPaid.textContent = fmt(totalPaid, 0) + ' 元';
+        /* Result panel */
+        out.balance.innerHTML = fmt(balance, 2) + '<small>$</small>';
+        out.heroSub.textContent = 'Paid ' + k + ' periods, ' + (N - k) + ' remaining';
+        out.monthly.textContent = fmt(currentMonthly, 2) + ' $';
+        out.paidInterest.textContent = fmt(paidInterest, 0) + ' $';
+        out.remainInterest.textContent = fmt(remainInterest, 0) + ' $';
+        out.totalInterest.textContent = fmt(totalInterest, 0) + ' $';
+        out.totalPaid.textContent = fmt(totalPaid, 0) + ' $';
 
-        /* 进度条 */
+        /* Progress bar */
         var pct = N > 0 ? (k / N) * 100 : 0;
         out.progressFill.style.width = pct.toFixed(1) + '%';
-        out.progressText.textContent = '已还 ' + k + ' / ' + N + ' 期';
+        out.progressText.textContent = 'Paid ' + k + ' / ' + N + ' periods';
         out.progressPercent.textContent = pct.toFixed(1) + '%';
 
-        /* 表格 + 图表 */
+        /* Table + chart */
         renderTable(rows, k);
         renderChart(P, i, N, mode, k);
 
         writeToURL();
       }
 
-      /* ---------- 事件 ---------- */
+      /* ---------- Events ---------- */
       var timer = null;
       function onInput() {
         clearTimeout(timer);
@@ -1845,7 +1847,7 @@
 
       function updateThemeLabel(theme) {
         if (themeLabel) {
-          themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+          themeLabel.textContent = theme === 'light' ? 'Dark' : 'Light';
         }
       }
 
@@ -1865,6 +1867,63 @@
     })();
   </script>
 <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

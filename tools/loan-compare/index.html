@@ -1,16 +1,20 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>贷款方案对比 | 并排比较两家银行的真实成本</title>
-  <meta name="description"
-    content="并排比较两家银行或两种利率方案：输入相同的贷款金额与年限，分别设置利率、还款方式、手续费与评估费，对比月供、总利息、总成本与真实年化利率（APR），自动标出更优方案。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Loan Comparison | Compare the Real Cost of Two Banks Side by Side</title>
+  <meta name="description" content="Compare two banks or two rate options side by side: enter the same loan amount and term, set the rate, repayment method, fees, and appraisal cost for each, and compare the monthly payment, total interest, total cost, and true annual percentage rate (APR), with the better option highlighted automatically.">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+
 
   <script src="../../assets/theme.js"></script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/loan-compare').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       --bg: #f4f6fa;
       --card: #fff;
@@ -194,7 +198,7 @@
       margin: 0 0 10px
     }
 
-    /* ---------- 共同条件 ---------- */
+    /* ---------- Common conditions ---------- */
     .common-panel {
       padding: 22px
     }
@@ -203,7 +207,7 @@
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr))
     }
 
-    /* ---------- 两个方案输入 ---------- */
+    /* ---------- Two option inputs ---------- */
     .plans-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -279,7 +283,7 @@
       flex: 0 0 auto
     }
 
-    /* ---------- 表单 ---------- */
+    /* ---------- Forms ---------- */
     .field-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -402,7 +406,7 @@
       box-shadow: 0 0 0 3px var(--focus-ring)
     }
 
-    /* ---------- 对比结果 ---------- */
+    /* ---------- Comparison result ---------- */
     .compare-result {
       padding: 22px
     }
@@ -507,7 +511,7 @@
       color: var(--ink) !important
     }
 
-    /* ---------- 差异汇总 ---------- */
+    /* ---------- Difference summary ---------- */
     .diff-summary {
       padding: 22px
     }
@@ -556,7 +560,7 @@
       margin-top: 4px
     }
 
-    /* ---------- 图表 ---------- */
+    /* ---------- Chart ---------- */
     .chart {
       padding: 22px
     }
@@ -609,7 +613,7 @@
       line-height: 1.6
     }
 
-    /* ---------- 支撑内容 ---------- */
+    /* ---------- Supporting content ---------- */
     .content {
       padding: 22px
     }
@@ -692,7 +696,7 @@
       font-size: 14px
     }
 
-    /* ---------- 免责声明 ---------- */
+    /* ---------- Disclaimer ---------- */
     .disclaimer {
       margin-top: 16px;
       padding: 14px 16px;
@@ -708,7 +712,7 @@
       color: var(--ink-soft)
     }
 
-    /* ---------- 相关工具 ---------- */
+    /* ---------- Related tools ---------- */
     .related-tools {
       padding: 22px
     }
@@ -748,7 +752,7 @@
       color: var(--ink-mute);
     }
 
-    /* ---------- 导航栏 ---------- */
+    /* ---------- Navbar ---------- */
     .navbar {
       position: sticky;
       top: 0;
@@ -864,7 +868,7 @@
       height: 15px;
     }
 
-    /* ---------- 页脚 ---------- */
+    /* ---------- Footer ---------- */
     .site-footer {
       margin-top: 40px;
       padding: 24px 20px;
@@ -886,7 +890,7 @@
       text-decoration: underline;
     }
 
-    /* ---------- 响应式 ---------- */
+    /* ---------- Responsive ---------- */
     @media (max-width:900px) {
       .plans-grid {
         grid-template-columns: 1fr;
@@ -910,29 +914,30 @@
       }
     }
   </style>
-</head>
+
+  
+  
+  
+  </head>
 
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title">贷款方案对比</div>
-        <div class="nav-subtitle">两家银行并排比较 · 总成本差异 · 月供与利息</div>
+        <div class="nav-title">Loan Comparison</div>
+        <div class="nav-subtitle">Two banks side by side · Total cost difference · Monthly payment and interest</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Switch theme">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path
-            d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path
-            d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path
-            d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label">暗色</span>
+        <span id="theme-label">Dark</span>
       </button>
     </div>
   </nav>
@@ -940,181 +945,171 @@
   <div class="wrap">
 
     <header class="page-head">
-      <h1>贷款方案对比：并排比较两家银行的真实成本</h1>
-      <p class="sub">输入相同的贷款金额与年限，分别设置两个方案的利率、还款方式与前期费用，对比月供、总利息、总成本与真实年化利率（APR），更优方案自动高亮。输入会自动同步到地址栏。</p>
+      <h1>Loan Comparison: Compare the Real Cost of Two Banks Side by Side</h1>
+      <p class="sub">Enter the same loan amount and term, set the rate, repayment method, and upfront fees for each option, and compare the monthly payment, total interest, total cost, and true annual percentage rate (APR); the better option is highlighted automatically. Inputs are synced to the address bar automatically.</p>
     </header>
 
-    <!-- ============ 共同条件 ============ -->
+    <!-- ============ Common conditions ============ -->
     <section class="card common-panel" aria-labelledby="common-title">
-      <h2 id="common-title">共同条件</h2>
+      <h2 id="common-title">Common conditions</h2>
       <div class="field-grid">
         <div class="field">
-          <label for="principal">贷款金额 <span class="hint">两个方案共用</span></label>
-          <div class="affix"><input id="principal" name="principal" type="number" min="0" step="10000" value="1000000"
-              inputmode="numeric"><span class="unit">元</span></div>
+          <label for="principal">Loan amount <span class="hint">Shared by both options</span></label>
+          <div class="affix"><input id="principal" name="principal" type="number" min="0" step="10000" value="1000000" inputmode="numeric"><span class="unit">$</span></div>
         </div>
         <div class="field">
-          <label for="years">贷款年限 <span class="hint">两个方案共用</span></label>
-          <div class="affix"><input id="years" name="years" type="number" min="1" max="40" step="1" value="30"
-              inputmode="numeric"><span class="unit">年</span></div>
+          <label for="years">Loan term <span class="hint">Shared by both options</span></label>
+          <div class="affix"><input id="years" name="years" type="number" min="1" max="40" step="1" value="30" inputmode="numeric"><span class="unit">years</span></div>
         </div>
       </div>
       <p class="hint" style="font-size:12px;color:var(--ink-mute);margin:10px 0 0">
-        要公平比较，两个方案的贷款金额和年限应保持一致，只有利率、还款方式和费用不同。</p>
+        To compare fairly, the two options should keep the same loan amount and term, with only the rate, repayment method, and fees differing.</p>
     </section>
 
-    <!-- ============ 两个方案输入 ============ -->
+    <!-- ============ Two option inputs ============ -->
     <div class="plans-grid">
 
-      <!-- 方案 A -->
+      <!-- Option A -->
       <section class="card plan-panel" id="planPanelA" aria-labelledby="planATitle">
         <div class="plan-head">
           <span class="plan-badge">A</span>
-          <input type="text" class="plan-name" id="nameA" value="方案 A" maxlength="20" aria-label="方案 A 名称">
-          <span class="plan-best-tag" id="bestTagA" hidden>更优</span>
+          <input type="text" class="plan-name" id="nameA" value="Option A" maxlength="20" aria-label="Option A name">
+          <span class="plan-best-tag" id="bestTagA" hidden="">Better</span>
         </div>
-        <h2 id="planATitle" style="position:absolute;left:-9999px">方案 A 输入</h2>
+        <h2 id="planATitle" style="position:absolute;left:-9999px">Option A inputs</h2>
 
         <fieldset style="margin-top:0">
-          <legend>还款方式</legend>
-          <div class="segmented" role="radiogroup" aria-label="方案 A 还款方式">
+          <legend>Repayment method</legend>
+          <div class="segmented" role="radiogroup" aria-label="Option A repayment method">
             <label>
-              <input type="radio" name="modeA" value="equal-payment" checked>
-              <span>等额本息</span>
+              <input type="radio" name="modeA" value="equal-payment" checked="">
+              <span>Equal installment (annuity)</span>
             </label>
             <label>
               <input type="radio" name="modeA" value="equal-principal">
-              <span>等额本金</span>
+              <span>Equal principal</span>
             </label>
           </div>
         </fieldset>
 
         <div class="field-grid" style="margin-top:16px">
           <div class="field">
-            <label for="rateA">年利率</label>
-            <div class="affix"><input id="rateA" name="rateA" type="number" min="0" max="30" step="0.05" value="3.5"
-                inputmode="decimal"><span class="unit">%</span></div>
+            <label for="rateA">Annual rate</label>
+            <div class="affix"><input id="rateA" name="rateA" type="number" min="0" max="30" step="0.05" value="3.5" inputmode="decimal"><span class="unit">%</span></div>
           </div>
           <div class="field">
-            <label for="feeRateA">手续费率</label>
-            <div class="affix"><input id="feeRateA" name="feeRateA" type="number" min="0" max="20" step="0.1" value="1"
-                inputmode="decimal"><span class="unit">%</span></div>
+            <label for="feeRateA">Origination fee rate</label>
+            <div class="affix"><input id="feeRateA" name="feeRateA" type="number" min="0" max="20" step="0.1" value="1" inputmode="decimal"><span class="unit">%</span></div>
           </div>
           <div class="field">
-            <label for="appraisalA">评估费</label>
-            <div class="affix"><input id="appraisalA" name="appraisalA" type="number" min="0" step="100" value="500"
-                inputmode="numeric"><span class="unit">元</span></div>
+            <label for="appraisalA">Appraisal fee</label>
+            <div class="affix"><input id="appraisalA" name="appraisalA" type="number" min="0" step="100" value="500" inputmode="numeric"><span class="unit">$</span></div>
           </div>
           <div class="field">
-            <label for="otherFeeA">其他费用</label>
-            <div class="affix"><input id="otherFeeA" name="otherFeeA" type="number" min="0" step="100" value="0"
-                inputmode="numeric"><span class="unit">元</span></div>
+            <label for="otherFeeA">Other fees</label>
+            <div class="affix"><input id="otherFeeA" name="otherFeeA" type="number" min="0" step="100" value="0" inputmode="numeric"><span class="unit">$</span></div>
           </div>
         </div>
       </section>
 
-      <!-- 方案 B -->
+      <!-- Option B -->
       <section class="card plan-panel" id="planPanelB" aria-labelledby="planBTitle">
         <div class="plan-head">
           <span class="plan-badge">B</span>
-          <input type="text" class="plan-name" id="nameB" value="方案 B" maxlength="20" aria-label="方案 B 名称">
-          <span class="plan-best-tag" id="bestTagB" hidden>更优</span>
+          <input type="text" class="plan-name" id="nameB" value="Option B" maxlength="20" aria-label="Option B name">
+          <span class="plan-best-tag" id="bestTagB" hidden="">Better</span>
         </div>
-        <h2 id="planBTitle" style="position:absolute;left:-9999px">方案 B 输入</h2>
+        <h2 id="planBTitle" style="position:absolute;left:-9999px">Option B inputs</h2>
 
         <fieldset style="margin-top:0">
-          <legend>还款方式</legend>
-          <div class="segmented" role="radiogroup" aria-label="方案 B 还款方式">
+          <legend>Repayment method</legend>
+          <div class="segmented" role="radiogroup" aria-label="Option B repayment method">
             <label>
-              <input type="radio" name="modeB" value="equal-payment" checked>
-              <span>等额本息</span>
+              <input type="radio" name="modeB" value="equal-payment" checked="">
+              <span>Equal installment (annuity)</span>
             </label>
             <label>
               <input type="radio" name="modeB" value="equal-principal">
-              <span>等额本金</span>
+              <span>Equal principal</span>
             </label>
           </div>
         </fieldset>
 
         <div class="field-grid" style="margin-top:16px">
           <div class="field">
-            <label for="rateB">年利率</label>
-            <div class="affix"><input id="rateB" name="rateB" type="number" min="0" max="30" step="0.05" value="3.2"
-                inputmode="decimal"><span class="unit">%</span></div>
+            <label for="rateB">Annual rate</label>
+            <div class="affix"><input id="rateB" name="rateB" type="number" min="0" max="30" step="0.05" value="3.2" inputmode="decimal"><span class="unit">%</span></div>
           </div>
           <div class="field">
-            <label for="feeRateB">手续费率</label>
-            <div class="affix"><input id="feeRateB" name="feeRateB" type="number" min="0" max="20" step="0.1" value="3"
-                inputmode="decimal"><span class="unit">%</span></div>
+            <label for="feeRateB">Origination fee rate</label>
+            <div class="affix"><input id="feeRateB" name="feeRateB" type="number" min="0" max="20" step="0.1" value="3" inputmode="decimal"><span class="unit">%</span></div>
           </div>
           <div class="field">
-            <label for="appraisalB">评估费</label>
-            <div class="affix"><input id="appraisalB" name="appraisalB" type="number" min="0" step="100" value="500"
-                inputmode="numeric"><span class="unit">元</span></div>
+            <label for="appraisalB">Appraisal fee</label>
+            <div class="affix"><input id="appraisalB" name="appraisalB" type="number" min="0" step="100" value="500" inputmode="numeric"><span class="unit">$</span></div>
           </div>
           <div class="field">
-            <label for="otherFeeB">其他费用</label>
-            <div class="affix"><input id="otherFeeB" name="otherFeeB" type="number" min="0" step="100" value="0"
-                inputmode="numeric"><span class="unit">元</span></div>
+            <label for="otherFeeB">Other fees</label>
+            <div class="affix"><input id="otherFeeB" name="otherFeeB" type="number" min="0" step="100" value="0" inputmode="numeric"><span class="unit">$</span></div>
           </div>
         </div>
       </section>
 
     </div>
 
-    <!-- ============ 对比结果 ============ -->
+    <!-- ============ Comparison result ============ -->
     <section class="card compare-result" aria-labelledby="compare-title">
-      <h2 id="compare-title">对比结果</h2>
+      <h2 id="compare-title">Comparison result</h2>
       <div class="table-scroll">
         <table class="compare-table">
           <thead>
             <tr>
-              <th>指标</th>
-              <!-- 修复 3：加入 span 包裹文本节点，防止动态修改出错 -->
-              <th class="plan-col" id="thNameA"><span id="thNameAText">方案 A</span><span class="col-sub" id="thModeA">等额本息</span></th>
-              <th class="plan-col" id="thNameB"><span id="thNameBText">方案 B</span><span class="col-sub" id="thModeB">等额本息</span></th>
-              <th>差异（B − A）</th>
+              <th>Metric</th>
+              <!-- Fix 3: wrap the text nodes in span to prevent errors during dynamic updates -->
+              <th class="plan-col" id="thNameA"><span id="thNameAText">Option A</span><span class="col-sub" id="thModeA">Equal installment (annuity)</span></th>
+              <th class="plan-col" id="thNameB"><span id="thNameBText">Option B</span><span class="col-sub" id="thModeB">Equal installment (annuity)</span></th>
+              <th>Difference (B − A)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th>年利率</th>
+              <th>Annual rate</th>
               <td id="cellRateA">—</td>
               <td id="cellRateB">—</td>
               <td class="diff-col diff-neutral" id="cellRateDiff">—</td>
             </tr>
             <tr>
-              <th id="thMonthlyLabel">月供</th>
+              <th id="thMonthlyLabel">Monthly payment</th>
               <td id="cellMonthlyA">—</td>
               <td id="cellMonthlyB">—</td>
               <td class="diff-col" id="cellMonthlyDiff">—</td>
             </tr>
             <tr>
-              <th>总利息</th>
+              <th>Total interest</th>
               <td id="cellInterestA">—</td>
               <td id="cellInterestB">—</td>
               <td class="diff-col" id="cellInterestDiff">—</td>
             </tr>
             <tr>
-              <th>总费用</th>
+              <th>Total fees</th>
               <td id="cellFeesA">—</td>
               <td id="cellFeesB">—</td>
               <td class="diff-col diff-neutral" id="cellFeesDiff">—</td>
             </tr>
             <tr>
-              <th class="row-label-strong">总成本（利息 + 费用）</th>
+              <th class="row-label-strong">Total cost (interest + fees)</th>
               <td id="cellCostA">—</td>
               <td id="cellCostB">—</td>
               <td class="diff-col" id="cellCostDiff">—</td>
             </tr>
             <tr>
-              <th class="row-label-strong">真实年化 APR</th>
+              <th class="row-label-strong">True annualized APR</th>
               <td id="cellAprA">—</td>
               <td id="cellAprB">—</td>
               <td class="diff-col" id="cellAprDiff">—</td>
             </tr>
             <tr>
-              <th>实际到手金额</th>
+              <th>Net proceeds</th>
               <td id="cellNetA">—</td>
               <td id="cellNetB">—</td>
               <td class="diff-col diff-neutral" id="cellNetDiff">—</td>
@@ -1124,165 +1119,165 @@
       </div>
     </section>
 
-    <!-- ============ 差异汇总 ============ -->
+    <!-- ============ Difference summary ============ -->
     <section class="card diff-summary" aria-labelledby="diff-title">
-      <h2 id="diff-title">差异汇总</h2>
+      <h2 id="diff-title">Difference summary</h2>
       <div class="diff-cards">
         <div class="diff-card">
-          <div class="k">总成本差异</div>
+          <div class="k">Total cost difference</div>
           <div class="v neutral" id="diffCost">—</div>
-          <div class="sub" id="diffCostSub">方案 B 相对方案 A</div>
+          <div class="sub" id="diffCostSub">Option B relative to Option A</div>
         </div>
         <div class="diff-card">
-          <div class="k">真实年化 APR 差异</div>
+          <div class="k">True annualized APR difference</div>
           <div class="v neutral" id="diffApr">—</div>
-          <div class="sub" id="diffAprSub">方案 B 相对方案 A</div>
+          <div class="sub" id="diffAprSub">Option B relative to Option A</div>
         </div>
         <div class="diff-card">
-          <div class="k">月供差异</div>
+          <div class="k">Monthly payment difference</div>
           <div class="v neutral" id="diffMonthly">—</div>
-          <div class="sub" id="diffMonthlySub">方案 B 相对方案 A</div>
+          <div class="sub" id="diffMonthlySub">Option B relative to Option A</div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 总成本构成图 ============ -->
+    <!-- ============ Total cost composition ============ -->
     <section class="card chart" aria-labelledby="chart-title">
-      <h2 id="chart-title">总成本构成</h2>
+      <h2 id="chart-title">Total cost composition</h2>
       <div class="chart-legend">
-        <span><i class="swatch p"></i>总利息</span>
-        <span><i class="swatch i"></i>总费用</span>
+        <span><i class="swatch p"></i>Total interest</span>
+        <span><i class="swatch i"></i>Total fees</span>
       </div>
       <figure class="chart-figure">
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="两个方案的总成本构成堆叠柱状图"></svg>
-        <figcaption>每根柱子代表一个方案的总成本，下段为总利息、上段为总费用。柱子总高度越低，总成本越低。图表跟随上方输入实时更新。</figcaption>
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="Stacked bar chart of the total cost composition of the two options"></svg>
+        <figcaption>Each bar represents the total cost of one option: the lower segment is total interest and the upper segment is total fees. The lower the overall bar height, the lower the total cost. The chart updates in real time as you change the inputs above.</figcaption>
       </figure>
     </section>
 
-    <!-- ============ 支撑内容 ============ -->
+    <!-- ============ Supporting content ============ -->
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title">计算说明与解读</h2>
+      <h2 id="content-title">Calculation notes and interpretation</h2>
 
-      <h2>为什么不能只看名义利率？</h2>
-      <p>名义利率只反映<strong>利息成本</strong>，手续费、评估费等前期费用会直接推高实际成本。同样名义利率下，手续费高的方案 APR 更高；名义利率低但费用高的方案，APR 可能反超。比较贷款方案时，应该用
-        <strong>APR 和总成本</strong>一起看，而不是只比合同上标注的利率。</p>
-      <div class="example">示例：贷款 <b>100 万元</b>、<b>30 年</b>、等额本息。方案 A 利率 <b>3.5%</b>、手续费 <b>1%</b>；方案 B 利率
-        <b>3.2%</b>、手续费 <b>3%</b>。方案 B 名义利率低 0.3 个百分点，但手续费多 2 万元。总成本 A 约 <b>62.7 万元</b>、B 约 <b>58.7 万元</b>，B 仍省约 <b>4
-          万元</b>；但 APR 差距从 0.3 个百分点缩小到约 <b>0.14 个百分点</b>，费用吃掉了约一半的利率优势。</div>
+      <h2>Why shouldn't you look only at the nominal rate?</h2>
+      <p>The nominal rate reflects only the <strong>interest cost</strong>; upfront fees such as the origination fee and appraisal fee directly push up the actual cost. At the same nominal rate, an option with a higher origination fee has a higher APR; an option with a lower nominal rate but higher fees may end up with a higher APR. When comparing loan options, you should look at the
+        <strong>APR and total cost</strong> together, not just the rate stated in the contract.</p>
+      <div class="example">Example: a loan of <b>$1,000,000</b> over <b>30 years</b>, equal installment (annuity). Option A has a rate of <b>3.5%</b> and an origination fee of <b>1%</b>; Option B has a rate of
+        <b>3.2%</b> and an origination fee of <b>3%</b>. Option B's nominal rate is 0.3 percentage points lower, but its origination fee is $20,000 higher. The total cost is about <b>$627,000</b> for A and <b>$587,000</b> for B, so B still saves about <b>$40,000
+          </b>; but the APR gap narrows from 0.3 percentage points to about <b>0.14 percentage points</b>, and the fees eat up about half of the rate advantage.</div>
 
-      <h2>总成本和 APR，哪个更值得看？</h2>
+      <h2>Total cost or APR: which is more worth looking at?</h2>
       <p>
-        <strong>总成本</strong>告诉你“总共多花多少钱”，适合预算明确、想知道绝对金额的场景。<strong>APR</strong>告诉你“实际年化利率是多少”，适合比较不同期限或不同费用结构的方案。两者结合看：总成本低且
-        APR 低，才是真正更优的方案。如果总成本低但 APR 高，说明利率优势被费用抵消，需要看用户是否愿意为省利息而多付前期费用。</p>
-      <div class="example">示例：方案 A 总成本 <b>62.7 万</b>、APR <b>3.59%</b>；方案 B 总成本 <b>58.7 万</b>、APR <b>3.45%</b>。B
-        在两个指标上都更优，是明确的选择。如果 B 的总成本更低但 APR 更高，就要看用户更在意“总共少花”还是“年化成本更低”。</div>
+        <strong>Total cost</strong> tells you "how much more you spend in total," which suits scenarios with a clear budget and where you want to know the absolute amount. <strong>APR</strong> tells you "what the actual annualized rate is," which suits comparing options with different terms or different fee structures. Looking at both together: an option that is both lower in total cost and
+        lower in APR is truly the better one. If the total cost is lower but the APR is higher, it means the rate advantage is offset by the fees, and you need to see whether the user is willing to pay more upfront fees to save interest.</p>
+      <div class="example">Example: Option A has a total cost of <b>$627,000</b> and an APR of <b>3.59%</b>; Option B has a total cost of <b>$587,000</b> and an APR of <b>3.45%</b>. B
+        is better on both metrics and is the clear choice. If B has a lower total cost but a higher APR, you need to see whether the user cares more about "spending less in total" or "a lower annualized cost."</div>
 
-      <h2>两个方案的还款方式不同，还能比较吗？</h2>
-      <p>可以比较<strong>总成本和
-          APR</strong>，但不能直接比较<strong>月供</strong>。等额本金的首月月供更高、之后逐月递减；等额本息的月供固定。月供差异混入了“还款节奏”的因素，不是纯粹的成本差异。如果两个方案还款方式不同，重点看总成本和
-        APR，月供只作为现金流参考。</p>
-      <div class="example">示例：方案 A 等额本息、方案 B 等额本金，同样的金额、利率、年限下，B 的首月月供更高，但总利息更低。对比表里月供那一行会标注“首月月供”，提醒用户这不是固定月供。</div>
+      <h2>If the two options use different repayment methods, can they still be compared?</h2>
+      <p>You can compare the <strong>total cost and
+          APR</strong>, but you cannot compare the <strong>monthly payment</strong> directly. Equal principal has a higher first-month payment that then decreases month by month; equal installment (annuity) has a fixed monthly payment. The difference in monthly payment is mixed with the "repayment rhythm" factor and is not a pure cost difference. If the two options use different repayment methods, focus on the total cost and
+        APR, and treat the monthly payment only as a cash-flow reference.</p>
+      <div class="example">Example: Option A uses equal installment (annuity) and Option B uses equal principal; with the same amount, rate, and term, B's first-month payment is higher but its total interest is lower. In the comparison table, the monthly payment row will be labeled "first-month payment" to remind the user that this is not a fixed monthly payment.</div>
 
-      <h2>比较时要注意的三个公平前提</h2>
+      <h2>Three fairness prerequisites to keep in mind when comparing</h2>
       <p>
-        <strong>一是金额和年限相同。</strong>本工具把金额和年限放在“共同条件”里，就是为了保证比较公平。如果金额或年限不同，月供和总成本的差异就混入了“借得多”或“借得久”的因素。<strong>二是费用口径一致。</strong>两个方案的手续费率、评估费、其他费用都按同一口径填写，不要一个含保险费、一个不含。
-        <strong三是APR 的计算口径一致。</strong>本工具两个方案都用 IRR 反解，口径一致；如果对比银行给出的 APR，要确认它们是否计入了相同的费用项。</p>
-      <div class="example">示例：如果方案 A 的手续费率填 1%、方案 B 填 3%，但方案 B 的 3% 里包含了保险费、方案 A 的 1% 没包含，比较结果就会失真。填写前先确认两个方案的费用项是否一一对应。
+        <strong>First, the same amount and term.</strong> This tool puts the amount and term in "common conditions" precisely to ensure a fair comparison. If the amount or term differs, the difference in the monthly payment and total cost is mixed with the "borrowing more" or "borrowing longer" factor. <strong>Second, a consistent fee basis.</strong> Enter the origination fee rate, appraisal fee, and other fees of both options on the same basis; don't include insurance in one and not the other.
+        <strongthird, a="" consistent="" basis="" for="" calculating="" the="" apr.<="" strong=""> This tool back-solves both options with IRR, so the basis is consistent; if you compare with the APR given by the bank, confirm whether they include the same fee items.</strongthird,></p>
+      <div class="example">Example: if Option A's origination fee rate is entered as 1% and Option B as 3%, but Option B's 3% includes the insurance fee while Option A's 1% does not, the comparison result will be distorted. Before entering, first confirm whether the fee items of the two options correspond one-to-one.
       </div>
     </section>
 
     <!-- ============ FAQ ============ -->
     <section class="card faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">常见问题</h2>
+      <h2 id="faq-title">Frequently asked questions</h2>
 
-      <details open>
-        <summary>比较贷款方案时，只看名义利率够吗？</summary>
-        <p>不够。名义利率只反映利息成本，手续费、评估费等前期费用会推高实际成本。应该用真实年化利率（APR）和总成本（利息加费用）一起比较。同样名义利率下，手续费高的方案 APR 更高；名义利率低但费用高的方案，APR
-          可能反超。</p>
+      <details open="">
+        <summary>When comparing loan options, is the nominal rate alone enough?</summary>
+        <p>No. The nominal rate reflects only the interest cost; upfront fees such as the origination fee and appraisal fee push up the actual cost. You should compare the true annual percentage rate (APR) and the total cost (interest plus fees) together. At the same nominal rate, an option with a higher origination fee has a higher APR; an option with a lower nominal rate but higher fees
+          may end up with a higher APR.</p>
       </details>
 
       <details>
-        <summary>两个方案的贷款金额和年限必须一样吗？</summary>
-        <p>要公平比较，贷款金额和年限应该相同，只有利率、还款方式和费用不同。如果金额或年限不同，月供和总成本的差异就混入了“借得多”或“借得久”的因素，不能直接归因于利率或费用。</p>
+        <summary>Must the two options have the same loan amount and term?</summary>
+        <p>For a fair comparison, the loan amount and term should be the same, with only the rate, repayment method, and fees differing. If the amount or term differs, the difference in the monthly payment and total cost is mixed with the "borrowing more" or "borrowing longer" factor and cannot be attributed directly to the rate or fees.</p>
       </details>
 
       <details>
-        <summary>等额本息和等额本金可以直接比较月供吗？</summary>
-        <p>不能直接比较月供，因为等额本金的首月月供更高、之后逐月递减。但总成本和 APR 可以比较，它们已经把两种方式的现金流差异考虑在内。如果两个方案还款方式不同，重点看总成本和 APR，而不是首月月供。</p>
+        <summary>Can equal installment (annuity) and equal principal be compared directly by monthly payment?</summary>
+        <p>You cannot compare the monthly payment directly, because equal principal has a higher first-month payment that then decreases month by month. But the total cost and APR can be compared, since they already account for the cash-flow difference between the two methods. If the two options use different repayment methods, focus on the total cost and APR rather than the first-month payment.</p>
       </details>
 
       <details>
-        <summary>总成本和 APR 哪个更值得看？</summary>
-        <p>总成本告诉你“总共多花多少钱”，适合预算明确的场景；APR 告诉你“实际年化利率是多少”，适合比较不同期限或不同费用结构的方案。两者结合看：总成本低且 APR 低，才是真正更优的方案。</p>
+        <summary>Which is more worth looking at, the total cost or the APR?</summary>
+        <p>The total cost tells you "how much more you spend in total," which suits scenarios with a clear budget; the APR tells you "what the actual annualized rate is," which suits comparing options with different terms or different fee structures. Look at both together: only an option with a lower total cost and a lower APR is truly better.</p>
       </details>
 
       <details>
-        <summary>为什么方案 B 的利率更低，但总成本不一定更低？</summary>
-        <p>因为手续费和评估费等前期费用会直接增加总成本。如果方案 B 的利率低 0.3%，但手续费高 2%，费用增加的部分可能超过利息节省的部分，总成本反而更高。用本工具并排输入两个方案，就能看清利率优势是否被费用吃掉。</p>
+        <summary>Why does Option B have a lower rate but not necessarily a lower total cost?</summary>
+        <p>Because upfront fees such as the origination fee and appraisal fee directly increase the total cost. If Option B has a rate 0.3% lower but an origination fee 2% higher, the added fees may exceed the interest saved, making the total cost higher instead. Enter both options side by side in this tool to see clearly whether the rate advantage is eaten up by fees.</p>
       </details>
     </section>
 
     <div class="disclaimer">
       <p>
-        <strong>免责声明：</strong>本工具仅提供数学计算，计算结果基于用户输入，不构成贷款建议或产品推荐，不代表任何金融机构的实际报价。页面不包含贷款产品的营销或转接链接。两个方案的比较结果依赖输入的口径一致性，实际成本以贷款合同和银行出具的还款计划为准。
+        <strong>Disclaimer:</strong> This tool provides mathematical calculations only. The results are based on user inputs and do not constitute loan advice or product recommendations, nor do they represent the actual quotes of any financial institution. This page contains no marketing or referral links for loan products. The comparison result of the two options depends on the consistency of the input basis; the actual cost is subject to the loan contract and the repayment schedule issued by the bank.
       </p>
     </div>
 
-    <!-- ============ 相关工具 ============ -->
+    <!-- ============ Related tools ============ -->
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title">相关工具</h2>
+      <h2 id="related-title">Related tools</h2>
             <div class="related-grid">
-        <a class="related-item" href="../../tools/loan-calculator/">
-          <span class="related-name">房贷计算器</span>
-          <span class="related-desc">PITI 月供、等额本息/等额本金、商业/公积金/组合贷与逐月摊销表</span>
+        <a class="related-item" href="../loan-calculator/">
+          <span class="related-name">Mortgage Calculator</span>
+          <span class="related-desc">PITI monthly payment, equal installment (annuity)/equal principal, commercial/government-subsidized/combination loans, and a monthly amortization table</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-calculator/">
-          <span class="related-name">提前还款计算器</span>
-          <span class="related-desc">提前还一笔钱，对比缩短年限与减少月供的利息节省</span>
+        <a class="related-item" href="../prepayment-calculator/">
+          <span class="related-name">Prepayment Calculator</span>
+          <span class="related-desc">Make a lump-sum prepayment and compare the interest savings of shortening the term versus reducing the monthly payment</span>
         </a>
-        <a class="related-item" href="../../tools/apr-calculator/">
-          <span class="related-name">APR 真实年化计算器</span>
-          <span class="related-desc">输入手续费与评估费，反解贷款的真实年化成本</span>
+        <a class="related-item" href="../apr-calculator/">
+          <span class="related-name">APR True Annualized Rate Calculator</span>
+          <span class="related-desc">Enter origination and appraisal fees to back-solve the true annualized cost of a loan</span>
         </a>
-        <a class="related-item" href="../../tools/amortization-table/">
-          <span class="related-name">摊销表查询</span>
-          <span class="related-desc">按年份查看任意一笔贷款的剩余本金与已付利息</span>
+        <a class="related-item" href="../amortization-table/">
+          <span class="related-name">Amortization Table Lookup</span>
+          <span class="related-desc">View the remaining principal and interest paid of any loan by year</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-strategy/">
-          <span class="related-name">提前还款策略对比器</span>
-          <span class="related-desc">对比多种提前还款策略的利息节省与还清时间</span>
+        <a class="related-item" href="../prepayment-strategy/">
+          <span class="related-name">Prepayment Strategy Comparator</span>
+          <span class="related-desc">Compare the interest savings and payoff time of various prepayment strategies</span>
         </a>
-        <a class="related-item" href="../../tools/lpr-repricing/">
-          <span class="related-name">LPR 重定价模拟器</span>
-          <span class="related-desc">模拟 LPR 基点调整后的贷款月供与总利息变化</span>
+        <a class="related-item" href="../lpr-repricing/">
+          <span class="related-name">Benchmark Rate Repricing Simulator</span>
+          <span class="related-desc">Simulate the change in a loan's monthly payment and total interest after a benchmark rate basis-point adjustment</span>
         </a>
-        <a class="related-item" href="../../tools/combo-loan-payoff/">
-          <span class="related-name">组合贷先还哪一笔</span>
-          <span class="related-desc">商贷与公积金贷提前还款优先级模拟</span>
+        <a class="related-item" href="../combo-loan-payoff/">
+          <span class="related-name">Which Combination Loan to Pay Off First</span>
+          <span class="related-desc">Simulate the prepayment priority between a commercial loan and a government-subsidized loan</span>
         </a>
-        <a class="related-item" href="../../tools/irr-calculator/">
-          <span class="related-name">车贷/消费贷真实年化（IRR）反算器</span>
-          <span class="related-desc">输入贷款金额、月供、期数与前期费用，反解贷款的真实年化利率</span>
+        <a class="related-item" href="../irr-calculator/">
+          <span class="related-name">Auto Loan/Consumer Loan True Annualized Rate (IRR) Back-Solver</span>
+          <span class="related-desc">Enter the loan amount, monthly payment, number of periods, and upfront fees to back-solve the true annualized rate of a loan</span>
         </a>
-        <a class="related-item" href="../../tools/bonus-tax/">
-          <span class="related-name">年终奖“二选一”对比计算器</span>
-          <span class="related-desc">对比单独计税与并入综合所得的个税差异，含跳档预警</span>
+        <a class="related-item" href="../bonus-tax/">
+          <span class="related-name">Year-End Bonus "Choose One of Two" Comparator</span>
+          <span class="related-desc">Compare the income tax difference between separate taxation and inclusion in consolidated income, with bracket-jump warnings</span>
         </a>
-        <a class="related-item" href="../../tools/flexible-employment-social-security/">
-          <span class="related-name">灵活就业社保回本计算器</span>
-          <span class="related-desc">模拟社保缴费后的养老金回收年限</span>
+        <a class="related-item" href="../flexible-employment-social-security/">
+          <span class="related-name">Flexible-Employment Social Insurance Payback Calculator</span>
+          <span class="related-desc">Simulate the payback period of the pension after social insurance contributions</span>
         </a>
-        <a class="related-item" href="../../tools/deposit-compare/">
-          <span class="related-name">存款“平替”收益对比器</span>
-          <span class="related-desc">对比存款与理财产品预期收益</span>
+        <a class="related-item" href="../deposit-compare/">
+          <span class="related-name">Deposit "Alternative" Yield Comparator</span>
+          <span class="related-desc">Compare the expected yields of deposits and wealth-management products</span>
         </a>
-        <a class="related-item" href="../../tools/pension-account/">
-          <span class="related-name">个人养老金账户节税与收益计算器</span>
-          <span class="related-desc">每年12000元缴纳的节税效果与账户收益</span>
+        <a class="related-item" href="../pension-account/">
+          <span class="related-name">Personal Pension Account Tax-Saving and Yield Calculator</span>
+          <span class="related-desc">The tax-saving effect and account returns of contributing $12,000 per year</span>
         </a>
-              <a class="related-item" href="../../tools/bookkeeping/">
-          <span class="related-name">记账（轻量版）</span>
-          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+              <a class="related-item" href="../bookkeeping/">
+          <span class="related-name">Bookkeeping (Light Version)</span>
+          <span class="related-desc">Minimal income and expense bookkeeping, with monthly statistics and trend charts</span>
         </a>
 </div>
     </section>
@@ -1293,14 +1288,14 @@
     (function () {
       'use strict';
 
-      /* ---------- 工具函数 ---------- */
+      /* ---------- Helper functions ---------- */
       var fmt = function (n, d) {
         d = d || 0;
         if (!isFinite(n)) return '—';
         return n.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
       };
       
-      // 修复 1：输入框为空时返回 0，避免回退旧值导致无法输入
+      // Fix 1: return 0 when the input is empty, to avoid falling back to the old value and making it impossible to type
       var getVal = function (id) {
         var el = document.getElementById(id);
         if (!el) return 0;
@@ -1312,20 +1307,20 @@
       
       var shortNum = function (v) {
         if (!isFinite(v)) return '—';
-        if (v >= 10000) {
-          var w = v / 10000;
-          if (Math.abs(w - Math.round(w)) < 0.05) return Math.round(w) + '万';
-          return w.toFixed(1) + '万';
+        if (v >= 1000) {
+          var w = v >= 1000000 ? v / 1000000 : v / 1000;
+          if (Math.abs(w - Math.round(w)) < 0.05) return Math.round(w) + (v >= 1000000 ? 'M' : 'K');
+          return w.toFixed(1) + (v >= 1000000 ? 'M' : 'K');
         }
         return Math.round(v).toString();
       };
 
-      /* ---------- 核心计算 ---------- */
+      /* ---------- Core calculation ---------- */
       function calcPayment(P, i, N) {
         if (N <= 0 || P <= 0) return 0;
         if (i === 0) return P / N;
         var f = Math.pow(1 + i, N);
-        // 修复 4：防止极端利率导致 Infinity
+        // Fix 4: prevent extreme rates from causing Infinity
         if (!isFinite(f)) return P * i;
         return P * i * f / (f - 1);
       }
@@ -1362,10 +1357,10 @@
         return rows;
       }
 
-      /* 用 IRR 二分法反解 APR（年化，百分比） */
+      /* Back-solve the APR (annualized, in percent) using the IRR bisection method */
       function computeAPRFromRows(rows, netProceeds) {
         if (!rows.length || netProceeds <= 0) return null;
-        var lo = 0, hi = 10.0; // 提升上限防无解
+        var lo = 0, hi = 10.0; // raise the upper bound to avoid no solution
         for (var iter = 0; iter < 120; iter++) {
           var mid = (lo + hi) / 2;
           var pv = 0;
@@ -1378,7 +1373,7 @@
         return monthlyRate * 12 * 100;
       }
 
-      /* 计算单个方案 */
+      /* Calculate a single option */
       function calcPlan(plan, P, N) {
         var i = plan.rate / 100 / 12;
         var rows = buildSchedule(P, i, N, plan.mode);
@@ -1450,8 +1445,8 @@
       var chartSvg = $('chartSvg');
 
       var MODE_LABEL = {
-        'equal-payment': '等额本息',
-        'equal-principal': '等额本金'
+        'equal-payment': 'Equal installment (annuity)',
+        'equal-principal': 'Equal principal'
       };
 
       function currentMode(radios) {
@@ -1461,7 +1456,7 @@
         return 'equal-payment';
       }
 
-      /* ---------- URL 参数同步 ---------- */
+      /* ---------- URL parameter sync ---------- */
       var urlKeys = ['principal', 'years',
         'rateA', 'feeRateA', 'appraisalA', 'otherFeeA',
         'rateB', 'feeRateB', 'appraisalB', 'otherFeeB'];
@@ -1505,10 +1500,10 @@
         try { history.replaceState(null, '', url); } catch (e) { }
       }
 
-      /* ---------- 差异渲染工具 ---------- */
+      /* ---------- Difference rendering helper ---------- */
       function renderDiff(el, value, opts) {
         opts = opts || {};
-        var unit = opts.unit || '元';
+        var unit = opts.unit || '$';
         var digits = opts.digits || 0;
         var goodWhenNegative = opts.goodWhenNegative !== false;
         var neutral = opts.neutral === true;
@@ -1520,14 +1515,14 @@
         }
 
         if (Math.abs(value) < Math.pow(10, -digits - 1)) {
-          el.textContent = '持平';
+          el.textContent = 'Equal';
           el.className = 'diff-col diff-neutral';
           return;
         }
 
         var sign = value > 0 ? '+' : '−';
         var absVal = Math.abs(value);
-        var text = sign + fmt(absVal, digits) + (unit === '%' ? ' 个百分点' : ' ' + unit);
+        var text = sign + fmt(absVal, digits) + (unit === '%' ? ' percentage points' : ' ' + unit);
 
         var isGood;
         if (neutral) {
@@ -1546,7 +1541,7 @@
         }
       }
 
-      /* ---------- 图表 ---------- */
+      /* ---------- Chart ---------- */
       function renderChart(a, b) {
         var W = 760, H = 260;
         var padL = 64, padR = 24, padT = 24, padB = 44;
@@ -1554,7 +1549,7 @@
         var plotH = H - padT - padB;
 
         if (!a || !b || (a.totalCost <= 0 && b.totalCost <= 0)) {
-          chartSvg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" font-size="14" fill="var(--ink-mute)">请输入有效的贷款信息</text>';
+          chartSvg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" font-size="14" fill="var(--ink-mute)">Enter valid loan information</text>';
           return;
         }
 
@@ -1563,7 +1558,7 @@
 
         var parts = [];
 
-        /* 网格线 */
+        /* Grid lines */
         var yTicks = 4;
         for (var g = 0; g <= yTicks; g++) {
           var val = maxCost * g / yTicks;
@@ -1586,32 +1581,32 @@
           var yFees = yInterest - hFees;
 
           if (hInterest > 0.5) {
-            parts.push('<rect x="' + x + '" y="' + yInterest + '" width="' + barW + '" height="' + hInterest + '" fill="var(--chart-principal)" rx="2"><title>' + names[idx] + ' · 总利息 ' + fmt(p.totalInterest, 0) + ' 元</title></rect>');
+            parts.push('<rect x="' + x + '" y="' + yInterest + '" width="' + barW + '" height="' + hInterest + '" fill="var(--chart-principal)" rx="2"><title>' + names[idx] + ' · Total interest ' + fmt(p.totalInterest, 0) + ' $</title></rect>');
           }
           if (hFees > 0.5) {
-            parts.push('<rect x="' + x + '" y="' + yFees + '" width="' + barW + '" height="' + hFees + '" fill="var(--chart-interest)" rx="2"><title>' + names[idx] + ' · 总费用 ' + fmt(p.totalFees, 0) + ' 元</title></rect>');
+            parts.push('<rect x="' + x + '" y="' + yFees + '" width="' + barW + '" height="' + hFees + '" fill="var(--chart-interest)" rx="2"><title>' + names[idx] + ' · Total fees ' + fmt(p.totalFees, 0) + ' $</title></rect>');
           }
 
-          /* 柱子顶部总成本标签 */
+          /* Total cost label at the top of the bars */
           var totalTop = padT + plotH - ((p.totalInterest + p.totalFees) / maxCost) * plotH;
           parts.push('<text x="' + cx + '" y="' + (totalTop - 8) + '" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">' + shortNum(p.totalCost) + '</text>');
 
-          /* X 轴标签 */
+          /* X-axis label */
           parts.push('<text x="' + cx + '" y="' + (H - 20) + '" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">' + names[idx] + '</text>');
-          parts.push('<text x="' + cx + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" fill="var(--ink-mute)">总成本</text>');
+          parts.push('<text x="' + cx + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" fill="var(--ink-mute)">Total cost</text>');
         });
 
         chartSvg.innerHTML = parts.join('');
       }
 
-      /* ---------- 主计算 ---------- */
+      /* ---------- Main calculation ---------- */
       function recalc() {
         var P = getVal('principal');
         var years = getVal('years') || 1;
         var N = Math.max(1, Math.round(years * 12));
 
         var planA = {
-          name: inputs.nameA.value.trim() || '方案 A',
+          name: inputs.nameA.value.trim() || 'Option A',
           rate: getVal('rateA'),
           mode: currentMode(modeARadios),
           feeRate: getVal('feeRateA'),
@@ -1619,7 +1614,7 @@
           otherFee: getVal('otherFeeA')
         };
         var planB = {
-          name: inputs.nameB.value.trim() || '方案 B',
+          name: inputs.nameB.value.trim() || 'Option B',
           rate: getVal('rateB'),
           mode: currentMode(modeBRadios),
           feeRate: getVal('feeRateB'),
@@ -1627,21 +1622,21 @@
           otherFee: getVal('otherFeeB')
         };
 
-        /* 表头安全赋值 */
+        /* Safe assignment of the table headers */
         thNameAText.textContent = planA.name;
         thNameBText.textContent = planB.name;
         thModeA.textContent = MODE_LABEL[planA.mode];
         thModeB.textContent = MODE_LABEL[planB.mode];
 
-        /* 月供行标签 */
+        /* Monthly payment row label */
         var bothEqualPayment = planA.mode === 'equal-payment' && planB.mode === 'equal-payment';
         var bothEqualPrincipal = planA.mode === 'equal-principal' && planB.mode === 'equal-principal';
         if (bothEqualPayment) {
-          thMonthlyLabel.textContent = '月供';
+          thMonthlyLabel.textContent = 'Monthly payment';
         } else if (bothEqualPrincipal) {
-          thMonthlyLabel.textContent = '首月月供';
+          thMonthlyLabel.textContent = 'First-month payment';
         } else {
-          thMonthlyLabel.textContent = '首月月供（还款方式不同）';
+          thMonthlyLabel.textContent = 'First-month payment (different repayment method)';
         }
 
         if (P <= 0) {
@@ -1653,42 +1648,42 @@
         var a = calcPlan(planA, P, N);
         var b = calcPlan(planB, P, N);
 
-        /* 利率 */
+        /* Rate */
         cells.rateA.textContent = a.rate.toFixed(2) + '%';
         cells.rateB.textContent = b.rate.toFixed(2) + '%';
         renderDiff(cells.rateDiff, b.rate - a.rate, { unit: '%', digits: 2, neutral: true });
 
-        /* 月供 */
-        cells.monthlyA.textContent = fmt(a.monthly, 2) + ' 元';
-        cells.monthlyB.textContent = fmt(b.monthly, 2) + ' 元';
-        // 修复 2：如果还款方式不同，月供差异标为中性
-        renderDiff(cells.monthlyDiff, b.monthly - a.monthly, { unit: '元', digits: 2, neutral: !bothEqualPayment });
+        /* Monthly payment */
+        cells.monthlyA.textContent = fmt(a.monthly, 2) + ' $';
+        cells.monthlyB.textContent = fmt(b.monthly, 2) + ' $';
+        // Fix 2: if the repayment methods differ, mark the monthly payment difference as neutral
+        renderDiff(cells.monthlyDiff, b.monthly - a.monthly, { unit: '$', digits: 2, neutral: !bothEqualPayment });
 
-        /* 总利息 */
-        cells.interestA.textContent = fmt(a.totalInterest, 0) + ' 元';
-        cells.interestB.textContent = fmt(b.totalInterest, 0) + ' 元';
-        renderDiff(cells.interestDiff, b.totalInterest - a.totalInterest, { unit: '元', digits: 0 });
+        /* Total interest */
+        cells.interestA.textContent = fmt(a.totalInterest, 0) + ' $';
+        cells.interestB.textContent = fmt(b.totalInterest, 0) + ' $';
+        renderDiff(cells.interestDiff, b.totalInterest - a.totalInterest, { unit: '$', digits: 0 });
 
-        /* 总费用 */
-        cells.feesA.textContent = fmt(a.totalFees, 0) + ' 元';
-        cells.feesB.textContent = fmt(b.totalFees, 0) + ' 元';
-        renderDiff(cells.feesDiff, b.totalFees - a.totalFees, { unit: '元', digits: 0, neutral: true });
+        /* Total fees */
+        cells.feesA.textContent = fmt(a.totalFees, 0) + ' $';
+        cells.feesB.textContent = fmt(b.totalFees, 0) + ' $';
+        renderDiff(cells.feesDiff, b.totalFees - a.totalFees, { unit: '$', digits: 0, neutral: true });
 
-        /* 总成本 */
-        cells.costA.textContent = fmt(a.totalCost, 0) + ' 元';
-        cells.costB.textContent = fmt(b.totalCost, 0) + ' 元';
-        renderDiff(cells.costDiff, b.totalCost - a.totalCost, { unit: '元', digits: 0 });
+        /* Total cost */
+        cells.costA.textContent = fmt(a.totalCost, 0) + ' $';
+        cells.costB.textContent = fmt(b.totalCost, 0) + ' $';
+        renderDiff(cells.costDiff, b.totalCost - a.totalCost, { unit: '$', digits: 0 });
 
         /* APR */
         if (a.apr !== null && isFinite(a.apr)) {
           cells.aprA.textContent = a.apr.toFixed(2) + '%';
         } else {
-          cells.aprA.textContent = '无法计算';
+          cells.aprA.textContent = 'Cannot compute';
         }
         if (b.apr !== null && isFinite(b.apr)) {
           cells.aprB.textContent = b.apr.toFixed(2) + '%';
         } else {
-          cells.aprB.textContent = '无法计算';
+          cells.aprB.textContent = 'Cannot compute';
         }
         if (a.apr !== null && b.apr !== null && isFinite(a.apr) && isFinite(b.apr)) {
           renderDiff(cells.aprDiff, b.apr - a.apr, { unit: '%', digits: 2 });
@@ -1697,12 +1692,12 @@
           cells.aprDiff.className = 'diff-col diff-neutral';
         }
 
-        /* 实际到手 */
-        cells.netA.textContent = fmt(a.netProceeds, 0) + ' 元';
-        cells.netB.textContent = fmt(b.netProceeds, 0) + ' 元';
-        renderDiff(cells.netDiff, b.netProceeds - a.netProceeds, { unit: '元', digits: 0, neutral: true });
+        /* Net proceeds */
+        cells.netA.textContent = fmt(a.netProceeds, 0) + ' $';
+        cells.netB.textContent = fmt(b.netProceeds, 0) + ' $';
+        renderDiff(cells.netDiff, b.netProceeds - a.netProceeds, { unit: '$', digits: 0, neutral: true });
 
-        /* 更优方案高亮 */
+        /* Highlight the better option */
         var aBetter = a.totalCost < b.totalCost - 0.5;
         var bBetter = b.totalCost < a.totalCost - 0.5;
 
@@ -1711,13 +1706,13 @@
         bestTagA.hidden = !aBetter;
         bestTagB.hidden = !bBetter;
 
-        /* 表格列高亮 */
+        /* Table column highlight */
         var headerRow = document.querySelector('.compare-table thead tr');
         var bodyRows = document.querySelectorAll('.compare-table tbody tr');
         var aColBest = aBetter;
         var bColBest = bBetter;
 
-        /* 清理旧的 best-col */
+        /* Clean up the old best-col */
         headerRow.children[1].classList.remove('best-col');
         headerRow.children[2].classList.remove('best-col');
         for (var i = 0; i < bodyRows.length; i++) {
@@ -1734,19 +1729,19 @@
           for (var i = 0; i < bodyRows.length; i++) bodyRows[i].children[2].classList.add('best-col');
         }
 
-        /* 差异汇总 */
-        updateDiffCard(diffCost, diffCostSub, b.totalCost - a.totalCost, '元', 0, planA.name, planB.name, false);
+        /* Difference summary */
+        updateDiffCard(diffCost, diffCostSub, b.totalCost - a.totalCost, '$', 0, planA.name, planB.name, false);
         if (a.apr !== null && b.apr !== null && isFinite(a.apr) && isFinite(b.apr)) {
           updateDiffCard(diffApr, diffAprSub, b.apr - a.apr, '%', 2, planA.name, planB.name, false);
         } else {
           diffApr.textContent = '—';
           diffApr.className = 'v neutral';
-          diffAprSub.textContent = '无法计算 APR';
+          diffAprSub.textContent = 'Cannot compute APR';
         }
-        // 修复 2：如果还款方式不同，月供差异卡片设为中性
-        updateDiffCard(diffMonthly, diffMonthlySub, b.monthly - a.monthly, '元', 2, planA.name, planB.name, !bothEqualPayment);
+        // Fix 2: if the repayment methods differ, set the monthly payment difference card to neutral
+        updateDiffCard(diffMonthly, diffMonthlySub, b.monthly - a.monthly, '$', 2, planA.name, planB.name, !bothEqualPayment);
 
-        /* 图表 */
+        /* Chart */
         renderChart(a, b);
 
         writeToURL();
@@ -1760,24 +1755,24 @@
           return;
         }
         if (Math.abs(value) < Math.pow(10, -digits - 1)) {
-          el.textContent = '持平';
+          el.textContent = 'Equal';
           el.className = 'v neutral';
-          subEl.textContent = nameA + ' 与 ' + nameB + ' 相同';
+          subEl.textContent = nameA + ' and ' + nameB + ' are the same';
           return;
         }
         var isBetter = isNeutral ? null : (value < 0);
         var sign = value > 0 ? '+' : '−';
         var absVal = Math.abs(value);
-        el.textContent = sign + fmt(absVal, digits) + (unit === '%' ? '%' : ' 元');
+        el.textContent = sign + fmt(absVal, digits) + (unit === '%' ? '%' : ' $');
         
         if (isBetter === null) {
             el.className = 'v neutral';
-            subEl.textContent = nameB + ' 比 ' + nameA + (value > 0 ? ' 多 ' : ' 少 ') + fmt(absVal, digits) + (unit === '%' ? ' 个百分点' : ' 元');
+            subEl.textContent = nameB + (value > 0 ? ' is more than ' : ' is less than ') + nameA + ' by ' + fmt(absVal, digits) + (unit === '%' ? ' percentage points' : ' $');
         } else {
             el.className = 'v ' + (isBetter ? 'good' : 'bad');
             subEl.textContent = isBetter
-              ? nameB + ' 比 ' + nameA + ' 少 ' + fmt(absVal, digits) + (unit === '%' ? ' 个百分点' : ' 元')
-              : nameB + ' 比 ' + nameA + ' 多 ' + fmt(absVal, digits) + (unit === '%' ? ' 个百分点' : ' 元');
+              ? nameB + ' is less than ' + nameA + ' by ' + fmt(absVal, digits) + (unit === '%' ? ' percentage points' : ' $')
+              : nameB + ' is more than ' + nameA + ' by ' + fmt(absVal, digits) + (unit === '%' ? ' percentage points' : ' $');
         }
       }
 
@@ -1806,18 +1801,18 @@
 
         diffCost.textContent = '—';
         diffCost.className = 'v neutral';
-        diffCostSub.textContent = '方案 B 相对方案 A';
+        diffCostSub.textContent = 'Option B relative to Option A';
         diffApr.textContent = '—';
         diffApr.className = 'v neutral';
-        diffAprSub.textContent = '方案 B 相对方案 A';
+        diffAprSub.textContent = 'Option B relative to Option A';
         diffMonthly.textContent = '—';
         diffMonthly.className = 'v neutral';
-        diffMonthlySub.textContent = '方案 B 相对方案 A';
+        diffMonthlySub.textContent = 'Option B relative to Option A';
 
         renderChart(null, null);
       }
 
-      /* ---------- 事件 ---------- */
+      /* ---------- Events ---------- */
       var timer = null;
       function onInput() {
         clearTimeout(timer);
@@ -1850,7 +1845,7 @@
 
       function updateThemeLabel(theme) {
         if (themeLabel) {
-          themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+          themeLabel.textContent = theme === 'light' ? 'Dark' : 'Light';
         }
       }
 
@@ -1870,6 +1865,63 @@
     })();
   </script>
 <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

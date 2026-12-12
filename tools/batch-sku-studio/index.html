@@ -1,18 +1,24 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="robots" content="index, follow" />
-  <meta name="description" content="电商 SKU 批量清洗与多平台映射工作台：自然语言定义清洗规则，本地确定性处理大表格。CSV/Excel 解析、行过滤去重、列清洗、单位换算、平台表头映射，数据不上传。适用于多平台表头映射和工厂乱表清洗去重单位换算。" />
-  <meta name="keywords" content="SKU清洗,表格清洗,CSV清洗,Excel清洗,电商表格,淘宝导出转换,拼多多模板,抖音导入,表头映射,数据不上传,本地处理,Batch SKU Studio" />
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Describe cleaning rules in natural language, then process large spreadsheets deterministically and locally: CSV/Excel parsing, row filtering &amp; dedupe, column cleaning, unit conversion, formulas, platform header mapping, export CSV/Excel/JSON + anomaly report. Data never leaves your device.">
+  
+  
+  
+  
+  
+  
+  
+  
   <link rel="stylesheet" href="../../assets/scene-module.css">
-  <title>电商 SKU 批量清洗与多平台映射工作台 - 你给指令，本地确定性清洗大表格 | Batch SKU Studio - 多平台表头映射 / 乱表清洗</title>
-  <meta property="og:title" content="电商 SKU 批量清洗与多平台映射工作台 - Batch SKU Studio" />
-  <meta property="og:description" content="自然语言定义清洗规则，本地确定性处理大表格：行过滤去重、列清洗、单位换算、平台表头映射，导出 CSV/Excel/JSON + 异常报告，数据不上传。" />
-  <meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
-  <link rel="manifest" href="manifest.json" />
+  <title>Batch SKU Studio | Toolion</title>
+  <meta property="og:title" content="Batch SKU Studio">
+  <meta property="og:description" content="Describe cleaning rules in natural language, then process large spreadsheets deterministically and locally: CSV/Excel parsing, row filtering &amp; dedupe, column cleaning, unit conversion, formulas, platform header mapping, export CSV/Excel/JSON + anomaly report. Data never leaves your device.">
+  <meta property="og:type" content="website">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="manifest.json">
   <script src="../../assets/i18n.js"></script>
   <script>
     (function () {
@@ -20,10 +26,10 @@
         bss_back: '返回主页', bss_title: '电商 SKU 批量清洗与多平台映射工作台', bss_navsub: 'Batch SKU Studio · 你给指令，本地确定性清洗大表格',
         bss_themeToggle: '切换主题', bss_themeDark: '暗色', bss_themeLight: '亮色',
         bss_h1: '电商 SKU 批量清洗与多平台映射工作台：你给指令，它用确定规则清洗大表格',
-        bss_sub: '把淘宝导出表改成拼多多/抖音导入模板，把工厂给的混乱 Excel 清洗成规范 SKU 库，或把几十个 SKU 的名称、重量、单位统一格式化。用一句中文描述清洗需求，系统解析成可编辑的规则流水线，再由本地确定性引擎逐行执行，结果可预览、可复核、可重跑。',
+        bss_sub: '把Amazon导出表改成eBay/TikTok Shop导入模板，把工厂给的混乱 Excel 清洗成规范 SKU 库，或把几十个 SKU 的名称、重量、单位统一格式化。用一句中文描述清洗需求，系统解析成可编辑的规则流水线，再由本地确定性引擎逐行执行，结果可预览、可复核、可重跑。',
         bss_privacy: '数据不外传 · 表格全程在浏览器本地处理',
         bss_sceneTitle: '🎯 典型场景', bss_sceneSub: '搜这些问题的人，通常就是在这个场景里用它的。',
-        bss_sc1t: '多平台表头映射', bss_sc1d: '淘宝导出转拼多多 / 抖音导入模板，列名不同也能对齐。',
+        bss_sc1t: '多平台表头映射', bss_sc1d: 'Amazon导出转eBay / TikTok Shop导入模板，列名不同也能对齐。',
         bss_sc2t: '工厂乱表清洗', bss_sc2d: '去重、单位换算（克 / 千克、厘米 / 米）、多表合并成规范 SKU 库。',
         bss_sceneUsers: '典型用户：', bss_chip1: '电商运营', bss_chip2: '店群卖家',
         bss_cta1: '试试 SKU 清洗 →', bss_cta2: '了解完整上新流程 →', bss_cta3: '了解搬店流程 →',
@@ -35,7 +41,7 @@
         bss_nlph: '用一句话描述清洗需求，例如：删除所有‘库存’为 0 的行，把‘重量’列的 g 转成 kg，将‘苹果手机’替换成‘iPhone’，最后按‘类目+品牌+标题’导出成新表。',
         bss_parse: '✨ 解析为规则', bss_parseHint: '解析结果是下方可编辑的规则流水线，不会静默执行。',
         bss_tplLabel: '规则模板（可编辑）：',
-        bss_preset1: '标准 SKU 清洗', bss_preset2: '淘宝 → 拼多多', bss_preset3: '淘宝 → 抖音', bss_preset4: '去重 + 去空',
+        bss_preset1: '标准 SKU 清洗', bss_preset2: 'Amazon → eBay', bss_preset3: 'Amazon → TikTok Shop', bss_preset4: '去重 + 去空',
         bss_pipeLabel: '规则流水线（按顺序执行）：', bss_addStep: '+ 添加步骤',
         bss_pipeEmpty: '还没有规则，输入自然语言解析或点「添加步骤」',
         bss_sec3: '多平台表头映射', bss_uploadTpl: '上传目标模板', bss_autoMap: '智能映射',
@@ -47,7 +53,7 @@
         bss_localNote: '数据全程在本机处理，表格不会离开你的设备。',
         bss_anomReport: '异常报告：', bss_qcTip: '执行后这里列出清洗失败/警告的行',
         bss_howto: '怎么用？三步搞定一批表格',
-        bss_howto1: '导入表格', bss_howto1b: '：把淘宝/工厂导出的 CSV 或 Excel 拖进来，支持多文件合并，表头自动识别，数据只在本机解析。',
+        bss_howto1: '导入表格', bss_howto1b: '：把Amazon/工厂导出的 CSV 或 Excel 拖进来，支持多文件合并，表头自动识别，数据只在本机解析。',
         bss_howto2: '下规则', bss_howto2b: '：用一句中文描述（也可选规则模板），点「解析为规则」生成可编辑流水线；需要换平台时上传目标模板做表头映射。',
         bss_howto3: '预览、执行、导出', bss_howto3b: '：左右对比前 50 行原表与结果（改动高亮），点「本地执行」后导出 CSV / XLSX / JSON，或 ZIP（含数据 + 规则 JSON + 异常报告）。',
         bss_faq: '常见问题',
@@ -56,7 +62,7 @@
         bss_faq3q: '结果可复现吗？', bss_faq3a: '可以。规则可序列化为 JSON，同一份表格 + 同一份规则，输出完全一致；导出的 ZIP 里附带规则 JSON 便于复核。',
         bss_faq4q: '某行数据非法会怎样？', bss_faq4a: '该行不会中断整体处理，会被标记为异常并写入「异常报告」（含行号与原因），成功结果里不包含它。',
         bss_faq5q: '支持哪些格式与算子？', bss_faq5a: '输入 CSV / XLSX / XLS；算子含去空行、去重、条件过滤、文本替换、正则提取、去空格、大小写、单位换算、公式计算、合并/拆分列、重命名/重排/类型转换；导出 CSV / XLSX / JSON。',
-        bss_faq6q: '多平台表头不一样，能自动映射吗？', bss_faq6a: '可以。选择「淘宝 → 拼多多」这类模板，或让工具自动识别列名映射；列名不同的导出表也能对齐到目标平台的导入模板。',
+        bss_faq6q: '多平台表头不一样，能自动映射吗？', bss_faq6a: '可以。选择「Amazon → eBay」这类模板，或让工具自动识别列名映射；列名不同的导出表也能对齐到目标平台的导入模板。',
         bss_related: '相关工具',
         bss_rel1n: '批量文案生成与多平台适配', bss_rel1d: '本地模板批量生成多平台文案',
         bss_rel2n: '电商利润批量测算工作台', bss_rel2d: '本地算清每个 SKU 的真实利润',
@@ -107,10 +113,10 @@
         bss_back: 'Back to Home', bss_title: 'E-commerce SKU Batch Cleaning & Multi-Platform Mapping Studio', bss_navsub: 'Batch SKU Studio \u00b7 describe it, clean big tables deterministically and locally',
         bss_themeToggle: 'Toggle theme', bss_themeDark: 'Dark', bss_themeLight: 'Light',
         bss_h1: 'E-commerce SKU Batch Cleaning & Multi-Platform Mapping Studio: describe it, and it cleans big tables with deterministic rules',
-        bss_sub: 'Turn a Taobao export into a Pinduoduo/Douyin import template, clean a messy factory Excel into a standardized SKU library, or uniformly format the names, weights and units of dozens of SKUs. Describe your cleaning need in one sentence; the system parses it into an editable rule pipeline, then a local deterministic engine runs it row by row \u2014 results are previewable, reviewable and re-runnable.',
+        bss_sub: 'Turn a Amazon export into a eBay/TikTok Shop import template, clean a messy factory Excel into a standardized SKU library, or uniformly format the names, weights and units of dozens of SKUs. Describe your cleaning need in one sentence; the system parses it into an editable rule pipeline, then a local deterministic engine runs it row by row \u2014 results are previewable, reviewable and re-runnable.',
         bss_privacy: 'Data stays local \u00b7 tables are processed entirely in your browser',
         bss_sceneTitle: '\ud83c\udfaf Typical Scenarios', bss_sceneSub: 'People searching these questions are usually using it in this scenario.',
-        bss_sc1t: 'Multi-Platform Header Mapping', bss_sc1d: 'Convert Taobao exports to Pinduoduo / Douyin import templates \u2014 different column names still line up.',
+        bss_sc1t: 'Multi-Platform Header Mapping', bss_sc1d: 'Convert Amazon exports to eBay / TikTok Shop import templates \u2014 different column names still line up.',
         bss_sc2t: 'Messy Factory Table Cleaning', bss_sc2d: 'Dedupe, unit conversion (g/kg, cm/m), merge multiple sheets into a standardized SKU library.',
         bss_sceneUsers: 'Typical users: ', bss_chip1: 'E-commerce operators', bss_chip2: 'Multi-store sellers',
         bss_cta1: 'Try SKU Cleaning \u2192', bss_cta2: 'About the full launch workflow \u2192', bss_cta3: 'About store migration \u2192',
@@ -122,7 +128,7 @@
         bss_nlph: 'Describe your cleaning need in one sentence, e.g. delete all rows where \u2018stock\u2019 is 0, convert the \u2018weight\u2019 column from g to kg, replace \u2018Apple phone\u2019 with \u2018iPhone\u2019, then export a new table by \u2018category+brand+title\u2019.',
         bss_parse: '\u2728 Parse to Rules', bss_parseHint: 'The result is an editable rule pipeline below; nothing runs silently.',
         bss_tplLabel: 'Rule templates (editable):',
-        bss_preset1: 'Standard SKU Cleaning', bss_preset2: 'Taobao \u2192 Pinduoduo', bss_preset3: 'Taobao \u2192 Douyin', bss_preset4: 'Dedupe + Drop Empty',
+        bss_preset1: 'Standard SKU Cleaning', bss_preset2: 'Amazon \u2192 eBay', bss_preset3: 'Amazon \u2192 TikTok Shop', bss_preset4: 'Dedupe + Drop Empty',
         bss_pipeLabel: 'Rule pipeline (runs in order):', bss_addStep: '+ Add Step',
         bss_pipeEmpty: 'No rules yet. Parse natural language or click \u201cAdd Step\u201d.',
         bss_sec3: 'Multi-Platform Header Mapping', bss_uploadTpl: 'Upload Target Template', bss_autoMap: 'Smart Map',
@@ -134,7 +140,7 @@
         bss_localNote: 'Data is processed on your machine throughout; tables never leave your device.',
         bss_anomReport: 'Anomaly Report:', bss_qcTip: 'Failed/warned rows are listed here after running',
         bss_howto: 'How to use? Three steps for a batch of tables',
-        bss_howto1: 'Import tables', bss_howto1b: ': drop in the CSV or Excel exported from Taobao/factory; multi-file merge supported, headers auto-detected, data parsed only locally.',
+        bss_howto1: 'Import tables', bss_howto1b: ': drop in the CSV or Excel exported from Amazon/factory; multi-file merge supported, headers auto-detected, data parsed only locally.',
         bss_howto2: 'Set rules', bss_howto2b: ': describe in one sentence (or pick a rule template), click \u201cParse to Rules\u201d to generate an editable pipeline; upload a target template for header mapping when switching platforms.',
         bss_howto3: 'Preview, run, export', bss_howto3b: ': compare original vs result (changes highlighted) side by side for the first 50 rows, then click \u201cRun Locally\u201d and export CSV / XLSX / JSON, or ZIP (data + rule JSON + anomaly report).',
         bss_faq: 'FAQ',
@@ -143,7 +149,7 @@
         bss_faq3q: 'Are results reproducible?', bss_faq3a: 'Yes. Rules serialize to JSON; the same table + the same rules always produce identical output, and the exported ZIP includes the rule JSON for review.',
         bss_faq4q: 'What if a row is invalid?', bss_faq4a: 'That row does not interrupt the whole run; it is flagged as anomalous and written to the \u201canomaly report\u201d (with row number and reason) and excluded from the successful result.',
         bss_faq5q: 'Which formats and operators are supported?', bss_faq5a: 'Input CSV / XLSX / XLS; operators include drop-empty-rows, dedupe, conditional filter, text replace, regex extract, trim, case, unit conversion, formula, merge/split columns, rename/reorder/type-cast; export CSV / XLSX / JSON.',
-        bss_faq6q: 'Multi-platform headers differ \u2014 can they auto-map?', bss_faq6a: 'Yes. Choose a template like \u201cTaobao \u2192 Pinduoduo\u201d, or let the tool auto-detect column-name mapping; exports with different column names can still align to the target platform\u2019s import template.',
+        bss_faq6q: 'Multi-platform headers differ \u2014 can they auto-map?', bss_faq6a: 'Yes. Choose a template like \u201cAmazon \u2192 eBay\u201d, or let the tool auto-detect column-name mapping; exports with different column names can still align to the target platform\u2019s import template.',
         bss_related: 'Related Tools',
         bss_rel1n: 'Batch Copy Generation & Multi-Platform Adaptation', bss_rel1d: 'Generate multi-platform copy locally from templates',
         bss_rel2n: 'E-commerce Profit Batch Calculator', bss_rel2d: 'Compute each SKU\u2019s true profit locally',
@@ -193,9 +199,15 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<!-- 表格解析 / 打包依赖 -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/batch-sku-studio').catch(function () {});
+    }
+  </script>
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer=""></script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -427,126 +439,123 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bss_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="bss_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="bss_title">电商 SKU 批量清洗与多平台映射工作台</div>
-        <div class="nav-subtitle" data-i18n="bss_navsub">Batch SKU Studio · 你给指令，本地确定性清洗大表格</div>
+        <div class="nav-title" data-i18n="bss_title">E-commerce SKU Batch Cleaning &amp; Multi-Platform Mapping Studio</div>
+        <div class="nav-subtitle" data-i18n="bss_navsub">Batch SKU Studio · describe it, clean big tables deterministically and locally</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bss_themeToggle">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
-        <span id="theme-label" data-i18n-dark="bss_themeDark" data-i18n-light="bss_themeLight">暗色</span>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="bss_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path></svg>
+        <span id="theme-label" data-i18n-dark="bss_themeDark" data-i18n-light="bss_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="bss_h1">电商 SKU 批量清洗与多平台映射工作台：你给指令，它用确定规则清洗大表格</h1>
-      <p class="sub" data-i18n="bss_sub">
-        把淘宝导出表改成拼多多/抖音导入模板，把工厂给的混乱 Excel 清洗成规范 SKU 库，或把几十个 SKU 的名称、重量、单位统一格式化。
-        用一句中文描述清洗需求，系统解析成可编辑的规则流水线，再由本地确定性引擎逐行执行，结果可预览、可复核、可重跑。
-      </p>
+      <h1 data-i18n="bss_h1">E-commerce SKU Batch Cleaning &amp; Multi-Platform Mapping Studio: describe it, and it cleans big tables with deterministic rules</h1>
+      <p class="sub" data-i18n="bss_sub">Turn a Amazon export into a eBay/TikTok Shop import template, clean a messy factory Excel into a standardized SKU library, or uniformly format the names, weights and units of dozens of SKUs. Describe your cleaning need in one sentence; the system parses it into an editable rule pipeline, then a local deterministic engine runs it row by row — results are previewable, reviewable and re-runnable.</p>
       <span class="privacy-pill">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span data-i18n="bss_privacy">数据不外传 · 表格全程在浏览器本地处理</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <span data-i18n="bss_privacy">Data stays local · tables are processed entirely in your browser</span>
       </span>
     </header>
     <section class="card scene-module" aria-labelledby="scene-module-title">
-      <h2 class="scene-title" id="scene-module-title" data-i18n="bss_sceneTitle">🎯 典型场景</h2>
-      <p class="scene-sub" data-i18n="bss_sceneSub">搜这些问题的人，通常就是在这个场景里用它的。</p>
-      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🔄</span><span data-i18n="bss_sc1t">多平台表头映射</span></div><p class="scene-card-d" data-i18n="bss_sc1d">淘宝导出转拼多多 / 抖音导入模板，列名不同也能对齐。</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🧹</span><span data-i18n="bss_sc2t">工厂乱表清洗</span></div><p class="scene-card-d" data-i18n="bss_sc2d">去重、单位换算（克 / 千克、厘米 / 米）、多表合并成规范 SKU 库。</p></div></div>
-      <div class="scene-users"><span data-i18n="bss_sceneUsers">典型用户：</span><span class="scene-chip" data-i18n="bss_chip1">电商运营</span><span class="scene-chip" data-i18n="bss_chip2">店群卖家</span></div>
-      <div class="scene-ctas"><a class="scene-cta primary" href="../../tools/batch-sku-studio/" data-i18n="bss_cta1">试试 SKU 清洗 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/ecommerce-new-product/" data-i18n="bss_cta2">了解完整上新流程 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/store-move/" data-i18n="bss_cta3">了解搬店流程 →</a></div>
+      <h2 class="scene-title" id="scene-module-title" data-i18n="bss_sceneTitle">🎯 Typical Scenarios</h2>
+      <p class="scene-sub" data-i18n="bss_sceneSub">People searching these questions are usually using it in this scenario.</p>
+      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🔄</span><span data-i18n="bss_sc1t">Multi-Platform Header Mapping</span></div><p class="scene-card-d" data-i18n="bss_sc1d">Convert Amazon exports to eBay / TikTok Shop import templates — different column names still line up.</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🧹</span><span data-i18n="bss_sc2t">Messy Factory Table Cleaning</span></div><p class="scene-card-d" data-i18n="bss_sc2d">Dedupe, unit conversion (g/kg, cm/m), merge multiple sheets into a standardized SKU library.</p></div></div>
+      <div class="scene-users"><span data-i18n="bss_sceneUsers">Typical users: </span><span class="scene-chip" data-i18n="bss_chip1">E-commerce operators</span><span class="scene-chip" data-i18n="bss_chip2">Multi-store sellers</span></div>
+      <div class="scene-ctas"><a class="scene-cta primary" href="../batch-sku-studio/" data-i18n="bss_cta1">Try SKU Cleaning →</a><a class="scene-cta ghost" href="https://www.toolion.cn/en/solutions/ecommerce-new-product/" data-i18n="bss_cta2">About the full launch workflow →</a><a class="scene-cta ghost" href="https://www.toolion.cn/en/solutions/store-move/" data-i18n="bss_cta3">About store migration →</a></div>
     </section>
 
 
     <div class="layout">
       <main class="main-panel">
-        <!-- 1. 导入 -->
+        
         <section class="card">
           <div class="card-head">
-            <div class="card-title"><span class="step">1</span> <span data-i18n="bss_sec1">导入表格</span> <span class="count" id="file-count" data-i18n="bss_notUploaded">未上传</span></div>
+            <div class="card-title"><span class="step">1</span> <span data-i18n="bss_sec1">Import Table</span> <span class="count" id="file-count" data-i18n="bss_notUploaded">Not uploaded</span></div>
             <div class="head-actions">
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden data-i18n="bss_clear">清空</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden="" data-i18n="bss_clear">Clear</button>
             </div>
           </div>
-          <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="选择或拖拽表格文件" data-i18n-aria="bss_uzAria">
+          <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="Select or drag a table file" data-i18n-aria="bss_uzAria">
             <div class="uz-icon">📊</div>
-            <div class="uz-hint" data-i18n="bss_uzhint">拖拽 CSV / Excel 到这里，或点击选择文件</div>
-            <div class="uz-sub" data-i18n="bss_uzsub">支持 .csv / .xlsx / .xls · 可多选合并 · 单文件建议 ≤100MB · 本地解析不上传</div>
-            <input type="file" id="file-input" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden tabindex="-1">
+            <div class="uz-hint" data-i18n="bss_uzhint">Drag CSV / Excel here, or click to select files</div>
+            <div class="uz-sub" data-i18n="bss_uzsub">Supports .csv / .xlsx / .xls · multi-select merge · single file ≤100MB recommended · local parsing, no upload</div>
+            <input type="file" id="file-input" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple="" hidden="" tabindex="-1">
           </div>
           <div class="hdr-row-field" style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <label for="hdr-row" style="font-size:13px;font-weight:600;color:var(--text-muted);" data-i18n="bss_hdr">表头所在行（第 N 行）</label>
+            <label for="hdr-row" style="font-size:13px;font-weight:600;color:var(--text-muted);" data-i18n="bss_hdr">Header row (row N)</label>
             <input type="number" class="form-input" id="hdr-row" min="1" value="1" style="width:92px;">
-            <span style="font-size:12px;color:var(--text-muted);" data-i18n="bss_hdrHint">表格前几行为标题/说明时，填表头实际所在行号</span>
+            <span style="font-size:12px;color:var(--text-muted);" data-i18n="bss_hdrHint">When the first rows are title/notes, enter the actual header row number</span>
           </div>
-          <div class="file-meta" id="file-meta" hidden></div>
+          <div class="file-meta" id="file-meta" hidden=""></div>
         </section>
 
-        <!-- 2. 规则 -->
+        
         <section class="card">
           <div class="card-head">
-            <div class="card-title"><span class="step">2</span> <span data-i18n="bss_sec2">清洗规则</span></div>
+            <div class="card-title"><span class="step">2</span> <span data-i18n="bss_sec2">Cleaning Rules</span></div>
             <div class="head-actions">
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rule" data-i18n="bss_copyRule">复制规则 JSON</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-import-rule" data-i18n="bss_importRule">导入规则</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rule" data-i18n="bss_copyRule">Copy Rule JSON</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-import-rule" data-i18n="bss_importRule">Import Rule</button>
             </div>
           </div>
 
-          <textarea class="nl-input" id="nl-input" placeholder="用一句话描述清洗需求，例如：删除所有‘库存’为 0 的行，把‘重量’列的 g 转成 kg，将‘苹果手机’替换成‘iPhone’，最后按‘类目+品牌+标题’导出成新表。" data-i18n-placeholder="bss_nlph"></textarea>
+          <textarea class="nl-input" id="nl-input" placeholder="Describe your cleaning need in one sentence, e.g. delete all rows where ‘stock’ is 0, convert the ‘weight’ column from g to kg, replace ‘Apple phone’ with ‘iPhone’, then export a new table by ‘category+brand+title’." data-i18n-placeholder="bss_nlph"></textarea>
           <div class="nl-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-parse" data-i18n="bss_parse">✨ 解析为规则</button>
-            <span class="nl-hint" data-i18n="bss_parseHint">解析结果是下方可编辑的规则流水线，不会静默执行。</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-parse" data-i18n="bss_parse">✨ Parse to Rules</button>
+            <span class="nl-hint" data-i18n="bss_parseHint">The result is an editable rule pipeline below; nothing runs silently.</span>
           </div>
           <div id="nl-warnings" class="warn-list"></div>
 
           <div style="margin-top:16px;">
-            <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_tplLabel">规则模板（可编辑）：</div>
+            <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_tplLabel">Rule templates (editable):</div>
             <div class="preset-row" id="preset-row">
-              <button type="button" class="preset-chip" data-preset="clean-sku" data-i18n="bss_preset1">标准 SKU 清洗</button>
-              <button type="button" class="preset-chip" data-preset="taobao-pdd" data-i18n="bss_preset2">淘宝 → 拼多多</button>
-              <button type="button" class="preset-chip" data-preset="taobao-douyin" data-i18n="bss_preset3">淘宝 → 抖音</button>
-              <button type="button" class="preset-chip" data-preset="dedupe" data-i18n="bss_preset4">去重 + 去空</button>
+              <button type="button" class="preset-chip" data-preset="clean-sku" data-i18n="bss_preset1">Standard SKU Cleaning</button>
+              <button type="button" class="preset-chip" data-preset="taobao-pdd" data-i18n="bss_preset2">Amazon → eBay</button>
+              <button type="button" class="preset-chip" data-preset="taobao-douyin" data-i18n="bss_preset3">Amazon → TikTok Shop</button>
+              <button type="button" class="preset-chip" data-preset="dedupe" data-i18n="bss_preset4">Dedupe + Drop Empty</button>
             </div>
           </div>
 
           <div style="margin-top:16px;">
             <div class="card-head" style="margin-bottom:10px;">
-              <div class="nl-hint" data-i18n="bss_pipeLabel">规则流水线（按顺序执行）：</div>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-add-step" data-i18n="bss_addStep">+ 添加步骤</button>
+              <div class="nl-hint" data-i18n="bss_pipeLabel">Rule pipeline (runs in order):</div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-add-step" data-i18n="bss_addStep">+ Add Step</button>
             </div>
             <div class="pipeline" id="pipeline"></div>
-            <div class="empty-tip" id="pipe-empty" data-i18n="bss_pipeEmpty">还没有规则，输入自然语言解析或点「添加步骤」</div>
+            <div class="empty-tip" id="pipe-empty" data-i18n="bss_pipeEmpty">No rules yet. Parse natural language or click “Add Step”.</div>
           </div>
         </section>
 
-        <!-- 3. 表头映射 -->
+        
         <section class="card">
           <div class="card-head">
-            <div class="card-title"><span class="step">3</span> <span data-i18n="bss_sec3">多平台表头映射</span></div>
+            <div class="card-title"><span class="step">3</span> <span data-i18n="bss_sec3">Multi-Platform Header Mapping</span></div>
             <div class="head-actions">
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-target-tpl" data-i18n="bss_uploadTpl">上传目标模板</button>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-auto-map" data-i18n="bss_autoMap">智能映射</button>
-              <input type="file" id="tpl-input" accept=".csv,.xlsx,.xls" hidden>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-target-tpl" data-i18n="bss_uploadTpl">Upload Target Template</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-auto-map" data-i18n="bss_autoMap">Smart Map</button>
+              <input type="file" id="tpl-input" accept=".csv,.xlsx,.xls" hidden="">
             </div>
           </div>
           <div id="map-area">
-            <div class="empty-tip" id="map-tip" data-i18n="bss_mapTip">上传「目标模板」后，可把源表列拖拽/选择映射到目标列（也可点「智能映射」自动对齐）。</div>
-            <div class="map-wrap" id="map-wrap" hidden>
+            <div class="empty-tip" id="map-tip" data-i18n="bss_mapTip">After uploading a “target template”, drag/select to map source columns to target columns (or click “Smart Map” to auto-align).</div>
+            <div class="map-wrap" id="map-wrap" hidden="">
               <div class="map-col">
-                <h5 data-i18n="bss_srcCol">源表列</h5>
+                <h5 data-i18n="bss_srcCol">Source Columns</h5>
                 <div id="map-source"></div>
               </div>
               <div class="map-col">
-                <h5 data-i18n="bss_tgtCol">目标模板列</h5>
+                <h5 data-i18n="bss_tgtCol">Target Template Columns</h5>
                 <div id="map-target"></div>
               </div>
             </div>
           </div>
           <div style="margin-top:10px;text-align:right;">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-apply-map" disabled data-i18n="bss_applyMap">应用映射到规则</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-apply-map" disabled="" data-i18n="bss_applyMap">Apply Mapping to Rules</button>
           </div>
         </section>
       </main>
@@ -554,73 +563,73 @@
       <aside class="result-panel">
         <section class="card">
           <div class="card-head">
-            <div class="card-title" data-i18n="bss_previewExec">预览与执行</div>
+            <div class="card-title" data-i18n="bss_previewExec">Preview &amp; Run</div>
           </div>
 
           <div class="compare-grid">
             <div>
-              <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_srcPreview">原表（前 50 行）</div>
+              <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_srcPreview">Original (first 50 rows)</div>
               <div class="vt-wrap" id="vt-source"></div>
             </div>
             <div>
-              <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_resPreview">处理后（前 50 行，改动高亮）</div>
+              <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_resPreview">Processed (first 50 rows, changes highlighted)</div>
               <div class="vt-wrap" id="vt-result"></div>
             </div>
           </div>
 
-          <div class="stat-row" style="margin-top:14px;"><span data-i18n="bss_statSrc">源数据行</span><b id="stat-source">0</b></div>
-          <div class="stat-row"><span data-i18n="bss_statOut">输出行</span><b class="ok" id="stat-output">0</b></div>
-          <div class="stat-row"><span data-i18n="bss_statAnom">异常行</span><b class="err" id="stat-anomaly">0</b></div>
+          <div class="stat-row" style="margin-top:14px;"><span data-i18n="bss_statSrc">Source Rows</span><b id="stat-source">0</b></div>
+          <div class="stat-row"><span data-i18n="bss_statOut">Output Rows</span><b class="ok" id="stat-output">0</b></div>
+          <div class="stat-row"><span data-i18n="bss_statAnom">Anomaly Rows</span><b class="err" id="stat-anomaly">0</b></div>
 
           <div class="btn-gap"></div>
-          <button type="button" class="btn btn-primary btn-block" id="btn-run" disabled data-i18n="bss_run">🚀 本地执行</button>
+          <button type="button" class="btn btn-primary btn-block" id="btn-run" disabled="" data-i18n="bss_run">🚀 Run Locally</button>
           <div class="btn-gap"></div>
-          <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_export">导出：</div>
+          <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_export">Export:</div>
           <div class="head-actions" style="margin-bottom:6px;">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv" disabled>CSV</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled>XLSX</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-json" disabled>JSON</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled data-i18n="bss_zipPack">ZIP 打包</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv" disabled="">CSV</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled="">XLSX</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-json" disabled="">JSON</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled="" data-i18n="bss_zipPack">ZIP Bundle</button>
           </div>
-          <div class="nl-hint" style="text-align:center;" data-i18n="bss_localNote">数据全程在本机处理，表格不会离开你的设备。</div>
+          <div class="nl-hint" style="text-align:center;" data-i18n="bss_localNote">Data is processed on your machine throughout; tables never leave your device.</div>
 
           <div style="margin-top:14px;">
-            <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_anomReport">异常报告：</div>
+            <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_anomReport">Anomaly Report:</div>
             <div class="qc-list" id="qc-list"></div>
-            <div class="empty-tip" id="qc-tip" style="padding:8px 0;" data-i18n="bss_qcTip">执行后这里列出清洗失败/警告的行</div>
+            <div class="empty-tip" id="qc-tip" style="padding:8px 0;" data-i18n="bss_qcTip">Failed/warned rows are listed here after running</div>
           </div>
         </section>
       </aside>
     </div>
 
     <section class="card info-section">
-      <h2 data-i18n="bss_howto">怎么用？三步搞定一批表格</h2>
+      <h2 data-i18n="bss_howto">How to use? Three steps for a batch of tables</h2>
       <ol class="steps">
-        <li><strong data-i18n="bss_howto1">导入表格</strong><span data-i18n="bss_howto1b">：把淘宝/工厂导出的 CSV 或 Excel 拖进来，支持多文件合并，表头自动识别，数据只在本机解析。</span></li>
-        <li><strong data-i18n="bss_howto2">下规则</strong><span data-i18n="bss_howto2b">：用一句中文描述（也可选规则模板），点「解析为规则」生成可编辑流水线；需要换平台时上传目标模板做表头映射。</span></li>
-        <li><strong data-i18n="bss_howto3">预览、执行、导出</strong><span data-i18n="bss_howto3b">：左右对比前 50 行原表与结果（改动高亮），点「本地执行」后导出 CSV / XLSX / JSON，或 ZIP（含数据 + 规则 JSON + 异常报告）。</span></li>
+        <li><strong data-i18n="bss_howto1">Import tables</strong><span data-i18n="bss_howto1b">: drop in the CSV or Excel exported from Amazon/factory; multi-file merge supported, headers auto-detected, data parsed only locally.</span></li>
+        <li><strong data-i18n="bss_howto2">Set rules</strong><span data-i18n="bss_howto2b">: describe in one sentence (or pick a rule template), click “Parse to Rules” to generate an editable pipeline; upload a target template for header mapping when switching platforms.</span></li>
+        <li><strong data-i18n="bss_howto3">Preview, run, export</strong><span data-i18n="bss_howto3b">: compare original vs result (changes highlighted) side by side for the first 50 rows, then click “Run Locally” and export CSV / XLSX / JSON, or ZIP (data + rule JSON + anomaly report).</span></li>
       </ol>
     </section>
 
     <section class="card info-section">
-      <h2 data-i18n="bss_faq">常见问题</h2>
-      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq1q">表格数据会上传吗？</div><div class="faq-a" data-i18n="bss_faq1a">不会。解析、清洗、导出全部在浏览器本地完成，表格数据不请求任何后端。自然语言解析只处理你输入的文字规则，不看你的数据内容。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq2q">大文件会卡死吗？</div><div class="faq-a" data-i18n="bss_faq2a">清洗计算放在 Web Worker 中执行，主线程不阻塞；预览使用虚拟滚动，只渲染可见行，几万行也能流畅滚动。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq3q">结果可复现吗？</div><div class="faq-a" data-i18n="bss_faq3a">可以。规则可序列化为 JSON，同一份表格 + 同一份规则，输出完全一致；导出的 ZIP 里附带规则 JSON 便于复核。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq4q">某行数据非法会怎样？</div><div class="faq-a" data-i18n="bss_faq4a">该行不会中断整体处理，会被标记为异常并写入「异常报告」（含行号与原因），成功结果里不包含它。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq5q">支持哪些格式与算子？</div><div class="faq-a" data-i18n="bss_faq5a">输入 CSV / XLSX / XLS；算子含去空行、去重、条件过滤、文本替换、正则提取、去空格、大小写、单位换算、公式计算、合并/拆分列、重命名/重排/类型转换；导出 CSV / XLSX / JSON。</div></div>
+      <h2 data-i18n="bss_faq">FAQ</h2>
+      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq1q">Will table data be uploaded?</div><div class="faq-a" data-i18n="bss_faq1a">No. Parsing, cleaning and export all run locally in the browser; table data makes no backend requests. Natural-language parsing only processes the text rules you enter, not your data content.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq2q">Will large files freeze?</div><div class="faq-a" data-i18n="bss_faq2a">Cleaning runs in a Web Worker so the main thread is not blocked; preview uses virtual scrolling, rendering only visible rows — smooth even for tens of thousands of rows.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq3q">Are results reproducible?</div><div class="faq-a" data-i18n="bss_faq3a">Yes. Rules serialize to JSON; the same table + the same rules always produce identical output, and the exported ZIP includes the rule JSON for review.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq4q">What if a row is invalid?</div><div class="faq-a" data-i18n="bss_faq4a">That row does not interrupt the whole run; it is flagged as anomalous and written to the “anomaly report” (with row number and reason) and excluded from the successful result.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq5q">Which formats and operators are supported?</div><div class="faq-a" data-i18n="bss_faq5a">Input CSV / XLSX / XLS; operators include drop-empty-rows, dedupe, conditional filter, text replace, regex extract, trim, case, unit conversion, formula, merge/split columns, rename/reorder/type-cast; export CSV / XLSX / JSON.</div></div>
     
-      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq6q">多平台表头不一样，能自动映射吗？</div><div class="faq-a" data-i18n="bss_faq6a">可以。选择「淘宝 → 拼多多」这类模板，或让工具自动识别列名映射；列名不同的导出表也能对齐到目标平台的导入模板。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq6q">Multi-platform headers differ — can they auto-map?</div><div class="faq-a" data-i18n="bss_faq6a">Yes. Choose a template like “Amazon → eBay”, or let the tool auto-detect column-name mapping; exports with different column names can still align to the target platform’s import template.</div></div>
     </section>
 
     <section class="card info-section related-section">
-      <h2 data-i18n="bss_related">相关工具</h2>
+      <h2 data-i18n="bss_related">Related Tools</h2>
       <div class="related-grid">
-        <a href="../../tools/batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel1n">批量文案生成与多平台适配</span><span class="related-desc" data-i18n="bss_rel1d">本地模板批量生成多平台文案</span></a>
-        <a href="../../tools/batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel2n">电商利润批量测算工作台</span><span class="related-desc" data-i18n="bss_rel2d">本地算清每个 SKU 的真实利润</span></a>
-        <a href="../../tools/batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel3n">多平台财务账单自动对账</span><span class="related-desc" data-i18n="bss_rel3d">本地零上传对账引擎</span></a>
-        <a href="../../tools/batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel4n">电商合规批量预检</span><span class="related-desc" data-i18n="bss_rel4d">禁用词/绝对化用语/资质核验</span></a>
-        <a href="../../tools/batch-image-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel5n">电商主图批量处理工作台</span><span class="related-desc" data-i18n="bss_rel5d">自然语言下规则，本地批量处理商品主图</span></a>
+        <a href="../batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel1n">Batch Copy Generation &amp; Multi-Platform Adaptation</span><span class="related-desc" data-i18n="bss_rel1d">Generate multi-platform copy locally from templates</span></a>
+        <a href="../batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel2n">E-commerce Profit Batch Calculator</span><span class="related-desc" data-i18n="bss_rel2d">Compute each SKU’s true profit locally</span></a>
+        <a href="../batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel3n">Multi-Platform Financial Bill Reconciliation</span><span class="related-desc" data-i18n="bss_rel3d">Local zero-upload reconciliation engine</span></a>
+        <a href="../batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel4n">E-commerce Compliance Batch Pre-check</span><span class="related-desc" data-i18n="bss_rel4d">Banned words / absolute claims / qualification check</span></a>
+        <a href="../batch-image-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel5n">E-commerce Main Image Batch Studio</span><span class="related-desc" data-i18n="bss_rel5d">Set rules in natural language, batch-process product main images locally</span></a>
       </div>
     </section>
   </div>
@@ -629,8 +638,8 @@
 
   <noscript>
     <div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;">
-      <h2 style="font-size:1.1rem;margin:0 0 8px;" data-i18n="bss_noscriptTitle">需要启用 JavaScript</h2>
-      <p data-i18n="bss_noscriptBody">本工具的表格解析与清洗依赖浏览器本地计算，需要启用 JavaScript 才能使用。数据不会上传服务器。</p>
+      <h2 style="font-size:1.1rem;margin:0 0 8px;" data-i18n="bss_noscriptTitle">JavaScript Required</h2>
+      <p data-i18n="bss_noscriptBody">This tool’s table parsing and cleaning rely on local browser computation and require JavaScript. Data is never uploaded.</p>
     </div>
   </noscript>
 
@@ -741,14 +750,14 @@
 
       function parseNum(v) {
         if (v == null) return NaN;
-        var s = String(v).trim().replace(/[,，\s]/g, '').replace(/[¥$￥]/g, '');
+        var s = String(v).trim().replace(/[,，\s]/g, '').replace(/[$$$]/g, '');
         if (s === '') return NaN;
         var n = Number(s);
         return isNaN(n) ? NaN : n;
       }
       var UNIT = { g: 1, mg: 0.001, kg: 1000, t: 1000000, ml: 1, l: 1000, cm: 1, m: 100, mm: 0.1 };
       function convertUnit(v, from, to) {
-        var cleaned = String(v == null ? '' : v).replace(/[,，\s]/g, '').replace(/[¥$￥]/g, '');
+        var cleaned = String(v == null ? '' : v).replace(/[,，\s]/g, '').replace(/[$$$]/g, '');
         var m = cleaned.match(/(-?\d+(?:\.\d+)?)\s*([a-zA-Z]+)/);
         var n, vunit = from;
         if (m) { n = parseFloat(m[1]); vunit = m[2].toLowerCase(); }
@@ -875,7 +884,7 @@
             rows[i8][hcols[tc]] = String(rows[i8][hcols[tc]] == null ? '' : rows[i8][hcols[tc]])
               .replace(/[\uFF01-\uFF5E]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
               .replace(/\u3000/g, ' ')
-              .replace(/\uFFE5/g, '¥');
+              .replace(/\uFFE5/g, '$');
           }
         } else if (type === 'replace') {
           var ri = colIndex(step.column);
@@ -1654,7 +1663,7 @@
       ]; },
       'fin-currency': function () { return [
         { id: uid(), type: 'replace', enabled: true, column: '', find: '$', replace: 'USD', regex: false, ci: false },
-        { id: uid(), type: 'replace', enabled: true, column: '', find: '¥', replace: 'CNY', regex: false, ci: false },
+        { id: uid(), type: 'replace', enabled: true, column: '', find: '$', replace: 'CNY', regex: false, ci: false },
         { id: uid(), type: 'trim', enabled: true, columns: [] }
       ]; }
     };
@@ -2001,5 +2010,63 @@
   </script>
   <script src="../batch-workspace/assets/workflow-bridge.js"></script>
   <script src="../batch-workspace/demo-loader.js"></script>
-</body>
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

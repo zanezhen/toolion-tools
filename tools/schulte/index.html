@@ -1,19 +1,27 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="robots" content="index, follow" />
-<meta name="description" content="舒尔特方格 - 注意力训练游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
-<meta name="keywords" content="舒尔特方格, 注意力训练, 益智游戏, 经典游戏, 在线游戏, Schulte Grid" />
-<title data-i18n="gschulteTitle">舒尔特方格 - 注意力训练游戏</title>
-<meta property="og:title" content="舒尔特方格 - 注意力训练游戏" />
-<meta property="og:description" content="舒尔特方格 - 注意力训练游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
-<meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+<meta name="robots" content="index, follow">
+<meta name="description" content="Classic Schulte Grid attention training game with 3×3/4×4/5×5 difficulties, click numbers in order, record time.">
+
+
+  
+  
+  
+<title data-i18n="gschulteTitle">Schulte Grid | Toolion</title>
+<meta property="og:title" content="Schulte Grid">
+<meta property="og:description" content="Classic Schulte Grid attention training game with 3×3/4×4/5×5 difficulties, click numbers in order, record time.">
+<meta property="og:type" content="website">
+
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 <script src="../../assets/i18n.js"></script>
 <script src="../../assets/theme.js"></script>
 <script src="../../assets/sfx.js"></script>
+<script>
+  if (window.AuthApp && window.self === window.top) {
+    AuthApp.apiRequest('POST', '/api/user/recent-apps/schulte').catch(function () {});
+  }
+</script>
 <style>
   /* ============ Toolion 设计变量 ============ */
   *, *::before, *::after {
@@ -712,100 +720,100 @@
 </head>
 <body>
 
-<!-- 顶部导航栏 -->
+
 <header class="app-header">
-  <a class="nav-back" href="../../index.html" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+  <a class="nav-back" href="../../" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
   <div class="nav-icon">🧠</div>
   <div class="nav-brand">
-    <div class="nav-title" data-i18n="gschulteName">舒尔特方格</div>
-    <div class="nav-subtitle" data-i18n="gschulteSubtitle">按顺序点击数字，训练注意力</div>
+    <div class="nav-title" data-i18n="gschulteName">Schulte Grid</div>
+    <div class="nav-subtitle" data-i18n="gschulteSubtitle">Click numbers 1 to N in order, train attention and visual search ability</div>
   </div>
   <div class="header-actions">
-    <button type="button" class="btn-icon sfx-btn" data-sfx-toggle title="开启音效" data-i18n-title="gsfxOn" aria-label="Toggle sound">🔇</button>
-    <button type="button" id="help-btn" class="btn-icon" data-i18n-title="gschulteHelp" title="游戏帮助" aria-label="Help">?</button>
-    <button type="button" id="theme-toggle-btn" class="btn-pill" data-i18n-title="gschulteThemeToggle" title="切换主题">
+    <button type="button" class="btn-icon sfx-btn" data-sfx-toggle="" title="Enable sound" data-i18n-title="gsfxOn" aria-label="Toggle sound">🔇</button>
+    <button type="button" id="help-btn" class="btn-icon" data-i18n-title="gschulteHelp" title="How to play" aria-label="Help">?</button>
+    <button type="button" id="theme-toggle-btn" class="btn-pill" data-i18n-title="gschulteThemeToggle" title="Toggle theme">
       <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/>
-        <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/>
-        <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/>
-        <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/>
-        <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/>
+        <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+        <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+        <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+        <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+        <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
       </svg>
       <span class="btn-label" id="theme-label"></span>
     </button>
     <button type="button" id="lang-switch-btn" class="btn-pill" title="Switch language">
       <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/>
-        <line x1="2" y1="12" x2="22" y2="12"/>
-        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
       </svg>
-      <span class="btn-label" id="lang-label" data-i18n="langSwitch">EN</span>
+      <span class="btn-label" id="lang-label" data-i18n="langSwitch">中文</span>
     </button>
   </div>
 </header>
 
-<!-- 主内容 -->
+
 <main class="app-body">
   <div class="content-wrap">
 
     <div class="game-status-card">
       <div class="difficulty-row">
-        <button type="button" class="difficulty-btn active" data-i18n="gschulteEasy" data-size="3">3×3</button>
-        <button type="button" class="difficulty-btn" data-i18n="gschulteMedium" data-size="4">4×4</button>
-        <button type="button" class="difficulty-btn" data-i18n="gschulteHard" data-size="5">5×5</button>
+        <button type="button" class="difficulty-btn active" data-i18n="gschulteEasy" data-size="3">Easy</button>
+        <button type="button" class="difficulty-btn" data-i18n="gschulteMedium" data-size="4">Medium</button>
+        <button type="button" class="difficulty-btn" data-i18n="gschulteHard" data-size="5">Hard</button>
       </div>
       <div class="score-row">
         <div class="score-card">
-          <div class="score-label" data-i18n="gschulteTime">用时</div>
+          <div class="score-label" data-i18n="gschulteTime">Time</div>
           <div class="score-value" id="timer">0.00</div>
         </div>
         <div class="score-card">
-          <div class="score-label" data-i18n="gschulteBest">最佳</div>
+          <div class="score-label" data-i18n="gschulteBest">Best</div>
           <div class="score-value" id="best">-</div>
         </div>
         <div class="score-card">
-          <div class="score-label" data-i18n="gschulteTarget">目标</div>
+          <div class="score-label" data-i18n="gschulteTarget">Target</div>
           <div class="score-value" id="target">1</div>
         </div>
       </div>
       <div class="controls">
-        <button type="button" class="btn btn-primary" id="pause-btn" data-i18n="gschulteStart" onclick="game.togglePause()">开始</button>
-        <button type="button" class="btn btn-secondary" data-i18n="gschulteNewGame" onclick="game.newGame()">重新开始</button>
+        <button type="button" class="btn btn-primary" id="pause-btn" data-i18n="gschulteStart" onclick="game.togglePause()">Start</button>
+        <button type="button" class="btn btn-secondary" data-i18n="gschulteNewGame" onclick="game.newGame()">New Game</button>
       </div>
     </div>
 
     <div class="game-board" id="board"></div>
 
-    <p class="hint" data-i18n="gschulteHint">点击数字按顺序 1 → 2 → 3 → ... 完成所有数字即可，越快越好</p>
+    <p class="hint" data-i18n="gschulteHint">Click numbers in order 1 → 2 → 3 → ... to complete, faster is better</p>
 
   <section class="related-section" aria-labelledby="related-title">
-  <h2 id="related-title">相关应用</h2>
+  <h2 id="related-title">Related Apps</h2>
   <div class="related-grid"></div>
 </section>
   </div>
 </main>
 
-<!-- 帮助面板 -->
+
 <div class="help-panel" id="help-panel">
   <div class="help-card">
-    <h3><span class="help-emoji">🧠</span><span data-i18n="gschulteHelpTitle">游戏帮助</span></h3>
+    <h3><span class="help-emoji">🧠</span><span data-i18n="gschulteHelpTitle">How to play</span></h3>
     <ul>
-      <li><span class="help-dot">1</span><span data-i18n="gschulteHelpRule1">按数字顺序点击方块，从 <b>1</b> 一直点到 <b>N</b>，全部点完即通关。</span></li>
-      <li><span class="help-dot">2</span><span data-i18n="gschulteHelpRule2">点错不算步数，但会重新开始本关。</span></li>
-      <li><span class="help-dot">3</span><span data-i18n="gschulteHelpRule3">跳过数字直接点更大的数字也可以，目标是尽量少点。</span></li>
-      <li><span class="help-dot">4</span><span data-i18n="gschulteHelpRule4">上方可切换 <b>3×3 / 4×4 / 5×5</b> 三种难度，最佳成绩本地保存。</span></li>
+      <li><span class="help-dot">1</span><span data-i18n="gschulteHelpRule1">Tap the tiles in number order, from 1 all the way to N, to complete the board.</span></li>
+      <li><span class="help-dot">2</span><span data-i18n="gschulteHelpRule2">A wrong tap does not cost a move, but the level restarts.</span></li>
+      <li><span class="help-dot">3</span><span data-i18n="gschulteHelpRule3">You may skip ahead and tap a larger number, the goal is to use as few taps as possible.</span></li>
+      <li><span class="help-dot">4</span><span data-i18n="gschulteHelpRule4">Switch 3×3 / 4×4 / 5×5 difficulty above, your best time is saved locally.</span></li>
     </ul>
-    <button type="button" class="help-close" id="help-close" data-i18n="gschulteHelpClose">知道了</button>
+    <button type="button" class="help-close" id="help-close" data-i18n="gschulteHelpClose">Got it</button>
   </div>
 </div>
 
-<!-- 结束遮罩 -->
+
 <div class="overlay" id="overlay">
   <div class="overlay-inner">
-    <h2 id="overlayTitle" data-i18n="gschulteGameOver">完成！</h2>
+    <h2 id="overlayTitle" data-i18n="gschulteGameOver">Game Over</h2>
     <p id="overlayMsg"></p>
     <div class="controls">
-      <button type="button" class="btn btn-primary" data-i18n="gschultePlayAgain" onclick="game.newGame()">再玩一次</button>
+      <button type="button" class="btn btn-primary" data-i18n="gschultePlayAgain" onclick="game.newGame()">Play Again</button>
     </div>
   </div>
 </div>
@@ -1061,5 +1069,62 @@
 </script>
 
 <script src="../../assets/footer.js"></script>
-</body>
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

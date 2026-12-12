@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PDF 合并 / 拆分 | PDF 页面合并与拆分工具</title>
-  <meta name="description"
-    content="PDF 合并与拆分工具，支持多个 PDF 文件合并为一个，或将单个 PDF 按页面拆分，本地处理无需上传，免费无需登录，处理过程中可随时取消。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>PDF Merge &amp; Split | Toolion</title>
+  <meta name="description" content="PDF merge and split tool. Merge multiple PDFs into one, or split a single PDF by pages. Local processing, no upload required, free and no registration.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -118,7 +121,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<!-- 引入 PDF 处理与打包库 -->
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/pdf-merge-split').catch(function () { });
+    }
+  </script>
+
+  
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -307,97 +316,97 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="pdfm_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="pdfm_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="pdfm_title">PDF 合并 / 拆分</div>
-        <div class="nav-subtitle" data-i18n="pdfm_navsub">PDF 页面合并与拆分 · 本地处理 · 支持取消</div>
+        <div class="nav-title" data-i18n="pdfm_title">Merge &amp; Split PDF</div>
+        <div class="nav-subtitle" data-i18n="pdfm_navsub">Merge &amp; split PDF pages · processed locally · cancellable</div>
       </div>
-      <a href="https://www.toolion.cn/en/pdf-merge-split/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="pdfm_themeToggle">
+      <a href="../pdf-merge-split/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">中文</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="pdfm_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="pdfm_themeDark" data-i18n-light="pdfm_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="pdfm_themeDark" data-i18n-light="pdfm_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="pdfm_title">PDF 合并 / 拆分</h1>
-      <p class="sub" data-i18n="pdfm_head_sub">支持多个 PDF 文件合并，或将单个 PDF 按页面、书签拆分，本地处理无需上传，处理过程中可随时取消。</p>
+      <h1 data-i18n="pdfm_title">Merge &amp; Split PDF</h1>
+      <p class="sub" data-i18n="pdfm_head_sub">Merge multiple PDF files, or split a single PDF by page count or bookmarks. Everything runs locally with no upload, and you can cancel at any time.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
 
-        <div class="segmented" role="radiogroup" aria-label="功能模式" data-i18n-aria="pdfm_mode_aria">
-          <label><input type="radio" name="mode" value="merge" checked><span data-i18n="pdfm_mode_merge">合并 PDF</span></label>
-          <label><input type="radio" name="mode" value="split"><span data-i18n="pdfm_mode_split">拆分 PDF</span></label>
+        <div class="segmented" role="radiogroup" aria-label="Mode" data-i18n-aria="pdfm_mode_aria">
+          <label><input type="radio" name="mode" value="merge" checked=""><span data-i18n="pdfm_mode_merge">Merge PDF</span></label>
+          <label><input type="radio" name="mode" value="split"><span data-i18n="pdfm_mode_split">Split PDF</span></label>
         </div>
 
-        <!-- 合并面板 -->
+        
         <div id="panel-merge">
           <div class="upload-zone" id="merge-upload-zone">
-            <input type="file" id="merge-file-input" multiple accept=".pdf" hidden>
-            <p data-i18n="pdfm_merge_hint">点击或拖拽多个 PDF 文件到此处（支持调整顺序）</p>
+            <input type="file" id="merge-file-input" multiple="" accept=".pdf" hidden="">
+            <p data-i18n="pdfm_merge_hint">Click or drag multiple PDF files here (reorder supported)</p>
           </div>
           <div class="file-list" id="merge-file-list"></div>
-          <button type="button" class="btn btn-primary" id="merge-btn" disabled style="margin-top: 16px;" data-i18n="pdfm_merge_btn">开始合并</button>
+          <button type="button" class="btn btn-primary" id="merge-btn" disabled="" style="margin-top: 16px;" data-i18n="pdfm_merge_btn">Start Merge</button>
         </div>
 
-        <!-- 拆分面板 -->
-        <div id="panel-split" hidden>
+        
+        <div id="panel-split" hidden="">
           <div class="upload-zone" id="split-upload-zone">
-            <input type="file" id="split-file-input" accept=".pdf" hidden>
-            <p data-i18n="pdfm_split_hint">点击或拖拽单个 PDF 文件到此处</p>
+            <input type="file" id="split-file-input" accept=".pdf" hidden="">
+            <p data-i18n="pdfm_split_hint">Click or drag a single PDF file here</p>
           </div>
 
-          <div id="split-options" hidden style="margin-top: 20px;">
+          <div id="split-options" hidden="" style="margin-top: 20px;">
             <div class="field">
-              <label data-i18n="pdfm_split_method">拆分方式</label>
+              <label data-i18n="pdfm_split_method">Split Method</label>
               <select id="split-method">
-                <option value="pages" data-i18n="pdfm_method_pages">按固定页数拆分</option>
-                <option value="bookmarks" data-i18n="pdfm_method_bookmarks">按书签目录拆分</option>
-                <option value="extract" data-i18n="pdfm_method_extract">提取指定页码范围</option>
+                <option value="pages" data-i18n="pdfm_method_pages">Split by fixed page count</option>
+                <option value="bookmarks" data-i18n="pdfm_method_bookmarks">Split by bookmarks</option>
+                <option value="extract" data-i18n="pdfm_method_extract">Extract page ranges</option>
               </select>
             </div>
 
             <div id="opt-pages">
               <div class="field">
-                <label><span data-i18n="pdfm_each_prefix">每 </span><input type="number" id="split-size" value="1" min="1" style="width: 70px; display:inline-block; padding: 6px;"><span data-i18n="pdfm_pages_suffix"> 页拆分为一个文件</span></label>
+                <label><span data-i18n="pdfm_each_prefix">Split into one file every </span><input type="number" id="split-size" value="1" min="1" style="width: 70px; display:inline-block; padding: 6px;"><span data-i18n="pdfm_pages_suffix"> pages</span></label>
               </div>
             </div>
 
-            <div id="opt-bookmarks" hidden>
+            <div id="opt-bookmarks" hidden="">
               <div class="field" style="margin-bottom: 4px;">
-                <label data-i18n="pdfm_bookmarks_label">检测到的书签（勾选需要保留的拆分节点）</label>
+                <label data-i18n="pdfm_bookmarks_label">Detected bookmarks (check the split points to keep)</label>
               </div>
               <div class="bookmark-list" id="bookmark-list">
-                <div style="padding: 10px; color: var(--ink-mute); font-size: 13px;" data-i18n="pdfm_bookmarks_empty">暂未检测到书签或正在解析...</div>
+                <div style="padding: 10px; color: var(--ink-mute); font-size: 13px;" data-i18n="pdfm_bookmarks_empty">No bookmarks detected yet, or still parsing...</div>
               </div>
             </div>
 
-            <div id="opt-extract" hidden>
+            <div id="opt-extract" hidden="">
               <div class="field">
-                <label data-i18n="pdfm_extract_label">输入页码（例如 1-5, 8, 10-12）</label>
-                <input type="text" id="extract-ranges" placeholder="例如: 1-3, 5, 8-10" data-i18n-placeholder="pdfm_extract_ph">
+                <label data-i18n="pdfm_extract_label">Enter page numbers (e.g. 1-5, 8, 10-12)</label>
+                <input type="text" id="extract-ranges" placeholder="e.g.: 1-3, 5, 8-10" data-i18n-placeholder="pdfm_extract_ph">
               </div>
             </div>
 
-            <button type="button" class="btn btn-primary" id="split-btn" style="margin-top: 10px;" disabled data-i18n="pdfm_split_btn">开始拆分/提取</button>
+            <button type="button" class="btn btn-primary" id="split-btn" style="margin-top: 10px;" disabled="" data-i18n="pdfm_split_btn">Start Split / Extract</button>
           </div>
         </div>
 
-        <!-- 统一进度与取消 -->
+        
         <div class="progress-wrap" id="progress-wrap">
           <div class="progress-text">
-            <span id="progress-label" data-i18n="pdfm_processing">处理中...</span>
+            <span id="progress-label" data-i18n="pdfm_processing">Processing...</span>
             <span class="progress-meta">
               <span id="progress-elapsed"></span>
               <span id="progress-percent">0%</span>
@@ -405,7 +414,7 @@
           </div>
           <div class="progress-bar"><div class="progress-inner" id="progress-inner"></div></div>
           <div class="progress-actions">
-            <button type="button" class="btn btn-cancel" id="btn-cancel" hidden data-i18n="pdfm_cancel">取消操作</button>
+            <button type="button" class="btn btn-cancel" id="btn-cancel" hidden="" data-i18n="pdfm_cancel">Cancel</button>
           </div>
         </div>
 
@@ -414,27 +423,27 @@
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="pdfm_disclaimer_prefix">免责声明：</strong><span data-i18n="pdfm_disclaimer_body">本工具所有处理均在您的浏览器本地完成，文件不会上传至任何服务器，请放心使用。解析受限于浏览器性能，超大文件可能需要较长等待时间。处理过程中可点击“取消操作”随时中断，已占用的资源会自动释放。</span></p>
+      <p><strong data-i18n="pdfm_disclaimer_prefix">Disclaimer: </strong><span data-i18n="pdfm_disclaimer_body">All processing is done locally in your browser; files are never uploaded to any server, so use it with confidence. Parsing is limited by browser performance, so very large files may take a while. You can click “Cancel” at any time to stop, and the resources in use will be released automatically.</span></p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="pdfm_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="pdfm_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="https://www.toolion.cn/docconv/">
-          <span class="related-name" data-i18n="pdfm_rel1_name">文档格式转换</span>
-          <span class="related-desc" data-i18n="pdfm_rel1_desc">文档格式转换 · docx/html/md ↔ PDF/文本/HTML</span>
+        <a class="related-item" href="https://www.toolion.cn/en/docconv/">
+          <span class="related-name" data-i18n="pdfm_rel1_name">Document Format Conversion</span>
+          <span class="related-desc" data-i18n="pdfm_rel1_desc">Convert documents · docx/html/md ↔ PDF/text/HTML</span>
         </a>
-        <a class="related-item" href="../../tools/pdf-compress/">
-          <span class="related-name" data-i18n="pdfm_rel2_name">PDF 压缩</span>
-          <span class="related-desc" data-i18n="pdfm_rel2_desc">PDF 文件体积压缩，本地处理</span>
+        <a class="related-item" href="../pdf-compress/">
+          <span class="related-name" data-i18n="pdfm_rel2_name">Compress PDF</span>
+          <span class="related-desc" data-i18n="pdfm_rel2_desc">Reduce PDF file size, processed locally</span>
         </a>
-        <a class="related-item" href="../../tools/pdf-img-convert/">
-          <span class="related-name" data-i18n="pdfm_rel3_name">PDF 转图片 / 图片转 PDF</span>
-          <span class="related-desc" data-i18n="pdfm_rel3_desc">PDF 与图片互相转换，本地处理</span>
+        <a class="related-item" href="../pdf-img-convert/">
+          <span class="related-name" data-i18n="pdfm_rel3_name">PDF to Image / Image to PDF</span>
+          <span class="related-desc" data-i18n="pdfm_rel3_desc">Convert between PDF and images, locally</span>
         </a>
-        <a class="related-item" href="../../tools/image-to-pdf/">
-          <span class="related-name" data-i18n="pdfm_rel4_name">图片批量转 PDF</span>
-          <span class="related-desc" data-i18n="pdfm_rel4_desc">多图片合并为 PDF，本地处理</span>
+        <a class="related-item" href="../image-to-pdf/">
+          <span class="related-name" data-i18n="pdfm_rel4_name">Batch Images to PDF</span>
+          <span class="related-desc" data-i18n="pdfm_rel4_desc">Merge multiple images into a PDF, locally</span>
         </a>
       </div>
     </section>
@@ -1253,6 +1262,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

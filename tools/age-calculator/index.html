@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>年龄计算器 | 周岁与虚岁在线计算</title>
-  <meta name="description"
-    content="输入出生日期，计算周岁与虚岁年龄，查看距离下一个生日的天数，支持公历与农历日期输入。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Age Calculator | Toolion</title>
+  <meta name="description" content="Enter birth date to calculate Korean age and nominal age, view days until next birthday. Supports Gregorian and Lunar calendar input.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -170,7 +173,12 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/age-calculator').catch(function () { });
+    }
+  </script>
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -403,62 +411,62 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="age_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="age_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="age_title">年龄计算器</div>
-        <div class="nav-subtitle" data-i18n="age_navsub">周岁与虚岁 · 生日倒计时</div>
+        <div class="nav-title" data-i18n="age_title">Age Calculator</div>
+        <div class="nav-subtitle" data-i18n="age_navsub">Actual &amp; nominal age · birthday countdown</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="age_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="age_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="age_themeDark" data-i18n-light="age_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="age_themeDark" data-i18n-light="age_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="age_title">年龄计算器</h1>
-      <p class="sub" data-i18n="age_head_sub">输入出生日期，计算周岁与虚岁年龄，查看距离下一个生日的天数，支持公历与农历日期输入。</p>
+      <h1 data-i18n="age_title">Age Calculator</h1>
+      <p class="sub" data-i18n="age_head_sub">Enter a birth date to calculate actual and nominal age, see days until the next birthday, with Gregorian or lunar date input.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title" data-i18n="age_birth_title">出生日期</h2>
+        <h2 id="input-title" data-i18n="age_birth_title">Birth Date</h2>
 
-        <div class="segmented" role="radiogroup" aria-label="日期类型" data-i18n-aria="age_caltype_aria">
-          <label><input type="radio" name="calType" value="solar" checked><span data-i18n="age_solar">公历</span></label>
-          <label><input type="radio" name="calType" value="lunar"><span data-i18n="age_lunar">农历</span></label>
+        <div class="segmented" role="radiogroup" aria-label="Date type" data-i18n-aria="age_caltype_aria">
+          <label><input type="radio" name="calType" value="solar" checked=""><span data-i18n="age_solar">Gregorian</span></label>
+          <label><input type="radio" name="calType" value="lunar"><span data-i18n="age_lunar">Lunar</span></label>
         </div>
 
         <fieldset>
-          <legend data-i18n="age_birth_legend">出生日期</legend>
+          <legend data-i18n="age_birth_legend">Birth Date</legend>
 
           <div id="solarBirth" class="field-grid">
             <div class="field">
-              <label for="birthDate" data-i18n="age_solar_birth_label">公历出生日期</label>
+              <label for="birthDate" data-i18n="age_solar_birth_label">Gregorian birth date</label>
               <input type="date" id="birthDate" min="1900-01-31" max="2100-12-31" value="1995-06-15">
-              <span class="hint" data-i18n="age_solar_hint">可精确到日，支持 1900-01-31 至 2100-12-31</span>
+              <span class="hint" data-i18n="age_solar_hint">Precise to the day, from 1900-01-31 to 2100-12-31</span>
             </div>
           </div>
 
-          <div id="lunarBirth" class="field-grid" hidden>
+          <div id="lunarBirth" class="field-grid" hidden="">
             <div class="field">
-              <label for="lunarYear" data-i18n="age_lunar_year">农历年</label>
+              <label for="lunarYear" data-i18n="age_lunar_year">Lunar year</label>
               <select id="lunarYear"></select>
             </div>
             <div class="field">
-              <label for="lunarMonth" data-i18n="age_lunar_month">农历月</label>
+              <label for="lunarMonth" data-i18n="age_lunar_month">Lunar month</label>
               <select id="lunarMonth"></select>
             </div>
             <div class="field">
-              <label for="lunarDay" data-i18n="age_lunar_day">农历日</label>
+              <label for="lunarDay" data-i18n="age_lunar_day">Lunar day</label>
               <select id="lunarDay"></select>
             </div>
           </div>
@@ -467,15 +475,15 @@
         <div class="divider"></div>
 
         <fieldset>
-          <legend data-i18n="age_ref_legend">参照日期</legend>
+          <legend data-i18n="age_ref_legend">Reference Date</legend>
           <div class="field-grid">
             <div class="field">
-              <label for="refDate" data-i18n="age_ref_label">计算基准日</label>
+              <label for="refDate" data-i18n="age_ref_label">Reference date</label>
               <input type="date" id="refDate" min="1900-01-31" max="2100-12-31">
-              <span class="hint" data-i18n="age_ref_hint">默认今天，可改为任意日期查看当时的年龄</span>
+              <span class="hint" data-i18n="age_ref_hint">Defaults to today; change to any date to see the age at that time</span>
             </div>
             <div class="field" style="justify-content:flex-end">
-              <button type="button" class="btn btn-inline" id="btnToday" data-i18n="age_today">使用今天</button>
+              <button type="button" class="btn btn-inline" id="btnToday" data-i18n="age_today">Use today</button>
             </div>
           </div>
         </fieldset>
@@ -484,138 +492,138 @@
       </section>
 
       <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
-        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px" data-i18n="age_result_title">计算结果</h2>
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px" data-i18n="age_result_title">Result</h2>
         <div class="result-hero">
-          <div class="label" data-i18n="age_hero_label">周岁年龄</div>
-          <div class="value" id="outTotal">—<small>岁</small></div>
+          <div class="label" data-i18n="age_hero_label">Actual age</div>
+          <div class="value" id="outTotal">—<small>yr</small></div>
         </div>
         <ul class="breakdown">
-          <li><span class="k" data-i18n="age_pi">虚岁年龄</span><span class="v" id="outPI">—</span></li>
-          <li><span class="k" data-i18n="age_to_next">距离下一个生日</span><span class="v" id="outInterest">—</span></li>
-          <li><span class="k" data-i18n="age_total_days">已出生天数</span><span class="v save" id="outPayoff">—</span></li>
-          <li><span class="k" data-i18n="age_solar_birth">出生日期（公历）</span><span class="v" id="outSolarBirth">—</span></li>
-          <li><span class="k" data-i18n="age_lunar_birth">出生日期（农历）</span><span class="v" id="outLunarBirth">—</span></li>
-          <li><span class="k" data-i18n="age_zodiac">生肖 / 星座</span><span class="v" id="outZodiac">—</span></li>
-          <li><span class="k" data-i18n="age_next_bday">下次生日</span><span class="v" id="outNextBday">—</span></li>
+          <li><span class="k" data-i18n="age_pi">Nominal age</span><span class="v" id="outPI">—</span></li>
+          <li><span class="k" data-i18n="age_to_next">Days to next birthday</span><span class="v" id="outInterest">—</span></li>
+          <li><span class="k" data-i18n="age_total_days">Days lived</span><span class="v save" id="outPayoff">—</span></li>
+          <li><span class="k" data-i18n="age_solar_birth">Birth date (Gregorian)</span><span class="v" id="outSolarBirth">—</span></li>
+          <li><span class="k" data-i18n="age_lunar_birth">Birth date (lunar)</span><span class="v" id="outLunarBirth">—</span></li>
+          <li><span class="k" data-i18n="age_zodiac">Zodiac / Sign</span><span class="v" id="outZodiac">—</span></li>
+          <li><span class="k" data-i18n="age_next_bday">Next birthday</span><span class="v" id="outNextBday">—</span></li>
         </ul>
       </aside>
     </div>
 
     <section class="card compare" id="compare" aria-labelledby="compare-title">
-      <h2 id="compare-title" data-i18n="age_compare_title">年龄对比</h2>
+      <h2 id="compare-title" data-i18n="age_compare_title">Age Comparison</h2>
       <div class="compare-grid">
         <article class="strategy" id="cardA">
-          <h3><span data-i18n="age_zhou">周岁</span> <span class="tag" data-i18n="age_tag_actual">实岁</span></h3>
-          <div class="srow"><span class="k" data-i18n="age_age">年龄</span><span class="v" id="aPay">—</span></div>
-          <div class="srow"><span class="k" data-i18n="age_last_bday">上次生日已过</span><span class="v" id="aInterest">—</span></div>
-          <div class="srow"><span class="k" data-i18n="age_next_bday2">下次生日</span><span class="v" id="aTime">—</span></div>
+          <h3><span data-i18n="age_zhou">Actual</span> <span class="tag" data-i18n="age_tag_actual">real</span></h3>
+          <div class="srow"><span class="k" data-i18n="age_age">Age</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="age_last_bday">Since last birthday</span><span class="v" id="aInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="age_next_bday2">Next birthday</span><span class="v" id="aTime">—</span></div>
         </article>
         <article class="strategy" id="cardB">
-          <h3><span data-i18n="age_xu">虚岁</span> <span class="tag" data-i18n="age_tag_trad">传统</span></h3>
-          <div class="srow"><span class="k" data-i18n="age_age">年龄</span><span class="v" id="bPay">—</span></div>
-          <div class="srow"><span class="k" data-i18n="age_birth_lunar_year">出生农历年</span><span class="v" id="bInterest">—</span></div>
-          <div class="srow"><span class="k" data-i18n="age_zodiac2">生肖</span><span class="v" id="bTime">—</span></div>
+          <h3><span data-i18n="age_xu">Nominal</span> <span class="tag" data-i18n="age_tag_trad">traditional</span></h3>
+          <div class="srow"><span class="k" data-i18n="age_age">Age</span><span class="v" id="bPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="age_birth_lunar_year">Birth lunar year</span><span class="v" id="bInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="age_zodiac2">Zodiac</span><span class="v" id="bTime">—</span></div>
         </article>
       </div>
     </section>
 
     <section class="card chart" aria-labelledby="chart-title">
-      <h2 id="chart-title" data-i18n="age_chart_title">年龄进度图</h2>
+      <h2 id="chart-title" data-i18n="age_chart_title">Age Progress</h2>
       <div class="chart-legend">
-        <span><i class="swatch p"></i><span data-i18n="age_legend1">已经度过的时间</span></span>
-        <span><i class="swatch i"></i><span data-i18n="age_legend2">当前年龄位置</span></span>
+        <span><i class="swatch p"></i><span data-i18n="age_legend1">Time elapsed</span></span>
+        <span><i class="swatch i"></i><span data-i18n="age_legend2">Current age position</span></span>
       </div>
       <figure class="chart-figure">
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 240" role="img" aria-label="年龄进度时间轴" data-i18n-aria="age_chart_aria"></svg>
-        <figcaption id="chartCaption" data-i18n="age_chart_caption">横轴为年龄（0 岁至 100 岁），蓝色进度条表示从出生到参照日期已经度过的时间。</figcaption>
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 240" role="img" aria-label="Age progress timeline" data-i18n-aria="age_chart_aria"></svg>
+        <figcaption id="chartCaption" data-i18n="age_chart_caption">The horizontal axis is age (0 to 100); the blue bar shows time elapsed from birth to the reference date.</figcaption>
       </figure>
     </section>
 
     <section class="card amort" aria-labelledby="amort-title">
-      <h2 id="amort-title" data-i18n="age_milestone_title">人生里程碑对照表</h2>
+      <h2 id="amort-title" data-i18n="age_milestone_title">Life Milestones</h2>
       <div class="table-scroll">
         <table id="amortTable">
           <thead>
-            <tr><th data-i18n="age_th_age">年龄</th><th data-i18n="age_th_year">年份</th><th data-i18n="age_th_date">日期</th><th data-i18n="age_th_note">备注</th></tr>
+            <tr><th data-i18n="age_th_age">Age</th><th data-i18n="age_th_year">Year</th><th data-i18n="age_th_date">Date</th><th data-i18n="age_th_note">Note</th></tr>
           </thead>
-          <tbody id="amortBody"><tr class="empty-row"><td colspan="4" data-i18n="age_empty_milestone">请输入出生日期后查看里程碑。</td></tr></tbody>
+          <tbody id="amortBody"><tr class="empty-row"><td colspan="4" data-i18n="age_empty_milestone">Enter a birth date to view milestones.</td></tr></tbody>
         </table>
       </div>
     </section>
 
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title" data-i18n="age_usage_title">使用说明</h2>
-      <p data-i18n="age_usage_p">本工具支持 <strong>公历</strong> 与 <strong>农历</strong> 两种出生日期输入方式，可计算 <strong>周岁</strong>、<strong>虚岁</strong>、<strong>距离下一个生日的天数</strong> 以及 <strong>已出生总天数</strong>，并可自定义参照日期回看任意时点的年龄。</p>
+      <h2 id="content-title" data-i18n="age_usage_title">How to Use</h2>
+      <p data-i18n="age_usage_p">This tool supports both Gregorian and lunar birth date input and can calculate actual age, nominal age, days until the next birthday and total days lived, and lets you set a custom reference date to see the age at any point in time.</p>
 
-      <h3 data-i18n="age_diff_title">周岁与虚岁的区别</h3>
+      <h3 data-i18n="age_diff_title">Actual vs. Nominal Age</h3>
       <ul>
-        <li data-i18n="age_diff_zhou"><strong>周岁（实岁）</strong>：从出生当天起算，每满一整年增加一岁，是目前国际通行的年龄计算方式，也是户籍、入学、法律文书采用的年龄口径。</li>
-        <li data-i18n="age_diff_xu"><strong>虚岁</strong>：中国传统计龄方式，出生时即算 1 岁，之后每过一个农历新年（春节）增加 1 岁。因此虚岁通常比周岁大 1～2 岁。</li>
+        <li data-i18n="age_diff_zhou">Actual age (real age): counted from the day of birth, adding one year each full year. It is the internationally common method and the standard used for household registration, schooling and legal documents.</li>
+        <li data-i18n="age_diff_xu">Nominal age: a traditional Chinese counting method where a person is 1 year old at birth and gains one year at each lunar new year (Spring Festival). Nominal age is therefore usually 1-2 years greater than actual age.</li>
       </ul>
-      <div class="example" data-i18n="age_example">示例：某人公历 <b>1990-05-15</b> 出生，参照日为 <b>2024-03-01</b>。此时周岁为 <b>33 岁</b>（2024 年生日未到），虚岁为 <b>35 岁</b>（农历 1990 庚午年 → 2024 甲辰年）。</div>
+      <div class="example" data-i18n="age_example">Example: someone born on 1990-05-15 (Gregorian) with a reference date of 2024-03-01. Actual age is 33 (birthday not yet reached in 2024); nominal age is 35 (lunar 1990 Geng-Wu year to 2024 Jia-Chen year).</div>
 
-      <h3 data-i18n="age_leap_title">关于闰月与 2 月 29 日</h3>
-      <p data-i18n="age_leap_p">农历输入时，若该年存在闰月，月份下拉框中会出现「闰 X 月」选项，可直接选择。公历 2 月 29 日出生的人，在非闰年按 <strong>2 月 28 日</strong> 计算生日与周岁。</p>
+      <h3 data-i18n="age_leap_title">About Leap Months and Feb 29</h3>
+      <p data-i18n="age_leap_p">For lunar input, if the year has a leap month, a "Leap X month" option appears in the month dropdown and can be selected directly. People born on Feb 29 have their birthday and actual age calculated as Feb 28 in non-leap years.</p>
 
-      <h3 data-i18n="age_steps_title">使用步骤</h3>
+      <h3 data-i18n="age_steps_title">Steps</h3>
       <ul>
-        <li data-i18n="age_step1">第一步：选择「公历」或「农历」输入方式；</li>
-        <li data-i18n="age_step2">第二步：填写出生日期（农历方式需选择年、月、日）；</li>
-        <li data-i18n="age_step3">第三步：如需回看某一天的年龄，修改「计算基准日」，否则保持默认的今天；</li>
-        <li data-i18n="age_step4">结果会自动更新，包含周岁、虚岁、生日倒计时与已出生天数。</li>
+        <li data-i18n="age_step1">Step 1: choose "Gregorian" or "lunar" input mode;</li>
+        <li data-i18n="age_step2">Step 2: enter the birth date (lunar mode requires year, month and day);</li>
+        <li data-i18n="age_step3">Step 3: to see the age on a specific day, change the "Reference date", otherwise keep the default today;</li>
+        <li data-i18n="age_step4">Results update automatically, including actual age, nominal age, birthday countdown and days lived.</li>
       </ul>
     </section>
 
     <section class="card faq" aria-labelledby="faq-title">
-      <h2 id="faq-title" data-i18n="age_faq_title">常见问题</h2>
-      <details open>
-        <summary data-i18n="age_faq1_q">虚岁到底怎么算？为什么比周岁大两岁？</summary>
-        <p data-i18n="age_faq1_a">虚岁 = 参照日期所在农历年 − 出生农历年 + 1。因为出生即算 1 岁，且过年就长一岁，所以在春节前出生、又刚过完春节的人，虚岁会比周岁大 2 岁。</p>
+      <h2 id="faq-title" data-i18n="age_faq_title">FAQ</h2>
+      <details open="">
+        <summary data-i18n="age_faq1_q">How is nominal age calculated, and why is it two years more than actual age?</summary>
+        <p data-i18n="age_faq1_a">Nominal age = reference lunar year - birth lunar year + 1. Because you are 1 at birth and gain a year at each new year, someone born before the Spring Festival who has just passed it will have a nominal age 2 years greater than actual age.</p>
       </details>
       <details>
-        <summary data-i18n="age_faq2_q">农历闰月出生的人，生日怎么算？</summary>
-        <p data-i18n="age_faq2_a">本工具在农历输入模式下会列出当年的闰月（如「闰二月」），可精确选择。生日倒计时仍按对应的公历日期计算。</p>
+        <summary data-i18n="age_faq2_q">How is the birthday calculated for someone born in a lunar leap month?</summary>
+        <p data-i18n="age_faq2_a">In lunar input mode this tool lists the leap month of the year (e.g. "Leap 2nd month") for precise selection. The birthday countdown is still based on the corresponding Gregorian date.</p>
       </details>
       <details>
-        <summary data-i18n="age_faq3_q">2 月 29 日出生的人，平年怎么过生日？</summary>
-        <p data-i18n="age_faq3_a">本工具按常见惯例，在非闰年将生日视为 2 月 28 日，周岁与生日倒计时均以此为准。</p>
+        <summary data-i18n="age_faq3_q">How do people born on Feb 29 celebrate in common years?</summary>
+        <p data-i18n="age_faq3_a">Following common convention, this tool treats the birthday as Feb 28 in non-leap years, and both actual age and the birthday countdown are based on that.</p>
       </details>
       <details>
-        <summary data-i18n="age_faq4_q">计算结果可以作为法律或官方证明吗？</summary>
-        <p data-i18n="age_faq4_a">不可以。本工具仅提供日期换算与推算，结果取决于用户输入，不具任何法律效力。涉及户籍、入学、退休等正式场合，请以公安、人社等部门的官方认定为准。</p>
+        <summary data-i18n="age_faq4_q">Can the result serve as legal or official proof?</summary>
+        <p data-i18n="age_faq4_a">No. This tool only provides date conversion and estimation; results depend on user input and have no legal effect. For official settings such as household registration, schooling or retirement, rely on the official determination of the relevant authorities.</p>
       </details>
       <details>
-        <summary data-i18n="age_faq5_q">支持哪些年份范围？</summary>
-        <p data-i18n="age_faq5_a">公历支持 1900-01-31 至 2100-12-31，农历支持 1900 年至 2100 年。</p>
+        <summary data-i18n="age_faq5_q">What year range is supported?</summary>
+        <p data-i18n="age_faq5_a">Gregorian supports 1900-01-31 to 2100-12-31; lunar supports 1900 to 2100.</p>
       </details>
     </section>
 
     <div class="disclaimer">
-      <p><strong data-i18n="age_disclaimer_prefix">免责声明：</strong><span data-i18n="age_disclaimer_body">本工具仅提供日期计算，计算结果基于用户输入，不构成任何法律或官方证明。虚岁计算方式因地区习惯不同可能有差异，请以当地实际惯例为准。</span></p>
+      <p><strong data-i18n="age_disclaimer_prefix">Disclaimer: </strong><span data-i18n="age_disclaimer_body">This tool provides date calculation only; results are based on user input and do not constitute any legal or official proof. Nominal age calculation may vary by regional custom; follow local actual convention.</span></p>
     </div>
 
         <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="age_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="age_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/date-interval/">
-          <span class="related-name" data-i18n="age_rel1_name">日期间隔计算器</span>
-          <span class="related-desc" data-i18n="age_rel1_desc">两个日期之间的天数差</span>
+        <a class="related-item" href="../date-interval/">
+          <span class="related-name" data-i18n="age_rel1_name">Date Interval Calculator</span>
+          <span class="related-desc" data-i18n="age_rel1_desc">Days between two dates</span>
         </a>
-        <a class="related-item" href="../../tools/countdown/">
-          <span class="related-name" data-i18n="age_rel2_name">倒数日/纪念日</span>
-          <span class="related-desc" data-i18n="age_rel2_desc">倒数与已过天数 · 纪念日管理</span>
+        <a class="related-item" href="../countdown/">
+          <span class="related-name" data-i18n="age_rel2_name">Countdown / Anniversary</span>
+          <span class="related-desc" data-i18n="age_rel2_desc">Countdown &amp; days passed · anniversary management</span>
         </a>
-        <a class="related-item" href="../../tools/week-calculator/">
-          <span class="related-name" data-i18n="age_rel3_name">周数查询</span>
-          <span class="related-desc" data-i18n="age_rel3_desc">年份周数查询 · ISO 8601 标准</span>
+        <a class="related-item" href="../week-calculator/">
+          <span class="related-name" data-i18n="age_rel3_name">Week Number Lookup</span>
+          <span class="related-desc" data-i18n="age_rel3_desc">Yearly week numbers · ISO 8601 standard</span>
         </a>
-        <a class="related-item" href="../../tools/world-clock/">
-          <span class="related-name" data-i18n="age_rel4_name">世界时钟</span>
-          <span class="related-desc" data-i18n="age_rel4_desc">World Clock · 多时区实时时间</span>
+        <a class="related-item" href="../world-clock/">
+          <span class="related-name" data-i18n="age_rel4_name">World Clock</span>
+          <span class="related-desc" data-i18n="age_rel4_desc">World Clock · real-time multiple time zones</span>
         </a>
-        <a class="related-item" href="../../tools/sleep-calculator/">
-          <span class="related-name" data-i18n="age_rel5_name">睡眠计算器</span>
-          <span class="related-desc" data-i18n="age_rel5_desc">根据睡眠周期计算最佳就寝与起床时间</span>
+        <a class="related-item" href="../sleep-calculator/">
+          <span class="related-name" data-i18n="age_rel5_name">Sleep Calculator</span>
+          <span class="related-desc" data-i18n="age_rel5_desc">Compute best bedtime and wake time from sleep cycles</span>
         </a>
       </div>
     </section>
@@ -627,7 +635,7 @@
       'use strict';
 
       function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
-      var IS_EN = /^\/en(\/|$)/.test(location.pathname);
+      var IS_EN = true;
 
       var DAY_MS = 86400000;
       var $ = function (id) { return document.getElementById(id); };
@@ -1126,7 +1134,7 @@
   <script>
     (function () {
       function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
-      var IS_EN = /^\/en(\/|$)/.test(location.pathname);
+      var IS_EN = true;
       var themeBtn = document.getElementById('theme-toggle-btn');
       var themeLabel = document.getElementById('theme-label');
       function updateThemeLabel(theme) {
@@ -1140,6 +1148,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

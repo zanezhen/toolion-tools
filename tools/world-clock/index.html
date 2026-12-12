@@ -1,20 +1,22 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="index, follow" />
-  <meta name="description"
-    content="免费在线世界时钟：实时显示全球主要城市当前时间，一键添加多城市进行时区对比，自动处理夏令时切换，本地城市高亮显示，无需注册。" />
-  <meta name="keywords"
-    content="世界时钟, 在线世界时钟, 时区转换, 世界时间, 多时区对比, 全球城市时间, 夏令时, 时差计算, World Clock" />
-  <title>在线世界时钟 - 实时显示全球城市时间，多时区对比与时区转换 | Toolion</title>
-  <meta property="og:title" content="在线世界时钟 - 实时显示全球城市时间，多时区对比与时区转换 | Toolion" />
-  <meta property="og:description"
-    content="实时显示全球主要城市当前时间，一键添加多城市进行时区对比，自动处理夏令时切换，无需注册。" />
-  <meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Real-time world clock showing major cities across time zones. Supports DST auto-switch, custom city addition, and multi-timezone comparison.">
+  
+  
+  
+  
+  
+  
+  
+  
+  <title>World Clock | Toolion</title>
+  <meta property="og:title" content="World Clock">
+  <meta property="og:description" content="Real-time world clock showing major cities across time zones. Supports DST auto-switch, custom city addition, and multi-timezone comparison.">
+  <meta property="og:type" content="website">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/i18n.js"></script>
   <script>
@@ -82,7 +84,12 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/world-clock').catch(function () { });
+    }
+  </script>
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -398,119 +405,119 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="wc_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="wc_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="wc_title">世界时钟</div>
-        <div class="nav-subtitle" data-i18n="wc_navsub">World Clock · 多时区实时时间</div>
+        <div class="nav-title" data-i18n="wc_title">World Clock</div>
+        <div class="nav-subtitle" data-i18n="wc_navsub">World Clock · Multi-timezone live time</div>
       </div>
-      <a href="https://www.toolion.cn/en/world-clock/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="wc_themeToggle">
+      <a href="../world-clock/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">中文</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="wc_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="wc_themeDark" data-i18n-light="wc_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="wc_themeDark" data-i18n-light="wc_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="wc_h1">在线世界时钟：实时显示全球主要城市时间，支持多时区对比与夏令时自动切换</h1>
-      <p class="sub" data-i18n="wc_sub">添加任意全球主要城市，实时查看当前时间、时区标识和与本地时间的时差，夏令时自动切换，无需注册即可使用。</p>
+      <h1 data-i18n="wc_h1">Online World Clock: live time for major cities worldwide, with multi-timezone comparison and automatic DST</h1>
+      <p class="sub" data-i18n="wc_sub">Add any major city worldwide to see its current time, timezone label and difference from your local time in real time. DST switches automatically. No sign-up required.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title" data-i18n="wc_addcity">添加城市</h2>
+        <h2 id="input-title" data-i18n="wc_addcity">Add City</h2>
         <div class="add-city-form" id="add-city-form">
           <select id="city-select">
-            <option value="" data-i18n="wc_select_ph">选择预设城市...</option>
+            <option value="" data-i18n="wc_select_ph">Select a preset city...</option>
           </select>
-          <button type="button" id="add-city-btn" data-i18n="wc_add">添加</button>
+          <button type="button" id="add-city-btn" data-i18n="wc_add">Add</button>
         </div>
       </section>
     </div>
 
     <section class="card clock-section" aria-labelledby="clocks-title">
-      <h2 id="clocks-title" data-i18n="wc_added">已添加城市</h2>
+      <h2 id="clocks-title" data-i18n="wc_added">Added Cities</h2>
       <div class="world-clock-grid" id="clocks-grid"></div>
       <div class="empty-state" id="empty-state" style="display:none;">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10" />
-          <polyline points="12 6 12 12 16 14" />
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
-        <p data-i18n="wc_empty">暂未添加城市，请从左侧选择并添加。</p>
+        <p data-i18n="wc_empty">No cities added yet. Select and add one from the left.</p>
       </div>
     </section>
 
     <!-- ================= HowTo ================= -->
     <section class="card howto-section" aria-labelledby="howto-title">
-      <h2 id="howto-title" data-i18n="wc_howto_title">如何用在线世界时钟对比多个城市的当前时间</h2>
+      <h2 id="howto-title" data-i18n="wc_howto_title">How to compare the current time of multiple cities with the online world clock</h2>
       <ol class="howto-steps">
-        <li><strong data-i18n="wc_howto_1_strong">选择城市</strong><span data-i18n="wc_howto_1_text">：在「添加城市」区域的下拉框中选择想要查看的预设城市，例如纽约、伦敦、东京、悉尼等。</span></li>
-        <li><strong data-i18n="wc_howto_2_strong">添加到时钟列表</strong><span data-i18n="wc_howto_2_text">：点击「添加」按钮，该城市会出现在下方「已添加城市」网格中，实时显示当前时间、时区标识和与本地时间的时差。</span></li>
-        <li><strong data-i18n="wc_howto_3_strong">对比与管理</strong><span data-i18n="wc_howto_3_text">：反复添加多个城市即可横向对比各城市当前时间；鼠标悬停任意城市卡片右上角可点击删除按钮移除该城市，本地城市会以高亮样式标记。</span></li>
+        <li><strong data-i18n="wc_howto_1_strong">Select a city</strong><span data-i18n="wc_howto_1_text">: in the "Add City" dropdown, choose a preset city you want to view, such as New York, London, Tokyo or Sydney.</span></li>
+        <li><strong data-i18n="wc_howto_2_strong">Add to the clock list</strong><span data-i18n="wc_howto_2_text">: click the "Add" button and the city appears in the "Added Cities" grid below, showing its current time, timezone label and difference from your local time in real time.</span></li>
+        <li><strong data-i18n="wc_howto_3_strong">Compare and manage</strong><span data-i18n="wc_howto_3_text">: add several cities to compare their current times side by side; hover over a city card and click the delete button in the top-right corner to remove it. The local city is highlighted.</span></li>
       </ol>
     </section>
 
     <!-- ================= FAQ ================= -->
     <section class="card faq-section" aria-labelledby="faq-title">
-      <h2 id="faq-title" data-i18n="wc_faq_title">常见问题</h2>
+      <h2 id="faq-title" data-i18n="wc_faq_title">FAQ</h2>
       <ul class="faq-list">
         <li class="faq-item">
-          <p class="faq-q" data-i18n="wc_faq_q1">世界时钟的时区数据准不准？会自动处理夏令时吗？</p>
-          <p class="faq-a" data-i18n="wc_faq_a1">世界时钟基于浏览器内置的 IANA 时区数据库（通过 Intl API）计算每个城市的本地时间，包含夏令时（DST）规则。当某个城市进入或退出夏令时时，显示的时间会自动调整，无需手动切换。极端情况下，某些国家临时更改时区规则可能滞后于浏览器更新，建议以官方授时为准。</p>
+          <p class="faq-q" data-i18n="wc_faq_q1">Is the timezone data accurate? Does it handle DST automatically?</p>
+          <p class="faq-a" data-i18n="wc_faq_a1">The world clock uses the browser built-in IANA timezone database (via the Intl API) to compute each city local time, including DST rules. When a city enters or leaves DST, the displayed time adjusts automatically with no manual switching. In rare cases, a country temporary timezone rule change may lag behind the browser update; official time signals are recommended.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="wc_faq_q2">如何对比多个城市的当前时间？</p>
-          <p class="faq-a" data-i18n="wc_faq_a2">在「添加城市」区域依次选择想要对比的城市并点击「添加」，每个城市会以独立卡片实时显示当前时间，卡片下方会标注时区名称和与本地时间的时差（如「+8 小时」「-5 小时」），方便直接横向对比。</p>
+          <p class="faq-q" data-i18n="wc_faq_q2">How do I compare the current time of multiple cities?</p>
+          <p class="faq-a" data-i18n="wc_faq_a2">In the "Add City" area, select the cities you want to compare one by one and click "Add". Each city shows its current time in real time on a separate card, with the timezone name and the difference from your local time (e.g. "+8 hours" "-5 hours") labeled below for easy side-by-side comparison.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="wc_faq_q3">添加的城市会保存吗？刷新页面后还在吗？</p>
-          <p class="faq-a" data-i18n="wc_faq_a3">已添加的城市会保存在浏览器本地，刷新页面或下次重新打开时仍会保留；但如果清除浏览器数据、使用无痕窗口或更换设备，添加的城市列表会重置。</p>
+          <p class="faq-q" data-i18n="wc_faq_q3">Are added cities saved? Will they remain after refreshing?</p>
+          <p class="faq-a" data-i18n="wc_faq_a3">Added cities are saved locally in your browser and remain after a refresh or when you reopen the page; but if you clear browser data, use incognito mode or switch devices, the added city list resets.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="wc_faq_q4">为什么我所在城市的时间和其他网站显示的不一致？</p>
-          <p class="faq-a" data-i18n="wc_faq_a4">可能有三个原因：一是本机系统时间与实际时间有偏差（世界时钟以浏览器本地时间为基准计算）；二是浏览器时区数据库版本较旧，某些国家最近调整了夏令时或时区规则；三是网络延迟导致秒级差异。如果需要精确授时，请以国家授时中心或设备自动同步的时间为准。</p>
+          <p class="faq-q" data-i18n="wc_faq_q4">Why does my city's time differ from other websites?</p>
+          <p class="faq-a" data-i18n="wc_faq_a4">There may be three reasons: first, your system clock may deviate from the actual time (the world clock is based on your browser local time); second, the browser timezone database version may be old, and some countries recently adjusted DST or timezone rules; third, network latency may cause second-level differences. For precise time, rely on the national time center or your device auto-synced time.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="wc_faq_q5">使用世界时钟需要注册或付费吗？</p>
-          <p class="faq-a" data-i18n="wc_faq_a5">不需要注册也不需要付费。打开页面直接选择城市即可使用，全部功能免费。</p>
+          <p class="faq-q" data-i18n="wc_faq_q5">Do I need to register or pay to use the world clock?</p>
+          <p class="faq-a" data-i18n="wc_faq_a5">No registration and no payment required. Just open the page and select cities to use it; all features are free.</p>
         </li>
       </ul>
     </section>
 
     <div class="disclaimer">
-      <p><strong data-i18n="wc_disclaimer_prefix">免责声明：</strong><span data-i18n="wc_disclaimer_body">本工具仅提供参考时间，实际时间可能因夏令时调整、网络延迟等因素存在误差。请以官方授时为准。</span></p>
+      <p><strong data-i18n="wc_disclaimer_prefix">Disclaimer: </strong><span data-i18n="wc_disclaimer_body">This tool provides reference time only; actual time may have errors due to DST adjustments, network latency and other factors. Please rely on official time signals.</span></p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="wc_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="wc_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/age-calculator/">
-          <span class="related-name" data-i18n="wc_rel1_name">年龄计算器</span>
-          <span class="related-desc" data-i18n="wc_rel1_desc">周岁与虚岁 · 生日倒计时</span>
+        <a class="related-item" href="../age-calculator/">
+          <span class="related-name" data-i18n="wc_rel1_name">Age Calculator</span>
+          <span class="related-desc" data-i18n="wc_rel1_desc">Real &amp; nominal age · birthday countdown</span>
         </a>
-        <a class="related-item" href="../../tools/date-interval/">
-          <span class="related-name" data-i18n="wc_rel2_name">日期间隔计算器</span>
-          <span class="related-desc" data-i18n="wc_rel2_desc">两个日期之间的天数差</span>
+        <a class="related-item" href="../date-interval/">
+          <span class="related-name" data-i18n="wc_rel2_name">Date Interval Calculator</span>
+          <span class="related-desc" data-i18n="wc_rel2_desc">Days between two dates</span>
         </a>
-        <a class="related-item" href="../../tools/countdown/">
-          <span class="related-name" data-i18n="wc_rel3_name">倒数日/纪念日</span>
-          <span class="related-desc" data-i18n="wc_rel3_desc">倒数与已过天数 · 纪念日管理</span>
+        <a class="related-item" href="../countdown/">
+          <span class="related-name" data-i18n="wc_rel3_name">Countdown / Anniversary</span>
+          <span class="related-desc" data-i18n="wc_rel3_desc">Countdown &amp; elapsed days · anniversary management</span>
         </a>
-        <a class="related-item" href="../../tools/week-calculator/">
-          <span class="related-name" data-i18n="wc_rel4_name">周数查询</span>
-          <span class="related-desc" data-i18n="wc_rel4_desc">年份周数查询 · ISO 8601 标准</span>
+        <a class="related-item" href="../week-calculator/">
+          <span class="related-name" data-i18n="wc_rel4_name">Week Number Lookup</span>
+          <span class="related-desc" data-i18n="wc_rel4_desc">Year week number lookup · ISO 8601 standard</span>
         </a>
-        <a class="related-item" href="../../tools/sleep-calculator/">
-          <span class="related-name" data-i18n="wc_rel5_name">睡眠计算器</span>
-          <span class="related-desc" data-i18n="wc_rel5_desc">根据睡眠周期计算最佳就寝与起床时间</span>
+        <a class="related-item" href="../sleep-calculator/">
+          <span class="related-name" data-i18n="wc_rel5_name">Sleep Calculator</span>
+          <span class="related-desc" data-i18n="wc_rel5_desc">Calculate best bedtime &amp; wake time by sleep cycles</span>
         </a>
       </div>
     </section>
@@ -519,8 +526,8 @@
 
   <noscript>
     <div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;color:#14213d;">
-      <h2 style="font-size:1.1rem;margin:0 0 8px;">需要启用 JavaScript</h2>
-      <p>世界时钟的实时走时、城市添加与时差计算依赖 JavaScript，需要启用后才能使用。启用后，在「添加城市」区域选择全球主要城市，即可实时查看各城市当前时间、时区标识和与本地时间的时差，并自动处理夏令时切换。</p>
+      <h2 style="font-size:1.1rem;margin:0 0 8px;">JavaScript Required</h2>
+      <p>The world clock live ticking, city adding and time-offset calculation rely on JavaScript. Please enable it first. Once enabled, pick major cities in the "Add city" area to view each city current time, time zone and offset from local time, with automatic daylight-saving handling.</p>
     </div>
   </noscript>
 
@@ -545,6 +552,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

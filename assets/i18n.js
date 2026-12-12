@@ -4042,8 +4042,8 @@ ifProcessing: 'Processing...',
 
   function detectLang() {
     // 语言完全由 URL 决定：/en 或 /en/... 为英文，其余一律中文
-    var path = location.pathname;
-    return (path === '/en' || path.indexOf('/en/') === 0) ? 'en' : 'zh';
+    // open-source static build: every page in this repository is English
+    return 'en';
   }
 
   var currentLang = detectLang();

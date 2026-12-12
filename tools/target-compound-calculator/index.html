@@ -1,13 +1,11 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>目标反推复利计算器 | 根据目标金额反推本金、利率与年限</title>
-  <meta name="description"
-    content="目标反推复利计算器：根据目标终值、年利率、复利频率与持有年限，反推所需初始本金、所需利率或所需年限，科学规划理财目标。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Target Reverse Compound Calculator | Back-Solve Principal, Rate and Years from a Target Amount</title>
+  <meta name="description" content="Target reverse compound calculator: given a target future value, annual rate, compounding frequency and holding period, back-solve the initial principal needed, the rate needed, or the years needed, for scientific goal planning.">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+
 
   <style>
     :root {
@@ -47,7 +45,7 @@
       box-sizing: border-box
     }
 
-    /* 修复 4：全局兜底隐藏属性 */
+    /* Fix 4: global fallback for the hidden attribute */
     [hidden] {
       display: none !important;
     }
@@ -110,7 +108,7 @@
       margin: 0 0 10px
     }
 
-    /* ---------- 主布局 ---------- */
+    /* ---------- Main layout ---------- */
     .layout {
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -128,7 +126,7 @@
       top: 20px
     }
 
-    /* ---------- 分段选择 ---------- */
+    /* ---------- Segmented selector ---------- */
     .segmented {
       display: flex;
       gap: 4px;
@@ -179,7 +177,7 @@
       line-height: 1.5
     }
 
-    /* ---------- 表单 ---------- */
+    /* ---------- Form ---------- */
     .field-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -287,7 +285,7 @@
       margin: 20px 0 0
     }
 
-    /* ---------- 结果面板 ---------- */
+    /* ---------- Result panel ---------- */
     .result-hero {
       background: linear-gradient(135deg, #6b21a8, #8b5cf6);
       color: #fff;
@@ -406,7 +404,7 @@
       margin-top: 6px
     }
 
-    /* ---------- 图表 ---------- */
+    /* ---------- Chart ---------- */
     .chart {
       padding: 22px
     }
@@ -440,7 +438,7 @@
       line-height: 1.6
     }
 
-    /* ---------- 支撑内容 ---------- */
+    /* ---------- Supporting content ---------- */
     .content {
       padding: 22px
     }
@@ -511,7 +509,7 @@
       font-size: 14px
     }
 
-    /* ---------- 免责声明 ---------- */
+    /* ---------- Disclaimer ---------- */
     .disclaimer {
       margin-top: 16px;
       padding: 14px 16px;
@@ -523,7 +521,7 @@
       line-height: 1.6
     }
 
-    /* ---------- 相关工具 ---------- */
+    /* ---------- Related tools ---------- */
     .related-tools {
       padding: 22px
     }
@@ -563,7 +561,7 @@
       color: var(--ink-mute)
     }
 
-    /* ---------- 导航栏 ---------- */
+    /* ---------- Navbar ---------- */
     .navbar {
       position: sticky;
       top: 0;
@@ -667,7 +665,7 @@
       height: 15px
     }
 
-    /* ---------- 页脚 ---------- */
+    /* ---------- Footer ---------- */
     .site-footer {
       margin-top: 40px;
       padding: 24px 20px;
@@ -689,7 +687,7 @@
       text-decoration: underline
     }
 
-    /* ---------- 响应式 ---------- */
+    /* ---------- Responsive ---------- */
     @media (max-width:900px) {
       .layout {
         grid-template-columns: 1fr
@@ -725,7 +723,7 @@
       }
     }
 
-    /* ---------- 补充：暗色与 select ---------- */
+    /* ---------- Extra: dark mode and select ---------- */
     [data-theme="dark"] .segmented,
     [data-theme="dark"] .stat,
     [data-theme="dark"] .example,
@@ -752,29 +750,35 @@
     }
   </style>
   <script src="../../assets/theme.js"></script>
-</head>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/target-compound-calculator').catch(function () { });
+    }
+  </script>
+
+  
+  
+  
+  </head>
 
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title">目标反推复利计算器</div>
-        <div class="nav-subtitle">目标终值 · 反推本金、利率、年限</div>
+        <div class="nav-title">Target Reverse Compound Calculator</div>
+        <div class="nav-subtitle">Target value · back-solve principal, rate, years</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path
-            d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path
-            d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path
-            d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label">暗色</span>
+        <span id="theme-label">Dark</span>
       </button>
     </div>
   </nav>
@@ -782,214 +786,214 @@
   <div class="wrap">
 
     <header class="page-head">
-      <h1>目标反推复利计算器：根据目标金额反推本金、利率与年限</h1>
-      <p class="sub">根据目标终值、年利率、复利频率与持有年限，反推所需初始本金、所需利率或所需年限，支持定期定投，科学规划理财目标。输入会自动同步到地址栏，可直接复制分享。</p>
+      <h1>Target Reverse Compound Calculator: Back-Solve Principal, Rate and Years from a Target Amount</h1>
+      <p class="sub">Given a target future value, annual rate, compounding frequency and holding period, back-solve the initial principal needed, the rate needed, or the years needed. Periodic contributions supported for scientific goal planning. Your input is synced to the address bar automatically so you can copy and share the link.</p>
     </header>
 
     <div class="layout">
 
-      <!-- ============ 输入面板 ============ -->
+      <!-- ============ Input panel ============ -->
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title">目标信息</h2>
+        <h2 id="input-title">Target information</h2>
 
         <div class="field">
-          <label>反推维度</label>
-          <div class="segmented" role="radiogroup" aria-label="反推维度">
+          <label>Back-solve dimension</label>
+          <div class="segmented" role="radiogroup" aria-label="Back-solve dimension">
             <label>
-              <input type="radio" name="reverse-dim" value="principal" checked>
-              <span>反推本金</span>
+              <input type="radio" name="reverse-dim" value="principal" checked="">
+              <span>Back-solve principal</span>
             </label>
             <label>
               <input type="radio" name="reverse-dim" value="rate">
-              <span>反推利率</span>
+              <span>Back-solve rate</span>
             </label>
             <label>
               <input type="radio" name="reverse-dim" value="years">
-              <span>反推年限</span>
+              <span>Back-solve years</span>
             </label>
           </div>
-          <p class="mode-note" id="dimNote">已知目标终值、年利率和年限，计算现在需要一次性投入多少本金。</p>
+          <p class="mode-note" id="dimNote">Given the target future value, annual rate and years, compute how much principal you need to invest as a lump sum now.</p>
         </div>
 
         <div class="field">
-          <label for="inTarget">目标终值</label>
+          <label for="inTarget">Target future value</label>
           <div class="affix">
             <input type="number" id="inTarget" min="0" step="1000" value="20000" inputmode="decimal">
-            <span class="unit">元</span>
+            <span class="unit">$</span>
           </div>
-          <span class="hint">你希望最终达到的金额</span>
+          <span class="hint">The amount you want to end up with</span>
         </div>
 
         <div class="field-grid">
           <div class="field" id="fieldPrincipal">
-            <label for="inPrincipal">期初本金</label>
+            <label for="inPrincipal">Initial principal</label>
             <div class="affix">
               <input type="number" id="inPrincipal" min="0" step="1000" value="10000" inputmode="decimal">
-              <span class="unit">元</span>
+              <span class="unit">$</span>
             </div>
           </div>
           <div class="field" id="fieldRate">
-            <label for="inRate">年利率</label>
+            <label for="inRate">Annual rate</label>
             <div class="affix">
               <input type="number" id="inRate" min="0" max="100" step="0.1" value="5" inputmode="decimal">
               <span class="unit">%</span>
             </div>
           </div>
           <div class="field" id="fieldYears">
-            <label for="inYears">持有年限</label>
+            <label for="inYears">Holding period</label>
             <div class="affix">
               <input type="number" id="inYears" min="0" max="100" step="1" value="10" inputmode="decimal">
-              <span class="unit">年</span>
+              <span class="unit">yr</span>
             </div>
           </div>
           <div class="field">
-            <label for="inFreq">复利频率</label>
+            <label for="inFreq">Compounding frequency</label>
             <select id="inFreq">
-              <option value="1">每年复利</option>
-              <option value="2">每半年复利</option>
-              <option value="4">每季度复利</option>
-              <option value="12" selected>每月复利</option>
-              <option value="365">每日复利</option>
+              <option value="1">Annual compounding</option>
+              <option value="2">Semi-annual compounding</option>
+              <option value="4">Quarterly compounding</option>
+              <option value="12" selected="">Monthly compounding</option>
+              <option value="365">Daily compounding</option>
             </select>
           </div>
         </div>
 
         <fieldset>
-          <legend>定期定投（可选）</legend>
+          <legend>Periodic contributions (optional)</legend>
           <div class="field-grid">
             <div class="field">
-              <label for="inContribution">每期定投金额</label>
+              <label for="inContribution">Contribution per period</label>
               <div class="affix">
                 <input type="number" id="inContribution" min="0" step="100" value="0" inputmode="decimal">
-                <span class="unit">元</span>
+                <span class="unit">$</span>
               </div>
-              <span class="hint">按复利频率每期投入，0 表示不定投</span>
+              <span class="hint">Invested each period at the compounding frequency; 0 means no contributions</span>
             </div>
             <div class="field">
-              <label>定投时点</label>
-              <div class="segmented" role="radiogroup" aria-label="定投时点">
+              <label>Contribution timing</label>
+              <div class="segmented" role="radiogroup" aria-label="Contribution timing">
                 <label>
-                  <input type="radio" name="contrib-timing" value="end" checked>
-                  <span>期末</span>
+                  <input type="radio" name="contrib-timing" value="end" checked="">
+                  <span>End of period</span>
                 </label>
                 <label>
                   <input type="radio" name="contrib-timing" value="begin">
-                  <span>期初</span>
+                  <span>Beginning of period</span>
                 </label>
               </div>
-              <span class="hint">期末：每期结束时投入</span>
+              <span class="hint">End of period: contributed at the end of each period</span>
             </div>
           </div>
         </fieldset>
       </section>
 
-      <!-- ============ 结果面板 ============ -->
+      <!-- ============ Result panel ============ -->
       <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
-        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">计算结果</h2>
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">Calculation result</h2>
 
         <div class="result-hero">
-          <div class="label" id="outTotalLabel">所需初始本金</div>
+          <div class="label" id="outTotalLabel">Required initial principal</div>
           <div class="value" id="outTotal">—</div>
           <div class="hero-sub" id="outHeroSub"></div>
         </div>
 
         <div class="stat-grid">
           <div class="stat">
-            <div class="k">总投入</div>
+            <div class="k">Total invested</div>
             <div class="v" id="outInvested">—</div>
           </div>
           <div class="stat">
-            <div class="k">总收益</div>
+            <div class="k">Total profit</div>
             <div class="v" id="outProfit">—</div>
           </div>
           <div class="stat">
-            <div class="k">累计收益率</div>
+            <div class="k">Cumulative return</div>
             <div class="v" id="outReturn">—</div>
           </div>
           <div class="stat">
-            <div class="k">本息倍数</div>
+            <div class="k">Growth multiple</div>
             <div class="v" id="outMultiple">—</div>
           </div>
         </div>
 
         <ul class="breakdown">
-          <li><span class="k">目标终值</span><span class="v" id="outTarget">—</span></li>
-          <li><span class="k">期初本金</span><span class="v" id="outPrincipal">—</span></li>
-          <li><span class="k">定投总额</span><span class="v" id="outContribTotal">—</span></li>
-          <li><span class="k">总投入</span><span class="v" id="outInvested2">—</span></li>
-          <li><span class="k">利息收益</span><span class="v" id="outInterest">—</span></li>
+          <li><span class="k">Target future value</span><span class="v" id="outTarget">—</span></li>
+          <li><span class="k">Initial principal</span><span class="v" id="outPrincipal">—</span></li>
+          <li><span class="k">Total contributions</span><span class="v" id="outContribTotal">—</span></li>
+          <li><span class="k">Total invested</span><span class="v" id="outInvested2">—</span></li>
+          <li><span class="k">Interest earnings</span><span class="v" id="outInterest">—</span></li>
         </ul>
       </aside>
 
     </div>
 
-    <!-- ============ 支撑内容 ============ -->
+    <!-- ============ Supporting content ============ -->
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title">使用说明</h2>
+      <h2 id="content-title">How to use</h2>
 
-      <p>目标反推复利计算器用于解决一个很实际的问题：<strong>“我想在若干年后达到某个金额，现在需要准备多少本金 / 需要多高的收益率 / 需要坚持多少年？”</strong> 它与普通复利计算器的方向相反——普通复利是已知投入算结果，目标反推是已知结果算投入。</p>
+      <p>The target reverse compound calculator answers a very practical question: <strong>"I want to reach a certain amount a number of years from now — how much principal do I need to set aside today / how high a return do I need / how many years do I need to keep going?"</strong> It works in the opposite direction from an ordinary compound calculator — a normal compound calculator takes a known investment and computes the result, while target reverse takes a known result and computes the investment.</p>
 
-      <h2>三种反推方式</h2>
-      <p><strong>反推本金：</strong>已知目标终值、年利率、持有年限和复利频率，计算现在需要一次性投入多少本金。如果你还设置了定期定投，计算器会把定投部分先扣除，再反推初始本金。</p>
-      <p><strong>反推利率：</strong>已知目标终值、初始本金、持有年限和定投金额，反推需要达到的年化收益率。由于利率在公式中出现在指数位置，计算器使用数值方法求解，结果可能存在无解或超出 0%～100% 范围的情况。</p>
-      <p><strong>反推年限：</strong>已知目标终值、初始本金、年利率和定投金额，反推需要坚持多少年。如果当前本金已经超过目标，所需年限会显示为 0 年，并提示无需等待。</p>
+      <h2>Three ways to back-solve</h2>
+      <p><strong>Back-solve principal:</strong> Given the target future value, annual rate, holding period and compounding frequency, compute how much principal you need to invest as a lump sum now. If you have also set periodic contributions, the calculator deducts the contribution portion first and then back-solves the initial principal.</p>
+      <p><strong>Back-solve rate:</strong> Given the target future value, initial principal, holding period and contribution amount, back-solve the annualized return you need to achieve. Because the rate appears in the exponent in the formula, the calculator solves it numerically; the result may have no solution or fall outside the 0%–100% range.</p>
+      <p><strong>Back-solve years:</strong> Given the target future value, initial principal, annual rate and contribution amount, back-solve how many years you need to keep going. If the current principal already exceeds the target, the required years are shown as 0 and a note indicates no waiting is needed.</p>
 
       <div class="example">
-        <strong>示例：</strong>目标 20,000 元，年利率 5%，每月复利，持有 10 年，不定投。<br>
-        反推本金 = 20,000 ÷ (1 + 5% ÷ 12)<sup>120</sup> ≈ 12,141.81 元。<br>
-        也就是说，现在一次性投入约 12,141.81 元，10 年后可达到约 20,000 元。
+        <strong>Example:</strong> Target $20,000, annual rate 5%, monthly compounding, 10-year holding period, no contributions.<br>
+        Back-solved principal = $20,000 ÷ (1 + 5% ÷ 12)<sup>120</sup> ≈ $12,141.81.<br>
+        In other words, a lump sum of about $12,141.81 invested now grows to about $20,000 in 10 years.
       </div>
 
-      <h2>公式说明</h2>
-      <p>正向复利终值：<strong>FV = P × (1 + r/n)<sup>n×t</sup></strong>，其中 P 为本金，r 为年利率（小数），n 为每年复利次数，t 为年数。</p>
-      <p>含定投时，期末定投终值为：<strong>FV = PMT × [(1 + r/n)<sup>n×t</sup> − 1] ÷ (r/n)</strong>；期初定投再乘以 (1 + r/n)。</p>
-      <p>反推本金就是把上述公式里的 P 解出来；反推年限则是把 t 解出来；反推利率没有简单的代数解，需要通过迭代逼近。</p>
+      <h2>Formula explanation</h2>
+      <p>Forward compound future value: <strong>FV = P × (1 + r/n)<sup>n×t</sup></strong>, where P is the principal, r is the annual rate (as a decimal), n is the number of compounding periods per year, and t is the number of years.</p>
+      <p>With periodic contributions, the future value of end-of-period contributions is: <strong>FV = PMT × [(1 + r/n)<sup>n×t</sup> − 1] ÷ (r/n)</strong>; for beginning-of-period contributions, multiply again by (1 + r/n).</p>
+      <p>Back-solving the principal means solving the formulas above for P; back-solving the years means solving for t; back-solving the rate has no simple algebraic solution and requires iterative approximation.</p>
 
-      <h2>常见问题</h2>
+      <h2>Frequently asked questions</h2>
 
       <details>
-        <summary>为什么反推利率有时会显示“无解”？</summary>
-        <p>反推利率的本质是求一个 r，使得按当前本金、年限和定投计算出的终值恰好等于目标。如果即使年利率达到 100% 也达不到目标，或者目标过低导致 0% 利率就已经超过，就可能出现边界情况。计算器会在 0%～100% 范围内搜索，超出范围时会给出提示。</p>
+        <summary>Why does back-solving the rate sometimes show "no solution"?</summary>
+        <p>Back-solving the rate essentially means finding an r such that the future value computed from the current principal, years and contributions exactly equals the target. If even a 100% annual rate cannot reach the target, or the target is so low that a 0% rate already exceeds it, a boundary case can occur. The calculator searches within the 0%–100% range and shows a note when the result falls outside it.</p>
       </details>
 
       <details>
-        <summary>反推本金时，为什么结果可能为 0？</summary>
-        <p>如果当前设置的每期定投金额在给定年限内产生的终值已经超过目标，那么就不需要额外投入初始本金。计算器会把所需本金显示为 0，并提示“当前定投已可超过目标”。</p>
+        <summary>When back-solving the principal, why can the result be 0?</summary>
+        <p>If the currently set per-period contribution already produces a future value above the target within the given years, then no extra initial principal is needed. The calculator shows the required principal as 0 and notes that "the current contributions alone can exceed the target".</p>
       </details>
 
       <details>
-        <summary>反推年限时，为什么结果可能为 0 年？</summary>
-        <p>如果当前初始本金已经达到或超过目标终值，且没有设置定投，那么不需要等待，所需年限就是 0 年。如果设置了定投但目标低于当前本金，计算器也会按 0 年处理，并提示当前资金已足够。</p>
+        <summary>When back-solving the years, why can the result be 0 years?</summary>
+        <p>If the current initial principal already reaches or exceeds the target future value and no contributions are set, then no waiting is needed and the required years are 0. If contributions are set but the target is below the current principal, the calculator also treats it as 0 years and notes that the current funds are already sufficient.</p>
       </details>
 
       <details>
-        <summary>定投频率和复利频率是什么关系？</summary>
-        <p>本工具把定投频率与复利频率保持一致：选择每月复利，就默认每月定投一次；选择每年复利，就默认每年定投一次。这样可以避免引入额外的频率参数，让计算更直观。</p>
+        <summary>What is the relationship between the contribution frequency and the compounding frequency?</summary>
+        <p>This tool keeps the contribution frequency aligned with the compounding frequency: choosing monthly compounding defaults to one contribution per month, and choosing annual compounding defaults to one contribution per year. This avoids introducing an extra frequency parameter and makes the calculation more intuitive.</p>
       </details>
 
       <details>
-        <summary>计算结果能直接用于投资决策吗？</summary>
-        <p>不能。计算结果基于固定利率、连续复利和理想化定投假设，没有考虑市场波动、费用、税收、利率变化和实际投资产品的计息规则。它适合用来做目标规划和粗略估算，不能替代产品合同或专业财务建议。</p>
+        <summary>Can the calculation result be used directly for investment decisions?</summary>
+        <p>No. The result is based on a fixed rate, continuous compounding and idealized contribution assumptions, and does not account for market volatility, fees, taxes, rate changes or the interest rules of actual investment products. It is suitable for goal planning and rough estimates, and cannot replace a product contract or professional financial advice.</p>
       </details>
     </section>
 
     <div class="disclaimer">
       <p>
-        <strong>免责声明：</strong>本工具仅提供基于复利公式的参考计算，计算结果基于用户输入，不构成投资建议或产品推荐。实际投资收益受市场波动、费用、税收等因素影响，请审慎决策。
+        <strong>Disclaimer:</strong> This tool only provides reference calculations based on the compound interest formula. The results are based on user input and do not constitute investment advice or product recommendations. Actual investment returns are affected by market volatility, fees, taxes and other factors; please make decisions prudently.
       </p>
     </div>
 
-    <!-- ============ 相关工具 ============ -->
+    <!-- ============ Related tools ============ -->
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title">相关工具</h2>
+      <h2 id="related-title">Related tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/compound-calculator/">
-          <span class="related-name">复利计算器</span>
-          <span class="related-desc">根据本金、年利率、复利频率与持有年限，计算复利终值与总收益。</span>
+        <a class="related-item" href="../compound-calculator/">
+          <span class="related-name">Compound Calculator</span>
+          <span class="related-desc">Compute the compound future value and total profit from principal, annual rate, compounding frequency and holding period.</span>
         </a>
-              <a class="related-item" href="../../tools/bookkeeping/">
-          <span class="related-name">记账（轻量版）</span>
-          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+              <a class="related-item" href="../bookkeeping/">
+          <span class="related-name">Bookkeeping (Lite)</span>
+          <span class="related-desc">Minimal income and expense tracking with monthly stats and trend charts</span>
         </a>
 </div>
     </section>
@@ -1000,10 +1004,10 @@
     (function () {
       'use strict';
 
-      /* ---------- 工具函数 ---------- */
+      /* ---------- Utility functions ---------- */
       function $(id) { return document.getElementById(id); }
 
-      // 修复 1：空值返回 null 或 0，避免瞬间回填旧值
+      // Fix 1: return null or 0 for empty values to avoid instantly refilling the old value
       function getVal(id) {
         var el = document.getElementById(id);
         if (!el) return 0;
@@ -1025,7 +1029,7 @@
 
       var FREQ_ALLOWED = [1, 2, 4, 12, 365];
 
-      /* ---------- 状态 ---------- */
+      /* ---------- State ---------- */
       var state = {
         dim: 'principal',   // principal | rate | years
         target: 20000,
@@ -1037,7 +1041,7 @@
         timing: 'end'
       };
 
-      /* ---------- URL 同步 ---------- */
+      /* ---------- URL sync ---------- */
       function readFromURL() {
         var p;
         try { p = new URLSearchParams(location.search); } catch (e) { return; }
@@ -1059,7 +1063,7 @@
         if (!window.history || !history.replaceState) return;
         try {
           var p = new URLSearchParams();
-          // 修复 3：只在非默认值时写入，让链接更干净
+          // Fix 3: write only non-default values to keep the link clean
           if (state.dim !== 'principal') p.set('dim', state.dim);
           if (state.target !== 20000) p.set('tfv', state.target);
           if (state.principal !== 10000) p.set('p', state.principal);
@@ -1075,7 +1079,7 @@
         } catch (e) { }
       }
 
-      /* ---------- DOM 同步 ---------- */
+      /* ---------- DOM sync ---------- */
       function applyStateToDOM() {
         document.querySelectorAll('input[name="reverse-dim"]').forEach(function (el) {
           el.checked = el.value === state.dim;
@@ -1116,19 +1120,19 @@
         $('fieldYears').hidden = state.dim === 'years';
 
         var notes = {
-          principal: '已知目标终值、年利率和年限，计算现在需要一次性投入多少本金。',
-          rate: '已知目标终值、本金和年限，反推需要达到的年化收益率。',
-          years: '已知目标终值、本金和年利率，反推需要坚持多少年。'
+          principal: 'Given the target future value, annual rate and years, compute how much principal you need to invest as a lump sum now.',
+          rate: 'Given the target future value, principal and years, back-solve the annualized return needed.',
+          years: 'Given the target future value, principal and annual rate, back-solve how many years you need to keep going.'
         };
         $('dimNote').textContent = notes[state.dim] || '';
       }
 
-      /* ---------- 正向终值计算 ---------- */
+      /* ---------- Forward future-value calculation ---------- */
       function calcFV(P, annualRate, t, n, PMT, timing) {
         var i = annualRate / n;
         var N = n * t;
 
-        // 修复 2：防止极端 N 导致溢出
+        // Fix 2: prevent overflow caused by an extreme N
         if (!isFinite(N) || N > 50000) {
           return { fv: Infinity, fvP: Infinity, fvA: Infinity, N: N, i: i };
         }
@@ -1156,7 +1160,7 @@
         };
       }
 
-      /* ---------- 反推计算 ---------- */
+      /* ---------- Back-solve calculation ---------- */
       function compute() {
         var target = state.target;
         var P = state.principal;
@@ -1170,7 +1174,7 @@
         var N = n * t;
         var factor = timing === 'begin' ? (1 + i) : 1;
 
-        /* ---- 反推本金 ---- */
+        /* ---- Back-solve principal ---- */
         if (state.dim === 'principal') {
           var fvA = 0;
           if (PMT > 0 && N > 0) {
@@ -1191,19 +1195,19 @@
           var multiple = invested > 0 ? actualFV / invested : 0;
 
           var subParts = [
-            '目标 ' + fmtMoney(target) + ' 元',
-            '年利率 ' + state.rate + '%',
-            state.years + ' 年'
+            'Target $' + fmtMoney(target),
+            'Annual rate ' + state.rate + '%',
+            state.years + ' years'
           ];
-          if (PMT > 0) subParts.push('每期定投 ' + fmtMoney(PMT) + ' 元');
-          else subParts.push('无定投');
+          if (PMT > 0) subParts.push('Contribution $' + fmtMoney(PMT));
+          else subParts.push('No contributions');
 
           var hint = '';
-          if (pNeeded < 0) hint = ' 当前定投已可超过目标，无需额外本金。';
+          if (pNeeded < 0) hint = ' The current contributions alone can exceed the target; no extra principal is needed.';
 
           return {
-            label: '所需初始本金',
-            valueText: fmtMoney(pDisplay) + ' 元',
+            label: 'Required initial principal',
+            valueText: '$' + fmtMoney(pDisplay),
             sub: subParts.join(' · ') + hint,
             principal: pDisplay,
             contribTotal: contribTotal,
@@ -1216,10 +1220,10 @@
           };
         }
 
-        /* ---- 反推利率 ---- */
+        /* ---- Back-solve rate ---- */
         if (state.dim === 'rate') {
           if (t <= 0) {
-            return { error: '持有年限必须大于 0 才能反推利率。' };
+            return { error: 'The holding period must be greater than 0 to back-solve the rate.' };
           }
 
           function fvAtRate(rate) {
@@ -1235,14 +1239,14 @@
 
           if (fLo >= 0) {
             rateSolution = 0;
-            note = ' 当前参数下 0% 年利率即可达到或超过目标。';
+            note = ' Under the current parameters, a 0% annual rate alone reaches or exceeds the target.';
           } else if (fHi < 0) {
-            return { error: '即使年利率达到 100%，也无法在给定条件下达到目标。' };
+            return { error: 'Even at a 100% annual rate, the target cannot be reached under the given conditions.' };
           } else {
             for (var k = 0; k < 100; k++) {
               var mid = (lo + hi) / 2;
               var fMid = fvAtRate(mid) - target;
-              // 修复 2：如果 fMid 是 Infinity，说明可以达到
+              // Fix 2: if fMid is Infinity, the target can be reached
               if (!isFinite(fMid) || fMid > 0) hi = mid;
               else lo = mid;
             }
@@ -1257,15 +1261,15 @@
           var multiple2 = invested2 > 0 ? actualFV2 / invested2 : 0;
 
           var subParts2 = [
-            '目标 ' + fmtMoney(target) + ' 元',
-            '本金 ' + fmtMoney(P) + ' 元',
-            state.years + ' 年'
+            'Target $' + fmtMoney(target),
+            'Principal $' + fmtMoney(P),
+            state.years + ' years'
           ];
-          if (PMT > 0) subParts2.push('每期定投 ' + fmtMoney(PMT) + ' 元');
-          else subParts2.push('无定投');
+          if (PMT > 0) subParts2.push('Contribution $' + fmtMoney(PMT));
+          else subParts2.push('No contributions');
 
           return {
-            label: '所需年利率',
+            label: 'Required annual rate',
             valueText: rateSolution.toFixed(2) + '%',
             sub: subParts2.join(' · ') + note,
             principal: P,
@@ -1279,7 +1283,7 @@
           };
         }
 
-        /* ---- 反推年限 ---- */
+        /* ---- Back-solve years ---- */
         var Nsol = 0;
 
         if (i === 0) {
@@ -1289,7 +1293,7 @@
             if (target <= P) {
               Nsol = 0;
             } else {
-              return { error: '年利率为 0 且无定投时，无法通过时间增长达到目标。' };
+              return { error: 'With a 0% annual rate and no contributions, the target cannot be reached through growth over time.' };
             }
           }
         } else {
@@ -1297,25 +1301,25 @@
           var B = PMT * factor / i;
 
           if (A <= 0) {
-            return { error: '当前参数下无解，请调整本金、利率或定投金额。' };
+            return { error: 'No solution under the current parameters; adjust the principal, rate or contribution amount.' };
           }
 
           var ratio = (target + B) / A;
           if (!isFinite(ratio) || ratio <= 0) {
-            return { error: '当前参数下无解，请调整目标或参数。' };
+            return { error: 'No solution under the current parameters; adjust the target or the parameters.' };
           }
 
           Nsol = Math.log(ratio) / Math.log(1 + i);
         }
 
         if (!isFinite(Nsol)) {
-          return { error: '当前参数下无解（所需年限过长），请调整目标或参数。' };
+          return { error: 'No solution under the current parameters (the required years are too long); adjust the target or the parameters.' };
         }
 
         var note3 = '';
         if (Nsol < 0) {
           Nsol = 0;
-          note3 = ' 当前本金或定投已可超过目标，无需等待。';
+          note3 = ' The current principal or contributions alone can exceed the target; no waiting is needed.';
         }
 
         var tsol = Nsol / n;
@@ -1327,16 +1331,16 @@
         var multiple3 = invested3 > 0 ? actualFV3 / invested3 : 0;
 
         var subParts3 = [
-          '目标 ' + fmtMoney(target) + ' 元',
-          '本金 ' + fmtMoney(P) + ' 元',
-          '年利率 ' + state.rate + '%'
+          'Target $' + fmtMoney(target),
+          'Principal $' + fmtMoney(P),
+          'Annual rate ' + state.rate + '%'
         ];
-        if (PMT > 0) subParts3.push('每期定投 ' + fmtMoney(PMT) + ' 元');
-        else subParts3.push('无定投');
+        if (PMT > 0) subParts3.push('Contribution $' + fmtMoney(PMT));
+        else subParts3.push('No contributions');
 
         return {
-          label: '所需年限',
-          valueText: tsol.toFixed(2) + ' 年',
+          label: 'Required years',
+          valueText: tsol.toFixed(2) + ' years',
           sub: subParts3.join(' · ') + note3,
           principal: P,
           contribTotal: contribTotal3,
@@ -1349,17 +1353,17 @@
         };
       }
 
-      /* ---------- 渲染 ---------- */
+      /* ---------- Rendering ---------- */
       function render(res) {
         if (res.error) {
-          $('outTotalLabel').textContent = '反推结果';
-          $('outTotal').textContent = '无解';
+          $('outTotalLabel').textContent = 'Back-solve result';
+          $('outTotal').textContent = 'No solution';
           $('outHeroSub').textContent = res.error;
           $('outInvested').textContent = '—';
           $('outProfit').textContent = '—';
           $('outReturn').textContent = '—';
           $('outMultiple').textContent = '—';
-          $('outTarget').textContent = fmtMoney(state.target) + ' 元';
+          $('outTarget').textContent = '$' + fmtMoney(state.target);
           $('outPrincipal').textContent = '—';
           $('outContribTotal').textContent = '—';
           $('outInvested2').textContent = '—';
@@ -1371,19 +1375,19 @@
         $('outTotal').textContent = res.valueText;
         $('outHeroSub').textContent = res.sub;
 
-        $('outInvested').textContent = fmtMoney(res.invested) + ' 元';
-        $('outProfit').textContent = fmtMoney(res.profit) + ' 元';
+        $('outInvested').textContent = '$' + fmtMoney(res.invested);
+        $('outProfit').textContent = '$' + fmtMoney(res.profit);
         $('outReturn').textContent = res.invested > 0 ? fmtPct(res.ret) : '—';
-        $('outMultiple').textContent = res.invested > 0 ? res.multiple.toFixed(2) + ' 倍' : '—';
+        $('outMultiple').textContent = res.invested > 0 ? res.multiple.toFixed(2) + 'x' : '—';
 
-        $('outTarget').textContent = fmtMoney(res.target) + ' 元';
-        $('outPrincipal').textContent = fmtMoney(res.principal) + ' 元';
-        $('outContribTotal').textContent = fmtMoney(res.contribTotal) + ' 元';
-        $('outInvested2').textContent = fmtMoney(res.invested) + ' 元';
-        $('outInterest').textContent = fmtMoney(res.interest) + ' 元';
+        $('outTarget').textContent = '$' + fmtMoney(res.target);
+        $('outPrincipal').textContent = '$' + fmtMoney(res.principal);
+        $('outContribTotal').textContent = '$' + fmtMoney(res.contribTotal);
+        $('outInvested2').textContent = '$' + fmtMoney(res.invested);
+        $('outInterest').textContent = '$' + fmtMoney(res.interest);
       }
 
-      /* ---------- 主流程 ---------- */
+      /* ---------- Main flow ---------- */
       function recalc() {
         var res = compute();
         render(res);
@@ -1420,7 +1424,7 @@
         });
       }
 
-      /* ---------- 初始化 ---------- */
+      /* ---------- Initialization ---------- */
       readFromURL();
       applyStateToDOM();
       bindEvents();
@@ -1435,7 +1439,7 @@
 
       function updateThemeLabel(theme) {
         if (themeLabel) {
-          themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+          themeLabel.textContent = theme === 'light' ? 'Dark' : 'Light';
         }
       }
 
@@ -1455,6 +1459,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

@@ -1,19 +1,27 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="robots" content="index, follow" />
-<meta name="description" content="打砖块 - 经典街机游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
-<meta name="keywords" content="打砖块, 街机游戏, 经典游戏, 益智游戏, 在线游戏, Breakout" />
-<title data-i18n="gbreakTitle">打砖块 - 经典街机游戏</title>
-<meta property="og:title" content="打砖块 - 经典街机游戏" />
-<meta property="og:description" content="打砖块 - 经典街机游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
-<meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+<meta name="robots" content="index, follow">
+<meta name="description" content="Classic Breakout arcade game, bounce the ball to smash bricks with Easy/Medium/Hard difficulty and multiple levels.">
+
+
+  
+  
+  
+<title data-i18n="gbreakTitle">Breakout | Toolion</title>
+<meta property="og:title" content="Breakout">
+<meta property="og:description" content="Classic Breakout arcade game, bounce the ball to smash bricks with Easy/Medium/Hard difficulty and multiple levels.">
+<meta property="og:type" content="website">
+
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 <script src="../../assets/i18n.js"></script>
 <script src="../../assets/theme.js"></script>
 <script src="../../assets/sfx.js"></script>
+<script>
+  if (window.AuthApp && window.self === window.top) {
+    AuthApp.apiRequest('POST', '/api/user/recent-apps/breakout').catch(function () {});
+  }
+</script>
 <style>
   /* ============ Toolion 设计变量 ============ */
   *, *::before, *::after {
@@ -644,69 +652,69 @@
 </head>
 <body>
 
-<!-- 顶部导航栏 -->
+
 <header class="app-header">
-  <a class="nav-back" href="../../index.html" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+  <a class="nav-back" href="../../" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
   <div class="nav-icon">🧱</div>
   <div class="nav-brand">
-    <div class="nav-title" data-i18n="gbreakName">打砖块</div>
-    <div class="nav-subtitle" data-i18n="gbreakSubtitle">用挡板接住小球，击碎所有砖块进入下一关</div>
+    <div class="nav-title" data-i18n="gbreakName">Breakout</div>
+    <div class="nav-subtitle" data-i18n="gbreakSubtitle">Bounce the ball to smash every brick and clear the level</div>
   </div>
   <div class="header-actions">
-    <button type="button" class="btn-icon sfx-btn" data-sfx-toggle title="开启音效" data-i18n-title="gsfxOn" aria-label="Toggle sound">🔇</button>
-    <button type="button" id="help-btn" class="btn-icon" data-i18n-title="gbreakHelp" title="游戏帮助" aria-label="Help">?</button>
-    <button type="button" id="theme-toggle-btn" class="btn-pill" data-i18n-title="gbreakThemeToggle" title="切换主题">
+    <button type="button" class="btn-icon sfx-btn" data-sfx-toggle="" title="Enable sound" data-i18n-title="gsfxOn" aria-label="Toggle sound">🔇</button>
+    <button type="button" id="help-btn" class="btn-icon" data-i18n-title="gbreakHelp" title="How to play" aria-label="Help">?</button>
+    <button type="button" id="theme-toggle-btn" class="btn-pill" data-i18n-title="gbreakThemeToggle" title="Toggle theme">
       <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/>
-        <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/>
-        <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/>
-        <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/>
-        <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/>
+        <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+        <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+        <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+        <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+        <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
       </svg>
-      <span class="btn-label" id="theme-label" data-i18n="gbreakThemeDark">暗色</span>
+      <span class="btn-label" id="theme-label" data-i18n="gbreakThemeDark">Dark</span>
     </button>
     <button type="button" id="lang-switch-btn" class="btn-pill" title="Switch language">
       <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/>
-        <line x1="2" y1="12" x2="22" y2="12"/>
-        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
       </svg>
-      <span class="btn-label" id="lang-label" data-i18n="langSwitch">EN</span>
+      <span class="btn-label" id="lang-label" data-i18n="langSwitch">中文</span>
     </button>
   </div>
 </header>
 
-<!-- 主内容 -->
+
 <main class="app-body">
   <div class="content-wrap">
 
     <div class="game-status-card">
       <div class="difficulty-row">
-        <button type="button" class="difficulty-btn active" data-level="easy" data-i18n="gbreakEasy">简单</button>
-        <button type="button" class="difficulty-btn" data-level="medium" data-i18n="gbreakMedium">中等</button>
-        <button type="button" class="difficulty-btn" data-level="hard" data-i18n="gbreakHard">困难</button>
+        <button type="button" class="difficulty-btn active" data-level="easy" data-i18n="gbreakEasy">Easy</button>
+        <button type="button" class="difficulty-btn" data-level="medium" data-i18n="gbreakMedium">Medium</button>
+        <button type="button" class="difficulty-btn" data-level="hard" data-i18n="gbreakHard">Hard</button>
       </div>
       <div class="score-row">
         <div class="score-card">
-          <div class="score-label" data-i18n="gbreakScore">得分</div>
+          <div class="score-label" data-i18n="gbreakScore">Score</div>
           <div class="score-value" id="score">0</div>
         </div>
         <div class="score-card">
-          <div class="score-label" data-i18n="gbreakLevel">关卡</div>
+          <div class="score-label" data-i18n="gbreakLevel">Level</div>
           <div class="score-value" id="level">1</div>
         </div>
         <div class="score-card">
-          <div class="score-label" data-i18n="gbreakLives">生命</div>
+          <div class="score-label" data-i18n="gbreakLives">Lives</div>
           <div class="score-value" id="lives">3</div>
         </div>
         <div class="score-card">
-          <div class="score-label" data-i18n="gbreakBest">最高分</div>
+          <div class="score-label" data-i18n="gbreakBest">Best</div>
           <div class="score-value" id="best">-</div>
         </div>
       </div>
       <div class="controls">
-        <button type="button" class="btn btn-secondary" id="pause-btn" data-i18n="gbreakStart" onclick="game.togglePause()">开始</button>
-        <button type="button" class="btn btn-primary" data-i18n="gbreakNewGame" onclick="game.newGame()">重新开始</button>
+        <button type="button" class="btn btn-secondary" id="pause-btn" data-i18n="gbreakStart" onclick="game.togglePause()">Start</button>
+        <button type="button" class="btn btn-primary" data-i18n="gbreakNewGame" onclick="game.newGame()">New Game</button>
       </div>
     </div>
 
@@ -714,37 +722,37 @@
       <canvas class="game-canvas" id="canvas" width="480" height="660"></canvas>
     </div>
 
-    <p class="game-hint" data-i18n="gbreakHint">电脑：移动鼠标或 ← → 移动挡板 / 空格发球　手机：拖动挡板</p>
+    <p class="game-hint" data-i18n="gbreakHint">Keyboard: ← → move paddle / Space launch　Mobile: drag the paddle</p>
 
   <section class="related-section" aria-labelledby="related-title">
-  <h2 id="related-title">相关应用</h2>
+  <h2 id="related-title">Related Apps</h2>
   <div class="related-grid"></div>
 </section>
   </div>
 </main>
 
-<!-- 帮助面板 -->
+
 <div class="help-panel" id="help-panel">
   <div class="help-card">
-    <h3><span class="help-emoji">🧱</span><span data-i18n="gbreakHelpTitle">游戏帮助</span></h3>
+    <h3><span class="help-emoji">🧱</span><span data-i18n="gbreakHelpTitle">How to play</span></h3>
     <ul>
-      <li><span class="help-dot">1</span><span data-i18n="gbreakHelpRule1">用底部挡板接住小球，小球<b>撞到砖块</b>即可将其击碎，每块 10 分。</span></li>
-      <li><span class="help-dot">2</span><span data-i18n="gbreakHelpRule3">键盘操作：<span class="help-keys">←</span> <span class="help-keys">→</span> 移动挡板，<span class="help-keys">空格</span> 发球 / 暂停。</span></li>
-      <li><span class="help-dot">3</span><span data-i18n="gbreakHelpRule4">鼠标/手机操作：移动鼠标或在棋盘上<b>左右拖动</b>即可移动挡板，点击棋盘发球。</span></li>
-      <li><span class="help-dot">4</span><span data-i18n="gbreakHelpRule5">击碎全部砖块即可<b>进入下一关</b>，砖块更多、球速更快；小球掉出底部会损失一条命。</span></li>
-      <li><span class="help-dot">5</span><span data-i18n="gbreakHelpRule2">生命耗尽游戏结束，最高分会本地保存。</span></li>
+      <li><span class="help-dot">1</span><span data-i18n="gbreakHelpRule1">Bounce the ball off the paddle to smash bricks, every brick is worth 10 points.</span></li>
+      <li><span class="help-dot">2</span><span data-i18n="gbreakHelpRule3">Keyboard: ← → to move the paddle, Space to launch / pause.</span></li>
+      <li><span class="help-dot">3</span><span data-i18n="gbreakHelpRule4">Mobile: drag left and right on the board to move the paddle, tap the board to launch.</span></li>
+      <li><span class="help-dot">4</span><span data-i18n="gbreakHelpRule5">Clear every brick to reach the next level, with more bricks and a faster ball each time. Losing the ball costs a life.</span></li>
+      <li><span class="help-dot">5</span><span data-i18n="gbreakHelpRule2">The game ends when you run out of lives, and your best score is saved locally.</span></li>
     </ul>
-    <button type="button" class="help-close" id="help-close" data-i18n="gbreakHelpClose">知道了</button>
+    <button type="button" class="help-close" id="help-close" data-i18n="gbreakHelpClose">Got it</button>
   </div>
 </div>
 
-<!-- 结束遮罩 -->
+
 <div class="overlay" id="overlay">
   <div class="overlay-inner">
-    <h2 id="overlayTitle" data-i18n="gbreakGameOver">游戏结束</h2>
+    <h2 id="overlayTitle" data-i18n="gbreakGameOver">Game Over</h2>
     <p id="overlayMsg"></p>
     <div class="controls">
-      <button type="button" class="btn btn-primary" data-i18n="gbreakPlayAgain" onclick="game.newGame()">再玩一次</button>
+      <button type="button" class="btn btn-primary" data-i18n="gbreakPlayAgain" onclick="game.newGame()">Play Again</button>
     </div>
   </div>
 </div>
@@ -1214,5 +1222,62 @@
 </script>
 
 <script src="../../assets/footer.js"></script>
-</body>
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

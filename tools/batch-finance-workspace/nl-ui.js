@@ -22,7 +22,7 @@
   if (!WS) { console.warn('[nl-ui] 未找到工作区适配对象'); return; }
 
   var IS_FINANCE = WS.workspace === 'finance';
-  var IS_EN = /^\/en(\/|$)/.test(location.pathname);
+  var IS_EN = true;
   function T(zh, en) { return IS_EN ? en : zh; }
   var OTHER_URL = IS_FINANCE ? '../batch-workspace/' : '../batch-finance-workspace/';
   var PLACEHOLDER = IS_FINANCE

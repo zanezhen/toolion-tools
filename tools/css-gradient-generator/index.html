@@ -1,13 +1,17 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CSS 渐变生成器 | 可视化调节 · 一键复制代码 · 线性/径向渐变</title>
-  <meta name="description"
-    content="CSS 渐变生成器：可视化调节线性与径向渐变，支持多色停止点、角度控制，一键复制 CSS 代码，适用于前端开发与设计场景，本地处理无需上传。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>CSS Gradient Generator | Toolion</title>
+  <meta name="description" content="Visually tune linear and radial gradients, support multiple color stops and angle control, one-click copy CSS code. For frontend development and design scenarios.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -66,7 +70,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/css-gradient-generator').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -254,131 +264,131 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="cgg_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="cgg_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="cgg_title">CSS 渐变生成器</div>
-        <div class="nav-subtitle" data-i18n="cgg_navsub">可视化调节 · 一键复制代码 · 线性/径向渐变</div>
+        <div class="nav-title" data-i18n="cgg_title">CSS Gradient Generator</div>
+        <div class="nav-subtitle" data-i18n="cgg_navsub">Visual editing · one-click copy code · linear/radial gradients</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="cgg_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="cgg_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="cgg_themeDark" data-i18n-light="cgg_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="cgg_themeDark" data-i18n-light="cgg_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="cgg_title">CSS 渐变生成器</h1>
-      <p class="sub" data-i18n="cgg_head_sub">可视化调节线性与径向渐变，支持多色停止点、角度控制，一键复制 CSS 代码。</p>
+      <h1 data-i18n="cgg_title">CSS Gradient Generator</h1>
+      <p class="sub" data-i18n="cgg_head_sub">Visually adjust linear and radial gradients, with multiple color stops and angle control, and copy CSS code in one click.</p>
     </header>
 
     <div class="layout">
-      <!-- 左侧设置面板 -->
+      
       <section class="card input-panel">
-        <h2 data-i18n="cgg_settings">渐变设置</h2>
+        <h2 data-i18n="cgg_settings">Gradient Settings</h2>
         
         <div class="segmented" role="radiogroup">
-          <label><input type="radio" name="grad-type" value="linear" checked><span data-i18n="cgg_linear">线性渐变</span></label>
-          <label><input type="radio" name="grad-type" value="radial"><span data-i18n="cgg_radial">径向渐变</span></label>
+          <label><input type="radio" name="grad-type" value="linear" checked=""><span data-i18n="cgg_linear">Linear Gradient</span></label>
+          <label><input type="radio" name="grad-type" value="radial"><span data-i18n="cgg_radial">Radial Gradient</span></label>
         </div>
 
         <div class="field" id="angle-field">
-          <label><span data-i18n="cgg_angle">角度</span> <span id="angle-val">90°</span></label>
+          <label><span data-i18n="cgg_angle">Angle</span> <span id="angle-val">90°</span></label>
           <input type="range" id="angle-slider" min="0" max="360" value="90">
         </div>
 
         <div class="field">
-          <label data-i18n="cgg_stops">颜色停止点</label>
+          <label data-i18n="cgg_stops">Color Stops</label>
           <div class="stops-list" id="stops-list">
-            <!-- 动态渲染 -->
+            
           </div>
-          <button type="button" class="btn" id="btn-add-stop" data-i18n="cgg_add">+ 添加颜色</button>
+          <button type="button" class="btn" id="btn-add-stop" data-i18n="cgg_add">+ Add Color</button>
         </div>
       </section>
 
-      <!-- 右侧预览面板 -->
+      
       <aside class="card result-panel">
-        <h2 data-i18n="cgg_preview">预览与代码</h2>
+        <h2 data-i18n="cgg_preview">Preview &amp; Code</h2>
         
         <div class="preview-box">
           <div class="preview-inner" id="preview-inner"></div>
         </div>
 
         <div class="field">
-          <label data-i18n="cgg_code">CSS 代码</label>
+          <label data-i18n="cgg_code">CSS Code</label>
           <div class="code-box" id="code-box">
             background: linear-gradient(90deg, #0f4c81 0%, #38bdf8 100%);
           </div>
         </div>
 
-        <button type="button" class="btn btn-primary" id="btn-copy" data-i18n="cgg_copy">复制 CSS 代码</button>
+        <button type="button" class="btn btn-primary" id="btn-copy" data-i18n="cgg_copy">Copy CSS Code</button>
       </aside>
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="cgg_disclaimer_prefix">免责声明：</strong><span data-i18n="cgg_disclaimer_body">本工具生成的 CSS 代码基于浏览器标准渲染，建议在使用前测试目标浏览器的兼容性。所有计算均在本地完成，不会上传任何数据。</span></p>
+      <p><strong data-i18n="cgg_disclaimer_prefix">Disclaimer: </strong><span data-i18n="cgg_disclaimer_body">The CSS code generated by this tool is based on standard browser rendering; we recommend testing compatibility in your target browsers before use. All calculations are done locally and no data is uploaded.</span></p>
     </div>
 
-    <!-- ============ 相关工具 ============ -->
+    
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="cgg_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="cgg_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/color-picker/">
-          <span class="related-name" data-i18n="cgg_rel1_name">颜色选择器 / 调色板生成器</span>
-          <span class="related-desc" data-i18n="cgg_rel1_desc">从图片提取主色 · 生成配色方案</span>
+        <a class="related-item" href="../color-picker/">
+          <span class="related-name" data-i18n="cgg_rel1_name">Color Picker / Palette Generator</span>
+          <span class="related-desc" data-i18n="cgg_rel1_desc">Extract dominant colors · generate color schemes</span>
         </a>
-        <a class="related-item" href="../../tools/contrast-checker/">
-          <span class="related-name" data-i18n="cgg_rel2_name">对比度检查器</span>
-          <span class="related-desc" data-i18n="cgg_rel2_desc">WCAG 无障碍标准 · 前景背景色检测</span>
+        <a class="related-item" href="../contrast-checker/">
+          <span class="related-name" data-i18n="cgg_rel2_name">Contrast Checker</span>
+          <span class="related-desc" data-i18n="cgg_rel2_desc">WCAG accessibility · foreground/background checking</span>
         </a>
-        <a class="related-item" href="../../tools/json-format/">
-          <span class="related-name" data-i18n="cgg_rel3_name">JSON 格式化 / 压缩 / 转义</span>
-          <span class="related-desc" data-i18n="cgg_rel3_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        <a class="related-item" href="../json-format/">
+          <span class="related-name" data-i18n="cgg_rel3_name">JSON Format / Compress / Escape</span>
+          <span class="related-desc" data-i18n="cgg_rel3_desc">JSON format &amp; beautify · compress · escape</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/imageflow/">
-          <span class="related-name" data-i18n="cgg_rel4_name">图像处理服务</span>
-          <span class="related-desc" data-i18n="cgg_rel4_desc">自动压缩、格式转换、尺寸调整，支持同步和异步处理模式</span>
+        <a class="related-item" href="https://www.toolion.cn/en/imageflow/">
+          <span class="related-name" data-i18n="cgg_rel4_name">Image Processing Service</span>
+          <span class="related-desc" data-i18n="cgg_rel4_desc">Auto compress, format conversion, resize, with sync and async modes</span>
         </a>
-        <a class="related-item" href="../../tools/imageflow-pure/">
-          <span class="related-name" data-i18n="cgg_rel5_name">ImageFlow（纯前端版）</span>
-          <span class="related-desc" data-i18n="cgg_rel5_desc">纯前端图像处理，无需上传，全部在浏览器本地完成</span>
+        <a class="related-item" href="../imageflow-pure/">
+          <span class="related-name" data-i18n="cgg_rel5_name">ImageFlow (Pure Frontend)</span>
+          <span class="related-desc" data-i18n="cgg_rel5_desc">Pure frontend image processing, no upload, all done locally in the browser</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/imagecraft/">
-          <span class="related-name" data-i18n="cgg_rel6_name">批量图片设计工具</span>
-          <span class="related-desc" data-i18n="cgg_rel6_desc">批量水印、滤镜、文字叠加、尺寸模板，打包下载</span>
+        <a class="related-item" href="https://www.toolion.cn/en/imagecraft/">
+          <span class="related-name" data-i18n="cgg_rel6_name">Batch Image Design Tool</span>
+          <span class="related-desc" data-i18n="cgg_rel6_desc">Batch watermark, filters, text overlay, size templates, packaged download</span>
         </a>
-        <a class="related-item" href="../../tools/imagecraft-pure/">
-          <span class="related-name" data-i18n="cgg_rel7_name">ImageCraft（纯前端版）</span>
-          <span class="related-desc" data-i18n="cgg_rel7_desc">纯前端批量图片处理，无需上传，全部在浏览器本地完成</span>
+        <a class="related-item" href="../imagecraft-pure/">
+          <span class="related-name" data-i18n="cgg_rel7_name">ImageCraft (Pure Frontend)</span>
+          <span class="related-desc" data-i18n="cgg_rel7_desc">Pure frontend batch image processing, no upload, all done locally in the browser</span>
         </a>
-        <a class="related-item" href="../../tools/color-blindness-simulator/">
-          <span class="related-name" data-i18n="cgg_rel8_name">色盲模拟器</span>
-          <span class="related-desc" data-i18n="cgg_rel8_desc">色觉障碍模拟与无障碍设计辅助</span>
+        <a class="related-item" href="../color-blindness-simulator/">
+          <span class="related-name" data-i18n="cgg_rel8_name">Color Blindness Simulator</span>
+          <span class="related-desc" data-i18n="cgg_rel8_desc">Color vision deficiency simulation and accessibility design aid</span>
         </a>
-        <a class="related-item" href="../../tools/qr-art-decode/">
-          <span class="related-name" data-i18n="cgg_rel9_name">QR 艺术解码</span>
-          <span class="related-desc" data-i18n="cgg_rel9_desc">识别二维码/条码，支持艺术二维码解析</span>
+        <a class="related-item" href="../qr-art-decode/">
+          <span class="related-name" data-i18n="cgg_rel9_name">QR Art Decode</span>
+          <span class="related-desc" data-i18n="cgg_rel9_desc">Recognize QR/bar codes with artistic QR code parsing</span>
         </a>
-        <a class="related-item" href="../../tools/image-to-pdf/">
-          <span class="related-name" data-i18n="cgg_rel10_name">图片转PDF</span>
-          <span class="related-desc" data-i18n="cgg_rel10_desc">将多张图片合并为 PDF 文档</span>
+        <a class="related-item" href="../image-to-pdf/">
+          <span class="related-name" data-i18n="cgg_rel10_name">Images to PDF</span>
+          <span class="related-desc" data-i18n="cgg_rel10_desc">Merge multiple images into a PDF document</span>
         </a>
-        <a class="related-item" href="../../tools/pdf-img-convert/">
-          <span class="related-name" data-i18n="cgg_rel11_name">PDF 图片转换</span>
-          <span class="related-desc" data-i18n="cgg_rel11_desc">PDF 与图片格式相互转换</span>
+        <a class="related-item" href="../pdf-img-convert/">
+          <span class="related-name" data-i18n="cgg_rel11_name">PDF Image Conversion</span>
+          <span class="related-desc" data-i18n="cgg_rel11_desc">Convert between PDF and image formats</span>
         </a>
       </div>
     </section>
   </div>
 
-  <div class="toast" id="toast" data-i18n="cgg_toast">已复制 CSS 代码</div>
+  <div class="toast" id="toast" data-i18n="cgg_toast">CSS code copied</div>
 
   <script>
     (function () {
@@ -650,6 +660,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

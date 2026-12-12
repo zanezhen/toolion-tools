@@ -23,7 +23,7 @@
   var VERSION = '1.0.0';
 
   /* 语言判定：/en/ 下的页面用英文显示名，并叠加英文关键词参与匹配 */
-  var IS_EN = /^\/en(\/|$)/.test((typeof location !== 'undefined' && location.pathname) || '');
+  var IS_EN = true;
   function pickName(obj) { return (IS_EN && obj && obj.nameEn) ? obj.nameEn : (obj ? obj.name : ''); }
   function kwsOf(rule, kind) {
     var zh = (rule.keywords && rule.keywords[kind]) || [];

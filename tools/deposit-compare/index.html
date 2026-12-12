@@ -1,16 +1,18 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>存款“平替”收益对比器 | 存款与理财产品收益对比</title>
-  <meta name="description"
-    content="对比银行存款与理财产品、货币基金等“平替”渠道的预期收益，计算到手利息与实际年化收益率，帮你选出更优的闲钱存放方案。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Deposit "Alternative" Yield Comparison | Compare Deposit and Wealth Management Returns</title>
+  <meta name="description" content="Compare the expected returns of bank deposits against wealth management products, money market funds, and other &quot;alternative&quot; channels. Calculate net interest received and the actual annualized return to help you choose a better place for your idle cash.">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/deposit-compare').catch(function () { });
+    }
+  </script>
+  <style>
     :root {
       --bg: #f4f6fa;
       --card: #fff;
@@ -234,145 +236,149 @@
     }
     @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
   </style>
-</head>
+
+  
+  
+  
+  </head>
 
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title">存款“平替”收益对比器</div>
-        <div class="nav-subtitle">存款 vs 理财/货币基金 · 收益率对比</div>
+        <div class="nav-title">Deposit "Alternative" Yield Comparison</div>
+        <div class="nav-subtitle">Deposits vs. wealth management / money market funds · Yield comparison</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label">暗色</span>
+        <span id="theme-label">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1>存款“平替”收益对比器</h1>
-      <p class="sub">对比银行存款与理财产品、货币基金等“平替”渠道的预期收益，计算到手利息与实际年化收益率，帮你选出更优的闲钱存放方案。</p>
+      <h1>Deposit "Alternative" Yield Comparison</h1>
+      <p class="sub">Compare the expected returns of bank deposits against wealth management products, money market funds, and other "alternative" channels. Calculate net interest received and the actual annualized return to help you choose a better place for your idle cash.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title">存款与理财信息</h2>
-        <form id="compareForm" novalidate autocomplete="off">
+        <h2 id="input-title">Deposit and Investment Details</h2>
+        <form id="compareForm" novalidate="" autocomplete="off">
           <fieldset>
-            <legend>基础参数</legend>
+            <legend>Basic Parameters</legend>
             <div class="field-grid">
               <div class="field">
-                <label for="principal">本金金额</label>
+                <label for="principal">Principal Amount</label>
                 <div class="affix">
                   <input id="principal" type="number" min="0" step="10000" value="200000" inputmode="decimal">
-                  <span class="unit">元</span>
+                  <span class="unit">$</span>
                 </div>
               </div>
               <div class="field">
-                <label for="term">持有期限</label>
+                <label for="term">Holding Period</label>
                 <div class="affix">
                   <input id="term" type="number" min="1" max="30" step="1" value="3" inputmode="numeric">
-                  <span class="unit">年</span>
+                  <span class="unit">years</span>
                 </div>
               </div>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>方案 A：银行存款（单利）</legend>
+            <legend>Option A: Bank Deposit (Simple Interest)</legend>
             <div class="field-grid">
               <div class="field">
-                <label for="rateA">年化利率</label>
+                <label for="rateA">Annual Interest Rate</label>
                 <div class="affix">
                   <input id="rateA" type="number" min="0" step="0.05" value="2.35" inputmode="decimal">
                   <span class="unit">%</span>
                 </div>
-                <span class="hint">到期一次性还本付息</span>
+                <span class="hint">Principal and interest paid in a lump sum at maturity</span>
               </div>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>方案 B：“平替”渠道（复利）</legend>
+            <legend>Option B: "Alternative" Channel (Compound Interest)</legend>
             <div class="field-grid">
               <div class="field">
-                <label for="rateB">预期年化收益率</label>
+                <label for="rateB">Expected Annualized Return</label>
                 <div class="affix">
                   <input id="rateB" type="number" min="0" step="0.05" value="3.0" inputmode="decimal">
                   <span class="unit">%</span>
                 </div>
-                <span class="hint">默认按月复利计算（如理财/货基）</span>
+                <span class="hint">Compounded monthly by default (e.g., wealth management / money market funds)</span>
               </div>
             </div>
           </fieldset>
 
           <p class="form-note" id="formNote" style="margin-top:16px; font-size:12px; color:var(--ink-mute);">
-            * 银行存款按单利计算；理财产品等平替渠道假设按月复利计算，不计入申赎费率。
+            * Bank deposits are calculated with simple interest; "alternative" channels such as wealth management products assume monthly compounding and exclude subscription and redemption fees.
           </p>
         </form>
       </section>
 
       <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
-        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">计算结果</h2>
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">Calculation Result</h2>
         <div class="result-hero" id="heroBanner">
-          <div class="label" id="heroLabel">推荐方案</div>
-          <div class="value" id="outTotal">—<small>元</small></div>
+          <div class="label" id="heroLabel">Recommended Plan</div>
+          <div class="value" id="outTotal">—<small>$</small></div>
         </div>
         <ul class="breakdown">
-          <li><span class="k">方案 A 总利息</span><span class="v" id="outPI">—</span></li>
-          <li><span class="k">方案 B 总利息</span><span class="v" id="outInterest">—</span></li>
-          <li><span class="k">多赚收益</span><span class="v save" id="outPayoff">—</span></li>
+          <li><span class="k">Option A Total Interest</span><span class="v" id="outPI">—</span></li>
+          <li><span class="k">Option B Total Interest</span><span class="v" id="outInterest">—</span></li>
+          <li><span class="k">Extra Earnings</span><span class="v save" id="outPayoff">—</span></li>
         </ul>
       </aside>
     </div>
 
     <section class="card compare" id="compare" aria-labelledby="compare-title">
-      <h2 id="compare-title">两种存放方案对比</h2>
+      <h2 id="compare-title">Comparison of the Two Options</h2>
       <div class="compare-grid">
         <article class="strategy" id="cardA">
-          <h3>方案 A：银行存款 <span class="tag" id="tagA">保本保息</span></h3>
-          <div class="srow"><span class="k">到手利息</span><span class="v save" id="aPay">—</span></div>
-          <div class="srow"><span class="k">到手本息</span><span class="v" id="aInterest">—</span></div>
-          <div class="srow"><span class="k">实际年化</span><span class="v" id="aTime">—</span></div>
+          <h3>Option A: Bank Deposit <span class="tag" id="tagA">Principal &amp; Interest Guaranteed</span></h3>
+          <div class="srow"><span class="k">Net Interest</span><span class="v save" id="aPay">—</span></div>
+          <div class="srow"><span class="k">Net Principal &amp; Interest</span><span class="v" id="aInterest">—</span></div>
+          <div class="srow"><span class="k">Actual Annualized</span><span class="v" id="aTime">—</span></div>
         </article>
         <article class="strategy" id="cardB">
-          <h3>方案 B：“平替”渠道 <span class="tag" id="tagB">不保本息</span></h3>
-          <div class="srow"><span class="k">到手利息</span><span class="v save" id="bPay">—</span></div>
-          <div class="srow"><span class="k">到手本息</span><span class="v" id="bInterest">—</span></div>
-          <div class="srow"><span class="k">实际年化</span><span class="v" id="bTime">—</span></div>
+          <h3>Option B: "Alternative" Channel <span class="tag" id="tagB">Not Principal-Protected</span></h3>
+          <div class="srow"><span class="k">Net Interest</span><span class="v save" id="bPay">—</span></div>
+          <div class="srow"><span class="k">Net Principal &amp; Interest</span><span class="v" id="bInterest">—</span></div>
+          <div class="srow"><span class="k">Actual Annualized</span><span class="v" id="bTime">—</span></div>
         </article>
       </div>
     </section>
 
     <section class="card chart" aria-labelledby="chart-title">
-      <h2 id="chart-title">收益随存期变化（复利 vs 单利）</h2>
+      <h2 id="chart-title">Returns Over Holding Period (Compound vs. Simple Interest)</h2>
       <div class="chart-legend">
-        <span><i class="swatch p"></i>方案 A 本息（单利）</span>
-        <span><i class="swatch i"></i>方案 B 本息（复利）</span>
+        <span><i class="swatch p"></i>Option A Principal &amp; Interest (Simple)</span>
+        <span><i class="swatch i"></i>Option B Principal &amp; Interest (Compound)</span>
       </div>
       <figure class="chart-figure">
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="收益随存期变化对比曲线"></svg>
-        <figcaption>随着时间推移，复利的“利滚利”效果会逐渐拉开与单利的差距。</figcaption>
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="Comparison curve of returns over the holding period"></svg>
+        <figcaption>Over time, the "interest-on-interest" effect of compounding gradually widens the gap with simple interest.</figcaption>
       </figure>
     </section>
 
     <section class="card amort" aria-labelledby="amort-title">
-      <h2 id="amort-title">逐年收益明细</h2>
+      <h2 id="amort-title">Year-by-Year Return Breakdown</h2>
       <div class="table-scroll">
         <table id="amortTable">
           <thead>
-            <!-- 修复 3：修改表头，更严谨地表达差额 -->
-            <tr><th>持有年限</th><th>方案 A 本息</th><th>方案 B 本息</th><th>差额（B - A）</th></tr>
+            <!-- Fix 3: adjust the table header to express the difference more rigorously -->
+            <tr><th>Holding Years</th><th>Option A Principal &amp; Interest</th><th>Option B Principal &amp; Interest</th><th>Difference (B - A)</th></tr>
           </thead>
           <tbody id="amortBody"><tr><td colspan="4">—</td></tr></tbody>
         </table>
@@ -380,77 +386,77 @@
     </section>
 
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title">单利与复利的差距在哪里？</h2>
-      <p>银行存款（如整存整取）通常是<strong>单利</strong>：利息到期才结算，不参与后续计息。</p>
-      <p>而理财产品、货币基金（如余额宝）通常是<strong>复利</strong>（按日或按月结息并滚动）：产生的利息会变成本金，继续为你生息。</p>
-      <p>假设本金 20 万元，存款单利 2.35%，理财复利 3.0%，存 3 年：存款利息为 14,100 元；理财利息约为 18,830 元。如果持有 10 年，复利的优势会呈指数级放大。不过，存款受到《存款保险条例》50万以内的本息保障，而理财不保本息，这是大家在选择“平替”时最需要权衡的风险点。</p>
+      <h2 id="content-title">Where Does the Gap Between Simple and Compound Interest Come From?</h2>
+      <p>Bank deposits (such as lump-sum time deposits) usually use <strong>simple interest</strong>: interest is settled only at maturity and does not participate in subsequent interest calculations.</p>
+      <p>Wealth management products and money market funds (such as Yu'ebao) usually use <strong>compound interest</strong> (interest is settled and rolled over daily or monthly): the interest earned becomes principal and continues to earn interest for you.</p>
+      <p>Suppose the principal is $200,000, the deposit earns simple interest at 2.35%, and the wealth management product earns compound interest at 3.0%, held for 3 years: the deposit interest is $14,100, while the wealth management interest is about $18,830. If held for 10 years, the advantage of compounding grows exponentially. However, deposits are protected for principal and interest up to $500,000 under the Regulations on Deposit Insurance, whereas wealth management products are not principal-protected — the risk point that most needs to be weighed when choosing an "alternative."</p>
 
-      <h2>计算口径说明</h2>
+      <h2>Calculation Methodology</h2>
       <ul>
-        <li>方案 A（存款）：单利计算。总利息 = 本金 × 年利率 × 年限。</li>
-        <li>方案 B（理财/货基）：按月复利计算。本息 = 本金 × (1 + 年利率/12)^(年限 × 12)。</li>
-        <li>未考虑申购费、赎回费、管理费以及税收等因素。</li>
+        <li>Option A (deposit): simple interest. Total interest = principal × annual rate × years.</li>
+        <li>Option B (wealth management / money market funds): monthly compounding. Principal &amp; interest = principal × (1 + annual rate/12)^(years × 12).</li>
+        <li>Subscription fees, redemption fees, management fees, taxes, and other factors are not taken into account.</li>
       </ul>
     </section>
 
     <div class="disclaimer">
-      <p><strong>免责声明：</strong>本工具仅提供数学计算，计算结果基于用户输入，不构成理财建议或产品推荐。理财产品收益不保本、不保收益，实际收益以产品合同及销售机构披露为准。</p>
+      <p><strong>Disclaimer:</strong>This tool only provides mathematical calculations based on user input and does not constitute investment advice or product recommendations. Wealth management returns are neither principal- nor return-guaranteed; actual returns are subject to the product contract and the disclosures of the selling institution.</p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title">相关工具</h2>
+      <h2 id="related-title">Related Tools</h2>
             <div class="related-grid">
-        <a class="related-item" href="../../tools/loan-calculator/">
-          <span class="related-name">房贷计算器</span>
-          <span class="related-desc">PITI 月供、等额本息/等额本金、商业/公积金/组合贷与逐月摊销表</span>
+        <a class="related-item" href="../loan-calculator/">
+          <span class="related-name">Mortgage Calculator</span>
+          <span class="related-desc">PITI monthly payment, equal installment (annuity) / equal principal, commercial / government-subsidized / combination loan, and monthly amortization table</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-calculator/">
-          <span class="related-name">提前还款计算器</span>
-          <span class="related-desc">提前还一笔钱，对比缩短年限与减少月供的利息节省</span>
+        <a class="related-item" href="../prepayment-calculator/">
+          <span class="related-name">Prepayment Calculator</span>
+          <span class="related-desc">Make a lump-sum prepayment and compare the interest savings of shortening the term vs. reducing the monthly payment</span>
         </a>
-        <a class="related-item" href="../../tools/loan-compare/">
-          <span class="related-name">贷款方案对比</span>
-          <span class="related-desc">并排比较两家银行或两种利率方案的总成本差异</span>
+        <a class="related-item" href="../loan-compare/">
+          <span class="related-name">Loan Comparison</span>
+          <span class="related-desc">Compare side by side the total cost difference of two banks or two rate options</span>
         </a>
-        <a class="related-item" href="../../tools/apr-calculator/">
-          <span class="related-name">APR 真实年化计算器</span>
-          <span class="related-desc">输入手续费与评估费，反解贷款的真实年化成本</span>
+        <a class="related-item" href="../apr-calculator/">
+          <span class="related-name">APR Calculator</span>
+          <span class="related-desc">Enter fees and appraisal costs to back-calculate the true annualized cost of a loan</span>
         </a>
-        <a class="related-item" href="../../tools/amortization-table/">
-          <span class="related-name">摊销表查询</span>
-          <span class="related-desc">按年份查看任意一笔贷款的剩余本金与已付利息</span>
+        <a class="related-item" href="../amortization-table/">
+          <span class="related-name">Amortization Table Lookup</span>
+          <span class="related-desc">View the remaining principal and paid interest of any loan by year</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-strategy/">
-          <span class="related-name">提前还款策略对比器</span>
-          <span class="related-desc">对比多种提前还款策略的利息节省与还清时间</span>
+        <a class="related-item" href="../prepayment-strategy/">
+          <span class="related-name">Prepayment Strategy Comparator</span>
+          <span class="related-desc">Compare the interest savings and payoff time of multiple prepayment strategies</span>
         </a>
-        <a class="related-item" href="../../tools/lpr-repricing/">
-          <span class="related-name">LPR 重定价模拟器</span>
-          <span class="related-desc">模拟 LPR 基点调整后的贷款月供与总利息变化</span>
+        <a class="related-item" href="../lpr-repricing/">
+          <span class="related-name">Benchmark Rate Repricing Simulator</span>
+          <span class="related-desc">Simulate changes in loan monthly payment and total interest after a benchmark rate basis-point adjustment</span>
         </a>
-        <a class="related-item" href="../../tools/combo-loan-payoff/">
-          <span class="related-name">组合贷先还哪一笔</span>
-          <span class="related-desc">商贷与公积金贷提前还款优先级模拟</span>
+        <a class="related-item" href="../combo-loan-payoff/">
+          <span class="related-name">Which Combination Loan to Pay Off First</span>
+          <span class="related-desc">Simulate the prepayment priority between a commercial loan and a government-subsidized loan</span>
         </a>
-        <a class="related-item" href="../../tools/irr-calculator/">
-          <span class="related-name">车贷/消费贷真实年化（IRR）反算器</span>
-          <span class="related-desc">输入贷款金额、月供、期数与前期费用，反解贷款的真实年化利率</span>
+        <a class="related-item" href="../irr-calculator/">
+          <span class="related-name">Auto / Consumer Loan True Annualized Rate (IRR) Calculator</span>
+          <span class="related-desc">Enter loan amount, monthly payment, number of periods, and upfront fees to back-calculate the true annualized rate of the loan</span>
         </a>
-        <a class="related-item" href="../../tools/bonus-tax/">
-          <span class="related-name">年终奖“二选一”对比计算器</span>
-          <span class="related-desc">对比单独计税与并入综合所得的个税差异，含跳档预警</span>
+        <a class="related-item" href="../bonus-tax/">
+          <span class="related-name">Year-End Bonus "Either-Or" Comparison Calculator</span>
+          <span class="related-desc">Compare the income tax difference between separate taxation and inclusion in comprehensive income, with bracket-jump warnings</span>
         </a>
-        <a class="related-item" href="../../tools/flexible-employment-social-security/">
-          <span class="related-name">灵活就业社保回本计算器</span>
-          <span class="related-desc">模拟社保缴费后的养老金回收年限</span>
+        <a class="related-item" href="../flexible-employment-social-security/">
+          <span class="related-name">Flexible Employment Social Insurance Break-Even Calculator</span>
+          <span class="related-desc">Simulate the number of years to recoup pension contributions after social insurance payments</span>
         </a>
-        <a class="related-item" href="../../tools/pension-account/">
-          <span class="related-name">个人养老金账户节税与收益计算器</span>
-          <span class="related-desc">每年12000元缴纳的节税效果与账户收益</span>
+        <a class="related-item" href="../pension-account/">
+          <span class="related-name">Personal Pension Account Tax Savings and Returns Calculator</span>
+          <span class="related-desc">Tax savings and account returns from contributing $12,000 per year</span>
         </a>
-              <a class="related-item" href="../../tools/bookkeeping/">
-          <span class="related-name">记账（轻量版）</span>
-          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+              <a class="related-item" href="../bookkeeping/">
+          <span class="related-name">Bookkeeping (Lite)</span>
+          <span class="related-desc">A minimalist income and expense tracker with monthly statistics and trend charts</span>
         </a>
 </div>
     </section>
@@ -463,10 +469,10 @@
       var fmt = function (n, d) {
         d = d || 0;
         if (!isFinite(n)) return '—';
-        return n.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+        return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
       };
       
-      // 修复 2：清空时返回 0，避免回退旧值
+      // Fix 2: return 0 when cleared to avoid falling back to the old value
       var getVal = function (id) {
         var n = parseFloat(document.getElementById(id).value);
         return isFinite(n) && n >= 0 ? n : 0;
@@ -474,15 +480,14 @@
       
       var yuan = function (n, d) {
         if (!isFinite(n)) return '—';
-        if (n === 0) return '¥0';
-        return '¥' + fmt(n, d == null ? 0 : d);
+        if (n === 0) return '$0';
+        return '$' + fmt(n, d == null ? 0 : d);
       };
       var fmtShort = function (v) {
         if (!isFinite(v)) return '—';
-        if (Math.abs(v) >= 10000) {
-          var w = v / 10000;
-          return (Math.abs(w) >= 100 ? w.toFixed(0) : w.toFixed(1)) + ' 万';
-        }
+        var abs = Math.abs(v);
+        if (abs >= 1e6) return (v / 1e6).toFixed(abs / 1e6 >= 100 ? 0 : 1) + 'M';
+        if (abs >= 1e3) return (v / 1e3).toFixed(abs / 1e3 >= 100 ? 0 : 1) + 'K';
         return v.toFixed(0);
       };
 
@@ -500,11 +505,11 @@
         return nf * base;
       }
 
-      // 修复 1：增加界面重置逻辑
+      // Fix 1: add UI reset logic
       function resetOutputs() {
         document.getElementById('heroBanner').className = 'result-hero neutral';
-        document.getElementById('heroLabel').textContent = '推荐方案';
-        document.getElementById('outTotal').innerHTML = '—<small>元</small>';
+        document.getElementById('heroLabel').textContent = 'Recommended Plan';
+        document.getElementById('outTotal').innerHTML = '—<small>$</small>';
         document.getElementById('outPI').textContent = '—';
         document.getElementById('outInterest').textContent = '—';
         document.getElementById('outPayoff').textContent = '—';
@@ -556,7 +561,7 @@
           var cx = padL + x * stepX;
           if (term <= 10 || x % Math.ceil(term/10) === 0 || x === term) {
             out += '<line x1="' + cx + '" y1="' + padT + '" x2="' + cx + '" y2="' + yBase + '" style="stroke: var(--chart-grid); stroke-width:1" />';
-            out += '<text x="' + cx + '" y="' + (yBase + 20) + '" text-anchor="middle" style="fill: var(--ink-mute); font-size:12px">' + x + '年</text>';
+            out += '<text x="' + cx + '" y="' + (yBase + 20) + '" text-anchor="middle" style="fill: var(--ink-mute); font-size:12px">' + x + ' yr</text>';
           }
         }
 
@@ -600,10 +605,10 @@
           var valB = curveB[i];
           var diff = valB - valA;
           
-          // 修复 3：根据差额正负调整颜色
+          // Fix 3: adjust the color based on the sign of the difference
           var diffColor = diff > 0 ? 'var(--accent)' : (diff < 0 ? 'var(--danger)' : 'var(--ink-soft)');
           
-          html += '<tr><td>第 ' + i + ' 年</td><td>' + 
+          html += '<tr><td>Year ' + i + '</td><td>' + 
             fmt(valA, 0) + '</td><td>' + 
             fmt(valB, 0) + '</td><td style="color:' + diffColor + '; font-weight:600;">' + 
             (diff > 0 ? '+' : '') + fmt(diff, 0) + '</td></tr>';
@@ -621,20 +626,20 @@
         var rA = getVal('rateA') / 100;
         var rB = getVal('rateB') / 100;
 
-        // 修复 1：如果本金为 0，彻底重置界面
+        // Fix 1: if the principal is 0, fully reset the UI
         if (P <= 0) {
           resetOutputs();
           return;
         }
 
-        // 1. 计算方案A (单利) 和 方案B (复利)
+        // 1. Calculate Option A (simple interest) and Option B (compound interest)
         var curveA = [];
         var curveB = [];
         for (var i = 0; i <= term; i++) {
-          // 方案A 第i年总本息：P + P * rA * i
+          // Option A total principal & interest in year i: P + P * rA * i
           curveA.push(P + P * rA * i);
           
-          // 方案B 第i年总本息：P * (1 + rB/12)^(i*12)
+          // Option B total principal & interest in year i: P * (1 + rB/12)^(i*12)
           var valB = P * Math.pow(1 + rB / 12, i * 12);
           curveB.push(valB);
         }
@@ -656,7 +661,7 @@
           betterPlan = 'EQUAL';
         }
 
-        // 更新右侧概览
+        // Update the right-side overview
         var heroBanner = document.getElementById('heroBanner');
         var heroLabel = document.getElementById('heroLabel');
         var outTotal = document.getElementById('outTotal');
@@ -664,30 +669,30 @@
         heroBanner.className = 'result-hero';
         if (betterPlan === 'A') {
           heroBanner.classList.add('good');
-          heroLabel.textContent = '推荐：方案 A（银行存款）';
-          outTotal.innerHTML = '多赚 ' + fmt(maxDiff, 0) + '<small>元</small>';
+          heroLabel.textContent = 'Recommended: Option A (Bank Deposit)';
+          outTotal.innerHTML = 'Earn an extra ' + fmt(maxDiff, 0) + ' <small>$</small>';
           document.getElementById('cardA').classList.add('active');
           document.getElementById('cardB').classList.remove('active');
         } else if (betterPlan === 'B') {
           heroBanner.classList.add('good');
-          heroLabel.textContent = '推荐：方案 B（平替渠道）';
-          outTotal.innerHTML = '多赚 ' + fmt(maxDiff, 0) + '<small>元</small>';
+          heroLabel.textContent = 'Recommended: Option B (Alternative Channel)';
+          outTotal.innerHTML = 'Earn an extra ' + fmt(maxDiff, 0) + ' <small>$</small>';
           document.getElementById('cardB').classList.add('active');
           document.getElementById('cardA').classList.remove('active');
         } else {
           heroBanner.classList.add('neutral');
-          heroLabel.textContent = '两方案收益持平';
-          outTotal.innerHTML = '¥0';
+          heroLabel.textContent = 'Both options yield the same';
+          outTotal.innerHTML = '$0';
           document.getElementById('cardA').classList.remove('active');
           document.getElementById('cardB').classList.remove('active');
         }
 
-        // 更新汇总列表
+        // Update the summary list
         document.getElementById('outPI').textContent = yuan(interestA);
         document.getElementById('outInterest').textContent = yuan(interestB);
-        document.getElementById('outPayoff').textContent = maxDiff > 0 ? yuan(maxDiff) : '¥0';
+        document.getElementById('outPayoff').textContent = maxDiff > 0 ? yuan(maxDiff) : '$0';
 
-        // 更新对比卡片
+        // Update the comparison cards
         document.getElementById('aPay').textContent = yuan(interestA);
         document.getElementById('aInterest').textContent = yuan(finalA);
         document.getElementById('aTime').textContent = (rA * 100).toFixed(2) + '%';
@@ -695,7 +700,7 @@
         document.getElementById('bPay').textContent = yuan(interestB);
         document.getElementById('bInterest').textContent = yuan(finalB);
         var realAnnualB = (Math.pow(finalB / P, 1 / term) - 1) * 100;
-        document.getElementById('bTime').textContent = realAnnualB.toFixed(2) + '% (折算)';
+        document.getElementById('bTime').textContent = realAnnualB.toFixed(2) + '% (annualized)';
 
         drawChart(curveA, curveB, term);
         renderAmort(term, curveA, curveB);
@@ -725,7 +730,7 @@
       var themeBtn = document.getElementById('theme-toggle-btn');
       var themeLabel = document.getElementById('theme-label');
       function updateThemeLabel(theme) {
-        if (themeLabel) themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? 'Dark' : 'Light';
       }
       if (themeBtn) themeBtn.addEventListener('click', function () { window.ThemeManager.toggleTheme(); });
       window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
@@ -733,6 +738,64 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

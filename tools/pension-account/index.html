@@ -1,16 +1,18 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>个人养老金账户节税与收益计算器 | 每年12000元节税模拟</title>
-  <meta name="description"
-    content="模拟个人养老金每年12000元缴纳的节税效果与账户收益，对比缴纳与不缴纳的税后差异，预估退休时的账户累计积累。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Personal Pension Account Tax Savings &amp; Returns Calculator | Annual $12,000 Tax Savings Simulation</title>
+  <meta name="description" content="Simulate the tax savings and account returns from contributing $12,000 a year to a personal pension account, compare the after-tax difference between contributing and not contributing, and estimate the balance accumulated by retirement.">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/pension-account').catch(function () { });
+    }
+  </script>
+  <style>
     :root {
       --bg: #f4f6fa;
       --card: #fff;
@@ -220,85 +222,89 @@
     }
     @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
   </style>
-</head>
+
+  
+  
+  
+  </head>
 
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title">个人养老金账户节税与收益计算器</div>
-        <div class="nav-subtitle">每年12000元 · 节税与账户收益模拟</div>
+        <div class="nav-title">Personal Pension Account Tax Savings &amp; Returns Calculator</div>
+        <div class="nav-subtitle">$12,000/yr · Tax savings &amp; account returns simulation</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label">暗色</span>
+        <span id="theme-label">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1>个人养老金账户节税与收益计算器</h1>
-      <p class="sub">模拟个人养老金每年12000元缴纳的节税效果与账户收益，对比缴纳与不缴纳的税后差异，预估退休时的账户累计积累。</p>
+      <h1>Personal Pension Account Tax Savings &amp; Returns Calculator</h1>
+      <p class="sub">Simulate the tax savings and account returns from contributing $12,000 a year to a personal pension account, compare the after-tax difference between contributing and not contributing, and estimate the balance accumulated by retirement.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title">养老金缴费信息</h2>
-        <form id="pensionForm" novalidate autocomplete="off">
+        <h2 id="input-title">Pension Contribution Details</h2>
+        <form id="pensionForm" novalidate="" autocomplete="off">
           <fieldset>
-            <legend>基础设置</legend>
+            <legend>Basic Settings</legend>
             <div class="field-grid">
               <div class="field">
-                <label for="taxRate">当前适用个税税率</label>
+                <label for="taxRate">Current Income Tax Rate</label>
                 <div class="affix">
                   <select id="taxRate">
-                    <option value="0.03">3% （年薪约 10万以下）</option>
-                    <option value="0.10">10% （年薪约 10-20万）</option>
-                    <option value="0.20" selected>20% （年薪约 20-36万）</option>
-                    <option value="0.25">25% （年薪约 36-48万）</option>
-                    <option value="0.30">30% （年薪约 48-72万）</option>
-                    <option value="0.35">35% （年薪约 72-102万）</option>
-                    <option value="0.45">45% （年薪 102万以上）</option>
+                    <option value="0.03">3% (annual salary under ~$100K)</option>
+                    <option value="0.10">10% (annual salary ~$100K–$200K)</option>
+                    <option value="0.20" selected="">20% (annual salary ~$200K–$360K)</option>
+                    <option value="0.25">25% (annual salary ~$360K–$480K)</option>
+                    <option value="0.30">30% (annual salary ~$480K–$720K)</option>
+                    <option value="0.35">35% (annual salary ~$720K–$1.02M)</option>
+                    <option value="0.45">45% (annual salary over $1.02M)</option>
                   </select>
                   <span class="unit" style="display:none;"></span>
                 </div>
               </div>
               <div class="field">
-                <label for="years">距离退休年限</label>
+                <label for="years">Years Until Retirement</label>
                 <div class="affix">
                   <input id="years" type="number" min="1" max="40" step="1" value="20" inputmode="numeric">
-                  <span class="unit">年</span>
+                  <span class="unit">years</span>
                 </div>
               </div>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>缴费与收益假设</legend>
+            <legend>Contribution &amp; Return Assumptions</legend>
             <div class="field-grid">
               <div class="field">
-                <label for="annualDeposit">每年计划存入（上限12000）</label>
+                <label for="annualDeposit">Annual Planned Contribution (max $12,000)</label>
                 <div class="affix">
                   <input id="annualDeposit" type="number" min="0" max="12000" step="1000" value="12000" inputmode="decimal">
-                  <span class="unit">元</span>
+                  <span class="unit">$</span>
                 </div>
               </div>
               <div class="field">
-                <label for="returnRate">预期年化收益率</label>
+                <label for="returnRate">Expected Annual Return Rate</label>
                 <div class="affix">
                   <input id="returnRate" type="number" min="0" step="0.1" value="3.0" inputmode="decimal">
                   <span class="unit">%</span>
                 </div>
-                <span class="hint">按复利计算</span>
+                <span class="hint">Calculated with compound interest</span>
               </div>
             </div>
           </fieldset>
@@ -306,55 +312,55 @@
       </section>
 
       <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
-        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">计算结果</h2>
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">Calculation Result</h2>
         <div class="result-hero good" id="heroBanner">
-          <div class="label" id="heroLabel">每年可节省个税</div>
-          <div class="value" id="outTotal">—<small>元/年</small></div>
+          <div class="label" id="heroLabel">Annual Income Tax Saved</div>
+          <div class="value" id="outTotal">—<small>$/yr</small></div>
         </div>
         <ul class="breakdown">
-          <li><span class="k">退休时账户累计</span><span class="v" id="outPI">—</span></li>
-          <li><span class="k">累计节税总额</span><span class="v" id="outInterest">—</span></li>
-          <li><span class="k">退休实际到手（扣3%税）</span><span class="v save" id="outPayoff">—</span></li>
+          <li><span class="k">Account Balance at Retirement</span><span class="v" id="outPI">—</span></li>
+          <li><span class="k">Total Tax Savings</span><span class="v" id="outInterest">—</span></li>
+          <li><span class="k">Net at Retirement (after 3% tax)</span><span class="v save" id="outPayoff">—</span></li>
         </ul>
       </aside>
     </div>
 
     <section class="card compare" id="compare" aria-labelledby="compare-title">
-      <h2 id="compare-title">缴纳 vs 不缴纳对比</h2>
+      <h2 id="compare-title">Contributing vs. Not Contributing</h2>
       <div class="compare-grid">
         <article class="strategy" id="cardA">
-          <h3>方案 A：不缴纳 <span class="tag" id="tagA">常规理财</span></h3>
-          <div class="srow"><span class="k">每年结余投入</span><span class="v" id="aPay">—</span></div>
-          <div class="srow"><span class="k">退休账户累计</span><span class="v" id="aInterest">—</span></div>
-          <div class="srow"><span class="k">税后到手</span><span class="v save" id="aTime">—</span></div>
+          <h3>Option A: Not Contributing <span class="tag" id="tagA">Regular Investing</span></h3>
+          <div class="srow"><span class="k">Annual After-Tax Contribution</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k">Retirement Account Balance</span><span class="v" id="aInterest">—</span></div>
+          <div class="srow"><span class="k">Net After Tax</span><span class="v save" id="aTime">—</span></div>
         </article>
         <article class="strategy active" id="cardB">
-          <h3>方案 B：缴纳个人养老金 <span class="tag" id="tagB">国家发红包</span></h3>
-          <div class="srow"><span class="k">每年全额投入</span><span class="v" id="bPay">—</span></div>
-          <div class="srow"><span class="k">退休账户累计</span><span class="v" id="bInterest">—</span></div>
-          <div class="srow"><span class="k">税后到手（多赚）</span><span class="v save" id="bTime">—</span></div>
+          <h3>Option B: Contribute to Personal Pension <span class="tag" id="tagB">Government Bonus</span></h3>
+          <div class="srow"><span class="k">Annual Full Contribution</span><span class="v" id="bPay">—</span></div>
+          <div class="srow"><span class="k">Retirement Account Balance</span><span class="v" id="bInterest">—</span></div>
+          <div class="srow"><span class="k">Net After Tax (Extra Gain)</span><span class="v save" id="bTime">—</span></div>
         </article>
       </div>
     </section>
 
     <section class="card chart" aria-labelledby="chart-title">
-      <h2 id="chart-title">账户累计随时间变化</h2>
+      <h2 id="chart-title">Account Balance Over Time</h2>
       <div class="chart-legend">
-        <span><i class="swatch p"></i>方案 A 自己投资（税后）</span>
-        <span><i class="swatch i"></i>方案 B 个人养老金（税前）</span>
+        <span><i class="swatch p"></i>Option A: Self-Invested (After Tax)</span>
+        <span><i class="swatch i"></i>Option B: Personal Pension (Pre-Tax)</span>
       </div>
       <figure class="chart-figure">
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="账户累计随时间变化曲线"></svg>
-        <figcaption>方案 B 的曲线高于 A，是因为你原本要交税的钱，现在全额放进账户里一起享受复利增长。</figcaption>
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="Account balance over time chart"></svg>
+        <figcaption>Option B's curve is higher than A because the money you would otherwise pay in tax now goes fully into the account and compounds along with the rest.</figcaption>
       </figure>
     </section>
 
     <section class="card amort" aria-labelledby="amort-title">
-      <h2 id="amort-title">逐年缴费与累计明细</h2>
+      <h2 id="amort-title">Year-by-Year Contributions &amp; Cumulative Details</h2>
       <div class="table-scroll">
         <table id="amortTable">
           <thead>
-            <tr><th>年份</th><th>年度存入</th><th>方案 A 累计</th><th>方案 B 累计</th><th>方案 B 多赚</th></tr>
+            <tr><th>Year</th><th>Annual Deposit</th><th>Option A Cumulative</th><th>Option B Cumulative</th><th>Option B Extra Gain</th></tr>
           </thead>
           <tbody id="amortBody"><tr><td colspan="5">—</td></tr></tbody>
         </table>
@@ -362,77 +368,77 @@
     </section>
 
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title">为什么个人养老金划算？</h2>
-      <p>个人养老金账户的核心优势在于<strong>税收递延</strong>。你每年存入的钱（最高12000元），可以在当年计算个税时全额扣除。这意味着你原本要交的个税，现在直接变成了你的本金。</p>
-      <p>等到退休领取时，不论账户里滚出了多少利息，统一按 <strong>3%</strong> 的税率补缴个税。</p>
-      <p>如果你的当前适用税率高于 3%（例如截图中的 20%），你不仅省下了 17% 的税率差，而且原本被税务局拿走的那 20%（2400元），现在留在账户里享受了几十年的复利，这就是所谓的“国家发大红包”。</p>
+      <h2 id="content-title">Why Is a Personal Pension Account Worth It?</h2>
+      <p>The core advantage of a personal pension account is<strong>tax deferral</strong>. The money you deposit each year (up to $12,000) is fully deductible when calculating your income tax for that year. This means the income tax you would otherwise pay now becomes part of your principal.</p>
+      <p>When you withdraw at retirement, no matter how much interest the account has earned, tax is paid at a flat <strong>3%</strong> rate.</p>
+      <p>If your current tax rate is higher than 3% (for example, the 20% shown in the screenshot), you not only save the 17% rate difference, but the 20% ($2,400) that would otherwise have been taken by the tax authority now stays in the account and compounds for decades. That is what people call the "big government bonus."</p>
 
-      <h2>计算口径说明</h2>
+      <h2>Calculation Methodology</h2>
       <ul>
-        <li>方案 A（不缴纳）：先将12000元扣除个税（税率X），剩余资金按预期收益率复利增长。</li>
-        <li>方案 B（缴纳）：12000元全额存入，按预期收益率复利增长，退休时统一扣除3%的税。</li>
-        <li>为了直观比较，两个方案均假设每年年底存入。</li>
+        <li>Option A (Not Contributing): First deduct income tax from $12,000 (at rate X), then the remaining funds grow at the expected return rate with compounding.</li>
+        <li>Option B (Contributing): The full $12,000 is deposited, grows at the expected return rate with compounding, and a flat 3% tax is deducted at retirement.</li>
+        <li>For a fair comparison, both options assume deposits are made at the end of each year.</li>
       </ul>
     </section>
 
     <div class="disclaimer">
-      <p><strong>免责声明：</strong>本工具仅提供数学模拟，计算结果基于用户输入及现行税法，不构成税务、理财或养老建议。实际个人所得税适用税率、缴费限额及养老金收益以主管部门及产品合同为准。</p>
+      <p><strong>Disclaimer:</strong> This tool provides mathematical simulation only. The results are based on user input and current tax law and do not constitute tax, financial, or retirement advice. Your actual income tax rate, contribution limits, and pension returns are subject to the competent authorities and your product contract.</p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title">相关工具</h2>
+      <h2 id="related-title">Related Tools</h2>
             <div class="related-grid">
-        <a class="related-item" href="../../tools/loan-calculator/">
-          <span class="related-name">房贷计算器</span>
-          <span class="related-desc">PITI 月供、等额本息/等额本金、商业/公积金/组合贷与逐月摊销表</span>
+        <a class="related-item" href="../loan-calculator/">
+          <span class="related-name">Mortgage Calculator</span>
+          <span class="related-desc">PITI monthly payment, equal principal &amp; interest / equal principal, commercial / housing fund / combined loans, and a monthly amortization schedule</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-calculator/">
-          <span class="related-name">提前还款计算器</span>
-          <span class="related-desc">提前还一笔钱，对比缩短年限与减少月供的利息节省</span>
+        <a class="related-item" href="../prepayment-calculator/">
+          <span class="related-name">Early Repayment Calculator</span>
+          <span class="related-desc">Make a lump-sum early payment and compare the interest savings between shortening the term and reducing the monthly payment</span>
         </a>
-        <a class="related-item" href="../../tools/loan-compare/">
-          <span class="related-name">贷款方案对比</span>
-          <span class="related-desc">并排比较两家银行或两种利率方案的总成本差异</span>
+        <a class="related-item" href="../loan-compare/">
+          <span class="related-name">Loan Plan Comparison</span>
+          <span class="related-desc">Compare the total cost difference between two banks or two rate plans side by side</span>
         </a>
-        <a class="related-item" href="../../tools/apr-calculator/">
-          <span class="related-name">APR 真实年化计算器</span>
-          <span class="related-desc">输入手续费与评估费，反解贷款的真实年化成本</span>
+        <a class="related-item" href="../apr-calculator/">
+          <span class="related-name">APR True Annual Rate Calculator</span>
+          <span class="related-desc">Enter fees and appraisal costs to back out the true annualized cost of a loan</span>
         </a>
-        <a class="related-item" href="../../tools/amortization-table/">
-          <span class="related-name">摊销表查询</span>
-          <span class="related-desc">按年份查看任意一笔贷款的剩余本金与已付利息</span>
+        <a class="related-item" href="../amortization-table/">
+          <span class="related-name">Amortization Schedule Lookup</span>
+          <span class="related-desc">View the remaining principal and interest paid for any loan by year</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-strategy/">
-          <span class="related-name">提前还款策略对比器</span>
-          <span class="related-desc">对比多种提前还款策略的利息节省与还清时间</span>
+        <a class="related-item" href="../prepayment-strategy/">
+          <span class="related-name">Early Repayment Strategy Comparator</span>
+          <span class="related-desc">Compare interest savings and payoff time across multiple early repayment strategies</span>
         </a>
-        <a class="related-item" href="../../tools/lpr-repricing/">
-          <span class="related-name">LPR 重定价模拟器</span>
-          <span class="related-desc">模拟 LPR 基点调整后的贷款月供与总利息变化</span>
+        <a class="related-item" href="../lpr-repricing/">
+          <span class="related-name">LPR Repricing Simulator</span>
+          <span class="related-desc">Simulate changes in loan monthly payments and total interest after an LPR basis-point adjustment</span>
         </a>
-        <a class="related-item" href="../../tools/combo-loan-payoff/">
-          <span class="related-name">组合贷先还哪一笔</span>
-          <span class="related-desc">商贷与公积金贷提前还款优先级模拟</span>
+        <a class="related-item" href="../combo-loan-payoff/">
+          <span class="related-name">Which Loan to Pay Off First in a Combined Loan</span>
+          <span class="related-desc">Simulate the early repayment priority between a commercial loan and a housing fund loan</span>
         </a>
-        <a class="related-item" href="../../tools/irr-calculator/">
-          <span class="related-name">车贷/消费贷真实年化（IRR）反算器</span>
-          <span class="related-desc">输入贷款金额、月供、期数与前期费用，反解贷款的真实年化利率</span>
+        <a class="related-item" href="../irr-calculator/">
+          <span class="related-name">Car / Consumer Loan True Annual Rate (IRR) Solver</span>
+          <span class="related-desc">Enter loan amount, monthly payment, term, and upfront fees to back out the true annualized interest rate</span>
         </a>
-        <a class="related-item" href="../../tools/bonus-tax/">
-          <span class="related-name">年终奖“二选一”对比计算器</span>
-          <span class="related-desc">对比单独计税与并入综合所得的个税差异，含跳档预警</span>
+        <a class="related-item" href="../bonus-tax/">
+          <span class="related-name">Year-End Bonus "Either/Or" Comparison Calculator</span>
+          <span class="related-desc">Compare the income tax difference between separate taxation and inclusion in comprehensive income, with bracket-jump warnings</span>
         </a>
-        <a class="related-item" href="../../tools/flexible-employment-social-security/">
-          <span class="related-name">灵活就业社保回本计算器</span>
-          <span class="related-desc">模拟社保缴费后的养老金回收年限</span>
+        <a class="related-item" href="../flexible-employment-social-security/">
+          <span class="related-name">Freelancer Social Insurance Payback Calculator</span>
+          <span class="related-desc">Simulate the pension payback period after social insurance contributions</span>
         </a>
-        <a class="related-item" href="../../tools/deposit-compare/">
-          <span class="related-name">存款“平替”收益对比器</span>
-          <span class="related-desc">对比存款与理财产品预期收益</span>
+        <a class="related-item" href="../deposit-compare/">
+          <span class="related-name">Deposit "Alternative" Returns Comparator</span>
+          <span class="related-desc">Compare expected returns between deposits and wealth management products</span>
         </a>
-              <a class="related-item" href="../../tools/bookkeeping/">
-          <span class="related-name">记账（轻量版）</span>
-          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+              <a class="related-item" href="../bookkeeping/">
+          <span class="related-name">Bookkeeping (Lite)</span>
+          <span class="related-desc">Minimalist income and expense tracking, with monthly statistics and trend charts</span>
         </a>
 </div>
     </section>
@@ -445,10 +451,10 @@
       var fmt = function (n, d) {
         d = d || 0;
         if (!isFinite(n)) return '—';
-        return n.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+        return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
       };
       
-      // 修复 1：空值返回 null，避免瞬间回填旧值
+      // Fix 1: return null for empty values to avoid instantly refilling the old value
       var getVal = function (id) {
         var el = document.getElementById(id);
         if (!el) return null;
@@ -460,14 +466,19 @@
       
       var yuan = function (n, d) {
         if (!isFinite(n)) return '—';
-        if (n === 0) return '¥0';
-        return '¥' + fmt(n, d == null ? 0 : d);
+        if (n === 0) return '$0';
+        return '$' + fmt(n, d == null ? 0 : d);
       };
       var fmtShort = function (v) {
         if (!isFinite(v)) return '—';
-        if (Math.abs(v) >= 10000) {
-          var w = v / 10000;
-          return (Math.abs(w) >= 100 ? w.toFixed(0) : w.toFixed(1)) + ' 万';
+        var a = Math.abs(v);
+        if (a >= 1e6) {
+          var m = v / 1e6;
+          return (Math.abs(m) >= 100 ? m.toFixed(0) : m.toFixed(1)) + 'M';
+        }
+        if (a >= 1e3) {
+          var k = v / 1e3;
+          return (Math.abs(k) >= 100 ? k.toFixed(0) : k.toFixed(1)) + 'K';
         }
         return v.toFixed(0);
       };
@@ -516,7 +527,7 @@
           var cx = padL + x * stepX;
           if (years <= 10 || x % Math.ceil(years/10) === 0 || x === years) {
             out += '<line x1="' + cx + '" y1="' + padT + '" x2="' + cx + '" y2="' + yBase + '" style="stroke: var(--chart-grid); stroke-width:1" />';
-            out += '<text x="' + cx + '" y="' + (yBase + 20) + '" text-anchor="middle" style="fill: var(--ink-mute); font-size:12px">' + x + '年</text>';
+            out += '<text x="' + cx + '" y="' + (yBase + 20) + '" text-anchor="middle" style="fill: var(--ink-mute); font-size:12px">' + x + ' yr</text>';
           }
         }
 
@@ -554,10 +565,10 @@
           var valB = curveB[i];
           var diff = valB - valA;
           
-          // 修复 5：负数用红色
+          // Fix 5: use red for negative numbers
           var diffColor = diff >= 0 ? 'var(--accent)' : 'var(--warn)';
           
-          html += '<tr><td>第 ' + i + ' 年</td><td>' + fmt(annualDeposit, 0) + '</td><td>' + 
+          html += '<tr><td>Year ' + i + '</td><td>' + fmt(annualDeposit, 0) + '</td><td>' + 
             fmt(valA, 0) + '</td><td>' + fmt(valB, 0) + '</td><td style="color:' + diffColor + '; font-weight:600;">' + 
             (diff >= 0 ? '+' : '') + fmt(diff, 0) + '</td></tr>';
         }
@@ -565,16 +576,16 @@
         body.innerHTML = html;
       }
 
-      // 修复 2：统一重置函数
+      // Fix 2: unified reset function
       function resetOutputs() {
-        document.getElementById('outTotal').innerHTML = '—<small>元/年</small>';
+        document.getElementById('outTotal').innerHTML = '—<small>$/yr</small>';
         document.getElementById('outPI').textContent = '—';
         document.getElementById('outInterest').textContent = '—';
         document.getElementById('outPayoff').textContent = '—';
         
         document.getElementById('cardA').classList.remove('active');
         document.getElementById('cardB').classList.remove('active');
-        document.getElementById('tagB').textContent = '国家发红包';
+        document.getElementById('tagB').textContent = 'Government Bonus';
         
         document.getElementById('aPay').textContent = '—';
         document.getElementById('aInterest').textContent = '—';
@@ -609,7 +620,7 @@
           return;
         }
 
-        // 修复 3 & 4：限制参数范围并同步输入框
+        // Fixes 3 & 4: clamp parameter ranges and sync the input fields
         years = Math.min(60, Math.max(1, Math.round(years)));
         document.getElementById('years').value = years;
 
@@ -619,16 +630,16 @@
         rate = Math.min(100, rate) / 100;
         document.getElementById('returnRate').value = (rate * 100).toFixed(1);
 
-        // 方案 A：不缴纳，本金是12000的税后金额
+        // Option A: not contributing; principal is the after-tax amount of 12,000
         var annualNetDepositA = deposit * (1 - taxRate);
-        // 方案 B：缴纳，本金是12000，退休扣3%
+        // Option B: contributing; principal is 12,000, with 3% deducted at retirement
         var annualNetDepositB = deposit;
 
-        var curveA = [0]; // 第0年
+        var curveA = [0]; // Year 0
         var curveB = [0];
 
         for (var i = 1; i <= years; i++) {
-          // 假设每年年初存入
+          // Assume deposits are made at the start of each year
           var valA = (curveA[i-1] + annualNetDepositA) * (1 + rate);
           var valB = (curveB[i-1] + annualNetDepositB) * (1 + rate);
           curveA.push(valA);
@@ -638,23 +649,23 @@
         var finalA = curveA[years];
         var finalB = curveB[years];
 
-        var withdrawTax = finalB * 0.03; // 养老金领取时固定3%
+        var withdrawTax = finalB * 0.03; // flat 3% at pension withdrawal
         var netB = finalB - withdrawTax;
 
-        // 计算累计节税
+        // Compute cumulative tax savings
         var annualTaxSave = deposit * taxRate;
         var totalTaxSave = annualTaxSave * years;
 
-        // 更新右侧概览
-        document.getElementById('outTotal').innerHTML = fmt(annualTaxSave, 0) + '<small>元/年</small>';
+        // Update the right-hand summary
+        document.getElementById('outTotal').innerHTML = fmt(annualTaxSave, 0) + '<small>$/yr</small>';
         document.getElementById('outPI').textContent = yuan(finalB);
         document.getElementById('outInterest').textContent = yuan(totalTaxSave);
         document.getElementById('outPayoff').textContent = yuan(netB);
 
-        // 更新对比卡片
+        // Update the comparison cards
         document.getElementById('cardA').classList.remove('active');
         document.getElementById('cardB').classList.add('active');
-        document.getElementById('tagB').textContent = '国家发红包';
+        document.getElementById('tagB').textContent = 'Government Bonus';
 
         document.getElementById('aPay').textContent = yuan(annualNetDepositA);
         document.getElementById('aInterest').textContent = yuan(finalA);
@@ -664,7 +675,7 @@
         document.getElementById('bInterest').textContent = yuan(finalB);
         
         var diff = netB - finalA;
-        document.getElementById('bTime').textContent = yuan(netB) + ' (多赚 ' + fmt(diff, 0) + ')';
+        document.getElementById('bTime').textContent = yuan(netB) + ' (extra ' + fmt(diff, 0) + ')';
 
         drawChart(curveA, curveB, years);
         renderAmort(years, curveA, curveB, deposit, taxRate);
@@ -694,7 +705,7 @@
       var themeBtn = document.getElementById('theme-toggle-btn');
       var themeLabel = document.getElementById('theme-label');
       function updateThemeLabel(theme) {
-        if (themeLabel) themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? 'Dark' : 'Light';
       }
       if (themeBtn) themeBtn.addEventListener('click', function () { window.ThemeManager.toggleTheme(); });
       window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
@@ -702,6 +713,64 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

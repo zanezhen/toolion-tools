@@ -80,7 +80,8 @@
         isEn = window.I18n.getLang() === 'en';
       } else {
         var p = location.pathname;
-        isEn = (p === '/en' || p.indexOf('/en/') === 0);
+        isEn = (p === '/en' || p.indexOf('/en/') === 0) ||
+          (document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('en') === 0;
       }
       var next = theme === 'dark' ? (isEn ? 'Light' : '亮色') : (isEn ? 'Dark' : '暗色');
       var labels = document.querySelectorAll('#theme-label, [data-theme-label], .theme-label, #theme-text');
@@ -193,7 +194,8 @@
   function localizeRelatedHeading() {
     var isEn;
     if (window.I18n && window.I18n.getLang) isEn = window.I18n.getLang() === 'en';
-    else { var p = location.pathname; isEn = (p === '/en' || p.indexOf('/en/') === 0); }
+    else { var p = location.pathname; isEn = (p === '/en' || p.indexOf('/en/') === 0) ||
+          (document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('en') === 0; }
     var next = isEn ? 'Related' : '相关应用';
     var hs = document.querySelectorAll('h2');
     for (var i = 0; i < hs.length; i++) {

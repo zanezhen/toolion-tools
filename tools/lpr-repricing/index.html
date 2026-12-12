@@ -1,16 +1,18 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LPR 重定价模拟器 | 贷款利率重定价后的月供与总利息模拟</title>
-  <meta name="description"
-    content="模拟 LPR 重定价后的贷款月供变化、总利息与还清时间，支持固定利率与 LPR+基点两种模式，直观评估利率调整对还款的影响。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Benchmark Rate Repricing Simulator | Monthly Payment and Total Interest Simulation After Loan Rate Repricing</title>
+  <meta name="description" content="Simulate the change in loan monthly payment, total interest, and payoff time after a benchmark rate repricing. Supports both fixed-rate and benchmark-rate-plus-basis-points modes to intuitively assess the impact of rate adjustments on repayment.">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/lpr-repricing').catch(function () { });
+    }
+  </script>
+  <style>
     :root {
       --bg: #f4f6fa;
       --card: #fff;
@@ -247,94 +249,98 @@
     }
     @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
   </style>
-</head>
+
+  
+  
+  
+  </head>
 
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title">LPR 重定价模拟器</div>
-        <div class="nav-subtitle">LPR 基点调整 · 月供与总利息影响模拟</div>
+        <div class="nav-title">Benchmark Rate Repricing Simulator</div>
+        <div class="nav-subtitle">Benchmark rate basis point adjustment · Monthly payment and total interest impact simulation</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label">暗色</span>
+        <span id="theme-label">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1>LPR 重定价模拟器</h1>
-      <p class="sub">输入贷款本金、当前利率与年限，模拟 LPR 重定价（基点调整）后的月供变化、总利息与还清时间，直观评估利率调整对还款的影响。</p>
+      <h1>Benchmark Rate Repricing Simulator</h1>
+      <p class="sub">Enter the loan principal, current interest rate, and term to simulate the change in monthly payment, total interest, and payoff time after a benchmark rate repricing (basis point adjustment), intuitively assessing the impact of rate adjustments on repayment.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title">贷款信息</h2>
-        <form id="loanForm" novalidate autocomplete="off">
+        <h2 id="input-title">Loan Information</h2>
+        <form id="loanForm" novalidate="" autocomplete="off">
           <fieldset>
-            <legend>还款方式</legend>
-            <div class="segmented" role="radiogroup" aria-label="还款方式">
+            <legend>Repayment Method</legend>
+            <div class="segmented" role="radiogroup" aria-label="Repayment method">
               <label>
-                <input type="radio" name="method" value="equal-payment" checked>
-                <span>等额本息</span>
+                <input type="radio" name="method" value="equal-payment" checked="">
+                <span>Equal installment (annuity)</span>
               </label>
               <label>
                 <input type="radio" name="method" value="equal-principal">
-                <span>等额本金</span>
+                <span>Equal principal</span>
               </label>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>贷款信息</legend>
+            <legend>Loan Information</legend>
             <div class="field-grid">
               <div class="field">
-                <label for="amount">贷款金额</label>
+                <label for="amount">Loan amount</label>
                 <div class="affix">
                   <input id="amount" type="number" min="0" step="1" value="100" inputmode="decimal">
-                  <span class="unit">万元</span>
+                  <span class="unit">$10K</span>
                 </div>
               </div>
               <div class="field">
-                <label for="years">贷款年限</label>
+                <label for="years">Loan term</label>
                 <div class="affix">
                   <input id="years" type="number" min="1" step="1" value="30" inputmode="numeric">
-                  <span class="unit">年</span>
+                  <span class="unit">years</span>
                 </div>
               </div>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>利率信息（LPR 与基点）</legend>
+            <legend>Interest Rate Information (Benchmark Rate and Basis Points)</legend>
             <div class="field-grid">
               <div class="field">
-                <label for="baseLPR">原 LPR</label>
+                <label for="baseLPR">Original benchmark rate</label>
                 <div class="affix">
                   <input id="baseLPR" type="number" min="0" step="0.05" value="3.95" inputmode="decimal">
                   <span class="unit">%</span>
                 </div>
               </div>
               <div class="field">
-                <label for="bp">加点基数</label>
+                <label for="bp">Basis point spread</label>
                 <div class="affix">
                   <input id="bp" type="number" step="5" value="-20" inputmode="numeric">
                   <span class="unit">BP</span>
                 </div>
-                <span class="hint">1BP = 0.01%，合同期内固定</span>
+                <span class="hint">1 BP = 0.01%, fixed for the term of the contract</span>
               </div>
               <div class="field">
-                <label for="newLPR">调整后 LPR</label>
+                <label for="newLPR">Adjusted benchmark rate</label>
                 <div class="affix">
                   <input id="newLPR" type="number" min="0" step="0.05" value="3.85" inputmode="decimal">
                   <span class="unit">%</span>
@@ -344,15 +350,15 @@
           </fieldset>
 
           <fieldset>
-            <legend>重定价发生时间</legend>
+            <legend>Repricing Timing</legend>
             <div class="field-grid">
               <div class="field">
-                <label for="repricingMonth">第几期后重定价</label>
+                <label for="repricingMonth">Reprice after which period</label>
                 <div class="affix">
                   <input id="repricingMonth" type="number" min="1" step="1" value="12" inputmode="numeric">
-                  <span class="unit">月</span>
+                  <span class="unit">months</span>
                 </div>
-                <span class="hint">通常为每年1月1日（即第12/24/36期等）</span>
+                <span class="hint">Usually January 1 each year (i.e., period 12/24/36, etc.)</span>
               </div>
             </div>
           </fieldset>
@@ -362,23 +368,23 @@
       </section>
 
       <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
-        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">计算结果</h2>
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">Calculation Results</h2>
         <div class="result-hero">
-          <div class="label" id="heroLabel">重定价后月供</div>
-          <div class="value" id="outTotal">—<small>元/月</small></div>
+          <div class="label" id="heroLabel">Monthly payment after repricing</div>
+          <div class="value" id="outTotal">—<small>/mo</small></div>
         </div>
         <ul class="breakdown">
-          <li><span class="k">重定价前执行利率</span><span class="v" id="outRate1">—</span></li>
-          <li><span class="k">重定价后执行利率</span><span class="v" id="outRate2">—</span></li>
-          <li><span class="k">全程总利息</span><span class="v" id="outInterest">—</span></li>
+          <li><span class="k">Applicable rate before repricing</span><span class="v" id="outRate1">—</span></li>
+          <li><span class="k">Applicable rate after repricing</span><span class="v" id="outRate2">—</span></li>
+          <li><span class="k">Total interest over the full term</span><span class="v" id="outInterest">—</span></li>
         </ul>
         <div class="stat-grid">
           <div class="stat">
-            <div class="k">原计划总利息</div>
+            <div class="k">Total interest under the original plan</div>
             <div class="v" id="outBaseInterest">—</div>
           </div>
           <div class="stat">
-            <div class="k">利息差额</div>
+            <div class="k">Interest difference</div>
             <div class="v" id="outDiff">—</div>
           </div>
         </div>
@@ -386,42 +392,42 @@
     </div>
 
     <section class="card compare" id="compare" aria-labelledby="compare-title">
-      <h2 id="compare-title">LPR 重定价前后对比</h2>
+      <h2 id="compare-title">Benchmark Rate Repricing: Before vs After</h2>
       <div class="compare-grid">
         <article class="strategy" id="cardA">
-          <h3>原计划 <span class="tag">无重定价</span></h3>
-          <div class="srow"><span class="k">首月月供</span><span class="v" id="aPay">—</span></div>
-          <div class="srow"><span class="k">总利息</span><span class="v" id="aInterest">—</span></div>
-          <div class="srow"><span class="k">总还款</span><span class="v" id="aTotal">—</span></div>
+          <h3>Original plan <span class="tag">No repricing</span></h3>
+          <div class="srow"><span class="k">First monthly payment</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k">Total interest</span><span class="v" id="aInterest">—</span></div>
+          <div class="srow"><span class="k">Total repayment</span><span class="v" id="aTotal">—</span></div>
         </article>
         <article class="strategy" id="cardB">
-          <h3>实际计划 <span class="tag">含重定价</span></h3>
-          <div class="srow"><span class="k">重定价后月供</span><span class="v" id="bPay">—</span></div>
-          <div class="srow"><span class="k">总利息</span><span class="v" id="bInterest">—</span></div>
-          <div class="srow"><span class="k">总还款</span><span class="v" id="bTotal">—</span></div>
+          <h3>Actual plan <span class="tag">With repricing</span></h3>
+          <div class="srow"><span class="k">Monthly payment after repricing</span><span class="v" id="bPay">—</span></div>
+          <div class="srow"><span class="k">Total interest</span><span class="v" id="bInterest">—</span></div>
+          <div class="srow"><span class="k">Total repayment</span><span class="v" id="bTotal">—</span></div>
         </article>
       </div>
       <div class="verdict" id="verdict"></div>
     </section>
 
     <section class="card chart" aria-labelledby="chart-title">
-      <h2 id="chart-title">重定价对总利息的影响</h2>
+      <h2 id="chart-title">Impact of Repricing on Total Interest</h2>
       <div class="chart-legend">
-        <span><i class="swatch p"></i>本金</span>
-        <span><i class="swatch i"></i>利息</span>
+        <span><i class="swatch p"></i>Principal</span>
+        <span><i class="swatch i"></i>Interest</span>
       </div>
       <figure class="chart-figure">
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="原计划与实际计划的还款构成对比"></svg>
-        <figcaption>对比未发生重定价（原计划）与发生重定价（实际计划）下的整个贷款周期累计利息。</figcaption>
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="Comparison of the repayment composition between the original and actual plans"></svg>
+        <figcaption>Compare the cumulative interest over the entire loan term with no repricing (original plan) versus with repricing (actual plan).</figcaption>
       </figure>
     </section>
 
     <section class="card amort" aria-labelledby="amort-title">
-      <h2 id="amort-title">逐月摊销表（实际计划）</h2>
+      <h2 id="amort-title">Monthly Amortization Table (Actual Plan)</h2>
       <div class="table-scroll">
         <table id="amortTable">
           <thead>
-            <tr><th>期数</th><th>月供</th><th>本金</th><th>利息</th><th>剩余余额</th></tr>
+            <tr><th>Period</th><th>Monthly payment</th><th>Principal</th><th>Interest</th><th>Remaining balance</th></tr>
           </thead>
           <tbody id="amortBody"><tr><td colspan="5">—</td></tr></tbody>
         </table>
@@ -429,78 +435,78 @@
     </section>
 
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title">LPR 重定价机制说明</h2>
-      <p>自 2019 年房贷利率挂钩 LPR 以来，绝大多数浮动利率房贷的利率构成公式为：<strong>执行利率 = LPR + 加点基数（BP）</strong>。</p>
-      <p>其中，<strong>加点基数在合同期内固定不变</strong>。比如你的房贷是“LPR - 20 个基点”，无论未来 LPR 怎么降，你永远比当期的 LPR 低 0.20%。</p>
-      <p>LPR 每月 20 日公布，但你的月供并不会每月变化，而是只在<strong>“重定价日”</strong>调整。通常重定价日为每年的 1 月 1 日，或贷款发放日的对应日。到了这一天，银行会采用最新一期的 LPR 加上你的固定基点，算出新利率，并在剩余期限内重新计算月供。</p>
+      <h2 id="content-title">Explanation of the Benchmark Rate Repricing Mechanism</h2>
+      <p>Since mortgage rates became linked to the benchmark rate in 2019, the interest rate composition formula for the vast majority of floating-rate mortgages has been: <strong>applicable rate = benchmark rate + basis point spread (BP)</strong>.</p>
+      <p>Among these, the <strong>basis point spread remains fixed for the term of the contract</strong>. For example, if your mortgage is "benchmark rate - 20 basis points", no matter how the benchmark rate falls in the future, you will always be 0.20% below the current benchmark rate.</p>
+      <p>The benchmark rate is published on the 20th of each month, but your monthly payment does not change every month; it is adjusted only on the <strong>"repricing date"</strong>. The repricing date is usually January 1 each year, or the corresponding anniversary of the loan disbursement date. On that date, the bank uses the latest benchmark rate plus your fixed basis points to calculate the new rate and recalculates the monthly payment over the remaining term.</p>
 
-      <h2>计算口径与说明</h2>
+      <h2>Calculation Basis and Notes</h2>
       <ul>
-        <li>等额本息：重定价后，按剩余本金、新利率、剩余期数重新计算月供。</li>
-        <li>等额本金：重定价后，每月归还的本金不变，利息按新利率重新计算，导致月供变化。</li>
-        <li>本工具假设 LPR 调整发生在第 N 期还款之后，从第 N+1 期开始执行新利率。</li>
-        <li>未考虑银行按日计息产生的微小尾差，实际结果以银行账单为准。</li>
+        <li>Equal installment (annuity): after repricing, the monthly payment is recalculated based on the remaining principal, the new rate, and the remaining number of periods.</li>
+        <li>Equal principal: after repricing, the principal repaid each month stays the same, and the interest is recalculated at the new rate, causing the monthly payment to change.</li>
+        <li>This tool assumes the benchmark rate adjustment occurs after the Nth period's repayment, with the new rate applied starting from period N+1.</li>
+        <li>Minor rounding differences from the bank's daily interest calculation are not considered; the actual results are subject to the bank statement.</li>
       </ul>
     </section>
 
     <div class="disclaimer">
-      <p><strong>免责声明：</strong>本工具仅提供数学计算，计算结果基于用户输入，不构成贷款建议或产品推荐，不代表任何金融机构的实际报价。页面不包含贷款产品的营销或转接链接。实际贷款条件、利率、费用与额度以持牌金融机构的合同及当地公积金中心政策为准。</p>
+      <p><strong>Disclaimer:</strong> This tool only provides mathematical calculations. The results are based on user input and do not constitute loan advice or product recommendations, nor do they represent the actual quotes of any financial institution. The page contains no marketing or referral links for loan products. Actual loan terms, rates, fees, and limits are subject to the contracts of licensed financial institutions and the policies of the local government-subsidized housing fund center.</p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title">相关工具</h2>
+      <h2 id="related-title">Related Tools</h2>
             <div class="related-grid">
-        <a class="related-item" href="../../tools/loan-calculator/">
-          <span class="related-name">房贷计算器</span>
-          <span class="related-desc">PITI 月供、等额本息/等额本金、商业/公积金/组合贷与逐月摊销表</span>
+        <a class="related-item" href="../loan-calculator/">
+          <span class="related-name">Mortgage Calculator</span>
+          <span class="related-desc">PITI monthly payment, equal installment (annuity)/equal principal, commercial/government-subsidized/combination loans and monthly amortization table</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-calculator/">
-          <span class="related-name">提前还款计算器</span>
-          <span class="related-desc">提前还一笔钱，对比缩短年限与减少月供的利息节省</span>
+        <a class="related-item" href="../prepayment-calculator/">
+          <span class="related-name">Prepayment Calculator</span>
+          <span class="related-desc">Make one extra prepayment and compare the interest savings of shortening the term vs reducing the monthly payment</span>
         </a>
-        <a class="related-item" href="../../tools/loan-compare/">
-          <span class="related-name">贷款方案对比</span>
-          <span class="related-desc">并排比较两家银行或两种利率方案的总成本差异</span>
+        <a class="related-item" href="../loan-compare/">
+          <span class="related-name">Loan Plan Comparison</span>
+          <span class="related-desc">Compare side by side the total cost difference between two banks or two interest rate plans</span>
         </a>
-        <a class="related-item" href="../../tools/apr-calculator/">
-          <span class="related-name">APR 真实年化计算器</span>
-          <span class="related-desc">输入手续费与评估费，反解贷款的真实年化成本</span>
+        <a class="related-item" href="../apr-calculator/">
+          <span class="related-name">APR True Annualized Rate Calculator</span>
+          <span class="related-desc">Enter fees and appraisal costs to back-calculate the loan's true annualized cost</span>
         </a>
-        <a class="related-item" href="../../tools/amortization-table/">
-          <span class="related-name">摊销表查询</span>
-          <span class="related-desc">按年份查看任意一笔贷款的剩余本金与已付利息</span>
+        <a class="related-item" href="../amortization-table/">
+          <span class="related-name">Amortization Table Lookup</span>
+          <span class="related-desc">View the remaining principal and interest paid of any loan by year</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-strategy/">
-          <span class="related-name">提前还款策略对比器</span>
-          <span class="related-desc">对比多种提前还款策略的利息节省与还清时间</span>
+        <a class="related-item" href="../prepayment-strategy/">
+          <span class="related-name">Prepayment Strategy Comparator</span>
+          <span class="related-desc">Compare the interest savings and payoff time of multiple prepayment strategies</span>
         </a>
-        <a class="related-item" href="../../tools/combo-loan-payoff/">
-          <span class="related-name">组合贷先还哪一笔</span>
-          <span class="related-desc">商贷与公积金贷提前还款优先级模拟</span>
+        <a class="related-item" href="../combo-loan-payoff/">
+          <span class="related-name">Which Combination Loan to Pay Off First</span>
+          <span class="related-desc">Prepayment priority simulation for a commercial loan vs a government-subsidized loan</span>
         </a>
-        <a class="related-item" href="../../tools/irr-calculator/">
-          <span class="related-name">车贷/消费贷真实年化（IRR）反算器</span>
-          <span class="related-desc">输入贷款金额、月供、期数与前期费用，反解贷款的真实年化利率</span>
+        <a class="related-item" href="../irr-calculator/">
+          <span class="related-name">Car Loan / Consumer Loan True Annualized Rate (IRR) Back-Calculator</span>
+          <span class="related-desc">Enter loan amount, monthly payment, term, and upfront fees to back-calculate the loan's true annualized interest rate</span>
         </a>
-        <a class="related-item" href="../../tools/bonus-tax/">
-          <span class="related-name">年终奖“二选一”对比计算器</span>
-          <span class="related-desc">对比单独计税与并入综合所得的个税差异，含跳档预警</span>
+        <a class="related-item" href="../bonus-tax/">
+          <span class="related-name">Annual Bonus "Two-Option" Comparison Calculator</span>
+          <span class="related-desc">Compare the income tax difference between separate taxation and combined comprehensive income, with bracket jump warning</span>
         </a>
-        <a class="related-item" href="../../tools/flexible-employment-social-security/">
-          <span class="related-name">灵活就业社保回本计算器</span>
-          <span class="related-desc">模拟社保缴费后的养老金回收年限</span>
+        <a class="related-item" href="../flexible-employment-social-security/">
+          <span class="related-name">Freelancer Social Insurance Payback Calculator</span>
+          <span class="related-desc">Simulate the pension payback period after social insurance contributions</span>
         </a>
-        <a class="related-item" href="../../tools/deposit-compare/">
-          <span class="related-name">存款“平替”收益对比器</span>
-          <span class="related-desc">对比存款与理财产品预期收益</span>
+        <a class="related-item" href="../deposit-compare/">
+          <span class="related-name">Deposit "Alternative" Return Comparator</span>
+          <span class="related-desc">Compare the expected returns of deposits and wealth management products</span>
         </a>
-        <a class="related-item" href="../../tools/pension-account/">
-          <span class="related-name">个人养老金账户节税与收益计算器</span>
-          <span class="related-desc">每年12000元缴纳的节税效果与账户收益</span>
+        <a class="related-item" href="../pension-account/">
+          <span class="related-name">Personal Pension Account Tax Savings and Return Calculator</span>
+          <span class="related-desc">Tax savings and account returns from a $12,000 annual contribution</span>
         </a>
-              <a class="related-item" href="../../tools/bookkeeping/">
-          <span class="related-name">记账（轻量版）</span>
-          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+              <a class="related-item" href="../bookkeeping/">
+          <span class="related-name">Bookkeeping (Lite)</span>
+          <span class="related-desc">Minimal income and expense bookkeeping, monthly statistics and trend charts</span>
         </a>
 </div>
     </section>
@@ -513,7 +519,7 @@
       var fmt = function (n, d) {
         d = d || 0;
         if (!isFinite(n)) return '—';
-        return n.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+        return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
       };
       var getVal = function (id) {
         var el = document.getElementById(id);
@@ -525,13 +531,17 @@
       };
       var yuan = function (n, d) {
         if (!isFinite(n)) return '—';
-        return '¥' + fmt(n, d == null ? 0 : d);
+        return '$' + fmt(n, d == null ? 0 : d);
       };
       var fmtShort = function (v) {
         if (!isFinite(v)) return '—';
-        if (Math.abs(v) >= 10000) {
-          var w = v / 10000;
-          return (Math.abs(w) >= 100 ? w.toFixed(0) : w.toFixed(1)) + ' 万';
+        if (Math.abs(v) >= 1000000) {
+          var m = v / 1000000;
+          return (Math.abs(m) >= 100 ? m.toFixed(0) : m.toFixed(1)) + 'M';
+        }
+        if (Math.abs(v) >= 1000) {
+          var k = v / 1000;
+          return (Math.abs(k) >= 100 ? k.toFixed(0) : k.toFixed(1)) + 'K';
         }
         return v.toFixed(0);
       };
@@ -541,7 +551,7 @@
         return s;
       };
 
-      // 等额本息月供计算
+      // Equal installment (annuity) monthly payment calculation
       function calcPayment(P, r, n) {
         if (n <= 0) return 0;
         if (r === 0) return P / n;
@@ -550,27 +560,27 @@
         return P * r * f / (f - 1);
       }
 
-      // 构建摊销表
+      // Build the amortization schedule
       function buildSchedule(P, rate1Pct, rate2Pct, n, method, repricingMonth) {
         var rows = [];
         var bal = P;
         var r1 = rate1Pct / 100 / 12;
         var r2 = rate2Pct / 100 / 12;
         
-        // 如果重定价期数大于等于总期数，则视为不发生重定价
+        // If the repricing period is greater than or equal to the total periods, treat it as no repricing
         if (repricingMonth >= n) {
           repricingMonth = n;
         }
         
         var currentPayment = 0;
-        var pp = P / n; // 等额本金每期本金
+        var pp = P / n; // Equal principal per-period principal
 
         if (method === 'equal-payment') {
           currentPayment = calcPayment(P, r1, n);
         }
 
         for (var i = 1; i <= n; i++) {
-          // 到达重定价期数后，按新利率重新计算月供（等额本息）
+          // After reaching the repricing period, recalculate the monthly payment at the new rate (equal installment)
           if (i === repricingMonth + 1) {
             var remainMonths = n - i + 1;
             if (method === 'equal-payment') {
@@ -578,7 +588,7 @@
             }
           }
           
-          // 判断当期使用哪一档利率
+          // Determine which rate tier applies to the current period
           var currentR = (i <= repricingMonth) ? r1 : r2;
           var interest = bal * currentR;
           var principal, pay;
@@ -632,7 +642,7 @@
         var svg = document.getElementById('chartSvg');
         if (!svg) return;
         
-        // 修复：空数据时清空图表
+        // Fix: clear the chart when there is no data
         if (!series || !series.length) {
           svg.innerHTML = '';
           return;
@@ -676,13 +686,13 @@
             '" rx="3" style="fill: var(--chart-interest)" />';
 
           out += '<text x="' + cx + '" y="' + (yBase - pH - iH - 10) +
-            '" text-anchor="middle" style="fill: var(--ink-soft); font-size:12px; font-weight:600">利息 ' +
+            '" text-anchor="middle" style="fill: var(--ink-soft); font-size:12px; font-weight:600">Interest ' +
             fmtShort(s.interest) + '</text>';
 
           out += '<text x="' + cx + '" y="' + (yBase + 21) +
             '" text-anchor="middle" style="fill: var(--ink); font-size:13px; font-weight:600">' + s.name + '</text>';
           out += '<text x="' + cx + '" y="' + (yBase + 39) +
-            '" text-anchor="middle" style="fill: var(--ink-mute); font-size:12px">总还款 ' +
+            '" text-anchor="middle" style="fill: var(--ink-mute); font-size:12px">Total repayment ' +
             fmtShort(total) + '</text>';
         });
 
@@ -702,7 +712,7 @@
 
         d.actual.forEach(function (row) {
           var cls = row.isRepricing ? ' class="repricing-row"' : '';
-          html += '<tr' + cls + '><td>第 ' + row.i + ' 期' + (row.isRepricing ? '（重定价）' : '') + '</td><td>' + 
+          html += '<tr' + cls + '><td>Month ' + row.i + (row.isRepricing ? ' (repricing)' : '') + '</td><td>' + 
             fmt(row.pay, 2) + '</td><td>' + fmt(row.principal, 2) + '</td><td>' + 
             fmt(row.interest, 2) + '</td><td>' + fmt(row.balance, 2) + '</td></tr>';
         });
@@ -710,9 +720,9 @@
         body.innerHTML = html || '<tr><td colspan="5">—</td></tr>';
       }
 
-      // 修复：新增统一重置函数
+      // Fix: added a unified reset function
       function resetOutputs() {
-        document.getElementById('outTotal').innerHTML = '—<small>元/月</small>';
+        document.getElementById('outTotal').innerHTML = '—<small>/mo</small>';
         document.getElementById('outRate1').textContent = '—';
         document.getElementById('outRate2').textContent = '—';
         document.getElementById('outInterest').textContent = '—';
@@ -742,7 +752,7 @@
         var methodEl = form.querySelector('input[name="method"]:checked');
         var method = methodEl ? methodEl.value : 'equal-payment';
 
-        // 修复 1：空值处理
+        // Fix 1: empty value handling
         var amountWan = getVal('amount');
         var years = getVal('years');
         var baseLPR = getVal('baseLPR');
@@ -751,25 +761,25 @@
         var repricingMonth = getVal('repricingMonth');
 
         if (amountWan === null || amountWan <= 0) {
-          note.textContent = '请输入大于 0 的贷款金额。';
+          note.textContent = 'Please enter a loan amount greater than 0.';
           lastCalc = null;
           resetOutputs();
           return;
         }
         if (years === null || years <= 0) {
-          note.textContent = '请输入大于 0 的贷款年限。';
+          note.textContent = 'Please enter a loan term greater than 0.';
           lastCalc = null;
           resetOutputs();
           return;
         }
         if (baseLPR === null || bp === null || newLPR === null) {
-          note.textContent = '请填写完整的 LPR 与基点信息。';
+          note.textContent = 'Please fill in the complete benchmark rate and basis point information.';
           lastCalc = null;
           resetOutputs();
           return;
         }
         if (repricingMonth === null || repricingMonth < 1) {
-          note.textContent = '请输入有效的重定价期数。';
+          note.textContent = 'Please enter a valid repricing period.';
           lastCalc = null;
           resetOutputs();
           return;
@@ -783,35 +793,35 @@
         var rate2 = newLPR + bp / 100;
 
         if (n > 720) {
-          note.textContent = '贷款年限请控制在 60 年以内。';
+          note.textContent = 'Please keep the loan term within 60 years.';
           lastCalc = null;
           resetOutputs();
           return;
         }
         if (rate1 < 0 || rate2 < 0) {
-          note.textContent = '执行利率不能为负数，请检查 LPR 或基点输入。';
+          note.textContent = 'The applicable interest rate cannot be negative; please check the benchmark rate or basis point input.';
           lastCalc = null;
           resetOutputs();
           return;
         }
         if (rpMonth > n) {
-          note.textContent = '重定价期数不能大于总贷款期数。';
+          note.textContent = 'The repricing period cannot be greater than the total loan term.';
           lastCalc = null;
           resetOutputs();
           return;
         }
 
-        // 原计划：全程不重定价
+        // Original plan: no repricing over the full term
         var baseSchedule = buildSchedule(P, rate1, rate1, n, method, n + 1);
         var baseInterest = sumField(baseSchedule, 'interest');
         var basePaymentTotal = P + baseInterest;
 
-        // 实际计划：发生重定价
+        // Actual plan: repricing occurs
         var actualSchedule = buildSchedule(P, rate1, rate2, n, method, rpMonth);
         var actualInterest = sumField(actualSchedule, 'interest');
         var actualPaymentTotal = P + actualInterest;
 
-        // 重定价后的首月月供
+        // First monthly payment after repricing
         var payAfterRepricing = 0;
         if (actualSchedule.length > rpMonth) {
           payAfterRepricing = actualSchedule[rpMonth].pay;
@@ -837,8 +847,8 @@
           diff: diff,
           repricingMonth: rpMonth,
           chartSeries: [
-            { name: '原计划（不调整）', principal: P, interest: baseInterest },
-            { name: '实际计划（含重定价）', principal: P, interest: actualInterest }
+            { name: 'Original plan (no adjustment)', principal: P, interest: baseInterest },
+            { name: 'Actual plan (with repricing)', principal: P, interest: actualInterest }
           ]
         };
 
@@ -860,45 +870,45 @@
         var outTotal = document.getElementById('outTotal');
         
         if (d.method === 'equal-principal') {
-          heroLabel.textContent = '重定价后首月月供（逐月递减）';
+          heroLabel.textContent = 'First monthly payment after repricing (decreasing monthly)';
         } else {
-          heroLabel.textContent = '重定价后月供';
+          heroLabel.textContent = 'Monthly payment after repricing';
         }
-        outTotal.innerHTML = fmt(d.payAfterRepricing, 2) + '<small>元/月</small>';
+        outTotal.innerHTML = '$' + fmt(d.payAfterRepricing, 2) + '<small>/mo</small>';
 
         var diffEl = document.getElementById('outDiff');
         diffEl.style.color = '';
         if (Math.abs(d.diff) < 1) {
-          diffEl.textContent = '持平';
+          diffEl.textContent = 'Tie';
           diffEl.className = 'v';
         } else if (d.diff > 0) {
-          diffEl.textContent = '省 ¥' + fmt(d.diff, 0);
+          diffEl.textContent = 'Save $' + fmt(d.diff, 0);
           diffEl.className = 'v save';
         } else {
-          diffEl.textContent = '多 ¥' + fmt(Math.abs(d.diff), 0);
+          diffEl.textContent = 'Extra $' + fmt(Math.abs(d.diff), 0);
           diffEl.className = 'v';
           diffEl.style.color = 'var(--warn)';
         }
 
-        // 对比卡片
-        document.getElementById('aPay').textContent = (d.method === 'equal-principal' ? '首月 ' : '') + yuan(d.firstPay, 2);
+        // Comparison cards
+        document.getElementById('aPay').textContent = (d.method === 'equal-principal' ? 'First month: ' : '') + yuan(d.firstPay, 2);
         document.getElementById('aInterest').textContent = yuan(d.baseInterest, 0);
         document.getElementById('aTotal').textContent = yuan(d.basePaymentTotal, 0);
 
-        document.getElementById('bPay').textContent = (d.method === 'equal-principal' ? '首月 ' : '') + yuan(d.payAfterRepricing, 2);
+        document.getElementById('bPay').textContent = (d.method === 'equal-principal' ? 'First month: ' : '') + yuan(d.payAfterRepricing, 2);
         document.getElementById('bInterest').textContent = yuan(d.actualInterest, 0);
         document.getElementById('bTotal').textContent = yuan(d.actualPaymentTotal, 0);
 
-        // 结论文案
+        // Verdict text
         var verdict = document.getElementById('verdict');
         if (d.rate1 === d.rate2) {
-          verdict.textContent = '调整后的 LPR 与原来相同，未产生实质性变化。';
+          verdict.textContent = 'The adjusted benchmark rate is the same as before, so there is no material change.';
         } else if (d.diff > 0) {
-          verdict.textContent = '由于 LPR 下调，重定价后月供减少至 ' + yuan(d.payAfterRepricing, 2) + 
-            '，整个贷款周期预计节省利息 ' + yuan(d.diff, 0) + '。';
+          verdict.textContent = 'Because the benchmark rate was lowered, the monthly payment after repricing drops to ' + yuan(d.payAfterRepricing, 2) + 
+            ', and the total interest saved over the entire loan term is estimated at ' + yuan(d.diff, 0) + '.';
         } else {
-          verdict.textContent = '由于 LPR 上调，重定价后月供增加至 ' + yuan(d.payAfterRepricing, 2) + 
-            '，整个贷款周期预计多付利息 ' + yuan(Math.abs(d.diff), 0) + '。';
+          verdict.textContent = 'Because the benchmark rate was raised, the monthly payment after repricing increases to ' + yuan(d.payAfterRepricing, 2) + 
+            ', and the extra interest paid over the entire loan term is estimated at ' + yuan(Math.abs(d.diff), 0) + '.';
         }
       }
 
@@ -926,7 +936,7 @@
       var themeBtn = document.getElementById('theme-toggle-btn');
       var themeLabel = document.getElementById('theme-label');
       function updateThemeLabel(theme) {
-        if (themeLabel) themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? 'Dark' : 'Light';
       }
       if (themeBtn) themeBtn.addEventListener('click', function () { window.ThemeManager.toggleTheme(); });
       window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
@@ -934,6 +944,64 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

@@ -1,12 +1,16 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>打字速度测试 | 在线 WPM 与准确率测算</title>
-  <meta name="description" content="简洁优雅的在线打字测试工具，支持计时模式与词数模式，实时显示 WPM 和准确率，本地处理无需上传。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Typing Test | Toolion</title>
+  <meta name="description" content="Start typing instantly. Get credible WPM and accuracy in 60 seconds. Data stays local, no registration required.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -63,7 +67,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/typing-test').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -260,111 +270,111 @@
 </head>
 
 <body>
-  <!-- ================= 导航栏 ================= -->
+  
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="tt_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="tt_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="tt_title">打字速度测试</div>
-        <div class="nav-subtitle" data-i18n="tt_navsub">实时 WPM 与准确率测算</div>
+        <div class="nav-title" data-i18n="tt_title">Typing Speed Test</div>
+        <div class="nav-subtitle" data-i18n="tt_navsub">Real-time WPM &amp; accuracy</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="tt_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="tt_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="tt_themeDark" data-i18n-light="tt_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="tt_themeDark" data-i18n-light="tt_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="tt_h1">打字速度测试</h1>
-      <p class="sub" data-i18n="tt_head_sub">专注打字测试，实时计算 WPM（每分钟词数）与准确率，帮助您了解并提升打字速度。</p>
+      <h1 data-i18n="tt_h1">Typing Speed Test</h1>
+      <p class="sub" data-i18n="tt_head_sub">A focused typing test that calculates WPM (words per minute) and accuracy in real time to help you understand and improve your typing speed.</p>
     </header>
 
     <div class="layout">
-      <!-- 左侧：打字主区域 -->
+      
       <section class="card main-panel">
         <div class="controls">
           <div class="control-group" id="mode-group">
-            <button class="control-btn active" data-mode="time" data-i18n="tt_mode_time">计时模式</button>
-            <button class="control-btn" data-mode="words" data-i18n="tt_mode_words">词数模式</button>
+            <button class="control-btn active" data-mode="time" data-i18n="tt_mode_time">Time mode</button>
+            <button class="control-btn" data-mode="words" data-i18n="tt_mode_words">Word mode</button>
           </div>
           <div class="control-group" id="value-group">
-            <button class="control-btn active" data-value="15" data-i18n="tt_sec_15">15 秒</button>
-            <button class="control-btn" data-value="30" data-i18n="tt_sec_30">30 秒</button>
-            <button class="control-btn" data-value="60" data-i18n="tt_sec_60">60 秒</button>
+            <button class="control-btn active" data-value="15" data-i18n="tt_sec_15">15 sec</button>
+            <button class="control-btn" data-value="30" data-i18n="tt_sec_30">30 sec</button>
+            <button class="control-btn" data-value="60" data-i18n="tt_sec_60">60 sec</button>
           </div>
         </div>
 
         <div class="typing-container" id="typing-container">
-          <input type="text" id="kbd-trap" class="kbd-trap" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+          <input type="text" id="kbd-trap" class="kbd-trap" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
           <div class="typing-text" id="typing-text"></div>
         </div>
 
-        <button class="btn btn-primary" id="btn-restart" data-i18n="tt_restart">重新开始</button>
+        <button class="btn btn-primary" id="btn-restart" data-i18n="tt_restart">Restart</button>
       </section>
 
-      <!-- 右侧：实时数据 -->
+      
       <aside class="card side-panel">
-        <h2 data-i18n="tt_stats_title">实时数据</h2>
+        <h2 data-i18n="tt_stats_title">Live Data</h2>
         <div class="stat-grid">
           <div class="stat-card">
-            <div class="stat-label" data-i18n="tt_stat_wpm">WPM (词/分)</div>
+            <div class="stat-label" data-i18n="tt_stat_wpm">WPM (words/min)</div>
             <div class="stat-value brand" id="stat-wpm">0</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label" data-i18n="tt_stat_accuracy">准确率</div>
+            <div class="stat-label" data-i18n="tt_stat_accuracy">Accuracy</div>
             <div class="stat-value accent" id="stat-accuracy">100%</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label" id="stat-time-label" data-i18n="tt_stat_time_left">剩余时间</div>
+            <div class="stat-label" id="stat-time-label" data-i18n="tt_stat_time_left">Time left</div>
             <div class="stat-value" id="stat-time">15s</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label" data-i18n="tt_stat_errors">错误数</div>
+            <div class="stat-label" data-i18n="tt_stat_errors">Errors</div>
             <div class="stat-value danger" id="stat-errors">0</div>
           </div>
         </div>
         <div style="font-size: 13px; color: var(--ink-mute); line-height: 1.6;">
-          <p style="margin-top:0;"><strong data-i18n="tt_tip_prefix">提示：</strong><span data-i18n="tt_tip_1">请确保当前没有在输入框内，直接敲击键盘即可开始。按 </span><kbd>Space</kbd><span data-i18n="tt_tip_2"> 跳到下一个词，按 </span><kbd>Backspace</kbd><span data-i18n="tt_tip_3"> 撤销错误。</span></p>
+          <p style="margin-top:0;"><strong data-i18n="tt_tip_prefix">Tip: </strong><span data-i18n="tt_tip_1">Make sure you are not focused in an input box, then just start typing on your keyboard. Press </span><kbd>Space</kbd><span data-i18n="tt_tip_2"> to jump to the next word, press </span><kbd>Backspace</kbd><span data-i18n="tt_tip_3"> to undo a mistake.</span></p>
         </div>
       </aside>
     </div>
 
-    <!-- 结果弹窗 -->
+    
     <div class="result-toast" id="result-toast">
       <div class="result-icon">🎉</div>
       <div class="result-text">
-        <h3 data-i18n="tt_result_title">测试完成！</h3>
-        <p><span data-i18n="tt_result_speed">速度: </span><b id="res-wpm">0</b> WPM · <span data-i18n="tt_result_acc">准确率: </span><b id="res-acc">0%</b></p>
+        <h3 data-i18n="tt_result_title">Test complete!</h3>
+        <p><span data-i18n="tt_result_speed">Speed: </span><b id="res-wpm">0</b> WPM · <span data-i18n="tt_result_acc">Accuracy: </span><b id="res-acc">0%</b></p>
       </div>
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="tt_disclaimer_prefix">免责声明：</strong><span data-i18n="tt_disclaimer_body">本工具由前端实时计算，打字结果仅供参考。文本数据完全在本地处理，不会上传至任何服务器。</span></p>
+      <p><strong data-i18n="tt_disclaimer_prefix">Disclaimer: </strong><span data-i18n="tt_disclaimer_body">This tool calculates results in real time on the frontend, for reference only. Text data is processed entirely locally and is never uploaded to any server.</span></p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="tt_related_title">相关工具</h2>
+      <h2 id="related-title" data-i18n="tt_related_title">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/mock-data-generator/">
-          <span class="related-name" data-i18n="tt_rel1_name">API 调试辅助：Mock 数据生成器</span>
-          <span class="related-desc" data-i18n="tt_rel1_desc">JSON Schema / TS 类型生成 Mock 数据</span>
+        <a class="related-item" href="../mock-data-generator/">
+          <span class="related-name" data-i18n="tt_rel1_name">API Debugging Helper: Mock Data Generator</span>
+          <span class="related-desc" data-i18n="tt_rel1_desc">Generate mock data from JSON Schema / TS types</span>
         </a>
-        <a class="related-item" href="../../tools/regex-tester/">
-          <span class="related-name" data-i18n="tt_rel2_name">正则表达式测试器 / 解释器</span>
-          <span class="related-desc" data-i18n="tt_rel2_desc">实时高亮匹配 · 语法解释</span>
+        <a class="related-item" href="../regex-tester/">
+          <span class="related-name" data-i18n="tt_rel2_name">Regex Tester / Interpreter</span>
+          <span class="related-desc" data-i18n="tt_rel2_desc">Real-time match highlighting · syntax explanation</span>
         </a>
-        <a class="related-item" href="../../tools/json-format/">
-          <span class="related-name" data-i18n="tt_rel3_name">JSON 格式化 / 压缩 / 转义</span>
-          <span class="related-desc" data-i18n="tt_rel3_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        <a class="related-item" href="../json-format/">
+          <span class="related-name" data-i18n="tt_rel3_name">JSON Format / Compress / Escape</span>
+          <span class="related-desc" data-i18n="tt_rel3_desc">JSON formatting, beautifying, compression and escaping</span>
         </a>
       </div>
     </section>
@@ -707,6 +717,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

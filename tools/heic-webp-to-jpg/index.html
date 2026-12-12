@@ -1,16 +1,22 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="robots" content="index, follow" />
-  <meta name="description" content="HEIC/WebP 转 JPG - 图片格式在线转换，本地处理无需上传，免费无需登录。" />
-  <meta name="keywords" content="HEIC转JPG, WebP转JPG, 图片格式转换, 图片转换, HEIC to JPG, WebP to JPG" />
-  <title>HEIC/WebP 转 JPG - 在线图片格式转换工具</title>
-  <meta property="og:title" content="HEIC/WebP 转 JPG - 在线图片格式转换工具" />
-  <meta property="og:description" content="HEIC/WebP 图片转 JPG，本地处理无需上传，免费无需登录即可使用。" />
-  <meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Convert HEIC and WebP images to JPG. All processing in browser, no upload required, free and no registration.">
+  
+  
+  
+  
+  
+  
+  
+  
+  <title>HEIC/WebP to JPG | Toolion</title>
+  <meta property="og:title" content="HEIC/WebP to JPG">
+  <meta property="og:description" content="Convert HEIC and WebP images to JPG. All processing in browser, no upload required, free and no registration.">
+  <meta property="og:type" content="website">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
   <script src="../../assets/i18n.js"></script>
   <script>
     (function () {
@@ -203,9 +209,15 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<!-- 解码 / 打包依赖 -->
-  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/heic-webp-to-jpg').catch(function () {});
+    }
+  </script>
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer=""></script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -991,76 +1003,73 @@
   </style>
 </head>
 <body>
-  <!-- ===================== 导航栏 ===================== -->
+  
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="heic_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="heic_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="heic_title">HEIC/WebP 转 JPG</div>
-        <div class="nav-subtitle" data-i18n="heic_navsub">HEIC / WebP to JPG · 全部在浏览器本地完成</div>
+        <div class="nav-title" data-i18n="heic_title">HEIC/WebP to JPG</div>
+        <div class="nav-subtitle" data-i18n="heic_navsub">HEIC / WebP to JPG · all done locally in your browser</div>
       </div>
-      <a href="https://www.toolion.cn/en/heic-webp-to-jpg/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="heic_themeToggle">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
-        <span id="theme-label" data-i18n-dark="heic_themeDark" data-i18n-light="heic_themeLight">暗色</span>
+      <a href="../heic-webp-to-jpg/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">中文</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="heic_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path></svg>
+        <span id="theme-label" data-i18n-dark="heic_themeDark" data-i18n-light="heic_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
-  <!-- ===================== 页面主体 ===================== -->
+  
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="heic_h1">HEIC / WebP 转 JPG：本地转换，图片不上传服务器</h1>
-      <p class="sub" data-i18n="heic_sub">
-        把 iPhone 拍出来的 HEIC 照片、网页上存下来的 WebP 图片，批量转成到处都能打开的 JPG。
-        所有解码和转换都在你的浏览器里完成，图片不会离开你的设备，无需注册即可使用。
-      </p>
+      <h1 data-i18n="heic_h1">HEIC / WebP to JPG: convert locally, images never leave your device</h1>
+      <p class="sub" data-i18n="heic_sub">Turn HEIC photos from your iPhone and WebP images saved from the web into JPGs that open anywhere. All decoding and conversion happens in your browser, images never leave your device, and no sign-up is required.</p>
     </header>
 
     <div class="layout">
-      <!-- ================= 左：素材库 ================= -->
+      
       <main class="main-panel">
         <section class="card">
           <div class="card-head">
-            <div class="card-title"><span data-i18n="heic_assets">素材库</span> <span class="count" id="asset-count" data-i18n="heic_count">0 张</span></div>
+            <div class="card-title"><span data-i18n="heic_assets">Asset Library</span> <span class="count" id="asset-count" data-i18n="heic_count">{n}</span></div>
             <div class="head-actions">
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-select-all" hidden data-i18n="heic_select_all">全选</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden data-i18n="heic_clear">清空</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-select-all" hidden="" data-i18n="heic_select_all">Select All</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden="" data-i18n="heic_clear">Clear</button>
             </div>
           </div>
 
-          <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="选择或拖拽图片到这里上传" data-i18n-aria="heic_upload_aria">
+          <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="Select or drag images here to upload" data-i18n-aria="heic_upload_aria">
             <div class="uz-icon">📥</div>
-            <div class="uz-hint" data-i18n="heic_upload_hint">拖拽图片到这里，或点击选择文件</div>
-            <div class="uz-sub" data-i18n="heic_upload_sub">支持 HEIC / HEIF / WebP / JPG / PNG · 可多选 · 本地处理不上传</div>
-            <input type="file" id="file-input" accept="image/*,.heic,.heif,.webp" multiple hidden tabindex="-1">
+            <div class="uz-hint" data-i18n="heic_upload_hint">Drag images here, or click to choose files</div>
+            <div class="uz-sub" data-i18n="heic_upload_sub">Supports HEIC / HEIF / WebP / JPG / PNG · multiple allowed · processed locally, no upload</div>
+            <input type="file" id="file-input" accept="image/*,.heic,.heif,.webp" multiple="" hidden="" tabindex="-1">
           </div>
 
           <div class="asset-grid" id="asset-list"></div>
-          <div class="empty-tip" id="empty-tip" data-i18n="heic_empty_tip">还没有图片，先上传几张吧</div>
+          <div class="empty-tip" id="empty-tip" data-i18n="heic_empty_tip">No images yet — upload a few to get started</div>
         </section>
       </main>
 
-      <!-- ================= 右：设置 + 导出 ================= -->
+      
       <aside class="result-panel">
         <section class="card">
           <div class="card-head">
-            <div class="card-title" data-i18n="heic_settings">转换设置</div>
+            <div class="card-title" data-i18n="heic_settings">Conversion Settings</div>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="set-format" data-i18n="heic_output_format">输出格式</label>
+            <label class="form-label" for="set-format" data-i18n="heic_output_format">Output Format</label>
             <select class="form-select" id="set-format">
-              <option value="jpeg" data-i18n="heic_fmt_jpeg">JPG（推荐 · 兼容性最好）</option>
-              <option value="png" data-i18n="heic_fmt_png">PNG（保留透明通道）</option>
-              <option value="webp" data-i18n="heic_fmt_webp">WebP（体积更小）</option>
+              <option value="jpeg" data-i18n="heic_fmt_jpeg">JPG (recommended · best compatibility)</option>
+              <option value="png" data-i18n="heic_fmt_png">PNG (keeps transparency)</option>
+              <option value="webp" data-i18n="heic_fmt_webp">WebP (smaller size)</option>
             </select>
           </div>
 
           <div class="form-group" id="quality-group">
             <label class="form-label" for="set-quality">
-              <span data-i18n="heic_quality">JPG 质量</span>
+              <span data-i18n="heic_quality">JPG Quality</span>
               <span id="val-quality">90%</span>
             </label>
             <input type="range" id="set-quality" min="1" max="100" value="90">
@@ -1068,144 +1077,144 @@
 
           <div class="form-group" id="bg-group">
             <label class="form-label" for="set-bg">
-              <span data-i18n="heic_bg">透明区域填充色</span>
-              <span class="hint" data-i18n="heic_bg_hint">JPG 不支持透明</span>
+              <span data-i18n="heic_bg">Transparency fill color</span>
+              <span class="hint" data-i18n="heic_bg_hint">JPG does not support transparency</span>
             </label>
             <input type="color" class="form-input" id="set-bg" value="#ffffff">
           </div>
 
           <div class="form-group">
             <label class="form-label" for="set-maxedge">
-              <span data-i18n="heic_maxedge">最长边限制 (px)</span>
-              <span class="hint" data-i18n="heic_maxedge_hint">留空 = 原尺寸</span>
+              <span data-i18n="heic_maxedge">Max edge (px)</span>
+              <span class="hint" data-i18n="heic_maxedge_hint">Leave blank = original size</span>
             </label>
-            <input type="number" class="form-input" id="set-maxedge" min="16" step="1" placeholder="例如 1920" data-i18n-placeholder="heic_maxedge_ph">
+            <input type="number" class="form-input" id="set-maxedge" min="16" step="1" placeholder="e.g. 1920" data-i18n-placeholder="heic_maxedge_ph">
           </div>
 
           <div class="form-group">
             <label class="form-label" for="set-suffix">
-              <span data-i18n="heic_suffix">文件名后缀</span>
-              <span class="hint" data-i18n="heic_suffix_hint">可留空</span>
+              <span data-i18n="heic_suffix">Filename suffix</span>
+              <span class="hint" data-i18n="heic_suffix_hint">optional</span>
             </label>
-            <input type="text" class="form-input" id="set-suffix" maxlength="32" placeholder="例如 _converted" data-i18n-placeholder="heic_suffix_ph">
+            <input type="text" class="form-input" id="set-suffix" maxlength="32" placeholder="e.g. _converted" data-i18n-placeholder="heic_suffix_ph">
           </div>
         </section>
 
         <section class="card">
           <div class="card-head">
-            <div class="card-title" data-i18n="heic_preview_export">预览与导出</div>
+            <div class="card-title" data-i18n="heic_preview_export">Preview &amp; Export</div>
           </div>
 
           <div class="preview-box" id="preview-box">
-            <span class="tip" data-i18n="heic_preview_tip">选中一张图片可查看详情</span>
+            <span class="tip" data-i18n="heic_preview_tip">Select an image to see details</span>
           </div>
 
           <div id="preview-meta"></div>
 
-          <div class="stat-row"><span data-i18n="heic_stat_assets">素材库</span><b id="stat-total" data-i18n="heic_count">0 张</b></div>
-          <div class="stat-row"><span data-i18n="heic_stat_selected">已选中</span><b id="stat-selected" data-i18n="heic_count">0 张</b></div>
-          <div class="stat-row"><span data-i18n="heic_stat_done">已转换</span><b id="stat-done" data-i18n="heic_count">0 张</b></div>
+          <div class="stat-row"><span data-i18n="heic_stat_assets">Asset Library</span><b id="stat-total" data-i18n="heic_count">{n}</b></div>
+          <div class="stat-row"><span data-i18n="heic_stat_selected">Selected</span><b id="stat-selected" data-i18n="heic_count">{n}</b></div>
+          <div class="stat-row"><span data-i18n="heic_stat_done">Converted</span><b id="stat-done" data-i18n="heic_count">{n}</b></div>
 
           <div class="btn-gap"></div>
-          <button type="button" class="btn btn-primary btn-block" id="btn-one" disabled data-i18n="heic_btn_one">⚡ 转换并下载单张</button>
+          <button type="button" class="btn btn-primary btn-block" id="btn-one" disabled="" data-i18n="heic_btn_one">⚡ Convert &amp; download one</button>
           <div class="btn-gap"></div>
-          <button type="button" class="btn btn-secondary btn-block" id="btn-batch" disabled data-i18n="heic_btn_batch">📦 批量转换并打包 ZIP</button>
+          <button type="button" class="btn btn-secondary btn-block" id="btn-batch" disabled="" data-i18n="heic_btn_batch">📦 Batch convert &amp; ZIP</button>
         </section>
       </aside>
     </div>
 
-    <!-- ================= 使用说明 ================= -->
+    
     <section class="card info-section">
-      <h2 data-i18n="heic_howto_title">怎么把 HEIC / WebP 转成 JPG？</h2>
+      <h2 data-i18n="heic_howto_title">How to convert HEIC / WebP to JPG?</h2>
       <ol class="steps">
-        <li><strong data-i18n="heic_step1_strong">上传图片</strong><span data-i18n="heic_step1_text">：把 iPhone 导出的 HEIC 照片、或者网页上的 WebP 图片拖进上方「素材库」，也可以点击上传区多选文件。图片只在本机浏览器里加载，不会上传服务器。</span></li>
-        <li><strong data-i18n="heic_step2_strong">调整转换参数</strong><span data-i18n="heic_step2_text">：默认输出 JPG、质量 90%。需要更小的体积可以调低质量，需要固定尺寸可以填「最长边限制」，需要改文件名可以填后缀。</span></li>
-        <li><strong data-i18n="heic_step3_strong">导出</strong><span data-i18n="heic_step3_text">：勾选一张后点「转换并下载单张」；或者直接点「批量转换并打包 ZIP」，全部图片会转换后打包成一个压缩包下载到本地。</span></li>
+        <li><strong data-i18n="heic_step1_strong">Upload images</strong><span data-i18n="heic_step1_text">: Drag HEIC photos exported from your iPhone, or WebP images saved from the web, into the “Asset Library” above, or click the upload area to select multiple files. Images load only in your local browser and are never uploaded.</span></li>
+        <li><strong data-i18n="heic_step2_strong">Adjust settings</strong><span data-i18n="heic_step2_text">: The default output is JPG at 90% quality. Lower the quality for a smaller size, set “Max edge” for a fixed dimension, or enter a suffix to rename files.</span></li>
+        <li><strong data-i18n="heic_step3_strong">Export</strong><span data-i18n="heic_step3_text">: Select one image and click “Convert &amp; download one”, or click “Batch convert &amp; ZIP” to convert all images and download them as a single archive.</span></li>
       </ol>
     </section>
 
-    <!-- ================= 常见问题 ================= -->
+    
     <section class="card info-section">
-      <h2 data-i18n="heic_faq_title">常见问题</h2>
+      <h2 data-i18n="heic_faq_title">FAQ</h2>
       <div class="faq-item">
-        <div class="faq-q" data-i18n="heic_faq_q1">图片会上传到服务器吗？</div>
-        <div class="faq-a" data-i18n="heic_faq_a1">不会。HEIC 解码、格式转换、重新编码全部在你的浏览器里用 Canvas 完成，图片从头到尾都不离开本机，也不经过任何服务器。</div>
+        <div class="faq-q" data-i18n="heic_faq_q1">Are images uploaded to a server?</div>
+        <div class="faq-a" data-i18n="heic_faq_a1">No. HEIC decoding, format conversion and re-encoding are all done in your browser with Canvas; images never leave your machine and never pass through any server.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" data-i18n="heic_faq_q2">支持哪些格式？</div>
-        <div class="faq-a" data-i18n="heic_faq_a2">输入支持 HEIC、HEIF、WebP、JPG、PNG 等常见图片格式；输出支持 JPG、PNG、WebP 三种。HEIC 由 heic2any 在本地解码，WebP 由浏览器原生解码。</div>
+        <div class="faq-q" data-i18n="heic_faq_q2">Which formats are supported?</div>
+        <div class="faq-a" data-i18n="heic_faq_a2">Input supports common image formats such as HEIC, HEIF, WebP, JPG and PNG; output supports JPG, PNG and WebP. HEIC is decoded locally by heic2any, and WebP is decoded natively by the browser.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" data-i18n="heic_faq_q3">转换后画质会变差吗？</div>
-        <div class="faq-a" data-i18n="heic_faq_a3">JPG 是有损格式，重新编码一定会有轻微损失。默认质量 90% 在肉眼几乎看不出差别的前提下能显著减小体积；如果对画质要求极高，可以把质量调到 100%，或改为输出 PNG（无损，但体积更大）。</div>
+        <div class="faq-q" data-i18n="heic_faq_q3">Will quality get worse after conversion?</div>
+        <div class="faq-a" data-i18n="heic_faq_a3">JPG is lossy, so re-encoding always causes slight loss. The default 90% quality noticeably reduces size while being nearly indistinguishable to the eye; if you need the highest quality, set quality to 100% or output PNG (lossless, but larger).</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" data-i18n="heic_faq_q4">透明背景的图片转 JPG 会怎样？</div>
-        <div class="faq-a" data-i18n="heic_faq_a4">JPG 不支持透明通道，透明区域会被「透明区域填充色」填充，默认是白色。如果需要保留透明，请把输出格式改为 PNG 或 WebP。</div>
+        <div class="faq-q" data-i18n="heic_faq_q4">What happens to transparent images converted to JPG?</div>
+        <div class="faq-a" data-i18n="heic_faq_a4">JPG does not support transparency, so transparent areas are filled with the “Transparency fill color”, which defaults to white. To keep transparency, set the output format to PNG or WebP.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" data-i18n="heic_faq_q5">批量转换有数量限制吗？</div>
-        <div class="faq-a" data-i18n="heic_faq_a5">没有硬性限制，实际能处理多少取决于浏览器可用内存和单张图片大小。建议单次不超过几十张、单文件不超过 80MB（约 3000 万像素）；超过这个上限会被提前拦截，避免浏览器标签页崩溃。</div>
+        <div class="faq-q" data-i18n="heic_faq_q5">Is there a limit on batch conversion?</div>
+        <div class="faq-a" data-i18n="heic_faq_a5">There is no hard limit; the actual count depends on available browser memory and per-image size. We recommend no more than a few dozen images per batch and no more than 80MB per file (about 30 megapixels); anything above this is blocked early to avoid crashing the browser tab.</div>
       </div>
     </section>
 
-    <!-- ================= 相关工具 ================= -->
+    
     <section class="card info-section related-section">
-      <h2 data-i18n="heic_related">相关工具</h2>
+      <h2 data-i18n="heic_related">Related Tools</h2>
       <div class="related-grid">
-        <a href="../../tools/imagecraft-pure/" class="related-item">
-          <span class="related-name" data-i18n="heic_rel1_name">ImageCraft（纯前端版）</span>
-          <span class="related-desc" data-i18n="heic_rel1_desc">批量水印、压缩、格式转换、滤镜、尺寸模板，本地处理打包下载</span>
+        <a href="../imagecraft-pure/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel1_name">ImageCraft (Pure Frontend)</span>
+          <span class="related-desc" data-i18n="heic_rel1_desc">Batch watermark, compress, convert, filters, size templates, local ZIP download</span>
         </a>
-        <a href="https://www.toolion.cn/imagecraft/" class="related-item">
-          <span class="related-name" data-i18n="heic_rel2_name">批量图片设计工具</span>
-          <span class="related-desc" data-i18n="heic_rel2_desc">批量水印、滤镜、文字叠加、尺寸模板，一键打包下载</span>
+        <a href="https://www.toolion.cn/en/imagecraft/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel2_name">Batch Image Design Tool</span>
+          <span class="related-desc" data-i18n="heic_rel2_desc">Batch watermark, filters, text overlay, size templates, one-click ZIP download</span>
         </a>
-        <a href="../../tools/imageflow-pure/" class="related-item">
-          <span class="related-name" data-i18n="heic_rel3_name">ImageFlow（纯前端版）</span>
-          <span class="related-desc" data-i18n="heic_rel3_desc">纯前端图像处理，无需上传，压缩 / 转换 / 尺寸调整</span>
+        <a href="../imageflow-pure/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel3_name">ImageFlow (Pure Frontend)</span>
+          <span class="related-desc" data-i18n="heic_rel3_desc">Pure frontend image processing, no upload, compress / convert / resize</span>
         </a>
-        <a href="https://www.toolion.cn/imageflow/" class="related-item">
-          <span class="related-name" data-i18n="heic_rel4_name">图像处理服务</span>
-          <span class="related-desc" data-i18n="heic_rel4_desc">自动压缩、格式转换、尺寸调整，支持同步与异步处理</span>
+        <a href="https://www.toolion.cn/en/imageflow/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel4_name">Image Processing Service</span>
+          <span class="related-desc" data-i18n="heic_rel4_desc">Auto compress, convert formats, resize, sync and async processing</span>
         </a>
-        <a href="../../tools/image-to-pdf/" class="related-item">
-          <span class="related-name" data-i18n="heic_rel5_name">图片转 PDF</span>
-          <span class="related-desc" data-i18n="heic_rel5_desc">将多张图片合并为 PDF 文档，顺序可调</span>
+        <a href="../image-to-pdf/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel5_name">Images to PDF</span>
+          <span class="related-desc" data-i18n="heic_rel5_desc">Merge multiple images into a PDF, order adjustable</span>
         </a>
-        <a href="../../tools/pdf-img-convert/" class="related-item">
-          <span class="related-name" data-i18n="heic_rel6_name">PDF 图片转换</span>
-          <span class="related-desc" data-i18n="heic_rel6_desc">PDF 与图片格式相互转换，本地完成</span>
+        <a href="../pdf-img-convert/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel6_name">PDF Image Conversion</span>
+          <span class="related-desc" data-i18n="heic_rel6_desc">Convert between PDF and image formats, locally</span>
         </a>
-        <a href="../../tools/color-picker/" class="related-item">
-          <span class="related-name" data-i18n="heic_rel7_name">颜色选择器 / 调色板</span>
-          <span class="related-desc" data-i18n="heic_rel7_desc">从图片提取主色，生成配色方案</span>
+        <a href="../color-picker/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel7_name">Color Picker / Palette</span>
+          <span class="related-desc" data-i18n="heic_rel7_desc">Extract dominant colors from an image and generate palettes</span>
         </a>
-        <a href="../../tools/contrast-checker/" class="related-item">
-          <span class="related-name" data-i18n="heic_rel8_name">对比度检查器</span>
-          <span class="related-desc" data-i18n="heic_rel8_desc">WCAG 无障碍标准对比度检测</span>
+        <a href="../contrast-checker/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel8_name">Contrast Checker</span>
+          <span class="related-desc" data-i18n="heic_rel8_desc">WCAG accessibility contrast checking</span>
         </a>
-        <a href="../../tools/color-blindness-simulator/" class="related-item">
-          <span class="related-name" data-i18n="heic_rel9_name">色盲模拟器</span>
-          <span class="related-desc" data-i18n="heic_rel9_desc">色觉障碍模拟与无障碍设计辅助</span>
+        <a href="../color-blindness-simulator/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel9_name">Color Blindness Simulator</span>
+          <span class="related-desc" data-i18n="heic_rel9_desc">Simulate color vision deficiency for accessible design</span>
         </a>
-        <a href="../../tools/css-gradient-generator/" class="related-item">
-          <span class="related-name" data-i18n="heic_rel10_name">CSS 渐变生成器</span>
-          <span class="related-desc" data-i18n="heic_rel10_desc">生成 CSS 渐变代码，支持多种渐变类型</span>
+        <a href="../css-gradient-generator/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel10_name">CSS Gradient Generator</span>
+          <span class="related-desc" data-i18n="heic_rel10_desc">Generate CSS gradient code with multiple gradient types</span>
         </a>
-        <a href="../../tools/qr-art-decode/" class="related-item">
-          <span class="related-name" data-i18n="heic_rel11_name">QR 艺术解码</span>
-          <span class="related-desc" data-i18n="heic_rel11_desc">识别二维码 / 条码，支持艺术二维码解析</span>
+        <a href="../qr-art-decode/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel11_name">QR Art Decode</span>
+          <span class="related-desc" data-i18n="heic_rel11_desc">Recognize QR/bar codes, supports artistic QR parsing</span>
         </a>
       </div>
     </section>
   </div>
 
-  <!-- ================= 大图预览弹窗 ================= -->
-  <div class="modal-overlay" id="preview-modal" role="dialog" aria-modal="true" aria-label="图片预览" data-i18n-aria="heic_modal_aria">
+  
+  <div class="modal-overlay" id="preview-modal" role="dialog" aria-modal="true" aria-label="Image preview" data-i18n-aria="heic_modal_aria">
     <div class="modal-content">
-      <button type="button" class="modal-close" id="modal-close" aria-label="关闭" data-i18n-aria="heic_close">✕</button>
-      <img id="modal-img" alt="预览大图" draggable="false">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Close" data-i18n-aria="heic_close">✕</button>
+      <img id="modal-img" alt="Preview full size" draggable="false">
     </div>
   </div>
 
@@ -1213,8 +1222,8 @@
 
   <noscript>
     <div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;">
-      <h2 style="font-size:1.1rem;margin:0 0 8px;" data-i18n="heic_noscript_title">需要启用 JavaScript</h2>
-      <p data-i18n="heic_noscript_body">本工具的 HEIC 解码与图片格式转换依赖浏览器的 Canvas API，需要启用 JavaScript 才能使用。启用后，拖入图片即可在本地完成转换，图片不会上传服务器。</p>
+      <h2 style="font-size:1.1rem;margin:0 0 8px;" data-i18n="heic_noscript_title">JavaScript is required</h2>
+      <p data-i18n="heic_noscript_body">This tool's HEIC decoding and image conversion rely on the browser's Canvas API and require JavaScript. Once enabled, drag in images to convert them locally; images are never uploaded.</p>
     </div>
   </noscript>
 
@@ -2227,5 +2236,62 @@
   </script>
 
   <script src="../../assets/footer.js"></script>
-</body>
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

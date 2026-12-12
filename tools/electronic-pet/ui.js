@@ -7,7 +7,7 @@
 
 import { ACTIONS, ACTION_LINES } from './state.js';
 
-const IS_EN = /^\/en(\/|$)/.test(typeof location !== 'undefined' ? location.pathname : '');
+const IS_EN = true;
 
 /* ---------------- 气泡 ---------------- */
 

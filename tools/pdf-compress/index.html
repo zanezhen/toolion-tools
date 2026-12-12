@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PDF 压缩 | PDF 文件体积压缩工具</title>
-  <meta name="description"
-    content="PDF 压缩工具，支持在线压缩 PDF 文件体积，多种压缩等级可选，本地处理无需上传，免费无需登录，压缩过程中可随时取消。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>PDF Compress | Toolion</title>
+  <meta name="description" content="PDF compress tool. Compress PDF file size online, multiple compression levels available, local processing, no upload required, free and no registration.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -86,7 +89,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<!-- 引入处理库 -->
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/pdf-compress').catch(function () { });
+    }
+  </script>
+
+  
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
@@ -257,60 +266,60 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="pdfc_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="pdfc_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="pdfc_title">PDF 压缩</div>
-        <div class="nav-subtitle" data-i18n="pdfc_navsub">扫描件与图片型 PDF 压缩 · 本地处理 · 支持取消</div>
+        <div class="nav-title" data-i18n="pdfc_title">Compress PDF</div>
+        <div class="nav-subtitle" data-i18n="pdfc_navsub">Compress scanned &amp; image-based PDFs · locally · cancellable</div>
       </div>
-      <a href="https://www.toolion.cn/en/pdf-compress/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="pdfc_themeToggle">
+      <a href="../pdf-compress/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">中文</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="pdfc_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="pdfc_themeDark" data-i18n-light="pdfc_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="pdfc_themeDark" data-i18n-light="pdfc_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="pdfc_title">PDF 压缩</h1>
-      <p class="sub" data-i18n="pdfc_head_sub">针对扫描件和图片型 PDF，将页面重新渲染为图片并智能压缩，大幅缩减文件体积，压缩过程中可随时取消。</p>
+      <h1 data-i18n="pdfc_title">Compress PDF</h1>
+      <p class="sub" data-i18n="pdfc_head_sub">For scanned and image-based PDFs, pages are re-rendered as images and intelligently compressed to greatly reduce file size. You can cancel at any time during compression.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title" data-i18n="pdfc_upload_title">上传与设置</h2>
+        <h2 id="input-title" data-i18n="pdfc_upload_title">Upload &amp; Settings</h2>
 
         <div class="upload-zone" id="upload-zone">
-          <input type="file" id="file-input" accept=".pdf" hidden>
-          <p data-i18n="pdfc_upload_hint">点击或拖拽 PDF 文件到此处</p>
+          <input type="file" id="file-input" accept=".pdf" hidden="">
+          <p data-i18n="pdfc_upload_hint">Click or drag a PDF file here</p>
         </div>
 
-        <div id="file-info" class="file-info" hidden>
+        <div id="file-info" class="file-info" hidden="">
           <span class="file-info-name" id="file-name">—</span>
           <span class="file-info-size" id="file-size">—</span>
         </div>
 
         <div class="field">
-          <label data-i18n="pdfc_quality">压缩质量</label>
+          <label data-i18n="pdfc_quality">Compression Quality</label>
           <div class="segmented" role="radiogroup">
-            <label><input type="radio" name="quality" value="high" checked><span data-i18n="pdfc_q_high">普通压缩</span></label>
-            <label><input type="radio" name="quality" value="medium"><span data-i18n="pdfc_q_medium">强力压缩</span></label>
-            <label><input type="radio" name="quality" value="low"><span data-i18n="pdfc_q_low">极限压缩</span></label>
+            <label><input type="radio" name="quality" value="high" checked=""><span data-i18n="pdfc_q_high">Standard</span></label>
+            <label><input type="radio" name="quality" value="medium"><span data-i18n="pdfc_q_medium">Strong</span></label>
+            <label><input type="radio" name="quality" value="low"><span data-i18n="pdfc_q_low">Extreme</span></label>
           </div>
         </div>
 
-        <button type="button" class="btn btn-primary" id="compress-btn" disabled data-i18n="pdfc_compress_btn">开始压缩</button>
+        <button type="button" class="btn btn-primary" id="compress-btn" disabled="" data-i18n="pdfc_compress_btn">Start Compression</button>
 
         <div class="progress-wrap" id="progress-wrap">
           <div class="progress-text">
-            <span id="progress-label" data-i18n="pdfc_processing">正在处理...</span>
+            <span id="progress-label" data-i18n="pdfc_processing">Processing...</span>
             <span class="progress-meta">
               <span id="progress-elapsed"></span>
               <span id="progress-percent">0%</span>
@@ -318,62 +327,60 @@
           </div>
           <div class="progress-bar"><div class="progress-inner" id="progress-inner"></div></div>
           <div class="progress-actions">
-            <button type="button" class="btn btn-cancel" id="btn-cancel" hidden data-i18n="pdfc_cancel">取消压缩</button>
+            <button type="button" class="btn btn-cancel" id="btn-cancel" hidden="" data-i18n="pdfc_cancel">Cancel Compression</button>
           </div>
         </div>
       </section>
 
       <aside class="card result-panel" aria-labelledby="result-title">
-        <h2 id="result-title" data-i18n="pdfc_result_title">压缩结果</h2>
+        <h2 id="result-title" data-i18n="pdfc_result_title">Compression Result</h2>
 
-        <div id="result-empty" class="empty-result" data-i18n="pdfc_empty">
-          上传文件并开始压缩后，这里将显示结果对比。
-        </div>
+        <div id="result-empty" class="empty-result" data-i18n="pdfc_empty">Upload a file and start compressing to see the comparison here.</div>
 
-        <div id="result-data" hidden>
+        <div id="result-data" hidden="">
           <div class="stat-grid">
             <div class="stat">
-              <div class="k" data-i18n="pdfc_orig_size">原始大小</div>
+              <div class="k" data-i18n="pdfc_orig_size">Original Size</div>
               <div class="v" id="res-orig">—</div>
             </div>
             <div class="stat">
-              <div class="k" data-i18n="pdfc_new_size">压缩后大小</div>
+              <div class="k" data-i18n="pdfc_new_size">Compressed Size</div>
               <div class="v save" id="res-new">—</div>
             </div>
           </div>
           <div class="breakdown" style="margin-bottom: 20px; font-size: 14px;">
             <div style="display:flex; justify-content:space-between; padding: 6px 0; border-bottom: 1px dashed var(--line);">
-              <span style="color: var(--ink-soft);" data-i18n="pdfc_ratio">节省比例</span>
+              <span style="color: var(--ink-soft);" data-i18n="pdfc_ratio">Savings</span>
               <span id="res-ratio" style="font-weight: 600;">—</span>
             </div>
           </div>
-          <button type="button" class="btn btn-primary" id="download-btn" data-i18n="pdfc_download">下载文件</button>
+          <button type="button" class="btn btn-primary" id="download-btn" data-i18n="pdfc_download">Download File</button>
         </div>
       </aside>
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="pdfc_disclaimer_prefix">使用提示与免责声明：</strong><span data-i18n="pdfc_disclaimer_body">本工具通过将页面渲染为图片来实现压缩，特别适合扫描件或图片型 PDF，但<strong>处理后将丢失原文档中的可编辑文本层、超链接及表单</strong>。如果压缩后体积反而变大（常发生于原文件已极高压缩或纯文字文档），系统会自动为您保留原文件。压缩过程中可点击“取消压缩”随时中断，已占用的内存会自动释放。文件仅在本地处理，不会上传至服务器。</span></p>
+      <p><strong data-i18n="pdfc_disclaimer_prefix">Tips &amp; Disclaimer: </strong><span data-i18n="pdfc_disclaimer_body">This tool compresses by rendering pages as images. It works especially well for scanned or image-based PDFs, but the editable text layer, hyperlinks and forms of the original document will be lost. If the file grows larger instead (common with already highly compressed or text-only documents), the original file is kept automatically. You can click “Cancel Compression” at any time to stop, and the memory in use will be released. Files are processed locally and never uploaded to a server.</span></p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="pdfc_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="pdfc_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="https://www.toolion.cn/docconv/">
-          <span class="related-name" data-i18n="pdfc_rel1_name">文档格式转换</span>
-          <span class="related-desc" data-i18n="pdfc_rel1_desc">文档格式转换 · docx/html/md ↔ PDF/文本/HTML</span>
+        <a class="related-item" href="https://www.toolion.cn/en/docconv/">
+          <span class="related-name" data-i18n="pdfc_rel1_name">Document Format Conversion</span>
+          <span class="related-desc" data-i18n="pdfc_rel1_desc">Convert documents · docx/html/md ↔ PDF/text/HTML</span>
         </a>
-        <a class="related-item" href="../../tools/pdf-merge-split/">
-          <span class="related-name" data-i18n="pdfc_rel2_name">PDF 合并 / 拆分</span>
-          <span class="related-desc" data-i18n="pdfc_rel2_desc">PDF 页面合并与拆分，本地处理</span>
+        <a class="related-item" href="../pdf-merge-split/">
+          <span class="related-name" data-i18n="pdfc_rel2_name">Merge &amp; Split PDF</span>
+          <span class="related-desc" data-i18n="pdfc_rel2_desc">Merge &amp; split PDF pages, locally</span>
         </a>
-        <a class="related-item" href="../../tools/pdf-img-convert/">
-          <span class="related-name" data-i18n="pdfc_rel3_name">PDF 转图片 / 图片转 PDF</span>
-          <span class="related-desc" data-i18n="pdfc_rel3_desc">PDF 与图片互相转换，本地处理</span>
+        <a class="related-item" href="../pdf-img-convert/">
+          <span class="related-name" data-i18n="pdfc_rel3_name">PDF to Image / Image to PDF</span>
+          <span class="related-desc" data-i18n="pdfc_rel3_desc">Convert between PDF and images, locally</span>
         </a>
-        <a class="related-item" href="../../tools/image-to-pdf/">
-          <span class="related-name" data-i18n="pdfc_rel4_name">图片批量转 PDF</span>
-          <span class="related-desc" data-i18n="pdfc_rel4_desc">多图片合并为 PDF，本地处理</span>
+        <a class="related-item" href="../image-to-pdf/">
+          <span class="related-name" data-i18n="pdfc_rel4_name">Batch Images to PDF</span>
+          <span class="related-desc" data-i18n="pdfc_rel4_desc">Merge multiple images into a PDF, locally</span>
         </a>
       </div>
     </section>
@@ -854,6 +861,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

@@ -2,31 +2,31 @@
 
 // Predefined cities with timezones
 var CITIES = [
-  { name: '北京', timezone: 'Asia/Shanghai', country: '中国' },
-  { name: '上海', timezone: 'Asia/Shanghai', country: '中国' },
-  { name: '香港', timezone: 'Asia/Hong_Kong', country: '中国' },
-  { name: '台北', timezone: 'Asia/Taipei', country: '中国' },
-  { name: '东京', timezone: 'Asia/Tokyo', country: '日本' },
-  { name: '首尔', timezone: 'Asia/Seoul', country: '韩国' },
-  { name: '新加坡', timezone: 'Asia/Singapore', country: '新加坡' },
-  { name: '迪拜', timezone: 'Asia/Dubai', country: '阿联酋' },
-  { name: '莫斯科', timezone: 'Europe/Moscow', country: '俄罗斯' },
-  { name: '伊斯坦布尔', timezone: 'Europe/Istanbul', country: '土耳其' },
-  { name: '柏林', timezone: 'Europe/Berlin', country: '德国' },
-  { name: '巴黎', timezone: 'Europe/Paris', country: '法国' },
-  { name: '伦敦', timezone: 'Europe/London', country: '英国' },
-  { name: '纽约', timezone: 'America/New_York', country: '美国' },
-  { name: '芝加哥', timezone: 'America/Chicago', country: '美国' },
-  { name: '丹佛', timezone: 'America/Denver', country: '美国' },
-  { name: '洛杉矶', timezone: 'America/Los_Angeles', country: '美国' },
-  { name: '温哥华', timezone: 'America/Vancouver', country: '加拿大' },
-  { name: '多伦多', timezone: 'America/Toronto', country: '加拿大' },
-  { name: '圣保罗', timezone: 'America/Sao_Paulo', country: '巴西' },
-  { name: '布宜诺斯艾利斯', timezone: 'America/Argentina/Buenos_Aires', country: '阿根廷' },
-  { name: '悉尼', timezone: 'Australia/Sydney', country: '澳大利亚' },
-  { name: '墨尔本', timezone: 'Australia/Melbourne', country: '澳大利亚' },
-  { name: '奥克兰', timezone: 'Pacific/Auckland', country: '新西兰' },
-  { name: '檀香山', timezone: 'Pacific/Honolulu', country: '美国' },
+  { name: 'Beijing', timezone: 'Asia/Shanghai', country: 'China' },
+  { name: 'Shanghai', timezone: 'Asia/Shanghai', country: 'China' },
+  { name: 'Hong Kong', timezone: 'Asia/Hong_Kong', country: 'China' },
+  { name: 'Taipei', timezone: 'Asia/Taipei', country: 'China' },
+  { name: 'Tokyo', timezone: 'Asia/Tokyo', country: 'Japan' },
+  { name: 'Seoul', timezone: 'Asia/Seoul', country: 'South Korea' },
+  { name: 'Singapore', timezone: 'Asia/Singapore', country: 'Singapore' },
+  { name: 'Dubai', timezone: 'Asia/Dubai', country: 'UAE' },
+  { name: 'Moscow', timezone: 'Europe/Moscow', country: 'Russia' },
+  { name: 'Istanbul', timezone: 'Europe/Istanbul', country: 'Turkey' },
+  { name: 'Berlin', timezone: 'Europe/Berlin', country: 'Germany' },
+  { name: 'Paris', timezone: 'Europe/Paris', country: 'France' },
+  { name: 'London', timezone: 'Europe/London', country: 'United Kingdom' },
+  { name: 'New York', timezone: 'America/New_York', country: 'United States' },
+  { name: 'Chicago', timezone: 'America/Chicago', country: 'United States' },
+  { name: 'Denver', timezone: 'America/Denver', country: 'United States' },
+  { name: 'Los Angeles', timezone: 'America/Los_Angeles', country: 'United States' },
+  { name: 'Vancouver', timezone: 'America/Vancouver', country: 'Canada' },
+  { name: 'Toronto', timezone: 'America/Toronto', country: 'Canada' },
+  { name: 'Sao Paulo', timezone: 'America/Sao_Paulo', country: 'Brazil' },
+  { name: 'Buenos Aires', timezone: 'America/Argentina/Buenos_Aires', country: 'Argentina' },
+  { name: 'Sydney', timezone: 'Australia/Sydney', country: 'Australia' },
+  { name: 'Melbourne', timezone: 'Australia/Melbourne', country: 'Australia' },
+  { name: 'Auckland', timezone: 'Pacific/Auckland', country: 'New Zealand' },
+  { name: 'Honolulu', timezone: 'Pacific/Honolulu', country: 'United States' },
 ];
 
 var $grid = document.getElementById('clocks-grid');
@@ -42,7 +42,7 @@ function initCitySelect() {
   CITIES.forEach(function(city) {
     var opt = document.createElement('option');
     opt.value = city.timezone;
-    // 处理同一个时区有多个城市的情况，用名称区分
+    // Distinguish cities that share the same timezone by name
     opt.textContent = city.name + ' (' + city.country + ')';
     $citySelect.appendChild(opt);
   });
@@ -67,7 +67,7 @@ function loadClocks() {
     } else {
       // Fallback: use local timezone with generic name
       clocks.push({
-        name: '本地',
+        name: 'Local',
         timezone: localTz,
         country: '',
         isLocal: true
@@ -110,7 +110,7 @@ function removeClock(timezone) {
 function getTimeInZone(timezone) {
   try {
     var now = new Date();
-    return new Intl.DateTimeFormat('zh-CN', {
+    return new Intl.DateTimeFormat('en-US', {
       timeZone: timezone,
       hour: '2-digit',
       minute: '2-digit',
@@ -125,7 +125,7 @@ function getTimeInZone(timezone) {
 function getDateInZone(timezone) {
   try {
     var now = new Date();
-    return new Intl.DateTimeFormat('zh-CN', {
+    return new Intl.DateTimeFormat('en-US', {
       timeZone: timezone,
       weekday: 'short',
       month: 'short',
@@ -151,13 +151,13 @@ function getDayDiff(localTz, targetTz) {
   }
 }
 
-// 格式化时间差
+// Format the time difference
 function formatDiff(minutes) {
   var h = Math.floor(minutes / 60);
   var m = minutes % 60;
-  if (h > 0 && m > 0) return h + ' 小时 ' + m + ' 分钟';
-  if (h > 0) return h + ' 小时';
-  return m + ' 分钟';
+  if (h > 0 && m > 0) return h + ' hr ' + m + ' min';
+  if (h > 0) return h + ' hr';
+  return m + ' min';
 }
 
 function renderClocks() {
@@ -185,17 +185,17 @@ function renderClocks() {
     card.dataset.timezone = clock.timezone;
 
     var dayClass = 'same-day';
-    var dayText = '今天';
+    var dayText = 'Today';
     if (dayDiff === 1) {
-      dayClass = 'next-day'; dayText = '+1天';
+      dayClass = 'next-day'; dayText = '+1 day';
     } else if (dayDiff === -1) {
-      dayClass = 'prev-day'; dayText = '-1天';
+      dayClass = 'prev-day'; dayText = '-1 day';
     } else if (dayDiff !== 0) {
-      dayClass = 'next-day'; dayText = (dayDiff > 0 ? '+' : '') + dayDiff + '天';
+      dayClass = 'next-day'; dayText = (dayDiff > 0 ? '+' : '') + dayDiff + ' day';
     }
 
     card.innerHTML = 
-      '<button class="delete-btn" data-timezone="' + clock.timezone + '" title="删除" aria-label="删除城市">' +
+      '<button class="delete-btn" data-timezone="' + clock.timezone + '" title="Delete" aria-label="Delete city">' +
         '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
       '</button>' +
       '<div class="clock-city">' + clock.name + (clock.country ? ' ' + clock.country : '') + '</div>' +
@@ -212,13 +212,13 @@ function renderClocks() {
     btn.addEventListener('click', function(e) {
       e.stopPropagation();
       var tz = btn.dataset.timezone;
-      if (confirm('确定要删除 ' + (clocks.find(function(c) { return c.timezone === tz; }) || {name: tz}).name + ' 吗？')) {
+      if (confirm('Remove ' + (clocks.find(function(c) { return c.timezone === tz; }) || {name: tz}).name + '?')) {
         removeClock(tz);
       }
     });
   });
 
-  // 渲染后立刻刷新一次时间
+  // Refresh the times right after rendering
   updateAllClocks();
 }
 
@@ -237,17 +237,17 @@ function updateAllClocks() {
     if (diffEl) {
       var localTime = new Date();
       var targetTime = new Date(localTime.toLocaleString('en-US', { timeZone: clock.timezone }));
-      // 改用分钟计算，避免半小时时区导致显示偏差
+      // Use minutes (not hours) to avoid drift from half-hour timezones
       var diffMinutes = Math.round((targetTime - localTime) / 60000);
       
       if (diffMinutes === 0) {
-        diffEl.textContent = '同一时区';
+        diffEl.textContent = 'Same timezone';
         diffEl.style.color = 'var(--accent)';
       } else if (diffMinutes > 0) {
-        diffEl.textContent = '比本地早 ' + formatDiff(diffMinutes);
+        diffEl.textContent = 'Ahead of local by ' + formatDiff(diffMinutes);
         diffEl.style.color = 'var(--accent)';
       } else {
-        diffEl.textContent = '比本地晚 ' + formatDiff(Math.abs(diffMinutes));
+        diffEl.textContent = 'Behind local by ' + formatDiff(Math.abs(diffMinutes));
         diffEl.style.color = 'var(--warn)';
       }
     }
@@ -256,16 +256,16 @@ function updateAllClocks() {
       var dayDiff = getDayDiff(localTz, clock.timezone);
       if (dayDiff === 1) {
         dayEl.className = 'clock-day-indicator next-day';
-        dayEl.textContent = '+1天';
+        dayEl.textContent = '+1 day';
       } else if (dayDiff === -1) {
         dayEl.className = 'clock-day-indicator prev-day';
-        dayEl.textContent = '-1天';
+        dayEl.textContent = '-1 day';
       } else if (dayDiff !== 0) {
         dayEl.className = 'clock-day-indicator next-day';
-        dayEl.textContent = (dayDiff > 0 ? '+' : '') + dayDiff + '天';
+        dayEl.textContent = (dayDiff > 0 ? '+' : '') + dayDiff + ' day';
       } else {
         dayEl.className = 'clock-day-indicator same-day';
-        dayEl.textContent = '今天';
+        dayEl.textContent = 'Today';
       }
     }
   });
@@ -294,7 +294,7 @@ $addBtn.addEventListener('click', function() {
   if (added) {
     $citySelect.value = '';
   } else {
-    alert('该城市已添加');
+    alert('This city is already added');
     $citySelect.value = '';
   }
 });

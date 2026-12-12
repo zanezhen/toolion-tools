@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>全能加密/解密工具箱 | 哈希、对称加密与编码</title>
-  <meta name="description"
-    content="全能加密/解密工具箱，支持 MD5、SHA、HMAC、AES、DES、RC4、Rabbit、Base64 等常见算法，本地处理无需上传，免费无需登录。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>All-in-One Encrypt / Decrypt Toolbox | Toolion</title>
+  <meta name="description" content="All-in-one encryption / decryption toolbox. Supports MD5, SHA full series, HMAC, AES, DES, RC4, Rabbit, Base64/URL and other algorithms, uses industry-standard algorithm library for local computing, secure and reliable.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -92,7 +95,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<!-- 引入 CryptoJS 核心库 -->
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/encode-decode').catch(function () { });
+    }
+  </script>
+
+  
   <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
 
   <style>
@@ -248,112 +257,112 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="enc_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="enc_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="enc_title">全能加密/解密工具箱</div>
-        <div class="nav-subtitle" data-i18n="enc_navsub">哈希、对称加密与各种编码互转 · 本地处理</div>
+        <div class="nav-title" data-i18n="enc_title">All-in-One Encrypt / Decrypt Toolbox</div>
+        <div class="nav-subtitle" data-i18n="enc_navsub">Hashing, symmetric encryption and encoding conversion · processed locally</div>
       </div>
-      <a href="https://www.toolion.cn/en/encode-decode/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="enc_themeToggle">
+      <a href="../encode-decode/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">中文</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="enc_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="enc_themeDark" data-i18n-light="enc_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="enc_themeDark" data-i18n-light="enc_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="enc_title">全能加密/解密工具箱</h1>
-      <p class="sub" data-i18n="enc_head_sub">支持 MD5、SHA 全系列、HMAC、AES、DES、RC4、Rabbit、Base64/URL 等多种算法，采用业界标准算法库在本地计算，安全可靠。</p>
+      <h1 data-i18n="enc_title">All-in-One Encrypt / Decrypt Toolbox</h1>
+      <p class="sub" data-i18n="enc_head_sub">Supports MD5, the SHA family, HMAC, AES, DES, RC4, Rabbit, Base64/URL and more, computed locally with industry-standard algorithm libraries for security and reliability.</p>
     </header>
 
     <div class="layout">
-      <!-- 左侧配置面板 -->
+      
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title" style="display:none;" data-i18n="enc_cfg">操作配置</h2>
+        <h2 id="input-title" style="display:none;" data-i18n="enc_cfg">Operation Settings</h2>
 
-        <!-- 算法选择 -->
+        
         <div class="field">
-          <label data-i18n="enc_algo">选择算法 / 编码</label>
+          <label data-i18n="enc_algo">Select algorithm / encoding</label>
           <select id="algo-select">
-            <optgroup id="og-hash" label="哈希 / 摘要 (单向不可逆)">
+            <optgroup id="og-hash" label="Hash / Digest (one-way, irreversible)">
               <option value="md5">MD5</option>
               <option value="sha1">SHA1</option>
               <option value="sha256">SHA256</option>
               <option value="sha512">SHA512</option>
               <option value="sha3">SHA3</option>
               <option value="ripemd160">RIPEMD160</option>
-              <option value="hmac" data-i18n="enc_opt_hmac">HMAC (基于密钥的哈希)</option>
+              <option value="hmac" data-i18n="enc_opt_hmac">HMAC (keyed hash)</option>
             </optgroup>
-            <optgroup id="og-sym" label="对称加密 / 解密 (双向可逆)">
-              <option value="aes" data-i18n="enc_opt_aes">AES (高级加密标准)</option>
+            <optgroup id="og-sym" label="Symmetric encryption / decryption (two-way, reversible)">
+              <option value="aes" data-i18n="enc_opt_aes">AES (Advanced Encryption Standard)</option>
               <option value="des">DES / 3DES</option>
               <option value="rc4">RC4</option>
               <option value="rabbit">Rabbit</option>
             </optgroup>
-            <optgroup id="og-enc" label="常用编码">
+            <optgroup id="og-enc" label="Common encodings">
               <option value="base64">Base64</option>
-              <option value="url" data-i18n="enc_opt_url">URL 编码</option>
-              <option value="hex" data-i18n="enc_opt_hex">十六进制 (Hex)</option>
-              <option value="js_obfuscate" data-i18n="enc_opt_js">JS 轻度混淆</option>
+              <option value="url" data-i18n="enc_opt_url">URL encoding</option>
+              <option value="hex" data-i18n="enc_opt_hex">Hexadecimal (Hex)</option>
+              <option value="js_obfuscate" data-i18n="enc_opt_js">JS light obfuscation</option>
             </optgroup>
           </select>
         </div>
 
-        <!-- 模式切换 (仅加密/解密类显示) -->
+        
         <div class="radio-group" id="mode-group" style="display:none;">
-          <label class="radio-label"><input type="radio" name="crypto-mode" value="encrypt" checked> <span data-i18n="enc_mode_enc">加密 / 编码</span></label>
-          <label class="radio-label"><input type="radio" name="crypto-mode" value="decrypt"> <span data-i18n="enc_mode_dec">解密 / 解码</span></label>
+          <label class="radio-label"><input type="radio" name="crypto-mode" value="encrypt" checked=""> <span data-i18n="enc_mode_enc">Encrypt / Encode</span></label>
+          <label class="radio-label"><input type="radio" name="crypto-mode" value="decrypt"> <span data-i18n="enc_mode_dec">Decrypt / Decode</span></label>
         </div>
 
-        <!-- MD5 专属参数 -->
+        
         <div class="param-group" id="group-md5">
           <div class="radio-group" style="margin-bottom:0;">
-            <label class="radio-label"><input type="radio" name="md5-case" value="lower" checked> <span data-i18n="enc_lower">小写</span></label>
-            <label class="radio-label"><input type="radio" name="md5-case" value="upper"> <span data-i18n="enc_upper">大写</span></label>
-            <label class="radio-label"><input type="radio" name="md5-len" value="32" checked> <span data-i18n="enc_32">32 位</span></label>
-            <label class="radio-label"><input type="radio" name="md5-len" value="16"> <span data-i18n="enc_16">16 位</span></label>
+            <label class="radio-label"><input type="radio" name="md5-case" value="lower" checked=""> <span data-i18n="enc_lower">Lowercase</span></label>
+            <label class="radio-label"><input type="radio" name="md5-case" value="upper"> <span data-i18n="enc_upper">Uppercase</span></label>
+            <label class="radio-label"><input type="radio" name="md5-len" value="32" checked=""> <span data-i18n="enc_32">32 chars</span></label>
+            <label class="radio-label"><input type="radio" name="md5-len" value="16"> <span data-i18n="enc_16">16 chars</span></label>
           </div>
         </div>
 
-        <!-- HMAC 专属参数 -->
+        
         <div class="param-group" id="group-hmac">
           <div class="field">
-            <label data-i18n="enc_hmac_key">HMAC 密钥</label>
-            <input type="text" id="hmac-key" placeholder="输入密钥..." data-i18n-placeholder="enc_ph_key">
+            <label data-i18n="enc_hmac_key">HMAC key</label>
+            <input type="text" id="hmac-key" placeholder="Enter a key..." data-i18n-placeholder="enc_ph_key">
           </div>
           <div class="field" style="margin-bottom:0;">
-            <label data-i18n="enc_hmac_algo">底层哈希算法</label>
+            <label data-i18n="enc_hmac_algo">Underlying hash algorithm</label>
             <select id="hmac-type">
               <option value="md5">MD5</option>
               <option value="sha1">SHA1</option>
-              <option value="sha256" selected>SHA256</option>
+              <option value="sha256" selected="">SHA256</option>
               <option value="sha512">SHA512</option>
             </select>
           </div>
         </div>
 
-        <!-- 对称加密专属参数 (AES/DES/Rabbit) -->
+        
         <div class="param-group" id="group-sym">
           <div class="field">
-            <label data-i18n="enc_sym_key">加密密钥 (Key)</label>
-            <input type="text" id="sym-key" placeholder="输入密码/密钥..." data-i18n-placeholder="enc_ph_symkey">
+            <label data-i18n="enc_sym_key">Encryption key</label>
+            <input type="text" id="sym-key" placeholder="Enter a password/key..." data-i18n-placeholder="enc_ph_symkey">
           </div>
           <div class="field" id="sym-iv-field">
-            <label><span data-i18n="enc_iv">偏移量 (IV)</span> <span style="font-weight:400;font-size:12px;color:var(--ink-mute);" data-i18n="enc_iv_hint">(ECB模式不需要)</span></label>
-            <input type="text" id="sym-iv" placeholder="输入偏移量..." data-i18n-placeholder="enc_ph_iv">
+            <label><span data-i18n="enc_iv">Initialization Vector (IV)</span> <span style="font-weight:400;font-size:12px;color:var(--ink-mute);" data-i18n="enc_iv_hint">(not needed for ECB mode)</span></label>
+            <input type="text" id="sym-iv" placeholder="Enter an IV..." data-i18n-placeholder="enc_ph_iv">
           </div>
           <div class="field" id="sym-mode-field" style="margin-bottom:0;">
-            <label data-i18n="enc_mode">加密模式 (Mode)</label>
+            <label data-i18n="enc_mode">Encryption mode</label>
             <select id="sym-mode">
-              <option value="CBC" selected>CBC</option>
+              <option value="CBC" selected="">CBC</option>
               <option value="ECB">ECB</option>
               <option value="CFB">CFB</option>
               <option value="OFB">OFB</option>
@@ -362,32 +371,32 @@
           </div>
         </div>
 
-        <!-- 待处理数据 -->
+        
         <div class="field">
-          <label data-i18n="enc_input">待处理内容</label>
-          <textarea id="input-data" placeholder="在此输入要处理的内容..." data-i18n-placeholder="enc_ph_input"></textarea>
+          <label data-i18n="enc_input">Content to process</label>
+          <textarea id="input-data" placeholder="Enter the content to process here..." data-i18n-placeholder="enc_ph_input"></textarea>
         </div>
 
         <div class="action-bar">
-          <button type="button" class="btn" id="btn-clear" data-i18n="enc_clear">清空</button>
-          <button type="button" class="btn btn-primary" id="btn-run" data-i18n="enc_run">立即执行</button>
+          <button type="button" class="btn" id="btn-clear" data-i18n="enc_clear">Clear</button>
+          <button type="button" class="btn btn-primary" id="btn-run" data-i18n="enc_run">Run</button>
         </div>
         
         <div class="status-msg" id="input-status"></div>
       </section>
 
-      <!-- 右侧结果面板 -->
+      
       <aside class="card result-panel" aria-labelledby="result-title">
-        <h2 id="result-title" style="display:none;" data-i18n="enc_output">输出结果</h2>
+        <h2 id="result-title" style="display:none;" data-i18n="enc_output">Output Result</h2>
         
         <div class="field">
-          <label data-i18n="enc_result">处理结果</label>
-          <textarea id="output-data" readonly placeholder="执行结果将在这里显示..." data-i18n-placeholder="enc_ph_output"></textarea>
+          <label data-i18n="enc_result">Result</label>
+          <textarea id="output-data" readonly="" placeholder="The result will appear here..." data-i18n-placeholder="enc_ph_output"></textarea>
         </div>
 
         <div class="action-bar">
-          <button type="button" class="btn btn-primary" id="btn-copy" data-i18n="enc_copy">复制结果</button>
-          <button type="button" class="btn" id="btn-swap" data-i18n="enc_swap">结果转为输入</button>
+          <button type="button" class="btn btn-primary" id="btn-copy" data-i18n="enc_copy">Copy Result</button>
+          <button type="button" class="btn" id="btn-swap" data-i18n="enc_swap">Use result as input</button>
         </div>
 
         <div class="status-msg" id="output-status"></div>
@@ -395,59 +404,59 @@
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="enc_disclaimer_prefix">免责声明：</strong><span data-i18n="enc_disclaimer_body">本工具仅在本地处理数据，不会上传任何数据。使用的算法库为 CryptoJS，由于对称加密（如 AES）的前端实现受限于浏览器环境，仅建议用于基础数据混淆。需要高安全性场景请使用后端或专业工具。</span></p>
+      <p><strong data-i18n="enc_disclaimer_prefix">Disclaimer: </strong><span data-i18n="enc_disclaimer_body">This tool processes data locally only and never uploads any data. It uses the CryptoJS library; because front-end implementations of symmetric encryption (such as AES) are limited by the browser environment, it is recommended only for basic data obfuscation. For high-security scenarios, please use a backend or professional tools.</span></p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="enc_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="enc_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/json-format/">
-          <span class="related-name" data-i18n="enc_rel1_name">JSON 格式化 / 压缩 / 转义</span>
-          <span class="related-desc" data-i18n="enc_rel1_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        <a class="related-item" href="../json-format/">
+          <span class="related-name" data-i18n="enc_rel1_name">JSON Format / Compress / Escape</span>
+          <span class="related-desc" data-i18n="enc_rel1_desc">JSON beautify · compress · escape</span>
         </a>
-        <a class="related-item" href="../../tools/json-convert/">
-          <span class="related-name" data-i18n="enc_rel2_name">JSON ↔ YAML ↔ CSV 互转</span>
-          <span class="related-desc" data-i18n="enc_rel2_desc">JSON/YAML/CSV 互相转换</span>
+        <a class="related-item" href="../json-convert/">
+          <span class="related-name" data-i18n="enc_rel2_name">JSON ↔ YAML ↔ CSV Converter</span>
+          <span class="related-desc" data-i18n="enc_rel2_desc">Convert between JSON, YAML and CSV</span>
         </a>
-        <a class="related-item" href="../../tools/json-diff/">
-          <span class="related-name" data-i18n="enc_rel3_name">JSON Diff（对比两个 JSON 的差异）</span>
-          <span class="related-desc" data-i18n="enc_rel3_desc">JSON 差异对比 · 本地处理</span>
+        <a class="related-item" href="../json-diff/">
+          <span class="related-name" data-i18n="enc_rel3_name">JSON Diff (compare two JSON documents)</span>
+          <span class="related-desc" data-i18n="enc_rel3_desc">JSON diff comparison · processed locally</span>
         </a>
-        <a class="related-item" href="../../tools/cron-expression/">
-          <span class="related-name" data-i18n="enc_rel4_name">Cron 表达式可视化生成器</span>
-          <span class="related-desc" data-i18n="enc_rel4_desc">Cron 表达式生成与解析 · 本地处理</span>
+        <a class="related-item" href="../cron-expression/">
+          <span class="related-name" data-i18n="enc_rel4_name">Cron Expression Visual Generator</span>
+          <span class="related-desc" data-i18n="enc_rel4_desc">Generate and parse Cron expressions · processed locally</span>
         </a>
-        <a class="related-item" href="../../tools/mock-data-generator/">
-          <span class="related-name" data-i18n="enc_rel5_name">API 调试辅助：Mock 数据生成器</span>
-          <span class="related-desc" data-i18n="enc_rel5_desc">JSON Schema / TS 类型生成 Mock 数据 · 本地处理</span>
+        <a class="related-item" href="../mock-data-generator/">
+          <span class="related-name" data-i18n="enc_rel5_name">API Debugging Helper: Mock Data Generator</span>
+          <span class="related-desc" data-i18n="enc_rel5_desc">Generate mock data from JSON Schema / TS types · processed locally</span>
         </a>
-        <a class="related-item" href="../../tools/regex-tester/">
-          <span class="related-name" data-i18n="enc_rel6_name">正则表达式测试器 / 解释器</span>
-          <span class="related-desc" data-i18n="enc_rel6_desc">正则表达式测试与解释 · 本地处理</span>
+        <a class="related-item" href="../regex-tester/">
+          <span class="related-name" data-i18n="enc_rel6_name">Regex Tester / Interpreter</span>
+          <span class="related-desc" data-i18n="enc_rel6_desc">Test and explain regular expressions · processed locally</span>
         </a>
-        <a class="related-item" href="../../tools/gitignore-generator/">
-          <span class="related-name" data-i18n="enc_rel7_name">.gitignore 生成器（按语言/框架勾选）</span>
-          <span class="related-desc" data-i18n="enc_rel7_desc">按语言/框架勾选生成 .gitignore</span>
+        <a class="related-item" href="../gitignore-generator/">
+          <span class="related-name" data-i18n="enc_rel7_name">.gitignore Generator (by language/framework)</span>
+          <span class="related-desc" data-i18n="enc_rel7_desc">Generate .gitignore by selecting language/framework</span>
         </a>
-        <a class="related-item" href="../../tools/git-cheatsheet/">
-          <span class="related-name" data-i18n="enc_rel8_name">Git 命令速查 / 交互式解释器</span>
-          <span class="related-desc" data-i18n="enc_rel8_desc">Git 命令查询与交互式解释</span>
+        <a class="related-item" href="../git-cheatsheet/">
+          <span class="related-name" data-i18n="enc_rel8_name">Git Command Cheatsheet / Interpreter</span>
+          <span class="related-desc" data-i18n="enc_rel8_desc">Look up and interactively interpret Git commands</span>
         </a>
-        <a class="related-item" href="../../tools/conventional-commits/">
-          <span class="related-name" data-i18n="enc_rel9_name">Conventional Commits 提交信息生成器</span>
-          <span class="related-desc" data-i18n="enc_rel9_desc">Commit Message 生成工具 · 本地处理</span>
+        <a class="related-item" href="../conventional-commits/">
+          <span class="related-name" data-i18n="enc_rel9_name">Conventional Commits Message Generator</span>
+          <span class="related-desc" data-i18n="enc_rel9_desc">Commit message generator tool · processed locally</span>
         </a>
-        <a class="related-item" href="../../tools/random-generator/">
-          <span class="related-name" data-i18n="enc_rel10_name">随机密码/用户名/API Key 生成器</span>
-          <span class="related-desc" data-i18n="enc_rel10_desc">随机字符串生成工具</span>
+        <a class="related-item" href="../random-generator/">
+          <span class="related-name" data-i18n="enc_rel10_name">Random Password / Username / API Key Generator</span>
+          <span class="related-desc" data-i18n="enc_rel10_desc">Random string generator tool</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/oss-health/">
-          <span class="related-name" data-i18n="enc_rel11_name">开源项目健康度检测</span>
-          <span class="related-desc" data-i18n="enc_rel11_desc">开源项目活跃度、安全性和维护状况评估</span>
+        <a class="related-item" href="https://www.toolion.cn/en/oss-health/">
+          <span class="related-name" data-i18n="enc_rel11_name">Open Source Project Health Check</span>
+          <span class="related-desc" data-i18n="enc_rel11_desc">Assess activity, security and maintenance of open source projects</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/licscan/">
-          <span class="related-name" data-i18n="enc_rel12_name">开源许可证合规检测</span>
-          <span class="related-desc" data-i18n="enc_rel12_desc">自动检测依赖许可证合规性</span>
+        <a class="related-item" href="https://www.toolion.cn/en/licscan/">
+          <span class="related-name" data-i18n="enc_rel12_name">Open Source License Compliance Check</span>
+          <span class="related-desc" data-i18n="enc_rel12_desc">Automatically detect dependency license compliance</span>
         </a>
       </div>
     </section>
@@ -780,6 +789,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

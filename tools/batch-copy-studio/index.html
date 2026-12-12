@@ -1,19 +1,30 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="robots" content="index, follow" />
-  <meta name="description" content="批量文案生成与多平台适配工作台：导入商品表，按平台规则用本地确定性模板批量生成淘宝/抖音/小红书/拼多多/京东文案，内置合规预检（禁用词/字数/标签数），导出多平台文案表，数据不上传。适用于一套卖点批量出多平台文案和按平台规则适配。" />
-  <meta name="keywords" content="文案生成,电商文案,多平台适配,淘宝文案,抖音文案,小红书文案,拼多多文案,京东文案,合规预检,禁用词,标题生成,数据不上传,Batch Copy Studio" />
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Import a product sheet, then batch-generate platform-ready copy for Amazon/TikTok Shop/Etsy/eBay/JD using deterministic local templates and a JSON platform-rule library, with built-in compliance pre-check (banned words/length/tags), per-item editing, and per-platform Excel export. Fully local; data never leaves your device.">
+  
+  
+  
+  
+  
+  
+  
+  
   <link rel="stylesheet" href="../../assets/scene-module.css">
-  <title>批量文案生成与多平台适配工作台 - 本地模板批量出文案 | Batch Copy Studio - 多平台文案 / 按字数适配</title>
-  <meta property="og:title" content="批量文案生成与多平台适配工作台 - Batch Copy Studio" />
-  <meta property="og:description" content="导入商品表，按平台规则本地批量生成多平台文案，内置合规预检，导出 Excel，数据不上传。" />
-  <meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
-  <link rel="manifest" href="manifest.json" />
-<script src="../../assets/i18n.js"></script>
+  <title>Batch Copy Studio | Toolion</title>
+  <meta property="og:title" content="Batch Copy Studio">
+  <meta property="og:description" content="Import a product sheet, then batch-generate platform-ready copy for Amazon/TikTok Shop/Etsy/eBay/JD using deterministic local templates and a JSON platform-rule library, with built-in compliance pre-check (banned words/length/tags), per-item editing, and per-platform Excel export. Fully local; data never leaves your device.">
+  <meta property="og:type" content="website">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/batch-copy-studio').catch(function () {});
+    }
+  </script>
+  <script src="../../assets/i18n.js"></script>
   <script>
     (function () {
       var zh = {
@@ -23,7 +34,7 @@
         bcs2_head_sub: '导入商品表（标题、卖点、属性、目标人群、价格带），选择目标平台，系统按平台规则用本地确定性模板批量生成文案草稿；可逐条确认修改，一键合规预检（禁用词/字数/标签数），按平台分 Sheet 导出 Excel。模板生成完全本地、不上传；AI 只做草稿/润色且必须通过规则校验。',
         bcs2_privacy: '商品信息不外传 · 全部本地模板生成',
         bcs2_sceneTitle: '🎯 典型场景', bcs2_sceneSub: '搜这些问题的人，通常就是在这个场景里用它的。',
-        bcs2_scene1t: '✍️ 一套卖点出多平台文案', bcs2_scene1d: '淘宝 30 字、抖音 55 字、小红书 20 字，按各平台规则分别适配。',
+        bcs2_scene1t: '✍️ 一套卖点出多平台文案', bcs2_scene1d: 'Amazon 30 字、TikTok Shop 55 字、Etsy 20 字，按各平台规则分别适配。',
         bcs2_scene2t: '📋 批量标题 + 卖点', bcs2_scene2d: '导入商品表，按平台规则批量生成并可复检、导出。',
         bcs2_sceneUsers: '典型用户：', bcs2_chip1: '电商运营', bcs2_chip2: '内容岗',
         bcs2_cta1: '试试文案生成 →', bcs2_cta2: '了解完整上新流程 →', bcs2_cta3: '了解搬店流程 →',
@@ -43,7 +54,7 @@
         bcs2_editHint: '点击任意行可编辑标题/正文/标签，保存后自动重新合规校验；命中的禁用词标红并给替换建议。',
         bcs2_howto: '怎么用？',
         bcs2_howto1s: '导入商品表', bcs2_howto1t: '：拖入 CSV/Excel，设置表头行，确认列映射。',
-        bcs2_howto2s: '选平台 + 规则', bcs2_howto2t: '：勾选淘宝/抖音/小红书/拼多多/京东，规则 JSON 可编辑。',
+        bcs2_howto2s: '选平台 + 规则', bcs2_howto2t: '：勾选Amazon/TikTok Shop/Etsy/eBay/Walmart，规则 JSON 可编辑。',
         bcs2_howto3s: '生成与导出', bcs2_howto3t: '：点「批量生成」，逐条核对/修改，合规预检自动标红，按平台分 Sheet 导出 Excel。',
         bcs2_faq: '常见问题',
         bcs2_faq1q: '商品信息会上传吗？', bcs2_faq1a: '不会。模板生成与合规校验全在浏览器本地完成；AI 润色同样是本地离线模拟，不发送任何请求。',
@@ -98,7 +109,7 @@
         bcs2_head_sub: 'Import a product table (title, selling points, attributes, target audience, price band), pick target platforms, and the system batch-generates copy drafts with local deterministic templates by platform rules; review/edit each line, run one-click compliance pre-check (banned words/word count/tag count), and export Excel split by platform sheets. Template generation is fully local with no upload; AI only drafts/polishes and must pass rule validation.',
         bcs2_privacy: 'Product info never leaves · all generated locally from templates',
         bcs2_sceneTitle: '🎯 Typical Scenarios', bcs2_sceneSub: 'People searching these questions are usually using it in this scenario.',
-        bcs2_scene1t: '✍️ One selling point → multi-platform copy', bcs2_scene1d: 'Taobao 30 chars, Douyin 55, Xiaohongshu 20 — adapted per platform rules.',
+        bcs2_scene1t: '✍️ One selling point → multi-platform copy', bcs2_scene1d: 'Amazon 30 chars, TikTok Shop 55, Etsy 20 — adapted per platform rules.',
         bcs2_scene2t: '📋 Batch titles + selling points', bcs2_scene2d: 'Import a product table, batch-generate by platform rules, re-check and export.',
         bcs2_sceneUsers: 'Typical users: ', bcs2_chip1: 'E-commerce ops', bcs2_chip2: 'Content',
         bcs2_cta1: 'Try copy generation →', bcs2_cta2: 'See the full launch flow →', bcs2_cta3: 'See the store-move flow →',
@@ -118,7 +129,7 @@
         bcs2_editHint: 'Click any row to edit title/body/tags; saving re-runs compliance validation automatically; hit banned words are highlighted with replacement suggestions.',
         bcs2_howto: 'How to use?',
         bcs2_howto1s: 'Import product table', bcs2_howto1t: ': drop CSV/Excel, set the header row, confirm column mapping.',
-        bcs2_howto2s: 'Pick platform + rules', bcs2_howto2t: ': check Taobao/Douyin/Xiaohongshu/Pinduoduo/JD; rules JSON is editable.',
+        bcs2_howto2s: 'Pick platform + rules', bcs2_howto2t: ': check Amazon/TikTok Shop/Etsy/eBay/JD; rules JSON is editable.',
         bcs2_howto3s: 'Generate and export', bcs2_howto3t: ': click "Batch Generate", review/edit each line, compliance pre-check highlights in red, export Excel split by platform sheet.',
         bcs2_faq: 'FAQ',
         bcs2_faq1q: 'Will product info be uploaded?', bcs2_faq1a: 'No. Template generation and compliance checks run entirely in your browser locally; AI polishing is also a local offline simulation that sends no requests.',
@@ -170,14 +181,14 @@
     })();
   </script>
 
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer=""></script>
 
   <style>
     /* 样式保持与原文件完全一致 */
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
-    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;}
+    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;}
     [data-theme="dark"]{--bg:#0f172a;--surface:#1e293b;--surface-elev:#334155;--text:#f8fafc;--text-muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-hover:#3b82f6;--accent-light:#1e3a8a;--success:#4ade80;--warning:#fbbf24;--danger:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--shadow-md:0 4px 6px -1px rgb(0 0 0/.4);--ring-focus:rgba(96,165,250,.35);}
     html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
     body{min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;}
@@ -306,141 +317,141 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bcs2_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="bcs2_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="bcs2_title">批量文案生成与多平台适配工作台</div>
-        <div class="nav-subtitle" data-i18n="bcs2_navsub">Batch Copy Studio · 本地模板批量出文案</div>
+        <div class="nav-title" data-i18n="bcs2_title">Batch Copy Studio &amp; Multi-Platform Adapter</div>
+        <div class="nav-subtitle" data-i18n="bcs2_navsub">Batch Copy Studio · local templates, batch copy</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bcs2_themeToggle">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
-        <span id="theme-label" data-i18n-dark="bcs2_themeDark" data-i18n-light="bcs2_themeLight">暗色</span>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="bcs2_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path></svg>
+        <span id="theme-label" data-i18n-dark="bcs2_themeDark" data-i18n-light="bcs2_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="bcs2_h1">批量文案生成与多平台适配工作台：一套商品，批量出五平台文案</h1>
-      <p class="sub" data-i18n="bcs2_head_sub">导入商品表（标题、卖点、属性、目标人群、价格带），选择目标平台，系统按平台规则用本地确定性模板批量生成文案草稿；可逐条确认修改，一键合规预检（禁用词/字数/标签数），按平台分 Sheet 导出 Excel。模板生成完全本地、不上传；AI 只做草稿/润色且必须通过规则校验。</p>
-      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span data-i18n="bcs2_privacy">商品信息不外传 · 全部本地模板生成</span></span>
+      <h1 data-i18n="bcs2_h1">Batch copy studio: one product, batch copy for five platforms</h1>
+      <p class="sub" data-i18n="bcs2_head_sub">Import a product table (title, selling points, attributes, target audience, price band), pick target platforms, and the system batch-generates copy drafts with local deterministic templates by platform rules; review/edit each line, run one-click compliance pre-check (banned words/word count/tag count), and export Excel split by platform sheets. Template generation is fully local with no upload; AI only drafts/polishes and must pass rule validation.</p>
+      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> <span data-i18n="bcs2_privacy">Product info never leaves · all generated locally from templates</span></span>
     </header>
     <section class="card scene-module" aria-labelledby="scene-module-title">
-      <h2 class="scene-title" id="scene-module-title" data-i18n="bcs2_sceneTitle">🎯 典型场景</h2>
-      <p class="scene-sub" data-i18n="bcs2_sceneSub">搜这些问题的人，通常就是在这个场景里用它的。</p>
-      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">✍️</span><span data-i18n="bcs2_scene1t">一套卖点出多平台文案</span></div><p class="scene-card-d" data-i18n="bcs2_scene1d">淘宝 30 字、抖音 55 字、小红书 20 字，按各平台规则分别适配。</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">📋</span><span data-i18n="bcs2_scene2t">批量标题 + 卖点</span></div><p class="scene-card-d" data-i18n="bcs2_scene2d">导入商品表，按平台规则批量生成并可复检、导出。</p></div></div>
-      <div class="scene-users"><span data-i18n="bcs2_sceneUsers">典型用户：</span><span class="scene-chip" data-i18n="bcs2_chip1">电商运营</span><span class="scene-chip" data-i18n="bcs2_chip2">内容岗</span></div>
-      <div class="scene-ctas"><a class="scene-cta primary" href="../../tools/batch-copy-studio/" data-i18n="bcs2_cta1">试试文案生成 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/ecommerce-new-product/" data-i18n="bcs2_cta2">了解完整上新流程 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/store-move/" data-i18n="bcs2_cta3">了解搬店流程 →</a></div>
+      <h2 class="scene-title" id="scene-module-title" data-i18n="bcs2_sceneTitle">🎯 Typical Scenarios</h2>
+      <p class="scene-sub" data-i18n="bcs2_sceneSub">People searching these questions are usually using it in this scenario.</p>
+      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">✍️</span><span data-i18n="bcs2_scene1t">✍️ One selling point → multi-platform copy</span></div><p class="scene-card-d" data-i18n="bcs2_scene1d">Amazon 30 chars, TikTok Shop 55, Etsy 20 — adapted per platform rules.</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">📋</span><span data-i18n="bcs2_scene2t">📋 Batch titles + selling points</span></div><p class="scene-card-d" data-i18n="bcs2_scene2d">Import a product table, batch-generate by platform rules, re-check and export.</p></div></div>
+      <div class="scene-users"><span data-i18n="bcs2_sceneUsers">Typical users: </span><span class="scene-chip" data-i18n="bcs2_chip1">E-commerce ops</span><span class="scene-chip" data-i18n="bcs2_chip2">Content</span></div>
+      <div class="scene-ctas"><a class="scene-cta primary" href="../batch-copy-studio/" data-i18n="bcs2_cta1">Try copy generation →</a><a class="scene-cta ghost" href="https://www.toolion.cn/en/solutions/ecommerce-new-product/" data-i18n="bcs2_cta2">See the full launch flow →</a><a class="scene-cta ghost" href="https://www.toolion.cn/en/solutions/store-move/" data-i18n="bcs2_cta3">See the store-move flow →</a></div>
     </section>
 
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">1</span> <span data-i18n="bcs2_import">导入商品表</span> <span class="count" id="prod-count"></span></div>
-        <div class="head-actions"><button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden data-i18n="bcs2_clear">清空</button></div>
+        <div class="card-title"><span class="step">1</span> <span data-i18n="bcs2_import">Import Product Table</span> <span class="count" id="prod-count"></span></div>
+        <div class="head-actions"><button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden="" data-i18n="bcs2_clear">Clear</button></div>
       </div>
       <div class="upload-zone" id="zone" role="button" tabindex="0">
-        <div class="uz-hint" data-i18n="bcs2_uzHint">拖入商品表（CSV / Excel）或点击选择</div>
-        <div class="uz-sub" data-i18n="bcs2_uzSub">含 标题 / 卖点 / 属性 / 目标人群 / 价格带 列 · 本地解析不上传</div>
-        <input type="file" id="file" accept=".csv,.xlsx,.xls" multiple hidden>
+        <div class="uz-hint" data-i18n="bcs2_uzHint">Drop a product table (CSV / Excel) or click to select</div>
+        <div class="uz-sub" data-i18n="bcs2_uzSub">Columns: title / selling points / attributes / audience / price band · parsed locally, no upload</div>
+        <input type="file" id="file" accept=".csv,.xlsx,.xls" multiple="" hidden="">
       </div>
-      <div class="field" style="max-width:240px;margin-top:10px;"><label data-i18n="bcs2_hdrRow">表头所在行</label><input type="number" class="form-input" id="hdr" min="1" value="1"></div>
-      <div class="hint" id="meta" style="margin-top:6px;" data-i18n="bcs2_notImported">未导入</div>
-      <div class="section-sub" data-i18n="bcs2_colMap">列映射（商品表 → 标准字段）</div>
+      <div class="field" style="max-width:240px;margin-top:10px;"><label data-i18n="bcs2_hdrRow">Header row</label><input type="number" class="form-input" id="hdr" min="1" value="1"></div>
+      <div class="hint" id="meta" style="margin-top:6px;" data-i18n="bcs2_notImported">Not imported</div>
+      <div class="section-sub" data-i18n="bcs2_colMap">Column mapping (product table → standard fields)</div>
       <div class="map-grid" id="map"></div>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">2</span> <span data-i18n="bcs2_platformTitle">目标平台与规则库</span></div>
+        <div class="card-title"><span class="step">2</span> <span data-i18n="bcs2_platformTitle">Target Platforms &amp; Rule Library</span></div>
         <div class="head-actions">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-rules" data-i18n="bcs2_editRules">编辑规则 JSON</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rules" data-i18n="bcs2_copyRules">复制规则</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-rules" data-i18n="bcs2_editRules">Edit Rules JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rules" data-i18n="bcs2_copyRules">Copy Rules</button>
         </div>
       </div>
       <div class="chip-row" id="platforms"></div>
-      <div class="hint" style="margin-top:8px;" data-i18n="bcs2_ruleHint">每个平台规则（标题字数、正文字数、标签数、禁用词、标题格式、卖点结构）均为 JSON，可编辑；模板引擎据此确定性生成。</div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bcs2_ruleHint">Each platform's rules (title length, body length, tag count, banned words, title format, selling-point structure) are editable JSON; the template engine generates deterministically from them.</div>
       <div class="warn-list" id="rule-warn"></div>
     </section>
 
     <section class="card">
-      <div class="card-head"><div class="card-title"><span class="step">3</span> <span data-i18n="bcs2_genOptions">生成选项</span></div></div>
-      <div class="switch-row"><input type="checkbox" id="opt-ai"><label for="opt-ai" data-i18n="bcs2_optAi">AI 润色（本地离线模拟，输出标注「AI 生成，需人工确认」，并强制过规则校验）</label></div>
-      <div class="switch-row"><input type="checkbox" id="opt-local" checked disabled><label for="opt-local" data-i18n="bcs2_optLocal">本工具永远不上传商品数据（含 AI 模式，仅本地模拟）</label></div>
-      <div style="margin-top:12px;"><button type="button" class="btn btn-primary" id="btn-gen" data-i18n="bcs2_genBtn">🚀 批量生成</button></div>
-      <div class="hint" style="margin-top:8px;" data-i18n="bcs2_detHint">确定性：同一商品 + 同一平台规则 + 同一模板，输出完全一致（AI 模式除外，且会标注需人工确认）。</div>
+      <div class="card-head"><div class="card-title"><span class="step">3</span> <span data-i18n="bcs2_genOptions">Generation Options</span></div></div>
+      <div class="switch-row"><input type="checkbox" id="opt-ai"><label for="opt-ai" data-i18n="bcs2_optAi">AI polish (local offline simulation, output marked "AI generated, needs manual confirmation", and forced through rule validation)</label></div>
+      <div class="switch-row"><input type="checkbox" id="opt-local" checked="" disabled=""><label for="opt-local" data-i18n="bcs2_optLocal">This tool never uploads product data (including AI mode, local simulation only)</label></div>
+      <div style="margin-top:12px;"><button type="button" class="btn btn-primary" id="btn-gen" data-i18n="bcs2_genBtn">🚀 Batch Generate</button></div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bcs2_detHint">Deterministic: the same product + same platform rules + same template always produce identical output (except AI mode, which is marked as needing manual confirmation).</div>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">4</span> <span data-i18n="bcs2_resultTitle">生成结果</span> <span class="count" id="res-count"></span></div>
+        <div class="card-title"><span class="step">4</span> <span data-i18n="bcs2_resultTitle">Generation Results</span> <span class="count" id="res-count"></span></div>
         <div class="head-actions">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled data-i18n="bcs2_exportXlsx">导出 Excel（按平台分 Sheet）</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled>ZIP</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled="" data-i18n="bcs2_exportXlsx">Export Excel (split by platform sheet)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled="">ZIP</button>
         </div>
       </div>
       <div class="kpis">
-        <div class="kpi"><div class="k" data-i18n="bcs2_kpiProd">商品数</div><div class="v" id="kpi-prod">0</div><div class="s" data-i18n="bcs2_kpiProdSub">导入商品</div></div>
-        <div class="kpi"><div class="k" data-i18n="bcs2_kpiTotal">生成条数</div><div class="v" id="kpi-total">0</div><div class="s" id="kpi-total-sub"></div></div>
-        <div class="kpi"><div class="k" data-i18n="bcs2_kpiBad">合规命中</div><div class="v neg" id="kpi-bad">0</div><div class="s" data-i18n="bcs2_kpiBadSub">含禁用词/超限</div></div>
-        <div class="kpi"><div class="k" data-i18n="bcs2_kpiAi">AI 草稿</div><div class="v" id="kpi-ai">0</div><div class="s" data-i18n="bcs2_kpiAiSub">需人工确认</div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs2_kpiProd">Products</div><div class="v" id="kpi-prod">0</div><div class="s" data-i18n="bcs2_kpiProdSub">Imported products</div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs2_kpiTotal">Generated</div><div class="v" id="kpi-total">0</div><div class="s" id="kpi-total-sub"></div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs2_kpiBad">Compliance hits</div><div class="v neg" id="kpi-bad">0</div><div class="s" data-i18n="bcs2_kpiBadSub">Banned words/over limit</div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs2_kpiAi">AI drafts</div><div class="v" id="kpi-ai">0</div><div class="s" data-i18n="bcs2_kpiAiSub">Needs confirmation</div></div>
       </div>
       <div class="tabs" style="margin-top:14px;" id="tabs"></div>
       <div class="vt-wrap" id="vt"></div>
-      <div class="hint" style="margin-top:8px;" data-i18n="bcs2_editHint">点击任意行可编辑标题/正文/标签，保存后自动重新合规校验；命中的禁用词标红并给替换建议。</div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bcs2_editHint">Click any row to edit title/body/tags; saving re-runs compliance validation automatically; hit banned words are highlighted with replacement suggestions.</div>
     </section>
 
     <section class="card info-section">
-      <h2 data-i18n="bcs2_howto">怎么用？</h2>
+      <h2 data-i18n="bcs2_howto">How to use?</h2>
       <ol class="steps">
-        <li><strong data-i18n="bcs2_howto1s">导入商品表</strong><span data-i18n="bcs2_howto1t">：拖入 CSV/Excel，设置表头行，确认列映射。</span></li>
-        <li><strong data-i18n="bcs2_howto2s">选平台 + 规则</strong><span data-i18n="bcs2_howto2t">：勾选淘宝/抖音/小红书/拼多多/京东，规则 JSON 可编辑。</span></li>
-        <li><strong data-i18n="bcs2_howto3s">生成与导出</strong><span data-i18n="bcs2_howto3t">：点「批量生成」，逐条核对/修改，合规预检自动标红，按平台分 Sheet 导出 Excel。</span></li>
+        <li><strong data-i18n="bcs2_howto1s">Import product table</strong><span data-i18n="bcs2_howto1t">: drop CSV/Excel, set the header row, confirm column mapping.</span></li>
+        <li><strong data-i18n="bcs2_howto2s">Pick platform + rules</strong><span data-i18n="bcs2_howto2t">: check Amazon/TikTok Shop/Etsy/eBay/JD; rules JSON is editable.</span></li>
+        <li><strong data-i18n="bcs2_howto3s">Generate and export</strong><span data-i18n="bcs2_howto3t">: click "Batch Generate", review/edit each line, compliance pre-check highlights in red, export Excel split by platform sheet.</span></li>
       </ol>
     </section>
 
     <section class="card info-section">
-      <h2 data-i18n="bcs2_faq">常见问题</h2>
-      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq1q">商品信息会上传吗？</div><div class="faq-a" data-i18n="bcs2_faq1a">不会。模板生成与合规校验全在浏览器本地完成；AI 润色同样是本地离线模拟，不发送任何请求。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq2q">AI 会决定平台规则吗？</div><div class="faq-a" data-i18n="bcs2_faq2a">不会。平台规则（字数/禁用词/标签数）由确定性引擎执行；AI 只生成草稿/润色，输出必须通过校验才进入草稿区。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq3q">结果可复现吗？</div><div class="faq-a" data-i18n="bcs2_faq3a">模板模式可复现（同商品+同规则+同模板输出一致）；AI 模式会标注「需人工确认」。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq4q">1000 商品 × 5 平台快吗？</div><div class="faq-a" data-i18n="bcs2_faq4a">本地模板生成 5000 条在 1 秒级完成，结果虚拟滚动渲染。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq5q">断网能用吗？</div><div class="faq-a" data-i18n="bcs2_faq5a">首次加载后 PWA 缓存页面壳，断网仍可用本地模板生成与导出。</div></div>
+      <h2 data-i18n="bcs2_faq">FAQ</h2>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq1q">Will product info be uploaded?</div><div class="faq-a" data-i18n="bcs2_faq1a">No. Template generation and compliance checks run entirely in your browser locally; AI polishing is also a local offline simulation that sends no requests.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq2q">Does AI decide platform rules?</div><div class="faq-a" data-i18n="bcs2_faq2a">No. Platform rules (word count/banned words/tag count) are enforced by the deterministic engine; AI only drafts/polishes, and output must pass validation to enter the draft area.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq3q">Are results reproducible?</div><div class="faq-a" data-i18n="bcs2_faq3a">Template mode is reproducible (same product + same rules + same template → identical output); AI mode is marked "needs manual confirmation".</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq4q">Is 1000 products × 5 platforms fast?</div><div class="faq-a" data-i18n="bcs2_faq4a">Local template generation of 5000 rows completes in about a second, rendered with virtual scrolling.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq5q">Does it work offline?</div><div class="faq-a" data-i18n="bcs2_faq5a">After the first load, the PWA caches the app shell, so local template generation and export still work offline.</div></div>
     
-      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq6q">一套卖点能出不同平台的文案吗？</div><div class="faq-a" data-i18n="bcs2_faq6a">可以。导入商品表后勾选平台，同一套卖点会按各平台的标题字数、正文字数、标签数、禁用词规则分别生成，导出多平台文案表。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq6q">Can one selling point produce copy for different platforms?</div><div class="faq-a" data-i18n="bcs2_faq6a">Yes. After importing the product table and selecting platforms, the same selling point is generated per each platform's title length, body length, tag count and banned-word rules, then exported as a multi-platform copy table.</div></div>
     </section>
 
     <section class="card info-section related-section">
-      <h2 data-i18n="bcs2_related">相关工具</h2>
+      <h2 data-i18n="bcs2_related">Related Tools</h2>
       <div class="related-grid">
-        <a href="../../tools/batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel1n">电商合规批量预检</span><span class="related-desc" data-i18n="bcs2_rel1d">禁用词/绝对化用语/资质核验</span></a>
-        <a href="../../tools/batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel2n">SKU 批量清洗与映射</span><span class="related-desc" data-i18n="bcs2_rel2d">清洗表格、单位换算、表头映射</span></a>
-        <a href="../../tools/batch-image-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel3n">电商主图批量处理</span><span class="related-desc" data-i18n="bcs2_rel3d">自然语言下规则，本地批量处理主图</span></a>
-        <a href="../../tools/batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel4n">电商利润批量测算</span><span class="related-desc" data-i18n="bcs2_rel4d">算清每个 SKU 真实利润</span></a>
-        <a href="../../tools/batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel5n">多平台财务账单对账</span><span class="related-desc" data-i18n="bcs2_rel5d">本地零上传对账引擎</span></a>
-        <a href="../../tools/json-convert/" class="related-item"><span class="related-name" data-i18n="bcs2_rel6n">JSON ↔ YAML ↔ CSV 互转</span><span class="related-desc" data-i18n="bcs2_rel6d">三种格式互相转换</span></a>
+        <a href="../batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel1n">E-commerce Compliance Pre-check</span><span class="related-desc" data-i18n="bcs2_rel1d">Banned words / absolute terms / qualification check</span></a>
+        <a href="../batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel2n">SKU Batch Cleaning &amp; Mapping</span><span class="related-desc" data-i18n="bcs2_rel2d">Clean tables, unit conversion, header mapping</span></a>
+        <a href="../batch-image-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel3n">E-commerce Main Image Batch</span><span class="related-desc" data-i18n="bcs2_rel3d">Natural-language rules, local batch image processing</span></a>
+        <a href="../batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel4n">E-commerce Profit Batch Calc</span><span class="related-desc" data-i18n="bcs2_rel4d">Compute true profit per SKU</span></a>
+        <a href="../batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel5n">Multi-Platform Bill Reconciliation</span><span class="related-desc" data-i18n="bcs2_rel5d">Local zero-upload reconciliation engine</span></a>
+        <a href="../json-convert/" class="related-item"><span class="related-name" data-i18n="bcs2_rel6n">JSON ↔ YAML ↔ CSV Convert</span><span class="related-desc" data-i18n="bcs2_rel6d">Convert among three formats</span></a>
       </div>
     </section>
   </div>
 
   <div class="modal-overlay" id="modal" role="dialog" aria-modal="true">
     <div class="modal">
-      <div class="modal-head"><h3 id="modal-title" data-i18n="bcs2_editModal">编辑文案</h3><button type="button" class="modal-close" id="modal-close">✕</button></div>
+      <div class="modal-head"><h3 id="modal-title" data-i18n="bcs2_editModal">Edit Copy</h3><button type="button" class="modal-close" id="modal-close">✕</button></div>
       <div class="modal-body">
-        <div class="field"><label data-i18n="bcs2_edTitle">标题</label><textarea id="ed-title" rows="2"></textarea></div>
-        <div class="field"><label data-i18n="bcs2_edBody">正文</label><textarea id="ed-body" rows="4"></textarea></div>
-        <div class="field"><label data-i18n="bcs2_edTags">标签（空格分隔）</label><textarea id="ed-tags" rows="2"></textarea></div>
+        <div class="field"><label data-i18n="bcs2_edTitle">Title</label><textarea id="ed-title" rows="2"></textarea></div>
+        <div class="field"><label data-i18n="bcs2_edBody">Body</label><textarea id="ed-body" rows="4"></textarea></div>
+        <div class="field"><label data-i18n="bcs2_edTags">Tags (space-separated)</label><textarea id="ed-tags" rows="2"></textarea></div>
         <div class="warn-list" id="ed-warn"></div>
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn btn-secondary btn-sm" id="ed-cancel" data-i18n="bcs2_cancel">取消</button>
-        <button type="button" class="btn btn-primary btn-sm" id="ed-save" data-i18n="bcs2_saveRecheck">保存并复检</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="ed-cancel" data-i18n="bcs2_cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="ed-save" data-i18n="bcs2_saveRecheck">Save and re-check</button>
       </div>
     </div>
   </div>
 
   <div class="toast-container" id="toast-container"></div>
-  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bcs2_noscriptTitle">需要启用 JavaScript</h2><p data-i18n="bcs2_noscriptBody">本工具的文案生成依赖浏览器本地计算，需要启用 JavaScript。数据不会上传服务器。</p></div></noscript>
+  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bcs2_noscriptTitle">JavaScript required</h2><p data-i18n="bcs2_noscriptBody">This tool needs browser-local computation and requires JavaScript. Data is never uploaded.</p></div></noscript>
 
   <script src="../../assets/theme.js"></script>
   <script>
@@ -454,20 +465,20 @@
 
     /* ============ 平台规则库 ============ */
     var DEFAULT_RULES={
-      '淘宝':{ name:'淘宝', titleMax:30, bodyMax:500, tagCount:0, banned:['最','第一','国家级','顶级','治疗','消炎','根治'], titleFormat:'{brand} {selling} {scene}', structure:['selling','scene','promo'], join:'；' },
-      '抖音':{ name:'抖音', titleMax:55, bodyMax:1000, tagCount:5, banned:['最','第一','国家级','治疗','消炎','根治'], titleFormat:'{selling}｜{scene}', structure:['selling','scene','promo'], join:'；', tags:['好物推荐','种草'] },
-      '小红书':{ name:'小红书', titleMax:20, bodyMax:1000, tagCount:10, banned:['最','第一','国家级','治疗','消炎','根治'], titleFormat:'{scene}｜{selling}', structure:['scene','selling','promo'], join:'\n', tags:['种草','好物分享','日常'] },
-      '拼多多':{ name:'拼多多', titleMax:60, bodyMax:500, tagCount:0, banned:['最','第一','国家级','治疗','消炎'], titleFormat:'{brand}{selling}{scene}', structure:['selling','promo'], join:'，' },
-      '京东':{ name:'京东', titleMax:60, bodyMax:500, tagCount:0, banned:['最','第一','国家级','治疗','消炎'], titleFormat:'{brand} {selling} {scene}', structure:['selling','scene'], join:'；' }
+      'Amazon':{ name:'Amazon', titleMax:200, bodyMax:2000, tagCount:0, banned:['best','#1','guaranteed','cure','heal','FDA approved'], titleFormat:'{brand} {selling} {scene}', structure:['selling','scene','promo'], join:'; ' },
+      'eBay':{ name:'eBay', titleMax:80, bodyMax:500, tagCount:0, banned:['best','#1','cure','heal'], titleFormat:'{brand} {selling} {scene}', structure:['selling','scene'], join:'; ' },
+      'Walmart':{ name:'Walmart', titleMax:100, bodyMax:1000, tagCount:0, banned:['best','#1','cure','heal'], titleFormat:'{brand} {selling} {scene}', structure:['selling','scene'], join:'; ' },
+      'Etsy':{ name:'Etsy', titleMax:140, bodyMax:1000, tagCount:13, banned:['best','#1','cure','heal'], titleFormat:'{selling} | {scene}', structure:['scene','selling','promo'], join:' | ', tags:['gift','handmade','trending'] },
+      'TikTok Shop':{ name:'TikTok Shop', titleMax:34, bodyMax:1000, tagCount:5, banned:['best','#1','cure','heal'], titleFormat:'{selling} | {scene}', structure:['selling','scene','promo'], join:'; ', tags:['fyp','tiktokmademebuyit'] }
     };
 
     var state={
       rules:loadRules(),
       products:[], headers:[], raw:[],
-      map:{ title:'标题', selling:'卖点', attr:'属性', audience:'目标人群', price:'价格带', brand:'品牌' },
-      targets:['淘宝','抖音','小红书'],
+      map:{ title:'Title', selling:'Selling points', attr:'Attributes', audience:'Audience', price:'Price band', brand:'Brand' },
+      targets:['Amazon','TikTok Shop','Etsy'],
       results:[],
-      tab:'淘宝',
+      tab:'Amazon',
       editing:null,
       vt:null
     };
@@ -546,10 +557,10 @@
     }
     function aiPolish(title, body, platform, rule){
       var t=title, b=body;
-      if(platform==='小红书'){
+      if(platform==='Etsy'){
         if(t.indexOf('｜')<0){ var rep=t.replace(/\s+/,'｜'); if(rep!==t) t=rep; }
         if(b.indexOf('✨')<0 && b.length<(rule.bodyMax||500)-2) b='✨'+b;
-      } else if(platform==='抖音'){
+      } else if(platform==='TikTok Shop'){
         if(b.indexOf('🔥')<0 && b.length<(rule.bodyMax||500)-2) b='🔥'+b;
       } else {
         if(t.indexOf('，')<0 && t.length<(rule.titleMax||60)-1){ var rep2=t.replace(/\s+/,'，'); if(rep2!==t) t=rep2; }
@@ -882,7 +893,7 @@
       window.__toolionDemoImporter = addFiles;
       WorkflowBridge.onDataReceived(function(payload){ loadUpstreamCopy(payload); });
       if('serviceWorker' in navigator && location.protocol==='https:'){
-        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'/batch-copy-studio/'}).catch(function(){}); });
       }
     }
 
@@ -919,5 +930,63 @@
   <script src="../../assets/footer.js"></script>
   <script src="../batch-workspace/assets/workflow-bridge.js"></script>
   <script src="../batch-workspace/demo-loader.js"></script>
-</body>
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

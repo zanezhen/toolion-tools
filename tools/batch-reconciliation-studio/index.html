@@ -1,18 +1,24 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="robots" content="index, follow" />
-  <meta name="description" content="多平台财务账单自动对账工作台：纯本地零上传，把平台账单与 ERP 流水映射成标准字段，按订单号+金额容差交叉匹配，精准标记金额不符、平台单边、ERP 单边，导出多 Sheet 对账底稿。金额整数分运算无浮点误差。适用于月度对账和银行流水与账面凭证核对。" />
-  <meta name="keywords" content="账单对账,财务对账,平台账单,ERP对账,订单匹配,金额容差,单边账,对账底稿,数据不上传,Batch Reconciliation Studio" />
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="A pure-local, zero-upload multi-source bill reconciliation engine: map platform bills and ERP records to standard fields, cross-match by order number + amount tolerance, flag amount mismatches and single-sided entries, export a multi-sheet reconciliation workbook. Integer-cent math, no float errors.">
+  
+  
+  
+  
+  
+  
+  
+  
   <link rel="stylesheet" href="../../assets/scene-module.css">
-  <title>多平台财务账单自动对账工作台 - 本地零上传对账引擎 | Batch Reconciliation Studio - 月度对账 / 银行流水核对</title>
-  <meta property="og:title" content="多平台财务账单自动对账工作台 - Batch Reconciliation Studio" />
-  <meta property="og:description" content="纯本地零上传对账：表头映射、订单号匹配、金额容差比对，标记金额不符/单边账，导出多 Sheet 底稿，金额整数分无浮点误差。" />
-  <meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
-  <link rel="manifest" href="manifest.json" />
+  <title>Batch Reconciliation Studio | Toolion</title>
+  <meta property="og:title" content="Batch Reconciliation Studio">
+  <meta property="og:description" content="A pure-local, zero-upload multi-source bill reconciliation engine: map platform bills and ERP records to standard fields, cross-match by order number + amount tolerance, flag amount mismatches and single-sided entries, export a multi-sheet reconciliation workbook. Integer-cent math, no float errors.">
+  <meta property="og:type" content="website">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="manifest.json">
   <script src="../../assets/i18n.js"></script>
   <script>
     (function () {
@@ -165,14 +171,20 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/batch-reconciliation-studio').catch(function () {});
+    }
+  </script>
 
-  <!-- 样式部分与原文件完全一致，省略 -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer=""></script>
+
+  
   <style>
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);--scrollbar-track:transparent;--scrollbar-thumb:#cbd5e1;--scrollbar-thumb-hover:#94a3b8;color-scheme:light;}
-    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--scrollbar-track:transparent;--scrollbar-thumb:#cbd5e1;--scrollbar-thumb-hover:#94a3b8;color-scheme:light;}
+    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);--scrollbar-track:transparent;--scrollbar-thumb:#cbd5e1;--scrollbar-thumb-hover:#94a3b8;color-scheme:light;}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;--scrollbar-track:transparent;--scrollbar-thumb:#cbd5e1;--scrollbar-thumb-hover:#94a3b8;color-scheme:light;}
     [data-theme="dark"]{--bg:#0f172a;--surface:#1e293b;--surface-elev:#334155;--text:#f8fafc;--text-muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-hover:#3b82f6;--accent-light:#1e3a8a;--success:#4ade80;--warning:#fbbf24;--danger:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--shadow-md:0 4px 6px -1px rgb(0 0 0/.4);--ring-focus:rgba(96,165,250,.35);--scrollbar-track:transparent;--scrollbar-thumb:#475569;--scrollbar-thumb-hover:#64748b;color-scheme:dark;}
     html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
     /* 主题化滚动条：暗色主题下不再出现系统默认亮色滚动条（含原生多选列表 select[multiple]） */
@@ -305,167 +317,167 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="brs_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="brs_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="brs_title">多平台财务账单自动对账工作台</div>
-        <div class="nav-subtitle" data-i18n="brs_navsub">Batch Reconciliation Studio · 本地零上传对账引擎</div>
+        <div class="nav-title" data-i18n="brs_title">Multi-Platform Financial Bill Reconciliation Studio</div>
+        <div class="nav-subtitle" data-i18n="brs_navsub">Batch Reconciliation Studio · local zero-upload engine</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="brs_themeToggle">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
-        <span id="theme-label" data-i18n-dark="brs_themeDark" data-i18n-light="brs_themeLight">暗色</span>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="brs_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path></svg>
+        <span id="theme-label" data-i18n-dark="brs_themeDark" data-i18n-light="brs_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="brs_h1">多平台财务账单自动对账工作台：本地零上传，精准找出每一笔差异</h1>
-      <p class="sub" data-i18n="brs_sub">把平台结算账单与内部 ERP 流水拖进来，映射成标准字段，按订单号 + 金额容差交叉匹配，自动标记「金额不符」「平台单边」「ERP 单边」，一键导出多 Sheet 对账底稿。金额全程整数「分」运算，无浮点误差；财务数据不离开你的电脑。</p>
-      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span data-i18n="brs_privacy">财务数据不外传 · 不落盘 · 全部本地内存处理</span></span>
+      <h1 data-i18n="brs_h1">Multi-Platform Financial Bill Reconciliation Studio: local zero-upload, pinpoint every discrepancy</h1>
+      <p class="sub" data-i18n="brs_sub">Drop in platform settlement bills and internal ERP statements, map them to standard fields, cross-match by order number + amount tolerance, auto-flag “amount mismatch”, “platform-only” and “ERP-only”, and export a multi-sheet reconciliation workbook in one click. Amounts are computed as integer cents throughout with no floating-point error; financial data never leaves your computer.</p>
+      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> <span data-i18n="brs_privacy">Financial data stays local · never written to disk · all processed in local memory</span></span>
     </header>
     <section class="card scene-module" aria-labelledby="scene-module-title">
-      <h2 class="scene-title" id="scene-module-title" data-i18n="brs_sceneTitle">🎯 典型场景</h2>
-      <p class="scene-sub" data-i18n="brs_sceneSub">搜这些问题的人，通常就是在这个场景里用它的。</p>
-      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🏦</span><span data-i18n="brs_sc1t">银行流水 vs 账面凭证</span></div><p class="scene-card-d" data-i18n="brs_sc1d">列名不一样、日期差一天、金额差几分钱，按日期 + 金额自动匹配，差异自动归因。</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🧾</span><span data-i18n="brs_sc2t">税局发票 vs 内部收票</span></div><p class="scene-card-d" data-i18n="brs_sc2d">批量比对两张票表，查出缺票、重票与金额不符。</p></div></div>
-      <div class="scene-users"><span data-i18n="brs_sceneUsers">典型用户：</span><span class="scene-chip" data-i18n="brs_chip1">代账会计</span><span class="scene-chip" data-i18n="brs_chip2">小微企业财务</span></div>
-      <div class="scene-ctas"><a class="scene-cta primary" href="../../tools/batch-reconciliation-studio/" data-i18n="brs_cta1">试试对账 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/monthly-reconciliation/" data-i18n="brs_cta2">了解月度对账 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/invoice-check/" data-i18n="brs_cta3">了解发票核对 →</a></div>
+      <h2 class="scene-title" id="scene-module-title" data-i18n="brs_sceneTitle">🎯 Typical Scenarios</h2>
+      <p class="scene-sub" data-i18n="brs_sceneSub">People searching these questions are usually using it in this scenario.</p>
+      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🏦</span><span data-i18n="brs_sc1t">Bank Statement vs Book Voucher</span></div><p class="scene-card-d" data-i18n="brs_sc1d">Different column names, a one-day date gap, a few cents off — auto-match by date + amount with automatic discrepancy attribution.</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🧾</span><span data-i18n="brs_sc2t">Tax Bureau Invoice vs Internal Receipt</span></div><p class="scene-card-d" data-i18n="brs_sc2d">Batch-compare two invoice sheets to find missing, duplicate and mismatched invoices.</p></div></div>
+      <div class="scene-users"><span data-i18n="brs_sceneUsers">Typical users: </span><span class="scene-chip" data-i18n="brs_chip1">Bookkeepers</span><span class="scene-chip" data-i18n="brs_chip2">Small-business finance</span></div>
+      <div class="scene-ctas"><a class="scene-cta primary" href="../batch-reconciliation-studio/" data-i18n="brs_cta1">Try Reconciliation →</a><a class="scene-cta ghost" href="https://www.toolion.cn/en/solutions/monthly-reconciliation/" data-i18n="brs_cta2">About Monthly Reconciliation →</a><a class="scene-cta ghost" href="https://www.toolion.cn/en/solutions/invoice-check/" data-i18n="brs_cta3">About Invoice Verification →</a></div>
     </section>
 
 
     <section class="card">
-      <div class="card-head"><div class="card-title"><span class="step">1</span> <span data-i18n="brs_sec1">双边导入</span></div></div>
+      <div class="card-head"><div class="card-title"><span class="step">1</span> <span data-i18n="brs_sec1">Two-Sided Import</span></div></div>
       <div class="grid2">
         <div>
-          <div class="section-sub" data-i18n="brs_left">平台账单（左）</div>
+          <div class="section-sub" data-i18n="brs_left">Platform Bill (left)</div>
           <div class="upload-zone" id="zone-left" role="button" tabindex="0">
             <div class="uz-icon">🧾</div>
-            <div class="uz-hint" data-i18n="brs_uzhintL">拖入平台账单 / 点击选择</div>
-            <div class="uz-sub" data-i18n="brs_uzsub">CSV / Excel · 可多选合并</div>
-            <input type="file" id="file-left" accept=".csv,.xlsx,.xls" multiple hidden>
+            <div class="uz-hint" data-i18n="brs_uzhintL">Drop platform bill / click to select</div>
+            <div class="uz-sub" data-i18n="brs_uzsub">CSV / Excel · multi-select merge</div>
+            <input type="file" id="file-left" accept=".csv,.xlsx,.xls" multiple="" hidden="">
           </div>
-          <div class="field" style="margin-top:8px;"><label data-i18n="brs_hdr">表头所在行（第 N 行）</label><input type="number" class="form-input" id="hdr-left" min="1" value="1"></div>
-          <div class="hint" id="meta-left" style="margin-top:6px;" data-i18n="brs_notImported">未导入</div>
+          <div class="field" style="margin-top:8px;"><label data-i18n="brs_hdr">Header row (row N)</label><input type="number" class="form-input" id="hdr-left" min="1" value="1"></div>
+          <div class="hint" id="meta-left" style="margin-top:6px;" data-i18n="brs_notImported">Not imported</div>
         </div>
         <div>
-          <div class="section-sub" data-i18n="brs_right">内部 ERP 流水（右）</div>
+          <div class="section-sub" data-i18n="brs_right">Internal ERP Statement (right)</div>
           <div class="upload-zone" id="zone-right" role="button" tabindex="0">
             <div class="uz-icon">🗂️</div>
-            <div class="uz-hint" data-i18n="brs_uzhintR">拖入 ERP 流水 / 点击选择</div>
-            <div class="uz-sub" data-i18n="brs_uzsub">CSV / Excel · 可多选合并</div>
-            <input type="file" id="file-right" accept=".csv,.xlsx,.xls" multiple hidden>
+            <div class="uz-hint" data-i18n="brs_uzhintR">Drop ERP statement / click to select</div>
+            <div class="uz-sub" data-i18n="brs_uzsub">CSV / Excel · multi-select merge</div>
+            <input type="file" id="file-right" accept=".csv,.xlsx,.xls" multiple="" hidden="">
           </div>
-          <div class="field" style="margin-top:8px;"><label data-i18n="brs_hdr">表头所在行（第 N 行）</label><input type="number" class="form-input" id="hdr-right" min="1" value="1"></div>
-          <div class="hint" id="meta-right" style="margin-top:6px;" data-i18n="brs_notImported">未导入</div>
+          <div class="field" style="margin-top:8px;"><label data-i18n="brs_hdr">Header row (row N)</label><input type="number" class="form-input" id="hdr-right" min="1" value="1"></div>
+          <div class="hint" id="meta-right" style="margin-top:6px;" data-i18n="brs_notImported">Not imported</div>
         </div>
       </div>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">2</span> <span data-i18n="brs_sec2">表头映射（标准字段）</span></div>
-        <div class="head-actions"><button type="button" class="btn btn-secondary btn-sm" id="btn-auto-map" data-i18n="brs_autoMap">智能映射</button></div>
+        <div class="card-title"><span class="step">2</span> <span data-i18n="brs_sec2">Header Mapping (standard fields)</span></div>
+        <div class="head-actions"><button type="button" class="btn btn-secondary btn-sm" id="btn-auto-map" data-i18n="brs_autoMap">Smart Map</button></div>
       </div>
       <div class="grid2">
-        <div><div class="section-sub" data-i18n="brs_mapL">平台账单 → 标准字段</div><div class="map-grid" id="map-left"></div></div>
-        <div><div class="section-sub" data-i18n="brs_mapR">ERP 流水 → 标准字段</div><div class="map-grid" id="map-right"></div></div>
+        <div><div class="section-sub" data-i18n="brs_mapL">Platform Bill → Standard Fields</div><div class="map-grid" id="map-left"></div></div>
+        <div><div class="section-sub" data-i18n="brs_mapR">ERP Statement → Standard Fields</div><div class="map-grid" id="map-right"></div></div>
       </div>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">3</span> <span data-i18n="brs_sec3">对账规则</span></div>
+        <div class="card-title"><span class="step">3</span> <span data-i18n="brs_sec3">Reconciliation Rules</span></div>
         <div class="head-actions">
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-nl" data-i18n="brs_nl">✨ 自然语言对账</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rule" data-i18n="brs_copyRule">复制规则 JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-nl" data-i18n="brs_nl">✨ Natural-Language Reconciliation</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rule" data-i18n="brs_copyRule">Copy Rule JSON</button>
         </div>
       </div>
-      <div id="nl-box" hidden style="margin-bottom:12px;">
-        <textarea class="nl-input" id="nl-input" style="width:100%;min-height:64px;resize:vertical;padding:12px 14px;border-radius:11px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:14px;font-family:inherit;line-height:1.6;outline:none;" placeholder="例如：按订单号对一下，金额误差 1 毛以内算平，运费险也要比对。" data-i18n-placeholder="brs_nlph"></textarea>
-        <div class="nl-actions" style="margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" id="btn-nl-parse" data-i18n="brs_parse">解析规则</button></div>
+      <div id="nl-box" hidden="" style="margin-bottom:12px;">
+        <textarea class="nl-input" id="nl-input" style="width:100%;min-height:64px;resize:vertical;padding:12px 14px;border-radius:11px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:14px;font-family:inherit;line-height:1.6;outline:none;" placeholder="e.g. Match by order number, treat amounts within 0.1 as equal, and also compare shipping insurance." data-i18n-placeholder="brs_nlph"></textarea>
+        <div class="nl-actions" style="margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" id="btn-nl-parse" data-i18n="brs_parse">Parse Rules</button></div>
       </div>
       <div class="grid2">
-        <div class="field"><label data-i18n="brs_key">匹配主键</label>
+        <div class="field"><label data-i18n="brs_key">Match Key</label>
           <select class="form-select" id="r-key">
-            <option value="order" data-i18n="brs_key_order">主订单号</option>
-            <option value="order_sub" data-i18n="brs_key_order_sub">主订单号 + 子订单号</option>
-            <option value="suborder" data-i18n="brs_key_suborder">子订单号</option>
-            <option value="tx" data-i18n="brs_key_tx">交易日期 + 交易金额 + 对方户名</option>
-            <option value="invoice" data-i18n="brs_key_invoice">发票号</option>
+            <option value="order" data-i18n="brs_key_order">Main Order Number</option>
+            <option value="order_sub" data-i18n="brs_key_order_sub">Main + Sub Order Number</option>
+            <option value="suborder" data-i18n="brs_key_suborder">Sub Order Number</option>
+            <option value="tx" data-i18n="brs_key_tx">Transaction Date + Amount + Counterparty</option>
+            <option value="invoice" data-i18n="brs_key_invoice">Invoice Number</option>
           </select>
         </div>
-        <div class="field"><label data-i18n="brs_tol">金额容差（元）</label><input type="text" class="form-input" id="r-tol" value="0.05" inputmode="decimal"></div>
-        <div class="field"><label data-i18n="brs_day">时间容差（天）</label><input type="number" class="form-input" id="r-day" min="0" value="1"></div>
-        <div class="field"><label data-i18n="brs_fields">比对的金额字段</label>
-          <select class="form-select" id="r-fields" multiple size="4" style="height:auto;"></select>
+        <div class="field"><label data-i18n="brs_tol">Amount Tolerance (yuan)</label><input type="text" class="form-input" id="r-tol" value="0.05" inputmode="decimal"></div>
+        <div class="field"><label data-i18n="brs_day">Time Tolerance (days)</label><input type="number" class="form-input" id="r-day" min="0" value="1"></div>
+        <div class="field"><label data-i18n="brs_fields">Amount Fields to Compare</label>
+          <select class="form-select" id="r-fields" multiple="" size="4" style="height:auto;"></select>
         </div>
       </div>
-      <div class="hint" style="margin-top:8px;" data-i18n="brs_fieldsHint">勾选「商家实收 / 商品实付 / 退款金额 / 佣金」等字段参与比对；任一字段差额 ≥ 容差即判为「金额不符」。匹配不上的记为单边账。</div>
-      <div style="margin-top:14px;"><button type="button" class="btn btn-primary" id="btn-run" data-i18n="brs_run">🚀 执行对账</button></div>
+      <div class="hint" style="margin-top:8px;" data-i18n="brs_fieldsHint">Check fields such as “merchant net received / item actually paid / refund amount / commission” to compare; if any field’s difference ≥ tolerance it is flagged “amount mismatch”. Unmatched rows are recorded as single-sided.</div>
+      <div style="margin-top:14px;"><button type="button" class="btn btn-primary" id="btn-run" data-i18n="brs_run">🚀 Run Reconciliation</button></div>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">4</span> <span data-i18n="brs_sec4">对账结果</span></div>
+        <div class="card-title"><span class="step">4</span> <span data-i18n="brs_sec4">Reconciliation Results</span></div>
         <div class="head-actions">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled data-i18n="brs_expXlsx">导出底稿 Excel</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled data-i18n="brs_expZip">ZIP（多 Sheet）</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled="" data-i18n="brs_expXlsx">Export Workbook Excel</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled="" data-i18n="brs_expZip">ZIP (multi-sheet)</button>
         </div>
       </div>
       <div class="kpis">
-        <div class="kpi"><div class="k" data-i18n="brs_kpiTotal">平台账单行数</div><div class="v" id="kpi-total">0</div><div class="s" data-i18n="brs_kpiTotalSub">左表数据行</div></div>
-        <div class="kpi"><div class="k" data-i18n="brs_kpiRate">匹配成功率</div><div class="v" id="kpi-rate">—</div><div class="s" id="kpi-matched"></div></div>
-        <div class="kpi"><div class="k" data-i18n="brs_kpiDiff">差异总金额</div><div class="v neg" id="kpi-diff">—</div><div class="s" data-i18n="brs_kpiDiffSub">金额不符合计（绝对值）</div></div>
-        <div class="kpi"><div class="k" data-i18n="brs_kpiSingle">单边账合计</div><div class="v" id="kpi-single">—</div><div class="s" id="kpi-single-sub"></div></div>
+        <div class="kpi"><div class="k" data-i18n="brs_kpiTotal">Platform Bill Rows</div><div class="v" id="kpi-total">0</div><div class="s" data-i18n="brs_kpiTotalSub">Left table data rows</div></div>
+        <div class="kpi"><div class="k" data-i18n="brs_kpiRate">Match Rate</div><div class="v" id="kpi-rate">—</div><div class="s" id="kpi-matched"></div></div>
+        <div class="kpi"><div class="k" data-i18n="brs_kpiDiff">Total Discrepancy</div><div class="v neg" id="kpi-diff">—</div><div class="s" data-i18n="brs_kpiDiffSub">Count of mismatches (absolute)</div></div>
+        <div class="kpi"><div class="k" data-i18n="brs_kpiSingle">Single-Sided Total</div><div class="v" id="kpi-single">—</div><div class="s" id="kpi-single-sub"></div></div>
       </div>
       <div class="tabs" style="margin-top:14px;" id="tabs"></div>
       <div class="vt-wrap" id="result-vt"></div>
-      <div class="hint" style="margin-top:8px;" data-i18n="brs_drillHint">点击任意行可下钻查看该订单在平台与 ERP 的原始字段对比。</div>
+      <div class="hint" style="margin-top:8px;" data-i18n="brs_drillHint">Click any row to drill down and compare the order’s original fields across platform and ERP.</div>
     </section>
 
     <section class="card info-section">
-      <h2 data-i18n="brs_howto">怎么用？</h2>
+      <h2 data-i18n="brs_howto">How to use?</h2>
       <ol class="steps">
-        <li><strong data-i18n="brs_howto1">双边导入</strong><span data-i18n="brs_howto1b">：左「平台账单」、右「ERP 流水」，如账单前几行是汇总，设置「表头所在行」。</span></li>
-        <li><strong data-i18n="brs_howto2">表头映射</strong><span data-i18n="brs_howto2b">：点「智能映射」自动对齐标准字段，可手动调整；设置主键、金额/时间容差与比对字段。</span></li>
-        <li><strong data-i18n="brs_howto3">执行与导出</strong><span data-i18n="brs_howto3b">：毫秒级匹配，按差额排序查看差异；导出多 Sheet 底稿（匹配/金额不符/平台单边/ERP 单边/规则摘要）。</span></li>
+        <li><strong data-i18n="brs_howto1">Two-sided import</strong><span data-i18n="brs_howto1b">: left “platform bill”, right “ERP statement”; if the bill starts with summary rows, set the “header row”.</span></li>
+        <li><strong data-i18n="brs_howto2">Header mapping</strong><span data-i18n="brs_howto2b">: click “Smart Map” to auto-align standard fields, adjust manually; set the key, amount/time tolerances and comparison fields.</span></li>
+        <li><strong data-i18n="brs_howto3">Run and export</strong><span data-i18n="brs_howto3b">: millisecond matching, view discrepancies sorted by difference; export a multi-sheet workbook (matched / amount mismatch / platform-only / ERP-only / rule summary).</span></li>
       </ol>
     </section>
 
     <section class="card info-section">
-      <h2 data-i18n="brs_faq">常见问题</h2>
-      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq1q">财务数据会上传或落盘吗？</div><div class="faq-a" data-i18n="brs_faq1a">不会。解析、映射、匹配、导出全在浏览器内存中完成，不请求后端、不写 IndexedDB。自然语言对账只解析你输入的文字规则。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq2q">金额为什么没有浮点误差？</div><div class="faq-a" data-i18n="brs_faq2a">导入时金额统一转「整数分」，比对与差额均为整数运算，显示时才格式化两位小数。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq3q">单边账怎么理解？</div><div class="faq-a" data-i18n="brs_faq3a">平台单边＝平台有结算但 ERP 找不到（漏单/错结）；ERP 单边＝ERP 有订单但平台无结算（未发货/跨月未结）。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq4q">大文件会卡死吗？</div><div class="faq-a" data-i18n="brs_faq4a">匹配在 Web Worker 中执行，主线程不阻塞；结果用虚拟滚动渲染，几万行也流畅。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq5q">断网能用吗？</div><div class="faq-a" data-i18n="brs_faq5a">首次加载后 PWA 缓存页面壳，断网仍可导入、映射、对账与导出。</div></div>
+      <h2 data-i18n="brs_faq">FAQ</h2>
+      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq1q">Will financial data be uploaded or written to disk?</div><div class="faq-a" data-i18n="brs_faq1a">No. Parsing, mapping, matching and export all run in browser memory — no backend requests, no IndexedDB writes. Natural-language reconciliation only parses the text rules you enter.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq2q">Why is there no floating-point error in amounts?</div><div class="faq-a" data-i18n="brs_faq2a">On import, amounts are converted to integer cents; comparisons and differences are integer math, formatted to two decimals only for display.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq3q">How to understand single-sided entries?</div><div class="faq-a" data-i18n="brs_faq3a">Platform-only = platform has a settlement but ERP can’t find it (missing/wrong entry); ERP-only = ERP has an order but no platform settlement (unshipped / unsettled across months).</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq4q">Will large files freeze?</div><div class="faq-a" data-i18n="brs_faq4a">Matching runs in a Web Worker so the main thread is not blocked; results use virtual scrolling, smooth even for tens of thousands of rows.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq5q">Does it work offline?</div><div class="faq-a" data-i18n="brs_faq5a">After first load, the PWA caches the app shell; you can still import, map, reconcile and export offline.</div></div>
     
-      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq6q">银行流水和账面凭证的列名不一样，能自动对齐吗？</div><div class="faq-a" data-i18n="brs_faq6a">可以。导入后点「智能映射」把两份表映射成标准字段（日期 / 金额 / 户名），再按订单号 + 金额容差交叉匹配，列名不同也能对上。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq6q">Bank statement and book voucher column names differ — can they auto-align?</div><div class="faq-a" data-i18n="brs_faq6a">Yes. After import, click “Smart Map” to map both sheets to standard fields (date / amount / account name), then cross-match by order number + amount tolerance — different column names still line up.</div></div>
     </section>
 
     <section class="card info-section related-section">
-      <h2 data-i18n="brs_related">相关工具</h2>
+      <h2 data-i18n="brs_related">Related Tools</h2>
       <div class="related-grid">
-        <a href="../../tools/batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel1n">批量文案生成与多平台适配</span><span class="related-desc" data-i18n="brs_rel1d">本地模板批量生成多平台文案</span></a>
-        <a href="../../tools/batch-image-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel2n">电商主图批量处理工作台</span><span class="related-desc" data-i18n="brs_rel2d">自然语言下规则，本地批量处理主图</span></a>
-        <a href="../../tools/batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel3n">电商合规批量预检</span><span class="related-desc" data-i18n="brs_rel3d">禁用词/绝对化用语/资质核验</span></a>
-        <a href="../../tools/batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel4n">电商利润批量测算工作台</span><span class="related-desc" data-i18n="brs_rel4d">本地算清每个 SKU 的真实利润</span></a>
-        <a href="../../tools/batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel5n">电商 SKU 批量清洗与映射</span><span class="related-desc" data-i18n="brs_rel5d">清洗表格、单位换算、表头映射</span></a>
-        <a href="../../tools/bookkeeping/" class="related-item"><span class="related-name" data-i18n="brs_rel6n">记账（轻量版）</span><span class="related-desc" data-i18n="brs_rel6d">本地收支记账与月度统计</span></a>
-        <a href="../../tools/loan-calculator/" class="related-item"><span class="related-name" data-i18n="brs_rel7n">贷款计算器</span><span class="related-desc" data-i18n="brs_rel7d">等额本息/本金月供与利息</span></a>
+        <a href="../batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel1n">Batch Copy Generation &amp; Multi-Platform Adaptation</span><span class="related-desc" data-i18n="brs_rel1d">Generate multi-platform copy locally from templates</span></a>
+        <a href="../batch-image-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel2n">E-commerce Main Image Batch Studio</span><span class="related-desc" data-i18n="brs_rel2d">Set rules in natural language, batch-process main images locally</span></a>
+        <a href="../batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel3n">E-commerce Compliance Batch Pre-check</span><span class="related-desc" data-i18n="brs_rel3d">Banned words / absolute claims / qualification check</span></a>
+        <a href="../batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel4n">E-commerce Profit Batch Calculator</span><span class="related-desc" data-i18n="brs_rel4d">Compute each SKU’s true profit locally</span></a>
+        <a href="../batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel5n">E-commerce SKU Batch Cleaning &amp; Mapping</span><span class="related-desc" data-i18n="brs_rel5d">Clean tables, unit conversion, header mapping</span></a>
+        <a href="../bookkeeping/" class="related-item"><span class="related-name" data-i18n="brs_rel6n">Bookkeeping (lite)</span><span class="related-desc" data-i18n="brs_rel6d">Local income/expense tracking and monthly stats</span></a>
+        <a href="../loan-calculator/" class="related-item"><span class="related-name" data-i18n="brs_rel7n">Loan Calculator</span><span class="related-desc" data-i18n="brs_rel7d">Equal principal &amp; interest / principal monthly payment</span></a>
       </div>
     </section>
   </div>
 
   <div class="modal-overlay" id="modal" role="dialog" aria-modal="true">
     <div class="modal">
-      <div class="modal-head"><h3 id="modal-title" data-i18n="brs_modalTitle">订单下钻</h3><button type="button" class="modal-close" id="modal-close">✕</button></div>
+      <div class="modal-head"><h3 id="modal-title" data-i18n="brs_modalTitle">Order Drill-down</h3><button type="button" class="modal-close" id="modal-close">✕</button></div>
       <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
 
   <div class="toast-container" id="toast-container"></div>
-  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="brs_noscriptTitle">需要启用 JavaScript</h2><p data-i18n="brs_noscriptBody">本工具的对账计算依赖浏览器本地计算，需要启用 JavaScript。数据不会上传服务器。</p></div></noscript>
+  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="brs_noscriptTitle">JavaScript Required</h2><p data-i18n="brs_noscriptBody">This tool’s reconciliation relies on local browser computation and requires JavaScript. Data is never uploaded.</p></div></noscript>
 
   <script src="../../assets/theme.js"></script>
   <script>
@@ -476,27 +488,27 @@
 
     /* ============ 标准字段 ============ */
     var STANDARD=[
-      {key:'order',label:'主订单号',syn:['主订单号','订单号','订单编号','订单代码','交易订单号','orderid','order','tid']},
-      {key:'suborder',label:'子订单号',syn:['子订单号','子订单','订单明细号','子单号','suborder','oid','明细号']},
-      {key:'productId',label:'商品ID',syn:['商品id','商品编号','宝贝id','itemid','商品代码','productid']},
-      {key:'orderTime',label:'下单时间',syn:['下单时间','订单时间','创建时间','付款时间','ordertime','createtime','下单日期']},
-      {key:'settleTime',label:'结算时间',syn:['结算时间','结算日期','settletime','结算时间/日期','settle']},
-      {key:'paid',label:'商品实付',syn:['商品实付','实付金额','实付','订单金额','成交金额','paid','payment','买家实付']},
-      {key:'commission',label:'平台佣金',syn:['平台佣金','佣金','佣金金额','服务费','commission']},
-      {key:'payFee',label:'支付手续费',syn:['支付手续费','手续费','支付费','payfee','paymentfee','交易手续费']},
-      {key:'freightIncome',label:'运费收入',syn:['运费收入','运费','邮费','freight','运费收入(元)']},
-      {key:'freightIns',label:'运费险',syn:['运费险','运费保险','freightins','insurance','运费险(元)']},
-      {key:'refund',label:'退款金额',syn:['退款金额','退款','退款额','refund','退款金额(元)']},
-      {key:'subsidy',label:'平台补贴',syn:['平台补贴','补贴','奖励','subsidy']},
-      {key:'netReceived',label:'商家实收',syn:['商家实收','实收','入账金额','结算金额','应结金额','到账金额','netreceived','实收金额']},
-      {key:'txDate',label:'交易日期',syn:['交易日期','记账日期','交易时间','txdate','date']},
-      {key:'txAmount',label:'交易金额',syn:['交易金额','金额','发生额','txamount','amount']},
-      {key:'counterparty',label:'对方户名',syn:['对方户名','对方账户名称','收款人','counterparty']},
-      {key:'summary',label:'摘要',syn:['摘要','备注','用途','summary','memo']},
-      {key:'invoiceNo',label:'发票号',syn:['发票号','发票号码','invoiceno','invoice']},
-      {key:'taxAmount',label:'税额',syn:['税额','taxamount','tax']},
-      {key:'seller',label:'销售方',syn:['销售方','销方','seller']},
-      {key:'buyer',label:'购买方',syn:['购买方','购方','buyer']}
+      {key:'order',label:'Order ID',syn:['主订单号','订单号','订单编号','订单代码','交易订单号','orderid','order','tid']},
+      {key:'suborder',label:'Sub-order ID',syn:['子订单号','子订单','订单明细号','子单号','suborder','oid','明细号']},
+      {key:'productId',label:'Product ID',syn:['商品id','商品编号','宝贝id','itemid','商品代码','productid']},
+      {key:'orderTime',label:'Order time',syn:['下单时间','订单时间','创建时间','付款时间','ordertime','createtime','下单日期']},
+      {key:'settleTime',label:'Settle time',syn:['结算时间','结算日期','settletime','结算时间/日期','settle']},
+      {key:'paid',label:'Item paid',syn:['商品实付','实付金额','实付','订单金额','成交金额','paid','payment','买家实付']},
+      {key:'commission',label:'Platform commission',syn:['平台佣金','佣金','佣金金额','服务费','commission']},
+      {key:'payFee',label:'Payment fee',syn:['支付手续费','手续费','支付费','payfee','paymentfee','交易手续费']},
+      {key:'freightIncome',label:'Freight income',syn:['运费收入','运费','邮费','freight','运费收入(元)']},
+      {key:'freightIns',label:'Freight insurance',syn:['运费险','运费保险','freightins','insurance','运费险(元)']},
+      {key:'refund',label:'Refund amount',syn:['退款金额','退款','退款额','refund','退款金额(元)']},
+      {key:'subsidy',label:'Platform subsidy',syn:['平台补贴','补贴','奖励','subsidy']},
+      {key:'netReceived',label:'Net received',syn:['商家实收','实收','入账金额','结算金额','应结金额','到账金额','netreceived','实收金额']},
+      {key:'txDate',label:'Transaction date',syn:['交易日期','记账日期','交易时间','txdate','date']},
+      {key:'txAmount',label:'Transaction amount',syn:['交易金额','金额','发生额','txamount','amount']},
+      {key:'counterparty',label:'Counterparty',syn:['对方户名','对方账户名称','收款人','counterparty']},
+      {key:'summary',label:'Summary',syn:['摘要','备注','用途','summary','memo']},
+      {key:'invoiceNo',label:'Invoice no.',syn:['发票号','发票号码','invoiceno','invoice']},
+      {key:'taxAmount',label:'Tax',syn:['税额','taxamount','tax']},
+      {key:'seller',label:'Seller',syn:['销售方','销方','seller']},
+      {key:'buyer',label:'Buyer',syn:['购买方','购方','buyer']}
     ];
     var AMOUNT_KEYS=['paid','commission','payFee','freightIncome','freightIns','refund','subsidy','netReceived','txAmount','taxAmount'];
     var KEY_LABEL={}; STANDARD.forEach(function(f){ KEY_LABEL[f.key]=f.label; });
@@ -518,7 +530,7 @@
     function toCents(v){
       if(v==null)return 0;
       if(typeof v==='number'){ if(!isFinite(v))return 0; return (v<0?-1:1)*Math.round(Math.abs(v)*100); }
-      var s=String(v).trim().replace(/[,，\s¥$￥元]/g,''); if(s==='')return 0;
+      var s=String(v).trim().replace(/[,，\s$$$元]/g,''); if(s==='')return 0;
       var neg=false; if(s.charAt(0)==='-'){neg=true;s=s.slice(1);}else if(s.charAt(0)==='+'){s=s.slice(1);}
       var n=parseFloat(s); if(isNaN(n))return 0;
       return neg?-Math.round(n*100):Math.round(n*100);
@@ -712,7 +724,7 @@
     function toCents(v){
         if(v==null)return 0;
         if(typeof v==='number'){ if(!isFinite(v))return 0; return (v<0?-1:1)*Math.round(Math.abs(v)*100); }
-        var s=String(v).trim().replace(/[,，\s¥$￥元]/g,''); if(s==='')return 0;
+        var s=String(v).trim().replace(/[,，\s$$$元]/g,''); if(s==='')return 0;
         var neg=false; if(s.charAt(0)==='-'){neg=true;s=s.slice(1);}else if(s.charAt(0)==='+'){s=s.slice(1);}
         var n=parseFloat(s); if(isNaN(n))return 0;
         return neg?-Math.round(n*100):Math.round(n*100);
@@ -907,10 +919,10 @@
       $('kpi-total').textContent=r.total;
       $('kpi-rate').textContent=rate.toFixed(1)+'%';
       $('kpi-matched').textContent=t('brs_matchRows').replace('{n}',matchedCount);
-      $('kpi-diff').textContent='¥'+centsToStr(r.diffTotal);
+      $('kpi-diff').textContent='$'+centsToStr(r.diffTotal);
       $('kpi-single').textContent=(r.leftOnly.length+r.rightOnly.length)+t('brs_singleUnit');
       var L=sideLabels();
-      $('kpi-single-sub').textContent=L.left+' ¥'+centsToStr(r.leftSingleAmt)+' / '+L.right+' ¥'+centsToStr(r.rightSingleAmt);
+      $('kpi-single-sub').textContent=L.left+' $'+centsToStr(r.leftSingleAmt)+' / '+L.right+' $'+centsToStr(r.rightSingleAmt);
       var tabs=[
         {id:'diff',label:t('brs_tabDiff'),n:r.diff.length},
         {id:'left',label:L.left,n:r.leftOnly.length},
@@ -1239,7 +1251,7 @@
         window.addEventListener('load',function(){
           if(!('serviceWorker' in navigator))return;
           if(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'){
-            navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});
+            navigator.serviceWorker.register('sw.js',{scope:'/batch-reconciliation-studio/'}).catch(function(){});
           }
         });
       }
@@ -1294,5 +1306,63 @@
   <script src="share-card.js"></script>
   <script src="share-text.js"></script>
   <script src="share-ui.js"></script>
-</body>
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

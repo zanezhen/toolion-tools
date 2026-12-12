@@ -1,16 +1,18 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>灵活就业社保回本计算器 | 社保缴费与养老金回收年限模拟</title>
-  <meta name="description"
-    content="模拟灵活就业人员社保缴费后的养老金回本年限，对比不同缴费档次与缴费年限的回收时间，帮你评估社保缴费是否划算。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Freelancer Social Insurance Payback Calculator | Social Insurance Contribution &amp; Pension Payback Simulation</title>
+  <meta name="description" content="Simulate the pension payback period after social insurance contributions for self-employed workers, compare the payback time across different contribution tiers and years, and help you assess whether social insurance is worth it.">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/flexible-employment-social-security').catch(function () { });
+    }
+  </script>
+  <style>
     :root {
       --bg: #f4f6fa;
       --card: #fff;
@@ -244,66 +246,70 @@
     }
     @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
   </style>
-</head>
+
+  
+  
+  
+  </head>
 
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title">灵活就业社保回本计算器</div>
-        <div class="nav-subtitle">缴费档次与回本年限模拟</div>
+        <div class="nav-title">Freelancer Social Insurance Payback Calculator</div>
+        <div class="nav-subtitle">Contribution tiers &amp; payback period simulation</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label">暗色</span>
+        <span id="theme-label">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1>灵活就业社保回本计算器</h1>
-      <p class="sub">输入缴费基数、缴费档次与个人缴费比例，模拟养老金回本年限与累计收支，评估灵活就业社保缴费是否划算。</p>
+      <h1>Freelancer Social Insurance Payback Calculator</h1>
+      <p class="sub">Enter the contribution base, contribution tier, and individual contribution ratio to simulate the pension payback period and cumulative cash flow, and assess whether freelancer social insurance contributions are worth it.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title">社保缴费信息</h2>
-        <form id="ssForm" novalidate autocomplete="off">
+        <h2 id="input-title">Social Insurance Contribution Details</h2>
+        <form id="ssForm" novalidate="" autocomplete="off">
           <fieldset>
-            <legend>基础参数</legend>
+            <legend>Basic Parameters</legend>
             <div class="field-grid">
               <div class="field">
-                <label for="avgSalary">当地全口径社平工资</label>
+                <label for="avgSalary">Local Average Social Wage (Full Scope)</label>
                 <div class="affix">
                   <input id="avgSalary" type="number" min="0" step="100" value="8000" inputmode="decimal">
-                  <span class="unit">元/月</span>
+                  <span class="unit">$/mo</span>
                 </div>
               </div>
               <div class="field">
-                <label for="retireAge">预计退休年龄</label>
+                <label for="retireAge">Expected Retirement Age</label>
                 <div class="affix">
                   <input id="retireAge" type="number" min="50" step="1" value="60" inputmode="numeric">
-                  <span class="unit">岁</span>
+                  <span class="unit">years old</span>
                 </div>
-                <span class="hint">50岁 / 55岁 / 60岁</span>
+                <span class="hint">Age 50 / 55 / 60</span>
               </div>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>缴费方案 A（自定义）</legend>
+            <legend>Contribution Option A (Custom)</legend>
             <div class="field-grid">
               <div class="field">
-                <label for="payRatioA">缴费档次</label>
+                <label for="payRatioA">Contribution Tier</label>
                 <div class="affix">
                   <input id="payRatioA" type="number" min="60" max="300" step="1" value="60" inputmode="decimal">
                   <span class="unit">%</span>
@@ -311,94 +317,94 @@
                 <span class="hint">60% ~ 300%</span>
               </div>
               <div class="field">
-                <label for="payYearsA">计划缴费年限</label>
+                <label for="payYearsA">Planned Contribution Years</label>
                 <div class="affix">
                   <input id="payYearsA" type="number" min="15" step="1" value="15" inputmode="numeric">
-                  <span class="unit">年</span>
+                  <span class="unit">years</span>
                 </div>
               </div>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend>缴费方案 B（默认100%档）</legend>
+            <legend>Contribution Option B (default 100% tier)</legend>
             <div class="field-grid">
               <div class="field">
-                <label>缴费档次</label>
+                <label>Contribution Tier</label>
                 <div class="affix">
-                  <input type="number" value="100" disabled>
+                  <input type="number" value="100" disabled="">
                   <span class="unit">%</span>
                 </div>
-                <span class="hint">固定 100%</span>
+                <span class="hint">Fixed at 100%</span>
               </div>
               <div class="field">
-                <label for="payYearsB">计划缴费年限</label>
+                <label for="payYearsB">Planned Contribution Years</label>
                 <div class="affix">
                   <input id="payYearsB" type="number" min="15" step="1" value="15" inputmode="numeric">
-                  <span class="unit">年</span>
+                  <span class="unit">years</span>
                 </div>
               </div>
             </div>
           </fieldset>
 
           <p class="form-note">
-            * 灵活就业人员按缴费基数的 20% 缴纳，其中 8% 进入个人账户，12% 进入统筹账户。
+            * Self-employed workers contribute 20% of the contribution base, of which 8% goes into the individual account and 12% into the pooled account.
           </p>
         </form>
       </section>
 
       <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
-        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">计算结果</h2>
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">Calculation Result</h2>
         <div class="result-hero" id="heroBanner">
-          <div class="label" id="heroLabel">方案 A 预计回本年限</div>
-          <div class="value" id="outTotal">—<small>年</small></div>
+          <div class="label" id="heroLabel">Option A Estimated Payback Period</div>
+          <div class="value" id="outTotal">—<small>yrs</small></div>
         </div>
         <ul class="breakdown">
-          <li><span class="k">方案 A 月缴费</span><span class="v" id="outPI">—</span></li>
-          <li><span class="k">方案 A 预计月养老金</span><span class="v" id="outInterest">—</span></li>
-          <li><span class="k">方案 A 累计缴费</span><span class="v" id="outPayoff">—</span></li>
+          <li><span class="k">Option A Monthly Contribution</span><span class="v" id="outPI">—</span></li>
+          <li><span class="k">Option A Estimated Monthly Pension</span><span class="v" id="outInterest">—</span></li>
+          <li><span class="k">Option A Total Contributions</span><span class="v" id="outPayoff">—</span></li>
         </ul>
       </aside>
     </div>
 
     <section class="card compare" id="compare" aria-labelledby="compare-title">
-      <h2 id="compare-title">缴费档次对比</h2>
+      <h2 id="compare-title">Contribution Tier Comparison</h2>
       <div class="compare-grid">
         <article class="strategy" id="cardA">
-          <h3>方案 A <span class="tag" id="tagA">60% 档</span></h3>
-          <div class="srow"><span class="k">月缴费</span><span class="v" id="aPay">—</span></div>
-          <div class="srow"><span class="k">回本年限</span><span class="v" id="aInterest">—</span></div>
-          <div class="srow"><span class="k">累计缴费</span><span class="v" id="aTime">—</span></div>
-          <div class="srow"><span class="k">预计月养老金</span><span class="v save" id="aPension">—</span></div>
+          <h3>Option A <span class="tag" id="tagA">60% tier</span></h3>
+          <div class="srow"><span class="k">Monthly Contribution</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k">Payback Period</span><span class="v" id="aInterest">—</span></div>
+          <div class="srow"><span class="k">Total Contributions</span><span class="v" id="aTime">—</span></div>
+          <div class="srow"><span class="k">Estimated Monthly Pension</span><span class="v save" id="aPension">—</span></div>
         </article>
         <article class="strategy" id="cardB">
-          <h3>方案 B <span class="tag">100% 档</span></h3>
-          <div class="srow"><span class="k">月缴费</span><span class="v" id="bPay">—</span></div>
-          <div class="srow"><span class="k">回本年限</span><span class="v" id="bInterest">—</span></div>
-          <div class="srow"><span class="k">累计缴费</span><span class="v" id="bTime">—</span></div>
-          <div class="srow"><span class="k">预计月养老金</span><span class="v save" id="bPension">—</span></div>
+          <h3>Option B <span class="tag">100% tier</span></h3>
+          <div class="srow"><span class="k">Monthly Contribution</span><span class="v" id="bPay">—</span></div>
+          <div class="srow"><span class="k">Payback Period</span><span class="v" id="bInterest">—</span></div>
+          <div class="srow"><span class="k">Total Contributions</span><span class="v" id="bTime">—</span></div>
+          <div class="srow"><span class="k">Estimated Monthly Pension</span><span class="v save" id="bPension">—</span></div>
         </article>
       </div>
     </section>
 
     <section class="card chart" aria-labelledby="chart-title">
-      <h2 id="chart-title">累计收支曲线（退休后）</h2>
+      <h2 id="chart-title">Cumulative Cash Flow Curve (After Retirement)</h2>
       <div class="chart-legend">
-        <span><i class="swatch p"></i>方案 A 净收益</span>
-        <span><i class="swatch i"></i>方案 B 净收益</span>
+        <span><i class="swatch p"></i>Option A Net Gain</span>
+        <span><i class="swatch i"></i>Option B Net Gain</span>
       </div>
       <figure class="chart-figure">
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="退休后累计净收益曲线"></svg>
-        <figcaption>曲线穿过 0 轴的位置即为“回本点”。退休后累计领取的养老金减去退休前累计缴纳的总费用，即为净收益。</figcaption>
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="Cumulative net gain curve after retirement"></svg>
+        <figcaption>The point where the curve crosses the zero axis is the "payback point." Net gain is the cumulative pension received after retirement minus the total contributions paid before retirement.</figcaption>
       </figure>
     </section>
 
     <section class="card amort" aria-labelledby="amort-title">
-      <h2 id="amort-title">逐年收支明细（方案 A）</h2>
+      <h2 id="amort-title">Year-by-Year Cash Flow Details (Option A)</h2>
       <div class="table-scroll">
         <table id="amortTable">
           <thead>
-            <tr><th>参保年份</th><th>累计缴费</th><th>累计领取</th><th>净收支</th></tr>
+            <tr><th>Contribution Year</th><th>Cumulative Contributions</th><th>Cumulative Receipts</th><th>Net Cash Flow</th></tr>
           </thead>
           <tbody id="amortBody"><tr><td colspan="4">—</td></tr></tbody>
         </table>
@@ -406,77 +412,77 @@
     </section>
 
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title">灵活就业社保，到底划不划算？</h2>
-      <p>灵活就业人员缴纳职工社保，费用完全由个人承担（通常养老保险比例为 20%）。很多人犹豫“自己全额交到底亏不亏”，核心看两点：<strong>回本年限</strong>和<strong>身故保障</strong>。</p>
-      <p>从计算可以看出，<strong>缴费档次越低（如按 60% 下限），回本速度越快</strong>。这是因为基础养老金计算公式中有“（1 + 缴费指数）/ 2”的调节机制，具有“控高保低”的再分配性质，低档次缴费的性价比更高。</p>
-      <p>此外，养老保险个人账户余额（总缴费的 40%）在参保人去世时可以依法继承；如果退休后不久去世，统筹账户部分也会发放丧葬费和抚恤金。因此，从底线思维来看，社保是一笔“保底”的稳健投资。</p>
+      <h2 id="content-title">Is Freelancer Social Insurance Actually Worth It?</h2>
+      <p>When self-employed workers pay into employee social insurance, the cost is entirely borne by the individual (the pension insurance rate is usually 20%). Many people hesitate over whether paying the full amount themselves is a loss, and the key lies in two things: <strong>the payback period</strong> and <strong>death benefits</strong>.</p>
+      <p>As the calculation shows, <strong>the lower the contribution tier (for example, the 60% floor), the faster you recoup your money</strong>. This is because the basic pension formula includes a "(1 + contribution index) / 2" adjustment mechanism that has a redistributive "cap high, protect low" character, which makes lower-tier contributions more cost-effective.</p>
+      <p>In addition, the balance in the pension insurance individual account (40% of total contributions) can be legally inherited when the insured person dies; if death occurs shortly after retirement, the pooled account portion also pays funeral expenses and a survivor's pension. So, thinking about the downside, social insurance is a steady "floor" investment.</p>
 
-      <h2>计算口径说明</h2>
+      <h2>Calculation Methodology</h2>
       <ul>
-        <li>基础养老金 = (社平工资 + 本人指数化月平均缴费工资) ÷ 2 × 缴费年限 × 1%。</li>
-        <li>个人账户养老金 = 个人账户累计储存额 ÷ 计发月数（50岁195，55岁170，60岁139）。</li>
-        <li>本工具未考虑个人账户记账利息、通货膨胀以及未来社平工资的增长，按当前静态数据测算。</li>
+        <li>Basic pension = (average social wage + your indexed average monthly contribution wage) ÷ 2 × contribution years × 1%.</li>
+        <li>Individual account pension = accumulated individual account balance ÷ payout months (195 at age 50, 170 at 55, 139 at 60).</li>
+        <li>This tool does not take into account individual account interest, inflation, or future growth in the average social wage; it uses current static data.</li>
       </ul>
     </section>
 
     <div class="disclaimer">
-      <p><strong>免责声明：</strong>本工具仅提供数学模拟，计算结果基于用户输入及当前社保政策，不构成社保或理财建议。实际缴费基数、档次、比例及养老金计算以当地社保经办机构规定为准。</p>
+      <p><strong>Disclaimer:</strong> This tool provides mathematical simulation only. The results are based on user input and current social insurance policy and do not constitute social insurance or financial advice. Your actual contribution base, tier, ratio, and pension calculation are subject to the regulations of your local social insurance agency.</p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title">相关工具</h2>
+      <h2 id="related-title">Related Tools</h2>
             <div class="related-grid">
-        <a class="related-item" href="../../tools/loan-calculator/">
-          <span class="related-name">房贷计算器</span>
-          <span class="related-desc">PITI 月供、等额本息/等额本金、商业/公积金/组合贷与逐月摊销表</span>
+        <a class="related-item" href="../loan-calculator/">
+          <span class="related-name">Mortgage Calculator</span>
+          <span class="related-desc">PITI monthly payment, equal principal &amp; interest / equal principal, commercial / housing fund / combined loans, and a monthly amortization schedule</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-calculator/">
-          <span class="related-name">提前还款计算器</span>
-          <span class="related-desc">提前还一笔钱，对比缩短年限与减少月供的利息节省</span>
+        <a class="related-item" href="../prepayment-calculator/">
+          <span class="related-name">Early Repayment Calculator</span>
+          <span class="related-desc">Make a lump-sum early payment and compare the interest savings between shortening the term and reducing the monthly payment</span>
         </a>
-        <a class="related-item" href="../../tools/loan-compare/">
-          <span class="related-name">贷款方案对比</span>
-          <span class="related-desc">并排比较两家银行或两种利率方案的总成本差异</span>
+        <a class="related-item" href="../loan-compare/">
+          <span class="related-name">Loan Plan Comparison</span>
+          <span class="related-desc">Compare the total cost difference between two banks or two rate plans side by side</span>
         </a>
-        <a class="related-item" href="../../tools/apr-calculator/">
-          <span class="related-name">APR 真实年化计算器</span>
-          <span class="related-desc">输入手续费与评估费，反解贷款的真实年化成本</span>
+        <a class="related-item" href="../apr-calculator/">
+          <span class="related-name">APR True Annual Rate Calculator</span>
+          <span class="related-desc">Enter fees and appraisal costs to back out the true annualized cost of a loan</span>
         </a>
-        <a class="related-item" href="../../tools/amortization-table/">
-          <span class="related-name">摊销表查询</span>
-          <span class="related-desc">按年份查看任意一笔贷款的剩余本金与已付利息</span>
+        <a class="related-item" href="../amortization-table/">
+          <span class="related-name">Amortization Schedule Lookup</span>
+          <span class="related-desc">View the remaining principal and interest paid for any loan by year</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-strategy/">
-          <span class="related-name">提前还款策略对比器</span>
-          <span class="related-desc">对比多种提前还款策略的利息节省与还清时间</span>
+        <a class="related-item" href="../prepayment-strategy/">
+          <span class="related-name">Early Repayment Strategy Comparator</span>
+          <span class="related-desc">Compare interest savings and payoff time across multiple early repayment strategies</span>
         </a>
-        <a class="related-item" href="../../tools/lpr-repricing/">
-          <span class="related-name">LPR 重定价模拟器</span>
-          <span class="related-desc">模拟 LPR 基点调整后的贷款月供与总利息变化</span>
+        <a class="related-item" href="../lpr-repricing/">
+          <span class="related-name">LPR Repricing Simulator</span>
+          <span class="related-desc">Simulate changes in loan monthly payments and total interest after an LPR basis-point adjustment</span>
         </a>
-        <a class="related-item" href="../../tools/combo-loan-payoff/">
-          <span class="related-name">组合贷先还哪一笔</span>
-          <span class="related-desc">商贷与公积金贷提前还款优先级模拟</span>
+        <a class="related-item" href="../combo-loan-payoff/">
+          <span class="related-name">Which Loan to Pay Off First in a Combined Loan</span>
+          <span class="related-desc">Simulate the early repayment priority between a commercial loan and a housing fund loan</span>
         </a>
-        <a class="related-item" href="../../tools/irr-calculator/">
-          <span class="related-name">车贷/消费贷真实年化（IRR）反算器</span>
-          <span class="related-desc">输入贷款金额、月供、期数与前期费用，反解贷款的真实年化利率</span>
+        <a class="related-item" href="../irr-calculator/">
+          <span class="related-name">Car / Consumer Loan True Annual Rate (IRR) Solver</span>
+          <span class="related-desc">Enter loan amount, monthly payment, term, and upfront fees to back out the true annualized interest rate</span>
         </a>
-        <a class="related-item" href="../../tools/bonus-tax/">
-          <span class="related-name">年终奖“二选一”对比计算器</span>
-          <span class="related-desc">对比单独计税与并入综合所得的个税差异，含跳档预警</span>
+        <a class="related-item" href="../bonus-tax/">
+          <span class="related-name">Year-End Bonus "Either/Or" Comparison Calculator</span>
+          <span class="related-desc">Compare the income tax difference between separate taxation and inclusion in comprehensive income, with bracket-jump warnings</span>
         </a>
-        <a class="related-item" href="../../tools/deposit-compare/">
-          <span class="related-name">存款“平替”收益对比器</span>
-          <span class="related-desc">对比存款与理财产品预期收益</span>
+        <a class="related-item" href="../deposit-compare/">
+          <span class="related-name">Deposit "Alternative" Returns Comparator</span>
+          <span class="related-desc">Compare expected returns between deposits and wealth management products</span>
         </a>
-        <a class="related-item" href="../../tools/pension-account/">
-          <span class="related-name">个人养老金账户节税与收益计算器</span>
-          <span class="related-desc">每年12000元缴纳的节税效果与账户收益</span>
+        <a class="related-item" href="../pension-account/">
+          <span class="related-name">Personal Pension Account Tax Savings &amp; Returns Calculator</span>
+          <span class="related-desc">Tax savings and account returns from a $12,000 annual contribution</span>
         </a>
-              <a class="related-item" href="../../tools/bookkeeping/">
-          <span class="related-name">记账（轻量版）</span>
-          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+              <a class="related-item" href="../bookkeeping/">
+          <span class="related-name">Bookkeeping (Lite)</span>
+          <span class="related-desc">Minimalist income and expense tracking, with monthly statistics and trend charts</span>
         </a>
 </div>
     </section>
@@ -489,10 +495,10 @@
       var fmt = function (n, d) {
         d = d || 0;
         if (!isFinite(n)) return '—';
-        return n.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+        return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
       };
       
-      // 修复 1：输入框为空时返回 null，避免瞬间回填旧值导致无法输入
+      // Fix 1: return null when the input is empty, avoiding an instant refill of the old value that blocks typing
       var getVal = function (id) {
         var el = document.getElementById(id);
         if (!el) return null;
@@ -504,15 +510,20 @@
       
       var yuan = function (n, d) {
         if (!isFinite(n)) return '—';
-        if (n === 0) return '¥0';
-        return '¥' + fmt(n, d == null ? 0 : d);
+        if (n === 0) return '$0';
+        return '$' + fmt(n, d == null ? 0 : d);
       };
       
       var fmtShort = function (v) {
         if (!isFinite(v)) return '—';
-        if (Math.abs(v) >= 10000) {
-          var w = v / 10000;
-          return (Math.abs(w) >= 100 ? w.toFixed(0) : w.toFixed(1)) + ' 万';
+        var a = Math.abs(v);
+        if (a >= 1e6) {
+          var m = v / 1e6;
+          return (Math.abs(m) >= 100 ? m.toFixed(0) : m.toFixed(1)) + 'M';
+        }
+        if (a >= 1e3) {
+          var k = v / 1e3;
+          return (Math.abs(k) >= 100 ? k.toFixed(0) : k.toFixed(1)) + 'K';
         }
         return v.toFixed(0);
       };
@@ -544,7 +555,7 @@
         var svg = document.getElementById('chartSvg');
         if (!svg) return;
         
-        // 修复 2：空数据时清空图表
+        // Fix 2: clear the chart when there is no data
         if (!data || !data.curves || data.curves.length === 0) {
             svg.innerHTML = '';
             return;
@@ -572,7 +583,7 @@
 
         var out = '';
         var zeroY = yBase - (0 - minV) / range * plotH;
-        // 修复 3：确保零线在绘图区域内
+        // Fix 3: make sure the zero line stays inside the plot area
         if (zeroY < padT) zeroY = padT;
         if (zeroY > yBase) zeroY = yBase;
         
@@ -591,7 +602,7 @@
         for (var x = 0; x <= maxYear; x += 5) {
           var cx = padL + x * stepX;
           out += '<line x1="' + cx + '" y1="' + padT + '" x2="' + cx + '" y2="' + yBase + '" style="stroke: var(--chart-grid); stroke-width:1" />';
-          out += '<text x="' + cx + '" y="' + (yBase + 20) + '" text-anchor="middle" style="fill: var(--ink-mute); font-size:12px">' + x + '年</text>';
+          out += '<text x="' + cx + '" y="' + (yBase + 20) + '" text-anchor="middle" style="fill: var(--ink-mute); font-size:12px">' + x + ' yr</text>';
         }
 
         data.curves.forEach(function(c, idx) {
@@ -624,7 +635,7 @@
         var yearlyPension = d.pensionA * 12;
         var paybackYear = d.paybackA;
         
-        // 高亮行：缴费期结束 + 回本年限
+        // Highlight row: end of contribution period + payback year
         var highlightRow = Math.ceil(d.payYearsA + paybackYear);
         
         for (var i = 1; i <= 35; i++) {
@@ -633,9 +644,9 @@
           var net = accGet - accPay;
           
           var cls = (i === highlightRow) ? ' class="highlight-row"' : '';
-          var phase = i <= d.payYearsA ? '缴费中' : '已退休';
+          var phase = i <= d.payYearsA ? 'Contributing' : 'Retired';
           
-          html += '<tr' + cls + '><td>第 ' + i + ' 年 (' + phase + ')</td><td>' + 
+          html += '<tr' + cls + '><td>Year ' + i + ' (' + phase + ')</td><td>' + 
             fmt(accPay, 0) + '</td><td>' + 
             fmt(accGet, 0) + '</td><td>' + 
             fmt(net, 0) + '</td></tr>';
@@ -644,9 +655,9 @@
         body.innerHTML = html;
       }
 
-      // 修复 4：增加统一重置函数
+      // Fix 4: add a unified reset function
       function resetOutputs() {
-        document.getElementById('outTotal').innerHTML = '—<small>年</small>';
+        document.getElementById('outTotal').innerHTML = '—<small>yrs</small>';
         document.getElementById('outPI').textContent = '—';
         document.getElementById('outInterest').textContent = '—';
         document.getElementById('outPayoff').textContent = '—';
@@ -678,33 +689,33 @@
         var yA = getVal('payYearsA');
         var yB = getVal('payYearsB');
 
-        // 修复 4：异常输入拦截与提示
+        // Fix 4: intercept invalid input and show a message
         if (W === null || W <= 0) {
-          if (note) note.textContent = '请输入大于 0 的社平工资。';
+          if (note) note.textContent = 'Please enter an average social wage greater than 0.';
           lastCalc = null;
           resetOutputs();
           return;
         }
         if (age === null) {
-          if (note) note.textContent = '请输入有效的退休年龄。';
+          if (note) note.textContent = 'Please enter a valid retirement age.';
           lastCalc = null;
           resetOutputs();
           return;
         }
         if (cAPct === null || cAPct < 60 || cAPct > 300) {
-          if (note) note.textContent = '方案 A 的缴费档次应在 60% ~ 300% 之间。';
+          if (note) note.textContent = 'Option A contribution tier must be between 60% and 300%.';
           lastCalc = null;
           resetOutputs();
           return;
         }
         if (yA === null || yA < 15) {
-          if (note) note.textContent = '方案 A 的缴费年限不能低于 15 年。';
+          if (note) note.textContent = 'Option A contribution years cannot be less than 15.';
           lastCalc = null;
           resetOutputs();
           return;
         }
         if (yB === null || yB < 15) {
-          if (note) note.textContent = '方案 B 的缴费年限不能低于 15 年。';
+          if (note) note.textContent = 'Option B contribution years cannot be less than 15.';
           lastCalc = null;
           resetOutputs();
           return;
@@ -714,7 +725,7 @@
         var cB = 1.0; 
         var M = getMonths(age);
 
-        // 方案 A
+        // Option A
         var baseA = W * cA;
         var payMonthA = baseA * 0.20;
         var totalPayA = payMonthA * 12 * yA;
@@ -724,7 +735,7 @@
         var pensionA = basePensionA + accPensionA;
         var paybackA = totalPayA / (pensionA * 12);
 
-        // 方案 B
+        // Option B
         var baseB = W * cB;
         var payMonthB = baseB * 0.20;
         var totalPayB = payMonthB * 12 * yB;
@@ -753,8 +764,8 @@
           payYearsB: yB,
           chartData: {
             curves: [
-              { name: '方案 A', points: curveA },
-              { name: '方案 B', points: curveB }
+              { name: 'Option A', points: curveA },
+              { name: 'Option B', points: curveB }
             ],
             maxYear: maxYear
           }
@@ -770,7 +781,7 @@
         if (!d) return;
 
         var outTotal = document.getElementById('outTotal');
-        if (outTotal && isFinite(d.paybackA)) outTotal.innerHTML = d.paybackA.toFixed(1) + '<small>年</small>';
+        if (outTotal && isFinite(d.paybackA)) outTotal.innerHTML = d.paybackA.toFixed(1) + '<small>yrs</small>';
         
         var outPI = document.getElementById('outPI');
         if (outPI) outPI.textContent = yuan(d.totalPayA / (d.payYearsA * 12));
@@ -783,13 +794,13 @@
 
         var actualRatioA = Math.round((d.totalPayA / (d.payYearsA * 12)) / (d.W * 0.2) * 100);
         var tagA = document.getElementById('tagA');
-        if (tagA) tagA.textContent = actualRatioA + '% 档';
+        if (tagA) tagA.textContent = actualRatioA + '% tier';
         
         var aPay = document.getElementById('aPay');
         if (aPay) aPay.textContent = yuan(d.totalPayA / (d.payYearsA * 12));
         
         var aInterest = document.getElementById('aInterest');
-        if (aInterest && isFinite(d.paybackA)) aInterest.textContent = d.paybackA.toFixed(1) + ' 年';
+        if (aInterest && isFinite(d.paybackA)) aInterest.textContent = d.paybackA.toFixed(1) + ' yrs';
         
         var aTime = document.getElementById('aTime');
         if (aTime) aTime.textContent = yuan(d.totalPayA);
@@ -801,7 +812,7 @@
         if (bPay) bPay.textContent = yuan(d.totalPayB / (d.payYearsB * 12));
         
         var bInterest = document.getElementById('bInterest');
-        if (bInterest && isFinite(d.paybackB)) bInterest.textContent = d.paybackB.toFixed(1) + ' 年';
+        if (bInterest && isFinite(d.paybackB)) bInterest.textContent = d.paybackB.toFixed(1) + ' yrs';
         
         var bTime = document.getElementById('bTime');
         if (bTime) bTime.textContent = yuan(d.totalPayB);
@@ -809,7 +820,7 @@
         var bPension = document.getElementById('bPension');
         if (bPension) bPension.textContent = yuan(d.pensionB);
 
-        // 比较高亮逻辑
+        // Comparison highlight logic
         var cardA = document.getElementById('cardA');
         var cardB = document.getElementById('cardB');
         if (cardA && cardB) {
@@ -847,7 +858,7 @@
       var themeBtn = document.getElementById('theme-toggle-btn');
       var themeLabel = document.getElementById('theme-label');
       function updateThemeLabel(theme) {
-        if (themeLabel) themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? 'Dark' : 'Light';
       }
       if (themeBtn) themeBtn.addEventListener('click', function () { window.ThemeManager.toggleTheme(); });
       window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
@@ -855,6 +866,64 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

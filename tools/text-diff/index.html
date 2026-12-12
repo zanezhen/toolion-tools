@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>文本 Diff 对比 | 在线文本差异比较工具</title>
-  <meta name="description"
-    content="文本 Diff 对比工具，逐行/逐字对比两段文本的差异，高亮新增、删除与修改内容，支持空白忽略与统一视图，本地处理无需上传，免费无需登录。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Text Diff | Toolion</title>
+  <meta name="description" content="Text diff tool. Compare two texts line-by-line or char-by-char, highlighting additions, deletions and modifications. Supports ignoring whitespace and unified view. Local processing, no upload required, free and no registration.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -74,7 +77,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/text-diff').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -297,89 +306,89 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="td_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="td_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="td_title">文本 Diff 对比</div>
-        <div class="nav-subtitle" data-i18n="td_navsub">逐行/逐字文本差异对比 · 本地处理</div>
+        <div class="nav-title" data-i18n="td_title">Text Diff</div>
+        <div class="nav-subtitle" data-i18n="td_navsub">Line/character text diff · Local processing</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="td_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="td_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="td_themeDark" data-i18n-light="td_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="td_themeDark" data-i18n-light="td_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="td_title">文本 Diff 对比</h1>
-      <p class="sub" data-i18n="td_head_sub">逐行 / 逐字对比两段文本的差异，高亮新增、删除与修改内容，支持空白忽略与统一视图，本地处理无需上传。</p>
+      <h1 data-i18n="td_title">Text Diff</h1>
+      <p class="sub" data-i18n="td_head_sub">Compare two texts line by line and character by character, highlighting additions, deletions and modifications, with whitespace-ignore and unified view options, all processed locally with no upload.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title" data-i18n="td_input_title">输入文本</h2>
+        <h2 id="input-title" data-i18n="td_input_title">Input text</h2>
 
         <div class="text-label-row">
-          <span class="text-label" data-i18n="td_left_label">原始文本（旧）</span>
-          <span class="text-meta" id="left-meta">0 行 · 0 字符</span>
+          <span class="text-label" data-i18n="td_left_label">Original text (old)</span>
+          <span class="text-meta" id="left-meta">0 lines · 0 characters</span>
         </div>
-        <textarea class="text-input" id="left-text" placeholder="粘贴或输入原始文本…" data-i18n-placeholder="td_left_ph" spellcheck="false"></textarea>
+        <textarea class="text-input" id="left-text" placeholder="Paste or type the original text…" data-i18n-placeholder="td_left_ph" spellcheck="false"></textarea>
 
         <div class="text-label-row">
-          <span class="text-label" data-i18n="td_right_label">修改后文本（新）</span>
-          <span class="text-meta" id="right-meta">0 行 · 0 字符</span>
+          <span class="text-label" data-i18n="td_right_label">Modified text (new)</span>
+          <span class="text-meta" id="right-meta">0 lines · 0 characters</span>
         </div>
-        <textarea class="text-input" id="right-text" placeholder="粘贴或输入新文本…" data-i18n-placeholder="td_right_ph" spellcheck="false"></textarea>
+        <textarea class="text-input" id="right-text" placeholder="Paste or type the new text…" data-i18n-placeholder="td_right_ph" spellcheck="false"></textarea>
 
-        <div class="opt-row" role="group" aria-label="对比选项" data-i18n-aria="td_opt_aria">
-          <label class="opt-check"><input type="checkbox" id="opt-ignore-case"><span data-i18n="td_ignore_case">忽略大小写</span></label>
-          <label class="opt-check"><input type="checkbox" id="opt-ignore-ws"><span data-i18n="td_ignore_ws">忽略行首尾空白</span></label>
-          <label class="opt-check"><input type="checkbox" id="opt-ignore-empty"><span data-i18n="td_ignore_empty">忽略空行</span></label>
-          <label class="opt-check"><input type="checkbox" id="opt-inline-diff" checked><span data-i18n="td_inline_diff">行内字符差异高亮</span></label>
-          <span class="seg-label" data-i18n="td_view_label">视图：</span>
-          <span class="seg" role="tablist" aria-label="视图切换" data-i18n-aria="td_view_aria">
-            <button type="button" class="active" data-view="split" role="tab" aria-selected="true" data-i18n="td_view_split">并排</button>
-            <button type="button" data-view="unified" role="tab" aria-selected="false" data-i18n="td_view_unified">统一</button>
+        <div class="opt-row" role="group" aria-label="Comparison options" data-i18n-aria="td_opt_aria">
+          <label class="opt-check"><input type="checkbox" id="opt-ignore-case"><span data-i18n="td_ignore_case">Ignore case</span></label>
+          <label class="opt-check"><input type="checkbox" id="opt-ignore-ws"><span data-i18n="td_ignore_ws">Ignore leading/trailing whitespace</span></label>
+          <label class="opt-check"><input type="checkbox" id="opt-ignore-empty"><span data-i18n="td_ignore_empty">Ignore empty lines</span></label>
+          <label class="opt-check"><input type="checkbox" id="opt-inline-diff" checked=""><span data-i18n="td_inline_diff">Highlight inline character changes</span></label>
+          <span class="seg-label" data-i18n="td_view_label">View:</span>
+          <span class="seg" role="tablist" aria-label="View switch" data-i18n-aria="td_view_aria">
+            <button type="button" class="active" data-view="split" role="tab" aria-selected="true" data-i18n="td_view_split">Split</button>
+            <button type="button" data-view="unified" role="tab" aria-selected="false" data-i18n="td_view_unified">Unified</button>
           </span>
         </div>
 
         <div class="action-row">
           <button type="button" class="btn btn-primary" id="btn-compare">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            <span data-i18n="td_compare">对比差异</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            <span data-i18n="td_compare">Compare</span>
           </button>
           <button type="button" class="btn" id="btn-swap">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-            <span data-i18n="td_swap">交换</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+            <span data-i18n="td_swap">Swap</span>
           </button>
-          <button type="button" class="btn" id="btn-sample" data-i18n="td_sample">示例</button>
+          <button type="button" class="btn" id="btn-sample" data-i18n="td_sample">Sample</button>
           <button type="button" class="btn btn-danger" id="btn-clear">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
-            <span data-i18n="td_clear">清空</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg>
+            <span data-i18n="td_clear">Clear</span>
           </button>
         </div>
 
         <div class="disclaimer" style="margin-top:14px">
-          <p><strong data-i18n="td_note_prefix">说明：</strong><span data-i18n="td_note_body">本工具使用经典 LCS 算法进行行级差异比对，在变更行内进一步做字符级比对；所有文本均在本地浏览器处理，不会上传到服务器。</span></p>
+          <p><strong data-i18n="td_note_prefix">Note: </strong><span data-i18n="td_note_body">This tool uses the classic LCS algorithm for line-level diff, then performs character-level comparison within changed lines; all text is processed locally in your browser and never uploaded to a server.</span></p>
         </div>
       </section>
 
       <aside class="card result-panel" aria-labelledby="result-title">
         <div class="result-header">
-          <h2 id="result-title" data-i18n="td_result_title">Diff 结果</h2>
+          <h2 id="result-title" data-i18n="td_result_title">Diff result</h2>
           <div class="stats" id="stats"></div>
         </div>
         <div class="action-row" style="margin-top:0;margin-bottom:10px">
           <button type="button" class="btn" id="btn-copy-diff">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span data-i18n="td_copy_diff">复制差异（统一格式）</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span data-i18n="td_copy_diff">Copy diff (unified format)</span>
           </button>
         </div>
         <div id="diff-output"></div>
@@ -387,39 +396,39 @@
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="td_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="td_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/json-diff/">
+        <a class="related-item" href="../json-diff/">
           <span class="related-name" data-i18n="td_rel1_name">JSON Diff</span>
-          <span class="related-desc" data-i18n="td_rel1_desc">对比两个 JSON 的差异，标注字段新增/删除/修改</span>
+          <span class="related-desc" data-i18n="td_rel1_desc">Compare two JSON documents and mark added/deleted/modified fields</span>
         </a>
-        <a class="related-item" href="../../tools/json-format/">
-          <span class="related-name" data-i18n="td_rel2_name">JSON 格式化 / 压缩 / 转义</span>
-          <span class="related-desc" data-i18n="td_rel2_desc">JSON 字符串格式化美化、压缩与转义</span>
+        <a class="related-item" href="../json-format/">
+          <span class="related-name" data-i18n="td_rel2_name">JSON Format / Compress / Escape</span>
+          <span class="related-desc" data-i18n="td_rel2_desc">Format, beautify, compress and escape JSON strings</span>
         </a>
-        <a class="related-item" href="../../tools/encode-decode/">
-          <span class="related-name" data-i18n="td_rel3_name">全能加密 / 解密工具箱</span>
-          <span class="related-desc" data-i18n="td_rel3_desc">MD5、SHA、HMAC、AES、Base64 等多种算法</span>
+        <a class="related-item" href="../encode-decode/">
+          <span class="related-name" data-i18n="td_rel3_name">All-in-One Encrypt / Decrypt Toolbox</span>
+          <span class="related-desc" data-i18n="td_rel3_desc">MD5, SHA, HMAC, AES, Base64 and more algorithms</span>
         </a>
-        <a class="related-item" href="../../tools/regex-tester/">
-          <span class="related-name" data-i18n="td_rel4_name">正则表达式测试器 / 解释器</span>
-          <span class="related-desc" data-i18n="td_rel4_desc">在线测试正则表达式，查看匹配结果</span>
+        <a class="related-item" href="../regex-tester/">
+          <span class="related-name" data-i18n="td_rel4_name">Regex Tester / Interpreter</span>
+          <span class="related-desc" data-i18n="td_rel4_desc">Test regular expressions online and view matches</span>
         </a>
-        <a class="related-item" href="../../tools/git-cheatsheet/">
-          <span class="related-name" data-i18n="td_rel5_name">Git 命令速查 / 交互式解释器</span>
-          <span class="related-desc" data-i18n="td_rel5_desc">Git 命令查询与交互式解释</span>
+        <a class="related-item" href="../git-cheatsheet/">
+          <span class="related-name" data-i18n="td_rel5_name">Git Command Cheatsheet / Interpreter</span>
+          <span class="related-desc" data-i18n="td_rel5_desc">Look up and interactively interpret Git commands</span>
         </a>
-        <a class="related-item" href="../../tools/cron-expression/">
-          <span class="related-name" data-i18n="td_rel6_name">Cron 表达式可视化生成器</span>
-          <span class="related-desc" data-i18n="td_rel6_desc">Cron 表达式生成与解析，查看下次执行时间</span>
+        <a class="related-item" href="../cron-expression/">
+          <span class="related-name" data-i18n="td_rel6_name">Cron Expression Visual Generator</span>
+          <span class="related-desc" data-i18n="td_rel6_desc">Generate and parse Cron expressions, view next run time</span>
         </a>
-        <a class="related-item" href="../../tools/unix-timestamp/">
-          <span class="related-name" data-i18n="td_rel7_name">Unix 时间戳转换</span>
-          <span class="related-desc" data-i18n="td_rel7_desc">时间戳与日期时间双向转换，秒/毫秒自适应</span>
+        <a class="related-item" href="../unix-timestamp/">
+          <span class="related-name" data-i18n="td_rel7_name">Unix Timestamp Converter</span>
+          <span class="related-desc" data-i18n="td_rel7_desc">Bidirectional timestamp/date-time conversion, auto s/ms</span>
         </a>
-        <a class="related-item" href="../../tools/uuid-generator/">
-          <span class="related-name" data-i18n="td_rel8_name">UUID 生成器</span>
-          <span class="related-desc" data-i18n="td_rel8_desc">批量生成 UUID / GUID，支持多种格式选项</span>
+        <a class="related-item" href="../uuid-generator/">
+          <span class="related-name" data-i18n="td_rel8_name">UUID Generator</span>
+          <span class="related-desc" data-i18n="td_rel8_desc">Batch-generate UUID / GUID with multiple format options</span>
         </a>
       </div>
     </section>
@@ -1161,6 +1170,64 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

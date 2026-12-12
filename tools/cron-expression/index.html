@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cron 表达式可视化生成器 | Cron 表达式在线生成与解析</title>
-  <meta name="description"
-    content="Cron 表达式可视化生成器，支持可视化生成和解析 Cron 表达式，查看下次执行时间，适用于定时任务、CI/CD、作业调度等场景，本地处理无需上传，免费无需登录。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Cron Expression Visual Generator | Toolion</title>
+  <meta name="description" content="Cron expression visual generator. Supports visual generation and parsing of Cron expressions, view next execution time, suitable for scheduled tasks, CI/CD, job scheduling and other scenarios, local processing no upload required, free and no registration.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -108,7 +111,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/cron-expression').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -261,149 +270,147 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="cron_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="cron_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="cron_title">Cron 表达式可视化生成器</div>
-        <div class="nav-subtitle" data-i18n="cron_navsub">Cron 表达式生成与解析 · 本地处理</div>
+        <div class="nav-title" data-i18n="cron_title">Cron Expression Visual Generator</div>
+        <div class="nav-subtitle" data-i18n="cron_navsub">Generate &amp; parse Cron expressions · processed locally</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="cron_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="cron_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="cron_themeDark" data-i18n-light="cron_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="cron_themeDark" data-i18n-light="cron_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="cron_title">Cron 表达式可视化生成器</h1>
-      <p class="sub" data-i18n="cron_head_sub">Cron 表达式可视化生成器，支持可视化生成和解析 Cron 表达式，查看下次执行时间，适用于定时任务、CI/CD、作业调度等场景，本地处理无需上传。</p>
+      <h1 data-i18n="cron_title">Cron Expression Visual Generator</h1>
+      <p class="sub" data-i18n="cron_head_sub">Visual Cron expression generator with parsing and next-run times, ideal for scheduled tasks, CI/CD and job scheduling. Processed locally with no upload.</p>
     </header>
 
     <div class="layout">
-      <!-- 左侧：可视化构建 -->
+      
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title" data-i18n="cron_builder">可视化构建</h2>
+        <h2 id="input-title" data-i18n="cron_builder">Visual Builder</h2>
         
         <div class="builder-grid">
           <div class="builder-col">
-            <label title="分钟 (0-59)" data-i18n-title="cron_min_title" data-i18n="cron_min">分</label>
+            <label title="Minute (0-59)" data-i18n-title="cron_min_title" data-i18n="cron_min">Min</label>
             <input type="text" id="cron-min" value="*" placeholder="*">
           </div>
           <div class="builder-col">
-            <label title="小时 (0-23)" data-i18n-title="cron_hour_title" data-i18n="cron_hour">时</label>
+            <label title="Hour (0-23)" data-i18n-title="cron_hour_title" data-i18n="cron_hour">Hour</label>
             <input type="text" id="cron-hour" value="*" placeholder="*">
           </div>
           <div class="builder-col">
-            <label title="日 (1-31)" data-i18n-title="cron_day_title" data-i18n="cron_day">日</label>
+            <label title="Day (1-31)" data-i18n-title="cron_day_title" data-i18n="cron_day">Day</label>
             <input type="text" id="cron-day" value="*" placeholder="*">
           </div>
           <div class="builder-col">
-            <label title="月 (1-12)" data-i18n-title="cron_month_title" data-i18n="cron_month">月</label>
+            <label title="Month (1-12)" data-i18n-title="cron_month_title" data-i18n="cron_month">Month</label>
             <input type="text" id="cron-month" value="*" placeholder="*">
           </div>
           <div class="builder-col">
-            <label title="星期 (0-6，0为周日)" data-i18n-title="cron_week_title" data-i18n="cron_week">周</label>
+            <label title="Weekday (0-6, 0 = Sunday)" data-i18n-title="cron_week_title" data-i18n="cron_week">Week</label>
             <input type="text" id="cron-week" value="*" placeholder="*">
           </div>
         </div>
 
-        <div style="font-size:13px; color:var(--ink-mute); margin-bottom: 24px; text-align: center;" data-i18n="cron_format">
-          支持格式：<code>*</code> (任意)、<code>5</code> (指定)、<code>*/5</code> (每5单位)、<code>1-5</code> (范围)、<code>1,3,5</code> (列表)
-        </div>
+        <div style="font-size:13px; color:var(--ink-mute); margin-bottom: 24px; text-align: center;" data-i18n="cron_format">Supported: * (any), 5 (specific), */5 (every 5), 1-5 (range), 1,3,5 (list)</div>
 
-        <h2 data-i18n="cron_presets">常用预设</h2>
+        <h2 data-i18n="cron_presets">Common Presets</h2>
         <div class="presets">
-          <button type="button" class="preset-btn" data-cron="* * * * *" data-i18n="cron_preset_minute">每分钟</button>
-          <button type="button" class="preset-btn" data-cron="0 * * * *" data-i18n="cron_preset_hour">每小时</button>
-          <button type="button" class="preset-btn" data-cron="0 0 * * *" data-i18n="cron_preset_midnight">每天午夜</button>
-          <button type="button" class="preset-btn" data-cron="0 9 * * 1-5" data-i18n="cron_preset_workday">工作日 9:00</button>
-          <button type="button" class="preset-btn" data-cron="0 0 1 * *" data-i18n="cron_preset_month1">每月 1 号</button>
-          <button type="button" class="preset-btn" data-cron="0 0 1 1 *" data-i18n="cron_preset_year">每年 1 月 1 日</button>
+          <button type="button" class="preset-btn" data-cron="* * * * *" data-i18n="cron_preset_minute">Every minute</button>
+          <button type="button" class="preset-btn" data-cron="0 * * * *" data-i18n="cron_preset_hour">Every hour</button>
+          <button type="button" class="preset-btn" data-cron="0 0 * * *" data-i18n="cron_preset_midnight">Daily midnight</button>
+          <button type="button" class="preset-btn" data-cron="0 9 * * 1-5" data-i18n="cron_preset_workday">Weekdays 9:00</button>
+          <button type="button" class="preset-btn" data-cron="0 0 1 * *" data-i18n="cron_preset_month1">1st of every month</button>
+          <button type="button" class="preset-btn" data-cron="0 0 1 1 *" data-i18n="cron_preset_year">Jan 1st yearly</button>
         </div>
       </section>
 
-      <!-- 右侧：解析结果与执行时间 -->
+      
       <aside class="card result-panel" aria-labelledby="result-title">
         <h2 id="result-title" style="display:flex; justify-content:space-between; align-items:center;">
-          <span data-i18n="cron_result">解析结果</span>
-          <button type="button" class="btn-text" id="btn-copy" data-i18n="cron_copy">复制表达式</button>
+          <span data-i18n="cron_result">Parse Result</span>
+          <button type="button" class="btn-text" id="btn-copy" data-i18n="cron_copy">Copy Expression</button>
         </h2>
         
         <div class="cron-output">
-          <input type="text" id="cron-string" class="cron-text" value="* * * * *" style="border:none; background:transparent; outline:none; padding:0; width:100%;" readonly>
+          <input type="text" id="cron-string" class="cron-text" value="* * * * *" style="border:none; background:transparent; outline:none; padding:0; width:100%;" readonly="">
         </div>
-        <div class="cron-desc" id="cron-desc" data-i18n="cron_desc_default">每分钟执行一次</div>
+        <div class="cron-desc" id="cron-desc" data-i18n="cron_desc_default">Runs every minute</div>
 
         <div class="status-msg" id="status-msg"></div>
 
-        <h2 style="margin-top: 24px;" data-i18n="cron_next">下次执行时间</h2>
+        <h2 style="margin-top: 24px;" data-i18n="cron_next">Next Run Times</h2>
         <ul class="next-times" id="next-times">
-          <!-- 渲染 5 次时间 -->
+          
         </ul>
       </aside>
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="cron_disclaimer_prefix">免责声明：</strong><span data-i18n="cron_disclaimer_body">本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。Cron 表达式计算依据标准 Unix Cron 规范。</span></p>
+      <p><strong data-i18n="cron_disclaimer_prefix">Disclaimer: </strong><span data-i18n="cron_disclaimer_body">This tool processes data locally only; content is never uploaded to a server, so use it with confidence. Cron expression calculation follows the standard Unix Cron specification.</span></p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="cron_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="cron_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/json-format/">
-          <span class="related-name" data-i18n="cron_rel1_name">JSON 格式化 / 压缩 / 转义</span>
-          <span class="related-desc" data-i18n="cron_rel1_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        <a class="related-item" href="../json-format/">
+          <span class="related-name" data-i18n="cron_rel1_name">JSON Format / Compress / Escape</span>
+          <span class="related-desc" data-i18n="cron_rel1_desc">Format, beautify, compress and escape JSON</span>
         </a>
-        <a class="related-item" href="../../tools/json-convert/">
-          <span class="related-name" data-i18n="cron_rel2_name">JSON ↔ YAML ↔ CSV 互转</span>
-          <span class="related-desc" data-i18n="cron_rel2_desc">JSON/YAML/CSV 互相转换</span>
+        <a class="related-item" href="../json-convert/">
+          <span class="related-name" data-i18n="cron_rel2_name">JSON ↔ YAML ↔ CSV Converter</span>
+          <span class="related-desc" data-i18n="cron_rel2_desc">Convert between JSON/YAML/CSV</span>
         </a>
-        <a class="related-item" href="../../tools/json-diff/">
-          <span class="related-name" data-i18n="cron_rel3_name">JSON Diff（对比两个 JSON 的差异）</span>
-          <span class="related-desc" data-i18n="cron_rel3_desc">JSON 差异对比 · 本地处理</span>
+        <a class="related-item" href="../json-diff/">
+          <span class="related-name" data-i18n="cron_rel3_name">JSON Diff (compare two JSON)</span>
+          <span class="related-desc" data-i18n="cron_rel3_desc">JSON diff comparison · processed locally</span>
         </a>
-        <a class="related-item" href="../../tools/mock-data-generator/">
-          <span class="related-name" data-i18n="cron_rel4_name">API 调试辅助：Mock 数据生成器</span>
-          <span class="related-desc" data-i18n="cron_rel4_desc">JSON Schema / TS 类型生成 Mock 数据 · 本地处理</span>
+        <a class="related-item" href="../mock-data-generator/">
+          <span class="related-name" data-i18n="cron_rel4_name">API Debugging: Mock Data Generator</span>
+          <span class="related-desc" data-i18n="cron_rel4_desc">Generate mock data from JSON Schema / TS types · locally</span>
         </a>
-        <a class="related-item" href="../../tools/regex-tester/">
-          <span class="related-name" data-i18n="cron_rel5_name">正则表达式测试器 / 解释器</span>
-          <span class="related-desc" data-i18n="cron_rel5_desc">正则表达式测试与解释 · 本地处理</span>
+        <a class="related-item" href="../regex-tester/">
+          <span class="related-name" data-i18n="cron_rel5_name">Regex Tester / Interpreter</span>
+          <span class="related-desc" data-i18n="cron_rel5_desc">Test and explain regular expressions · locally</span>
         </a>
-        <a class="related-item" href="../../tools/gitignore-generator/">
-          <span class="related-name" data-i18n="cron_rel6_name">.gitignore 生成器（按语言/框架勾选）</span>
-          <span class="related-desc" data-i18n="cron_rel6_desc">按语言/框架勾选生成 .gitignore</span>
+        <a class="related-item" href="../gitignore-generator/">
+          <span class="related-name" data-i18n="cron_rel6_name">.gitignore Generator (by language/framework)</span>
+          <span class="related-desc" data-i18n="cron_rel6_desc">Generate .gitignore by language/framework</span>
         </a>
-        <a class="related-item" href="../../tools/git-cheatsheet/">
-          <span class="related-name" data-i18n="cron_rel7_name">Git 命令速查 / 交互式解释器</span>
-          <span class="related-desc" data-i18n="cron_rel7_desc">Git 命令查询与交互式解释</span>
+        <a class="related-item" href="../git-cheatsheet/">
+          <span class="related-name" data-i18n="cron_rel7_name">Git Command Cheatsheet / Interpreter</span>
+          <span class="related-desc" data-i18n="cron_rel7_desc">Look up and interactively interpret Git commands</span>
         </a>
-        <a class="related-item" href="../../tools/conventional-commits/">
-          <span class="related-name" data-i18n="cron_rel8_name">Conventional Commits 提交信息生成器</span>
-          <span class="related-desc" data-i18n="cron_rel8_desc">Commit Message 生成工具 · 本地处理</span>
+        <a class="related-item" href="../conventional-commits/">
+          <span class="related-name" data-i18n="cron_rel8_name">Conventional Commits Message Generator</span>
+          <span class="related-desc" data-i18n="cron_rel8_desc">Commit message generator · processed locally</span>
         </a>
-        <a class="related-item" href="../../tools/random-generator/">
-          <span class="related-name" data-i18n="cron_rel9_name">随机密码/用户名/API Key 生成器</span>
-          <span class="related-desc" data-i18n="cron_rel9_desc">随机字符串生成工具</span>
+        <a class="related-item" href="../random-generator/">
+          <span class="related-name" data-i18n="cron_rel9_name">Random Password / Username / API Key Generator</span>
+          <span class="related-desc" data-i18n="cron_rel9_desc">Random string generator</span>
         </a>
-        <a class="related-item" href="../../tools/encode-decode/">
-          <span class="related-name" data-i18n="cron_rel10_name">全能加密/解密工具箱</span>
-          <span class="related-desc" data-i18n="cron_rel10_desc">Base64 / URL / HTML / 十六进制 / Unicode 互转</span>
+        <a class="related-item" href="../encode-decode/">
+          <span class="related-name" data-i18n="cron_rel10_name">All-in-One Encrypt / Decrypt Toolbox</span>
+          <span class="related-desc" data-i18n="cron_rel10_desc">Base64 / URL / HTML / Hex / Unicode conversion</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/oss-health/">
-          <span class="related-name" data-i18n="cron_rel11_name">开源项目健康度检测</span>
-          <span class="related-desc" data-i18n="cron_rel11_desc">开源项目活跃度、安全性和维护状况评估</span>
+        <a class="related-item" href="https://www.toolion.cn/en/oss-health/">
+          <span class="related-name" data-i18n="cron_rel11_name">Open Source Project Health Check</span>
+          <span class="related-desc" data-i18n="cron_rel11_desc">Assess activity, security and maintenance</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/licscan/">
-          <span class="related-name" data-i18n="cron_rel12_name">开源许可证合规检测</span>
-          <span class="related-desc" data-i18n="cron_rel12_desc">自动检测依赖许可证合规性</span>
+        <a class="related-item" href="https://www.toolion.cn/en/licscan/">
+          <span class="related-name" data-i18n="cron_rel12_name">Open Source License Compliance Check</span>
+          <span class="related-desc" data-i18n="cron_rel12_desc">Automatically detect dependency license compliance</span>
         </a>
       </div>
     </section>
@@ -754,6 +761,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

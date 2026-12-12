@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Conventional Commits 提交信息生成器 | Commit Message 生成工具</title>
-  <meta name="description"
-    content="Conventional Commits 提交信息生成器，支持按规范生成 Git 提交信息，包含 type、scope、subject、body 等字段，本地处理无需上传，免费无需登录。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Conventional Commits Message Generator | Toolion</title>
+  <meta name="description" content="Conventional Commits Message Generator. Supports generating Git commit messages per convention, including type, scope, subject, body fields, local processing no upload required, free and no registration.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -90,7 +93,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/conventional-commits').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -250,152 +259,152 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="conv_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="conv_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="conv_title">Conventional Commits 提交信息生成器</div>
-        <div class="nav-subtitle" data-i18n="conv_navsub">Commit Message 生成工具 · 本地处理</div>
+        <div class="nav-title" data-i18n="conv_title">Conventional Commits Generator</div>
+        <div class="nav-subtitle" data-i18n="conv_navsub">Commit Message generator · processed locally</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="conv_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="conv_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="conv_themeDark" data-i18n-light="conv_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="conv_themeDark" data-i18n-light="conv_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="conv_title">Conventional Commits 提交信息生成器</h1>
-      <p class="sub" data-i18n="conv_head_sub">支持按规范生成 Git 提交信息，包含 type、scope、subject、body 等字段，本地处理无需上传，免费无需登录。</p>
+      <h1 data-i18n="conv_title">Conventional Commits Generator</h1>
+      <p class="sub" data-i18n="conv_head_sub">Generate Git commit messages following the convention, with type, scope, subject, body and more fields; processed locally with no upload, free and no login required.</p>
     </header>
 
     <div class="layout">
-      <!-- 左侧输入面板 -->
+      
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title" data-i18n="conv_form">填写提交信息</h2>
+        <h2 id="input-title" data-i18n="conv_form">Fill in Commit Info</h2>
         
         <div class="form-row">
           <div class="field">
-            <label for="commit-type" title="必填，用于说明提交的类型" data-i18n="conv_type" data-i18n-title="conv_type_title">类型 (type) *</label>
+            <label for="commit-type" title="Required; describes the type of the change" data-i18n="conv_type" data-i18n-title="conv_type_title">Type *</label>
             <select id="commit-type">
-              <option value="feat" data-i18n="conv_opt_feat">feat: 新功能</option>
-              <option value="fix" data-i18n="conv_opt_fix">fix: 修复 Bug</option>
-              <option value="docs" data-i18n="conv_opt_docs">docs: 文档变更</option>
-              <option value="style" data-i18n="conv_opt_style">style: 代码格式（不影响逻辑）</option>
-              <option value="refactor" data-i18n="conv_opt_refactor">refactor: 重构（非新增功能或修复 Bug）</option>
-              <option value="perf" data-i18n="conv_opt_perf">perf: 性能优化</option>
-              <option value="test" data-i18n="conv_opt_test">test: 测试相关</option>
-              <option value="build" data-i18n="conv_opt_build">build: 构建系统或外部依赖变更</option>
-              <option value="ci" data-i18n="conv_opt_ci">ci: CI/CD 配置变更</option>
-              <option value="chore" data-i18n="conv_opt_chore">chore: 杂项（不修改 src 或测试）</option>
-              <option value="revert" data-i18n="conv_opt_revert">revert: 回滚之前的提交</option>
+              <option value="feat" data-i18n="conv_opt_feat">feat: a new feature</option>
+              <option value="fix" data-i18n="conv_opt_fix">fix: a bug fix</option>
+              <option value="docs" data-i18n="conv_opt_docs">docs: documentation changes</option>
+              <option value="style" data-i18n="conv_opt_style">style: formatting (no code change)</option>
+              <option value="refactor" data-i18n="conv_opt_refactor">refactor: neither a new feature nor a bug fix</option>
+              <option value="perf" data-i18n="conv_opt_perf">perf: performance improvement</option>
+              <option value="test" data-i18n="conv_opt_test">test: tests</option>
+              <option value="build" data-i18n="conv_opt_build">build: build system or dependencies</option>
+              <option value="ci" data-i18n="conv_opt_ci">ci: CI/CD configuration</option>
+              <option value="chore" data-i18n="conv_opt_chore">chore: misc (no src or test changes)</option>
+              <option value="revert" data-i18n="conv_opt_revert">revert: revert a previous commit</option>
             </select>
           </div>
           <div class="field">
-            <label for="commit-scope"><span data-i18n="conv_scope">作用域 (scope)</span> <span class="optional" data-i18n="conv_optional">(可选)</span></label>
-            <input type="text" id="commit-scope" placeholder="例如：auth, ui, api" data-i18n-placeholder="conv_scope_ph">
+            <label for="commit-scope"><span data-i18n="conv_scope">Scope</span> <span class="optional" data-i18n="conv_optional">(optional)</span></label>
+            <input type="text" id="commit-scope" placeholder="e.g. auth, ui, api" data-i18n-placeholder="conv_scope_ph">
           </div>
         </div>
 
         <div class="field">
-          <label for="commit-subject" data-i18n="conv_subject">简短描述 (subject) *</label>
-          <input type="text" id="commit-subject" placeholder="用一句话描述本次修改，例如：添加用户登录功能" data-i18n-placeholder="conv_subject_ph">
+          <label for="commit-subject" data-i18n="conv_subject">Subject *</label>
+          <input type="text" id="commit-subject" placeholder="Describe the change in one sentence, e.g. add user login" data-i18n-placeholder="conv_subject_ph">
         </div>
 
         <div class="field">
-          <label for="commit-body"><span data-i18n="conv_body">详细描述 (body)</span> <span class="optional" data-i18n="conv_optional">(可选)</span></label>
-          <textarea id="commit-body" placeholder="详细说明本次提交的动机、实现方案或注意事项..." data-i18n-placeholder="conv_body_ph"></textarea>
+          <label for="commit-body"><span data-i18n="conv_body">Body</span> <span class="optional" data-i18n="conv_optional">(optional)</span></label>
+          <textarea id="commit-body" placeholder="Explain the motivation, approach or caveats of this commit..." data-i18n-placeholder="conv_body_ph"></textarea>
         </div>
 
         <div class="field">
-          <label for="commit-footer"><span data-i18n="conv_footer">脚注 (footer)</span> <span class="optional" data-i18n="conv_optional">(可选)</span></label>
-          <textarea id="commit-footer" placeholder="例如：Closes #123, BREAKING CHANGE: 说明破坏性变更..." data-i18n-placeholder="conv_footer_ph" style="min-height: 60px;"></textarea>
+          <label for="commit-footer"><span data-i18n="conv_footer">Footer</span> <span class="optional" data-i18n="conv_optional">(optional)</span></label>
+          <textarea id="commit-footer" placeholder="e.g. Closes #123, BREAKING CHANGE: describe the breaking change..." data-i18n-placeholder="conv_footer_ph" style="min-height: 60px;"></textarea>
         </div>
 
         <label class="checkbox-label">
           <input type="checkbox" id="is-breaking">
-          <span data-i18n="conv_breaking">这是一次破坏性变更 (Breaking Change)</span>
+          <span data-i18n="conv_breaking">This is a breaking change</span>
         </label>
       </section>
 
-      <!-- 右侧预览面板 -->
+      
       <aside class="card result-panel" aria-labelledby="result-title">
-        <h2 id="result-title" data-i18n="conv_preview">预览与复制</h2>
+        <h2 id="result-title" data-i18n="conv_preview">Preview &amp; Copy</h2>
         
         <div class="preview-box" id="preview-box">
-          <!-- 预览内容动态生成 -->
+          
         </div>
 
-        <button type="button" class="btn btn-primary" id="btn-copy" data-i18n="conv_copy">复制提交信息</button>
+        <button type="button" class="btn btn-primary" id="btn-copy" data-i18n="conv_copy">Copy Commit Message</button>
 
         <div style="margin-top: 20px; font-size: 13px; color: var(--ink-mute); line-height: 1.6;">
-          <strong data-i18n="conv_tip">规范提示：</strong><br>
-          <span data-i18n="conv_tip1">1. subject 尽量使用祈使句，首字母小写，结尾不加句号。</span><br>
-          <span data-i18n="conv_tip2a">2. 破坏性变更会在 type 后加上 </span><code>!</code><span data-i18n="conv_tip2b">，并在 footer 自动补全 </span><code>BREAKING CHANGE:</code><span data-i18n="conv_tip2c">。</span>
+          <strong data-i18n="conv_tip">Conventions:</strong><br>
+          <span data-i18n="conv_tip1">1. Use the imperative mood for the subject, lowercase the first letter, and omit the trailing period.</span><br>
+          <span data-i18n="conv_tip2a">2. A breaking change adds </span><code>!</code><span data-i18n="conv_tip2b"> after the type and auto-fills </span><code>BREAKING CHANGE:</code><span data-i18n="conv_tip2c"> in the footer.</span>
         </div>
       </aside>
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="conv_disclaimer_prefix">免责声明：</strong><span data-i18n="conv_disclaimer_body">本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。不构成任何法律或官方证明。</span></p>
+      <p><strong data-i18n="conv_disclaimer_prefix">Disclaimer: </strong><span data-i18n="conv_disclaimer_body">This tool processes data locally only; content is never uploaded to a server, so use it with confidence. It does not constitute any legal or official proof.</span></p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="conv_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="conv_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/json-format/">
-          <span class="related-name" data-i18n="conv_rel1_name">JSON 格式化 / 压缩 / 转义</span>
-          <span class="related-desc" data-i18n="conv_rel1_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        <a class="related-item" href="../json-format/">
+          <span class="related-name" data-i18n="conv_rel1_name">JSON Format / Compress / Escape</span>
+          <span class="related-desc" data-i18n="conv_rel1_desc">JSON format &amp; beautify · compress · escape</span>
         </a>
-        <a class="related-item" href="../../tools/json-convert/">
-          <span class="related-name" data-i18n="conv_rel2_name">JSON ↔ YAML ↔ CSV 互转</span>
-          <span class="related-desc" data-i18n="conv_rel2_desc">JSON/YAML/CSV 互相转换</span>
+        <a class="related-item" href="../json-convert/">
+          <span class="related-name" data-i18n="conv_rel2_name">JSON ↔ YAML ↔ CSV Converter</span>
+          <span class="related-desc" data-i18n="conv_rel2_desc">Convert between JSON/YAML/CSV</span>
         </a>
-        <a class="related-item" href="../../tools/json-diff/">
-          <span class="related-name" data-i18n="conv_rel3_name">JSON Diff（对比两个 JSON 的差异）</span>
-          <span class="related-desc" data-i18n="conv_rel3_desc">JSON 差异对比 · 本地处理</span>
+        <a class="related-item" href="../json-diff/">
+          <span class="related-name" data-i18n="conv_rel3_name">JSON Diff (compare two JSON documents)</span>
+          <span class="related-desc" data-i18n="conv_rel3_desc">JSON diff comparison · processed locally</span>
         </a>
-        <a class="related-item" href="../../tools/cron-expression/">
-          <span class="related-name" data-i18n="conv_rel4_name">Cron 表达式可视化生成器</span>
-          <span class="related-desc" data-i18n="conv_rel4_desc">Cron 表达式生成与解析 · 本地处理</span>
+        <a class="related-item" href="../cron-expression/">
+          <span class="related-name" data-i18n="conv_rel4_name">Cron Expression Visual Generator</span>
+          <span class="related-desc" data-i18n="conv_rel4_desc">Generate and parse Cron expressions · locally</span>
         </a>
-        <a class="related-item" href="../../tools/mock-data-generator/">
-          <span class="related-name" data-i18n="conv_rel5_name">API 调试辅助：Mock 数据生成器</span>
-          <span class="related-desc" data-i18n="conv_rel5_desc">JSON Schema / TS 类型生成 Mock 数据 · 本地处理</span>
+        <a class="related-item" href="../mock-data-generator/">
+          <span class="related-name" data-i18n="conv_rel5_name">API Debugging Aid: Mock Data Generator</span>
+          <span class="related-desc" data-i18n="conv_rel5_desc">Generate mock data from JSON Schema / TS types · locally</span>
         </a>
-        <a class="related-item" href="../../tools/regex-tester/">
-          <span class="related-name" data-i18n="conv_rel6_name">正则表达式测试器 / 解释器</span>
-          <span class="related-desc" data-i18n="conv_rel6_desc">正则表达式测试与解释 · 本地处理</span>
+        <a class="related-item" href="../regex-tester/">
+          <span class="related-name" data-i18n="conv_rel6_name">Regex Tester / Interpreter</span>
+          <span class="related-desc" data-i18n="conv_rel6_desc">Regex testing and explanation · locally</span>
         </a>
-        <a class="related-item" href="../../tools/gitignore-generator/">
-          <span class="related-name" data-i18n="conv_rel7_name">.gitignore 生成器（按语言/框架勾选）</span>
-          <span class="related-desc" data-i18n="conv_rel7_desc">按语言/框架勾选生成 .gitignore</span>
+        <a class="related-item" href="../gitignore-generator/">
+          <span class="related-name" data-i18n="conv_rel7_name">.gitignore Generator (by language/framework)</span>
+          <span class="related-desc" data-i18n="conv_rel7_desc">Generate .gitignore by language/framework selection</span>
         </a>
-        <a class="related-item" href="../../tools/git-cheatsheet/">
-          <span class="related-name" data-i18n="conv_rel8_name">Git 命令速查 / 交互式解释器</span>
-          <span class="related-desc" data-i18n="conv_rel8_desc">Git 命令查询与交互式解释</span>
+        <a class="related-item" href="../git-cheatsheet/">
+          <span class="related-name" data-i18n="conv_rel8_name">Git Command Cheatsheet / Interpreter</span>
+          <span class="related-desc" data-i18n="conv_rel8_desc">Look up and interactively interpret Git commands</span>
         </a>
-        <a class="related-item" href="../../tools/random-generator/">
-          <span class="related-name" data-i18n="conv_rel9_name">随机密码/用户名/API Key 生成器</span>
-          <span class="related-desc" data-i18n="conv_rel9_desc">随机字符串生成工具</span>
+        <a class="related-item" href="../random-generator/">
+          <span class="related-name" data-i18n="conv_rel9_name">Random Password / Username / API Key Generator</span>
+          <span class="related-desc" data-i18n="conv_rel9_desc">Random string generation tool</span>
         </a>
-        <a class="related-item" href="../../tools/encode-decode/">
-          <span class="related-name" data-i18n="conv_rel10_name">全能加密/解密工具箱</span>
-          <span class="related-desc" data-i18n="conv_rel10_desc">Base64 / URL / HTML / 十六进制 / Unicode 互转</span>
+        <a class="related-item" href="../encode-decode/">
+          <span class="related-name" data-i18n="conv_rel10_name">All-in-One Encrypt / Decrypt Toolbox</span>
+          <span class="related-desc" data-i18n="conv_rel10_desc">Base64 / URL / HTML / Hex / Unicode conversion</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/oss-health/">
-          <span class="related-name" data-i18n="conv_rel11_name">开源项目健康度检测</span>
-          <span class="related-desc" data-i18n="conv_rel11_desc">开源项目活跃度、安全性和维护状况评估</span>
+        <a class="related-item" href="https://www.toolion.cn/en/oss-health/">
+          <span class="related-name" data-i18n="conv_rel11_name">Open Source Project Health Check</span>
+          <span class="related-desc" data-i18n="conv_rel11_desc">Assess activity, security and maintenance of open source projects</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/licscan/">
-          <span class="related-name" data-i18n="conv_rel12_name">开源许可证合规检测</span>
-          <span class="related-desc" data-i18n="conv_rel12_desc">自动检测依赖许可证合规性</span>
+        <a class="related-item" href="https://www.toolion.cn/en/licscan/">
+          <span class="related-name" data-i18n="conv_rel12_name">Open Source License Compliance Check</span>
+          <span class="related-desc" data-i18n="conv_rel12_desc">Automatically detect dependency license compliance</span>
         </a>
       </div>
     </section>
@@ -553,6 +562,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

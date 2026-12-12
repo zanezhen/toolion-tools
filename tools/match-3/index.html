@@ -1,19 +1,27 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="robots" content="index, follow" />
-<meta name="description" content="消消乐 - 经典三消游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
-<meta name="keywords" content="消消乐, 三消游戏, 益智游戏, 经典游戏, 在线游戏, Match 3" />
-<title data-i18n="gmatch3Title">消消乐 - 经典三消游戏</title>
-<meta property="og:title" content="消消乐 - 经典三消游戏" />
-<meta property="og:description" content="消消乐 - 经典三消游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
-<meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+<meta name="robots" content="index, follow">
+<meta name="description" content="Classic match-3 puzzle with Easy/Medium/Hard difficulties, clear 3+ same-color tiles, with special bombs and score goals.">
+
+
+  
+  
+  
+<title data-i18n="gmatch3Title">Match 3 | Toolion</title>
+<meta property="og:title" content="Match 3">
+<meta property="og:description" content="Classic match-3 puzzle with Easy/Medium/Hard difficulties, clear 3+ same-color tiles, with special bombs and score goals.">
+<meta property="og:type" content="website">
+
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 <script src="../../assets/i18n.js"></script>
 <script src="../../assets/theme.js"></script>
 <script src="../../assets/sfx.js"></script>
+<script>
+  if (window.AuthApp && window.self === window.top) {
+    AuthApp.apiRequest('POST', '/api/user/recent-apps/match-3').catch(function () {});
+  }
+</script>
 <style>
   /* ============ Toolion 设计变量 ============ */
   *, *::before, *::after {
@@ -736,63 +744,63 @@
 </head>
 <body>
 
-<!-- 顶部导航栏 -->
+
 <header class="app-header">
-  <a class="nav-back" href="../../index.html" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+  <a class="nav-back" href="../../" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
   <div class="nav-icon">💥</div>
   <div class="nav-brand">
-    <div class="nav-title" data-i18n="gmatch3Name">消消乐</div>
-    <div class="nav-subtitle" data-i18n="gmatch3Subtitle">点击 3 个及以上相连的同色方块即可消除</div>
+    <div class="nav-title" data-i18n="gmatch3Name">Match 3</div>
+    <div class="nav-subtitle" data-i18n="gmatch3Subtitle">Tap 3 or more connected tiles of the same color to clear them</div>
   </div>
   <div class="header-actions">
-    <button type="button" class="btn-icon sfx-btn" data-sfx-toggle title="开启音效" data-i18n-title="gsfxOn" aria-label="Toggle sound">🔇</button>
-    <button type="button" id="help-btn" class="btn-icon" data-i18n-title="gmatch3Help" title="游戏帮助" aria-label="Help">?</button>
-    <button type="button" id="theme-toggle-btn" class="btn-pill" data-i18n-title="gmatch3ThemeToggle" title="切换主题">
+    <button type="button" class="btn-icon sfx-btn" data-sfx-toggle="" title="Enable sound" data-i18n-title="gsfxOn" aria-label="Toggle sound">🔇</button>
+    <button type="button" id="help-btn" class="btn-icon" data-i18n-title="gmatch3Help" title="How to play" aria-label="Help">?</button>
+    <button type="button" id="theme-toggle-btn" class="btn-pill" data-i18n-title="gmatch3ThemeToggle" title="Toggle theme">
       <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/>
-        <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/>
-        <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/>
-        <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/>
-        <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/>
+        <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+        <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+        <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+        <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+        <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
       </svg>
-      <span class="btn-label" id="theme-label" data-i18n="gmatch3ThemeDark">暗色</span>
+      <span class="btn-label" id="theme-label" data-i18n="gmatch3ThemeDark">Dark</span>
     </button>
     <button type="button" id="lang-switch-btn" class="btn-pill" title="Switch language">
       <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/>
-        <line x1="2" y1="12" x2="22" y2="12"/>
-        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
       </svg>
-      <span class="btn-label" id="lang-label" data-i18n="langSwitch">EN</span>
+      <span class="btn-label" id="lang-label" data-i18n="langSwitch">中文</span>
     </button>
   </div>
 </header>
 
-<!-- 主内容 -->
+
 <main class="app-body">
   <div class="content-wrap">
 
     <div class="game-status-card">
       <div class="difficulty-row">
-        <button type="button" class="difficulty-btn active" data-level="easy" data-i18n="gmatch3Easy">简单</button>
-        <button type="button" class="difficulty-btn" data-level="medium" data-i18n="gmatch3Medium">中等</button>
-        <button type="button" class="difficulty-btn" data-level="hard" data-i18n="gmatch3Hard">困难</button>
+        <button type="button" class="difficulty-btn active" data-level="easy" data-i18n="gmatch3Easy">Easy</button>
+        <button type="button" class="difficulty-btn" data-level="medium" data-i18n="gmatch3Medium">Medium</button>
+        <button type="button" class="difficulty-btn" data-level="hard" data-i18n="gmatch3Hard">Hard</button>
       </div>
       <div class="score-row">
         <div class="score-card">
-          <div class="score-label" data-i18n="gmatch3Score">得分</div>
+          <div class="score-label" data-i18n="gmatch3Score">Score</div>
           <div class="score-value" id="score">0</div>
         </div>
         <div class="score-card">
-          <div class="score-label" data-i18n="gmatch3Moves">步数</div>
+          <div class="score-label" data-i18n="gmatch3Moves">Moves</div>
           <div class="score-value" id="moves">0</div>
         </div>
         <div class="score-card">
-          <div class="score-label" data-i18n="gmatch3Time">用时</div>
+          <div class="score-label" data-i18n="gmatch3Time">Time</div>
           <div class="score-value" id="timer">0:00</div>
         </div>
         <div class="score-card">
-          <div class="score-label" data-i18n="gmatch3Best">最高分</div>
+          <div class="score-label" data-i18n="gmatch3Best">Best</div>
           <div class="score-value" id="best">-</div>
         </div>
       </div>
@@ -800,7 +808,7 @@
         <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
       </div>
       <div class="controls">
-        <button type="button" class="btn btn-primary" data-i18n="gmatch3NewGame" onclick="game.newGame()">重新开始</button>
+        <button type="button" class="btn btn-primary" data-i18n="gmatch3NewGame" onclick="game.newGame()">New Game</button>
       </div>
     </div>
 
@@ -808,37 +816,37 @@
       <div class="game-board" id="board"></div>
     </div>
 
-    <p class="game-hint" data-i18n="gmatch3Hint">电脑 / 手机：点击同色方块进行消除</p>
+    <p class="game-hint" data-i18n="gmatch3Hint">Tap groups of same-colored tiles to clear them</p>
 
   <section class="related-section" aria-labelledby="related-title">
-  <h2 id="related-title">相关应用</h2>
+  <h2 id="related-title">Related Apps</h2>
   <div class="related-grid"></div>
 </section>
   </div>
 </main>
 
-<!-- 帮助面板 -->
+
 <div class="help-panel" id="help-panel">
   <div class="help-card">
-    <h3><span class="help-emoji">💥</span><span data-i18n="gmatch3HelpTitle">游戏帮助</span></h3>
+    <h3><span class="help-emoji">💥</span><span data-i18n="gmatch3HelpTitle">How to play</span></h3>
     <ul>
-      <li><span class="help-dot">1</span><span data-i18n="gmatch3HelpRule1">点击一个方块，若它与上下左右相连的同色方块数量达到 3 个及以上，就会被一起消除。</span></li>
-      <li><span class="help-dot">2</span><span data-i18n="gmatch3HelpRule3">消除后上方方块会自动下落，并在顶部补充新方块。</span></li>
-      <li><span class="help-dot">3</span><span data-i18n="gmatch3HelpRule4">一次消除 4 个会留下直线炸弹（横/竖），一次消除 5 个及以上会留下全屏炸弹。</span></li>
-      <li><span class="help-dot">4</span><span data-i18n="gmatch3HelpRule5">直线炸弹可炸掉整行或整列，全屏炸弹可炸掉所有同色方块。</span></li>
-      <li><span class="help-dot">5</span><span data-i18n="gmatch3HelpRule2">在步数用完前达到目标分数即通关；目标进度会显示在进度条上。</span></li>
+      <li><span class="help-dot">1</span><span data-i18n="gmatch3HelpRule1">Tap a tile. If it is connected to 3 or more tiles of the same color horizontally or vertically, they all clear.</span></li>
+      <li><span class="help-dot">2</span><span data-i18n="gmatch3HelpRule3">After a clear, the tiles above fall down and new tiles drop in from the top.</span></li>
+      <li><span class="help-dot">3</span><span data-i18n="gmatch3HelpRule4">Clearing 4 in a row leaves a line bomb (horizontal or vertical). Clearing 5 or more leaves a full-screen bomb.</span></li>
+      <li><span class="help-dot">4</span><span data-i18n="gmatch3HelpRule5">A line bomb wipes a whole row or column. A full-screen bomb wipes every tile of the same color.</span></li>
+      <li><span class="help-dot">5</span><span data-i18n="gmatch3HelpRule2">Reach the target score before you run out of moves. Progress is shown on the bar above.</span></li>
     </ul>
-    <button type="button" class="help-close" id="help-close" data-i18n="gmatch3HelpClose">知道了</button>
+    <button type="button" class="help-close" id="help-close" data-i18n="gmatch3HelpClose">Got it</button>
   </div>
 </div>
 
-<!-- 结束遮罩 -->
+
 <div class="overlay" id="overlay">
   <div class="overlay-inner">
-    <h2 id="overlayTitle" data-i18n="gmatch3GameOver">游戏结束</h2>
+    <h2 id="overlayTitle" data-i18n="gmatch3GameOver">Game Over</h2>
     <p id="overlayMsg"></p>
     <div class="controls">
-      <button type="button" class="btn btn-primary" data-i18n="gmatch3PlayAgain" onclick="game.newGame()">再玩一次</button>
+      <button type="button" class="btn btn-primary" data-i18n="gmatch3PlayAgain" onclick="game.newGame()">Play Again</button>
     </div>
   </div>
 </div>
@@ -1432,5 +1440,62 @@
 </script>
 
 <script src="../../assets/footer.js"></script>
-</body>
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

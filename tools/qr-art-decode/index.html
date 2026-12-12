@@ -1,13 +1,17 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>二维码美化与批量解码 | 艺术二维码生成器 · 批量识别 · 模糊/遮挡修复</title>
-  <meta name="description"
-    content="二维码美化器 + 解码器二合一：嵌入 Logo、渐变、圆点样式的艺术二维码生成；支持模糊、带遮挡或设计过的二维码批量读取内容，复用现有图像处理能力。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>QR Code Art &amp; Batch Decoder | Toolion</title>
+  <meta name="description" content="QR Code Art Generator + Decoder in one: create artistic QR codes with Logo, gradient and dot styles; batch-read blurry, occluded or designed QR codes.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -88,7 +92,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<!-- 引入依赖库 -->
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/qr-art-decode').catch(function () { });
+    }
+  </script>
+
+  
   <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0/lib/qr-code-styling.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 
@@ -287,67 +297,67 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="qad_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="qad_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="qad_title">二维码美化与批量解码</div>
-        <div class="nav-subtitle" data-i18n="qad_navsub">艺术二维码生成 · Logo/渐变/圆点样式 · 模糊遮挡二维码批量识别</div>
+        <div class="nav-title" data-i18n="qad_title">QR Art &amp; Batch Decode</div>
+        <div class="nav-subtitle" data-i18n="qad_navsub">Art QR generation · Logo/gradient/dot styles · Batch read blurry/occluded QR codes</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="qad_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="qad_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="qad_themeDark" data-i18n-light="qad_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="qad_themeDark" data-i18n-light="qad_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="qad_head_title">二维码美化与批量解码</h1>
-      <p class="sub" data-i18n="qad_head_sub">艺术二维码生成器 + 二维码解码器二合一：嵌入 Logo、渐变、圆点样式，美化你的二维码；支持模糊、带遮挡或设计过的二维码批量读取内容。</p>
+      <h1 data-i18n="qad_head_title">QR Art &amp; Batch Decode</h1>
+      <p class="sub" data-i18n="qad_head_sub">An all-in-one art QR generator + QR decoder: embed a logo, gradients and dot styles to beautify your QR code; batch-read content from blurry, occluded or designed QR codes.</p>
     </header>
 
     <div class="layout">
-      <!-- 左侧：操作面板 -->
+      
       <section class="card input-panel">
-        <div class="segmented" role="radiogroup" aria-label="功能模式" data-i18n-aria="qad_mode_aria">
-          <label><input type="radio" name="mode" value="generate" checked><span data-i18n="qad_mode_generate">✨ 二维码美化</span></label>
-          <label><input type="radio" name="mode" value="decode"><span data-i18n="qad_mode_decode">🔍 批量解码</span></label>
+        <div class="segmented" role="radiogroup" aria-label="Function mode" data-i18n-aria="qad_mode_aria">
+          <label><input type="radio" name="mode" value="generate" checked=""><span data-i18n="qad_mode_generate">✨ QR Beautify</span></label>
+          <label><input type="radio" name="mode" value="decode"><span data-i18n="qad_mode_decode">🔍 Batch Decode</span></label>
         </div>
 
-        <!-- 美化器配置 -->
+        
         <div id="panel-generate">
           <div class="field">
-            <label data-i18n="qad_qr_label">二维码内容（网址 / 文本）</label>
-            <input type="text" id="qr-text" value="https://example.com" placeholder="输入要生成的链接或文本..." data-i18n-placeholder="qad_qr_ph">
+            <label data-i18n="qad_qr_label">QR content (URL / text)</label>
+            <input type="text" id="qr-text" value="https://www.toolion.cn" placeholder="Enter a link or text to generate..." data-i18n-placeholder="qad_qr_ph">
           </div>
 
           <div class="row">
             <div class="col">
               <div class="field">
-                <label data-i18n="qad_dot">点样式</label>
+                <label data-i18n="qad_dot">Dot style</label>
                 <select id="qr-dot-type">
-                  <option value="square">方块 (Square)</option>
-                  <option value="dots" selected>圆点 (Dots)</option>
-                  <option value="rounded">圆角 (Rounded)</option>
-                  <option value="extra-rounded">超圆 (Extra Rounded)</option>
-                  <option value="classy">优雅 (Classy)</option>
-                  <option value="classy-rounded">优雅圆角 (Classy Rounded)</option>
+                  <option value="square">Square</option>
+                  <option value="dots" selected="">Dots</option>
+                  <option value="rounded">Rounded</option>
+                  <option value="extra-rounded">Extra Rounded</option>
+                  <option value="classy">Classy</option>
+                  <option value="classy-rounded">Classy Rounded</option>
                 </select>
               </div>
             </div>
             <div class="col">
               <div class="field">
-                <label data-i18n="qad_corner">角样式 (四角)</label>
+                <label data-i18n="qad_corner">Corner style (four corners)</label>
                 <select id="qr-corner-type">
-                  <option value="square">方块 (Square)</option>
-                  <option value="dot" selected>圆点 (Dot)</option>
-                  <option value="extra-rounded">超圆 (Extra Rounded)</option>
+                  <option value="square">Square</option>
+                  <option value="dot" selected="">Dot</option>
+                  <option value="extra-rounded">Extra Rounded</option>
                 </select>
               </div>
             </div>
@@ -356,52 +366,52 @@
           <div class="row">
             <div class="col">
               <div class="field">
-                <label data-i18n="qad_fg1">前景色 (渐变1)</label>
+                <label data-i18n="qad_fg1">Foreground (gradient 1)</label>
                 <input type="color" id="qr-color-1" value="#0f4c81">
               </div>
             </div>
             <div class="col">
               <div class="field">
-                <label data-i18n="qad_fg2">前景色 (渐变2)</label>
+                <label data-i18n="qad_fg2">Foreground (gradient 2)</label>
                 <input type="color" id="qr-color-2" value="#38bdf8">
               </div>
             </div>
             <div class="col">
               <div class="field">
-                <label data-i18n="qad_bg">背景色</label>
+                <label data-i18n="qad_bg">Background</label>
                 <input type="color" id="qr-bg-color" value="#ffffff">
               </div>
             </div>
           </div>
 
           <div class="field">
-            <label data-i18n="qad_logo">中心 Logo（可选）</label>
+            <label data-i18n="qad_logo">Center logo (optional)</label>
             <input type="file" id="qr-logo" accept="image/*" style="padding: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px;">
           </div>
 
-          <button type="button" class="btn btn-primary" id="btn-download" style="margin-top: 10px;" data-i18n="qad_download">下载二维码</button>
+          <button type="button" class="btn btn-primary" id="btn-download" style="margin-top: 10px;" data-i18n="qad_download">Download QR</button>
         </div>
 
-        <!-- 解码器配置 -->
-        <div id="panel-decode" hidden>
+        
+        <div id="panel-decode" hidden="">
           <div class="dropzone" id="decode-dropzone">
-            <input type="file" id="decode-file-input" accept="image/*" multiple hidden>
+            <input type="file" id="decode-file-input" accept="image/*" multiple="" hidden="">
             <div class="dz-icon">📸</div>
-            <p data-i18n="qad_dz_click">点击或拖拽多张二维码图片到此处</p>
-            <p style="font-size: 12px; margin-top: 6px; color: var(--ink-mute);" data-i18n="qad_dz_hint">支持 JPG, PNG, WebP，在本地识别</p>
+            <p data-i18n="qad_dz_click">Click or drag multiple QR images here</p>
+            <p style="font-size: 12px; margin-top: 6px; color: var(--ink-mute);" data-i18n="qad_dz_hint">Supports JPG, PNG, WebP; recognized locally</p>
           </div>
           <div class="field">
-            <label data-i18n="qad_result_label">识别结果</label>
+            <label data-i18n="qad_result_label">Recognition result</label>
             <div class="decode-list" id="decode-results">
-              <div id="decode-placeholder" style="text-align: center; color: var(--ink-mute); font-size: 14px; padding: 20px;" data-i18n="qad_placeholder">等待上传图片...</div>
+              <div id="decode-placeholder" style="text-align: center; color: var(--ink-mute); font-size: 14px; padding: 20px;" data-i18n="qad_placeholder">Waiting for image upload...</div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 右侧：预览面板 (仅美化模式可见) -->
+      
       <aside class="card result-panel" id="result-panel-generate">
-        <h2 data-i18n="qad_preview">实时预览</h2>
+        <h2 data-i18n="qad_preview">Live preview</h2>
         <div class="qr-preview-container">
           <div id="qr-preview"></div>
         </div>
@@ -409,64 +419,64 @@
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="qad_disclaimer_prefix">免责声明：</strong><span data-i18n="qad_disclaimer_body">本工具生成与解码均在本地浏览器完成，内容不会上传到服务器。如遇极其模糊或大面积破损的二维码，解码可能会失败，请尽量提供清晰的图片。</span></p>
+      <p><strong data-i18n="qad_disclaimer_prefix">Disclaimer: </strong><span data-i18n="qad_disclaimer_body">Both generation and decoding are done locally in your browser, and content is never uploaded to a server. If a QR code is extremely blurry or heavily damaged, decoding may fail; please provide a clear image.</span></p>
     </div>
 
-    <!-- ============ 相关工具 ============ -->
+    
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="qad_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="qad_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="https://www.toolion.cn/shortlink/">
-          <span class="related-name" data-i18n="qad_rel1_name">短链接服务</span>
-          <span class="related-desc" data-i18n="qad_rel1_desc">长网址转短链，实时点击统计</span>
+        <a class="related-item" href="https://www.toolion.cn/en/shortlink/">
+          <span class="related-name" data-i18n="qad_rel1_name">Short Link Service</span>
+          <span class="related-desc" data-i18n="qad_rel1_desc">Turn long URLs into short links with real-time click stats</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/linkpreview/">
-          <span class="related-name" data-i18n="qad_rel2_name">链接预览卡片</span>
-          <span class="related-desc" data-i18n="qad_rel2_desc">输入网址，自动抓取 Open Graph 信息</span>
+        <a class="related-item" href="https://www.toolion.cn/en/linkpreview/">
+          <span class="related-name" data-i18n="qad_rel2_name">Link Preview Card</span>
+          <span class="related-desc" data-i18n="qad_rel2_desc">Enter a URL to auto-fetch Open Graph info</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/qr/">
-          <span class="related-name" data-i18n="qad_rel3_name">二维码批量生成</span>
-          <span class="related-desc" data-i18n="qad_rel3_desc">批量生成带 Logo 的二维码</span>
+        <a class="related-item" href="https://www.toolion.cn/en/qr/">
+          <span class="related-name" data-i18n="qad_rel3_name">Batch QR Generation</span>
+          <span class="related-desc" data-i18n="qad_rel3_desc">Batch-generate QR codes with a logo</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/imageflow/">
-          <span class="related-name" data-i18n="qad_rel4_name">图像处理服务</span>
-          <span class="related-desc" data-i18n="qad_rel4_desc">自动压缩、格式转换、尺寸调整，支持同步和异步处理模式</span>
+        <a class="related-item" href="https://www.toolion.cn/en/imageflow/">
+          <span class="related-name" data-i18n="qad_rel4_name">Image Processing Service</span>
+          <span class="related-desc" data-i18n="qad_rel4_desc">Auto compress, format conversion, resize; sync and async modes</span>
         </a>
-        <a class="related-item" href="../../tools/imageflow-pure/">
-          <span class="related-name" data-i18n="qad_rel5_name">ImageFlow（纯前端版）</span>
-          <span class="related-desc" data-i18n="qad_rel5_desc">纯前端图像处理，无需上传，全部在浏览器本地完成</span>
+        <a class="related-item" href="../imageflow-pure/">
+          <span class="related-name" data-i18n="qad_rel5_name">ImageFlow (Pure Frontend)</span>
+          <span class="related-desc" data-i18n="qad_rel5_desc">Pure frontend image processing, no upload, all done locally</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/imagecraft/">
-          <span class="related-name" data-i18n="qad_rel6_name">批量图片设计工具</span>
-          <span class="related-desc" data-i18n="qad_rel6_desc">批量水印、滤镜、文字叠加、尺寸模板，打包下载</span>
+        <a class="related-item" href="https://www.toolion.cn/en/imagecraft/">
+          <span class="related-name" data-i18n="qad_rel6_name">Batch Image Design Tool</span>
+          <span class="related-desc" data-i18n="qad_rel6_desc">Batch watermark, filters, text overlay, size templates, ZIP download</span>
         </a>
-        <a class="related-item" href="../../tools/imagecraft-pure/">
-          <span class="related-name" data-i18n="qad_rel7_name">ImageCraft（纯前端版）</span>
-          <span class="related-desc" data-i18n="qad_rel7_desc">纯前端批量图片处理，无需上传，全部在浏览器本地完成</span>
+        <a class="related-item" href="../imagecraft-pure/">
+          <span class="related-name" data-i18n="qad_rel7_name">ImageCraft (Pure Frontend)</span>
+          <span class="related-desc" data-i18n="qad_rel7_desc">Pure frontend batch image processing, no upload, all done locally</span>
         </a>
-        <a class="related-item" href="../../tools/color-picker/">
-          <span class="related-name" data-i18n="qad_rel8_name">颜色选择器/调色板生成器</span>
-          <span class="related-desc" data-i18n="qad_rel8_desc">从图片提取主色，生成配色方案</span>
+        <a class="related-item" href="../color-picker/">
+          <span class="related-name" data-i18n="qad_rel8_name">Color Picker / Palette Generator</span>
+          <span class="related-desc" data-i18n="qad_rel8_desc">Extract dominant colors from images and generate palettes</span>
         </a>
-        <a class="related-item" href="../../tools/color-blindness-simulator/">
-          <span class="related-name" data-i18n="qad_rel9_name">色盲模拟器</span>
-          <span class="related-desc" data-i18n="qad_rel9_desc">色觉障碍模拟与无障碍设计辅助</span>
+        <a class="related-item" href="../color-blindness-simulator/">
+          <span class="related-name" data-i18n="qad_rel9_name">Color Blindness Simulator</span>
+          <span class="related-desc" data-i18n="qad_rel9_desc">Simulate color vision deficiency and aid accessible design</span>
         </a>
-        <a class="related-item" href="../../tools/contrast-checker/">
-          <span class="related-name" data-i18n="qad_rel10_name">对比度检查器</span>
-          <span class="related-desc" data-i18n="qad_rel10_desc">WCAG 无障碍标准对比度检测</span>
+        <a class="related-item" href="../contrast-checker/">
+          <span class="related-name" data-i18n="qad_rel10_name">Contrast Checker</span>
+          <span class="related-desc" data-i18n="qad_rel10_desc">WCAG accessibility contrast checking</span>
         </a>
-        <a class="related-item" href="../../tools/css-gradient-generator/">
-          <span class="related-name" data-i18n="qad_rel11_name">CSS 渐变生成器</span>
-          <span class="related-desc" data-i18n="qad_rel11_desc">生成 CSS 渐变代码，支持多种渐变类型</span>
+        <a class="related-item" href="../css-gradient-generator/">
+          <span class="related-name" data-i18n="qad_rel11_name">CSS Gradient Generator</span>
+          <span class="related-desc" data-i18n="qad_rel11_desc">Generate CSS gradient code with multiple gradient types</span>
         </a>
-        <a class="related-item" href="../../tools/image-to-pdf/">
-          <span class="related-name" data-i18n="qad_rel12_name">图片转PDF</span>
-          <span class="related-desc" data-i18n="qad_rel12_desc">将多张图片合并为 PDF 文档</span>
+        <a class="related-item" href="../image-to-pdf/">
+          <span class="related-name" data-i18n="qad_rel12_name">Image to PDF</span>
+          <span class="related-desc" data-i18n="qad_rel12_desc">Merge multiple images into a PDF document</span>
         </a>
-        <a class="related-item" href="../../tools/pdf-img-convert/">
-          <span class="related-name" data-i18n="qad_rel13_name">PDF 图片转换</span>
-          <span class="related-desc" data-i18n="qad_rel13_desc">PDF 与图片格式相互转换</span>
+        <a class="related-item" href="../pdf-img-convert/">
+          <span class="related-name" data-i18n="qad_rel13_name">PDF Image Conversion</span>
+          <span class="related-desc" data-i18n="qad_rel13_desc">Convert between PDF and image formats</span>
         </a>
       </div>
     </section>
@@ -877,5 +887,62 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

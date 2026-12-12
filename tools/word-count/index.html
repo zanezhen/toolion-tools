@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>字数统计 | 在线字符、单词、行数统计工具</title>
-  <meta name="description"
-    content="字数统计工具，实时统计字符数、中文字数、英文单词数、数字、标点、行数、段落数与字节数，估算阅读/朗读时间，支持文件上传、文本清洗、词频统计与平台字数提示，本地处理无需上传，免费无需登录。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Word Counter | Toolion</title>
+  <meta name="description" content="Word count tool. Real-time statistics for character count, Chinese characters, English words, numbers, punctuation, lines, paragraphs and bytes, with reading time estimation. Supports mixed Chinese/English text. Local processing, no upload required, free and no registration.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -63,7 +66,7 @@
         wc_trim_all_spaces_done: '已删除所有空格（保留换行和段落结构）', wc_trim_punct_done: '已去除标点符号',
         wc_confirm_clear: '确定要清空所有文本吗？', wc_err_empty: '请先输入文本',
         wc_copied: '已复制统计结果', wc_copy_fail: '复制失败，请手动选择复制',
-        wc_pl_weibo: '微博（单条）', wc_pl_wechat: '微信公众号（单篇）', wc_pl_xhs: '小红书笔记', wc_pl_douyin: '抖音文案',
+        wc_pl_weibo: '微博（单条）', wc_pl_wechat: '微信公众号（单篇）', wc_pl_xhs: 'Etsy笔记', wc_pl_douyin: 'TikTok Shop文案',
         wc_pl_zhihu: '知乎回答', wc_pl_gaokao: '高考作文（一般要求）', wc_pl_sms: '短信（单条）', wc_pl_twitter: 'Twitter/X 单条',
         wc_unit_char: '字', wc_unit_chars: '字符'
       };
@@ -117,14 +120,20 @@
         wc_trim_all_spaces_done: 'All spaces removed (newlines and paragraph structure preserved)', wc_trim_punct_done: 'Punctuation removed',
         wc_confirm_clear: 'Clear all text?', wc_err_empty: 'Please enter text first',
         wc_copied: 'Statistics copied', wc_copy_fail: 'Copy failed, please copy manually',
-        wc_pl_weibo: 'Weibo (single post)', wc_pl_wechat: 'WeChat Official Account (article)', wc_pl_xhs: 'Xiaohongshu note', wc_pl_douyin: 'Douyin caption',
+        wc_pl_weibo: 'Weibo (single post)', wc_pl_wechat: 'WeChat Official Account (article)', wc_pl_xhs: 'Etsy note', wc_pl_douyin: 'TikTok Shop caption',
         wc_pl_zhihu: 'Zhihu answer', wc_pl_gaokao: 'Gaokao essay (general)', wc_pl_sms: 'SMS (single message)', wc_pl_twitter: 'Twitter/X (single post)',
         wc_unit_char: 'chars', wc_unit_chars: 'chars'
       };
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/word-count').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -319,153 +328,153 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="wc_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="wc_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="wc_title">字数统计</div>
-        <div class="nav-subtitle" data-i18n="wc_navsub">字符 · 单词 · 行数 · 阅读时长</div>
+        <div class="nav-title" data-i18n="wc_title">Word Count</div>
+        <div class="nav-subtitle" data-i18n="wc_navsub">Characters · Words · Lines · Reading time</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="wc_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="wc_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="wc_themeDark" data-i18n-light="wc_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="wc_themeDark" data-i18n-light="wc_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="wc_title">字数统计</h1>
-      <p class="sub" data-i18n="wc_head_sub">实时统计字符数、中文字数、英文单词数、数字、标点、行数、段落数与字节数，估算阅读/朗读时间，支持文件上传、文本清洗、词频统计与平台字数提示，所有处理在本地完成，内容不会上传。</p>
+      <h1 data-i18n="wc_title">Word Count</h1>
+      <p class="sub" data-i18n="wc_head_sub">Real-time counts of characters, Chinese characters, English words, numbers, punctuation, lines, paragraphs and bytes, with estimated reading/speaking time; supports file upload, text cleanup, word frequency and platform limit checks, all processed locally—content is never uploaded.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title" data-i18n="wc_input_label">输入文本</h2>
+        <h2 id="input-title" data-i18n="wc_input_label">Input text</h2>
         <div class="text-label-row">
-          <label class="text-label" for="text-input" data-i18n="wc_input_hint">在此粘贴、输入或拖拽文本文件</label>
-          <span class="text-meta" id="input-meta">0 字符</span>
+          <label class="text-label" for="text-input" data-i18n="wc_input_hint">Paste, type or drag a text file here</label>
+          <span class="text-meta" id="input-meta">0 characters</span>
         </div>
-        <textarea class="text-input" id="text-input" placeholder="在此输入或粘贴需要统计的文本，也可以拖拽 .txt/.md/.csv 等文本文件到此处，统计结果将实时更新…… 快捷键：Ctrl/Cmd+K 清空，Ctrl/Cmd+S 复制结果" data-i18n-placeholder="wc_input_ph"></textarea>
+        <textarea class="text-input" id="text-input" placeholder="Type or paste the text to analyze, or drag a .txt/.md/.csv text file here; results update in real time…… Shortcuts: Ctrl/Cmd+K to clear, Ctrl/Cmd+S to copy results" data-i18n-placeholder="wc_input_ph"></textarea>
 
         <div class="action-row">
           <button type="button" class="btn" id="btn-upload">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span data-i18n="wc_upload">上传文件</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span data-i18n="wc_upload">Upload file</span>
           </button>
-          <input type="file" id="file-input" class="hidden-file-input" accept=".txt,.md,.markdown,.csv,.json,.log,.xml,.html,.css,.js,text/*" multiple>
+          <input type="file" id="file-input" class="hidden-file-input" accept=".txt,.md,.markdown,.csv,.json,.log,.xml,.html,.css,.js,text/*" multiple="">
           <button type="button" class="btn" id="btn-sample">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
-            <span data-i18n="wc_sample">示例文本</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+            <span data-i18n="wc_sample">Sample text</span>
           </button>
           <button type="button" class="btn btn-primary" id="btn-copy">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span data-i18n="wc_copy_stats">复制统计结果</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span data-i18n="wc_copy_stats">Copy statistics</span>
           </button>
           <button type="button" class="btn btn-ghost" id="btn-clear">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
-            <span data-i18n="wc_clear">清空</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path></svg>
+            <span data-i18n="wc_clear">Clear</span>
           </button>
         </div>
 
         <div class="clean-row">
-          <span style="font-size:12px;color:var(--ink-mute);font-weight:600;align-self:center;margin-right:4px;" data-i18n="wc_clean_label">文本清洗：</span>
-          <button type="button" class="btn btn-sm btn-accent" id="btn-trim-lines" title="删除所有空白行，内容行之间仅保留一个换行分隔" data-i18n-title="wc_trim_lines_title" data-i18n="wc_trim_lines">去除空行</button>
-          <button type="button" class="btn btn-sm btn-accent" id="btn-trim-spaces" title="智能排版空格：中文之间空格全删除，英文单词间保留一个空格，中英文之间自动保留一个空格，删除行首尾空格" data-i18n-title="wc_trim_spaces_title" data-i18n="wc_trim_spaces">智能排版空格</button>
-          <button type="button" class="btn btn-sm btn-accent" id="btn-trim-all-spaces" title="删除所有半角/全角空格、制表符，保留换行和段落结构，不会把文本挤成一行" data-i18n-title="wc_trim_all_spaces_title" data-i18n="wc_trim_all_spaces">删除所有空格</button>
-          <button type="button" class="btn btn-sm btn-accent" id="btn-trim-punct" title="删除所有中英文标点符号" data-i18n-title="wc_trim_punct_title" data-i18n="wc_trim_punct">去除标点符号</button>
+          <span style="font-size:12px;color:var(--ink-mute);font-weight:600;align-self:center;margin-right:4px;" data-i18n="wc_clean_label">Text cleanup:</span>
+          <button type="button" class="btn btn-sm btn-accent" id="btn-trim-lines" title="Remove all blank lines, keeping only a single newline between content lines" data-i18n-title="wc_trim_lines_title" data-i18n="wc_trim_lines">Remove blank lines</button>
+          <button type="button" class="btn btn-sm btn-accent" id="btn-trim-spaces" title="Smart spacing: remove all spaces between Chinese, keep one space between English words, keep one space between Chinese and English, trim leading/trailing spaces" data-i18n-title="wc_trim_spaces_title" data-i18n="wc_trim_spaces">Smart spacing</button>
+          <button type="button" class="btn btn-sm btn-accent" id="btn-trim-all-spaces" title="Remove all half/full-width spaces and tabs, preserving newlines and paragraph structure (will not squeeze text into one line)" data-i18n-title="wc_trim_all_spaces_title" data-i18n="wc_trim_all_spaces">Remove all spaces</button>
+          <button type="button" class="btn btn-sm btn-accent" id="btn-trim-punct" title="Remove all Chinese and English punctuation" data-i18n-title="wc_trim_punct_title" data-i18n="wc_trim_punct">Remove punctuation</button>
         </div>
       </section>
 
       <aside class="card result-panel" aria-labelledby="result-title">
-        <h2 id="result-title" data-i18n="wc_result_title">统计结果</h2>
+        <h2 id="result-title" data-i18n="wc_result_title">Statistics</h2>
 
         <div class="stat-grid">
           <div class="stat stat-emphasis">
-            <div class="k" data-i18n="wc_k_totalwords">总字数（中文字+英文词）</div>
+            <div class="k" data-i18n="wc_k_totalwords">Total words (Chinese + English)</div>
             <div class="v" id="stat-totalwords">0</div>
           </div>
           <div class="stat">
-            <div class="k" data-i18n="wc_k_total">总字符数（含空格）</div>
+            <div class="k" data-i18n="wc_k_total">Total characters (with spaces)</div>
             <div class="v" id="stat-total">0</div>
           </div>
           <div class="stat">
-            <div class="k" data-i18n="wc_k_nospace">字符数（不含空格）</div>
+            <div class="k" data-i18n="wc_k_nospace">Characters (no spaces)</div>
             <div class="v" id="stat-nospace">0</div>
           </div>
           <div class="stat">
-            <div class="k" data-i18n="wc_k_spaces">空格数</div>
+            <div class="k" data-i18n="wc_k_spaces">Spaces</div>
             <div class="v" id="stat-spaces">0</div>
           </div>
           <div class="stat">
-            <div class="k" data-i18n="wc_k_chinese">中文字数</div>
+            <div class="k" data-i18n="wc_k_chinese">Chinese characters</div>
             <div class="v" id="stat-chinese">0</div>
           </div>
           <div class="stat">
-            <div class="k" data-i18n="wc_k_words">英文单词</div>
+            <div class="k" data-i18n="wc_k_words">English words</div>
             <div class="v" id="stat-words">0</div>
           </div>
           <div class="stat">
-            <div class="k" data-i18n="wc_k_numbers">数字</div>
+            <div class="k" data-i18n="wc_k_numbers">Numbers</div>
             <div class="v" id="stat-numbers">0</div>
           </div>
           <div class="stat">
-            <div class="k" data-i18n="wc_k_punct">标点符号</div>
+            <div class="k" data-i18n="wc_k_punct">Punctuation</div>
             <div class="v" id="stat-punct">0</div>
           </div>
           <div class="stat">
-            <div class="k" data-i18n="wc_k_lines">总行数</div>
+            <div class="k" data-i18n="wc_k_lines">Total lines</div>
             <div class="v" id="stat-lines">0</div>
           </div>
           <div class="stat">
-            <div class="k" data-i18n="wc_k_nonemptylines">非空行数</div>
+            <div class="k" data-i18n="wc_k_nonemptylines">Non-empty lines</div>
             <div class="v" id="stat-nonemptylines">0</div>
           </div>
           <div class="stat">
-            <div class="k" data-i18n="wc_k_paragraphs">段落数</div>
+            <div class="k" data-i18n="wc_k_paragraphs">Paragraphs</div>
             <div class="v" id="stat-paragraphs">0</div>
           </div>
           <div class="stat">
-            <div class="k" data-i18n="wc_k_sentences">句子数</div>
+            <div class="k" data-i18n="wc_k_sentences">Sentences</div>
             <div class="v" id="stat-sentences">0</div>
           </div>
           <div class="stat">
-            <div class="k" data-i18n="wc_k_bytes">字节数 (UTF-8)</div>
+            <div class="k" data-i18n="wc_k_bytes">Bytes (UTF-8)</div>
             <div class="v" id="stat-bytes">0</div>
           </div>
           <div class="stat read-time">
             <div>
-              <div class="k" data-i18n="wc_k_reading">预计阅读时间</div>
-              <div class="v" id="stat-reading">0 秒</div>
+              <div class="k" data-i18n="wc_k_reading">Estimated reading time</div>
+              <div class="v" id="stat-reading">0 sec</div>
             </div>
           </div>
           <div class="stat read-time stat-accent">
             <div>
-              <div class="k" data-i18n="wc_k_speaking">预计朗读/说话时间</div>
-              <div class="v" id="stat-speaking">0 秒</div>
+              <div class="k" data-i18n="wc_k_speaking">Estimated speaking time</div>
+              <div class="v" id="stat-speaking">0 sec</div>
             </div>
           </div>
         </div>
 
         <div class="platform-block">
-          <h2 style="font-size: 1rem;" data-i18n="wc_platform_title">平台字数限制检查</h2>
+          <h2 style="font-size: 1rem;" data-i18n="wc_platform_title">Platform character limit check</h2>
           <div class="platform-list" id="platform-list">
-            <div class="freq-empty" data-i18n="wc_platform_empty">输入文本后将自动检查各平台字数限制。</div>
+            <div class="freq-empty" data-i18n="wc_platform_empty">Enter text to automatically check platform character limits.</div>
           </div>
         </div>
 
         <div class="freq-block">
           <div class="freq-header">
-            <h2 style="font-size:1rem;margin:0;" id="freq-title">高频词 Top 10</h2>
+            <h2 style="font-size:1rem;margin:0;" id="freq-title">Top 10 words</h2>
             <div style="display:flex;gap:8px;align-items:center;">
               <div class="freq-tabs">
-                <button type="button" class="freq-tab active" data-mode="word" data-i18n="wc_freq_word">词频</button>
-                <button type="button" class="freq-tab" data-mode="char" data-i18n="wc_freq_char">字频</button>
+                <button type="button" class="freq-tab active" data-mode="word" data-i18n="wc_freq_word">Words</button>
+                <button type="button" class="freq-tab" data-mode="char" data-i18n="wc_freq_char">Chars</button>
               </div>
               <select class="freq-size-select" id="freq-size">
                 <option value="10">Top 10</option>
@@ -475,50 +484,50 @@
             </div>
           </div>
           <div class="freq-list" id="freq-list">
-            <div class="freq-empty" data-i18n="wc_freq_empty_word">输入文本后将在此显示高频词统计。</div>
+            <div class="freq-empty" data-i18n="wc_freq_empty_word">Enter text to see top words here.</div>
           </div>
         </div>
       </aside>
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="wc_note_prefix">说明：</strong><span data-i18n="wc_note_body">本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。中文字数按 CJK 统一表意文字统计（包含扩展A-G区），英文单词按连续字母序列统计，句子按中英文句号/问号/感叹号/换行分割。阅读时间按中文 300 字/分钟、英文 200 词/分钟估算；朗读时间按中文 200 字/分钟、英文 130 词/分钟估算，仅供参考。文本自动保存到浏览器本地，刷新不会丢失。</span></p>
+      <p><strong data-i18n="wc_note_prefix">Note: </strong><span data-i18n="wc_note_body">This tool processes data only locally and never uploads content to a server. Chinese characters are counted as CJK unified ideographs (including extensions A–G), English words as consecutive letter sequences, and sentences are split by Chinese/English periods, question marks, exclamation marks and line breaks. Reading time is estimated at 300 Chinese chars/min and 200 English words/min; speaking time at 200 Chinese chars/min and 130 English words/min, for reference only. Text is auto-saved locally in your browser and will not be lost on refresh.</span></p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="wc_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="wc_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/text-diff/">
-          <span class="related-name" data-i18n="wc_rel1_name">文本 Diff 对比</span>
-          <span class="related-desc" data-i18n="wc_rel1_desc">逐行/逐字对比两段文本的差异并高亮</span>
+        <a class="related-item" href="../text-diff/">
+          <span class="related-name" data-i18n="wc_rel1_name">Text Diff</span>
+          <span class="related-desc" data-i18n="wc_rel1_desc">Compare two texts line by line and character by character with highlighting</span>
         </a>
-        <a class="related-item" href="../../tools/json-format/">
-          <span class="related-name" data-i18n="wc_rel2_name">JSON 格式化 / 压缩 / 转义</span>
-          <span class="related-desc" data-i18n="wc_rel2_desc">JSON 字符串格式化美化、压缩与转义</span>
+        <a class="related-item" href="../json-format/">
+          <span class="related-name" data-i18n="wc_rel2_name">JSON Format / Compress / Escape</span>
+          <span class="related-desc" data-i18n="wc_rel2_desc">Format, beautify, compress and escape JSON strings</span>
         </a>
-        <a class="related-item" href="../../tools/encode-decode/">
-          <span class="related-name" data-i18n="wc_rel3_name">全能加密 / 解密工具箱</span>
-          <span class="related-desc" data-i18n="wc_rel3_desc">MD5、SHA、HMAC、AES、Base64 等多种算法</span>
+        <a class="related-item" href="../encode-decode/">
+          <span class="related-name" data-i18n="wc_rel3_name">All-in-One Encrypt / Decrypt Toolbox</span>
+          <span class="related-desc" data-i18n="wc_rel3_desc">MD5, SHA, HMAC, AES, Base64 and more algorithms</span>
         </a>
-        <a class="related-item" href="../../tools/regex-tester/">
-          <span class="related-name" data-i18n="wc_rel4_name">正则表达式测试器 / 解释器</span>
-          <span class="related-desc" data-i18n="wc_rel4_desc">在线测试正则表达式，查看匹配结果</span>
+        <a class="related-item" href="../regex-tester/">
+          <span class="related-name" data-i18n="wc_rel4_name">Regex Tester / Interpreter</span>
+          <span class="related-desc" data-i18n="wc_rel4_desc">Test regular expressions online and view matches</span>
         </a>
-        <a class="related-item" href="../../tools/uuid-generator/">
-          <span class="related-name" data-i18n="wc_rel5_name">UUID 生成器</span>
-          <span class="related-desc" data-i18n="wc_rel5_desc">批量生成 UUID / GUID，支持多种格式选项</span>
+        <a class="related-item" href="../uuid-generator/">
+          <span class="related-name" data-i18n="wc_rel5_name">UUID Generator</span>
+          <span class="related-desc" data-i18n="wc_rel5_desc">Batch-generate UUID / GUID with multiple format options</span>
         </a>
-        <a class="related-item" href="../../tools/unix-timestamp/">
-          <span class="related-name" data-i18n="wc_rel6_name">Unix 时间戳转换</span>
-          <span class="related-desc" data-i18n="wc_rel6_desc">时间戳与日期时间双向转换，秒/毫秒自适应</span>
+        <a class="related-item" href="../unix-timestamp/">
+          <span class="related-name" data-i18n="wc_rel6_name">Unix Timestamp Converter</span>
+          <span class="related-desc" data-i18n="wc_rel6_desc">Bidirectional timestamp/date-time conversion, auto s/ms</span>
         </a>
-        <a class="related-item" href="../../tools/cron-expression/">
-          <span class="related-name" data-i18n="wc_rel7_name">Cron 表达式可视化生成器</span>
-          <span class="related-desc" data-i18n="wc_rel7_desc">Cron 表达式生成与解析，查看下次执行时间</span>
+        <a class="related-item" href="../cron-expression/">
+          <span class="related-name" data-i18n="wc_rel7_name">Cron Expression Visual Generator</span>
+          <span class="related-desc" data-i18n="wc_rel7_desc">Generate and parse Cron expressions, view next run time</span>
         </a>
-        <a class="related-item" href="../../tools/mock-data-generator/">
-          <span class="related-name" data-i18n="wc_rel8_name">Mock 数据生成器</span>
-          <span class="related-desc" data-i18n="wc_rel8_desc">输入 JSON Schema 生成随机 Mock 数据</span>
+        <a class="related-item" href="../mock-data-generator/">
+          <span class="related-name" data-i18n="wc_rel8_name">Mock Data Generator</span>
+          <span class="related-desc" data-i18n="wc_rel8_desc">Generate random mock data from a JSON Schema</span>
         </a>
       </div>
     </section>
@@ -1032,7 +1041,7 @@
 
       document.getElementById('btn-sample').addEventListener('click', function () {
         input.value = '字数统计工具是写作、文案、论文创作中不可或缺的辅助工具。\n\n'
-          + '无论是学生写作文、新媒体运营写公众号文章、小红书笔记、微博文案，还是产品经理写需求文档、程序员写注释，都需要准确了解文本的字数、行数、段落数等信息。\n\n'
+          + '无论是学生写作文、新媒体运营写公众号文章、Etsy笔记、微博文案，还是产品经理写需求文档、程序员写注释，都需要准确了解文本的字数、行数、段落数等信息。\n\n'
           + 'Toolion 字数统计工具支持中英文混合统计：例如 Hello World，共 2 个英文单词，数字 2024 会被计入数字项。中文标点，如逗号、句号、感叹号！问号？都会被单独统计。\n\n'
           + '本工具还支持文件上传，你可以直接拖拽 txt、md 等文本文件到输入框，自动读取内容统计。同时提供文本清洗功能，可以一键去除空行、多余空格、标点符号。\n\n'
           + '所有处理均在浏览器本地完成，文本不会上传到任何服务器，充分保护你的隐私安全。统计结果会自动保存到浏览器本地，刷新页面也不会丢失。\n\n'
@@ -1134,6 +1143,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>周数查询 | 年份与周数在线查询</title>
-  <meta name="description"
-    content="输入年份或日期，查询对应的周数，支持 ISO 8601 周标准，适用于工期、考勤、报表等场景。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Week Calculator | Toolion</title>
+  <meta name="description" content="Enter a year or date to query the corresponding week number. Supports ISO 8601 week standard, suitable for work period, attendance and reporting scenarios.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -172,7 +175,12 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/week-calculator').catch(function () { });
+    }
+  </script>
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -401,84 +409,84 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="wk_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="wk_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="wk_title">周数查询</div>
-        <div class="nav-subtitle" data-i18n="wk_navsub">年份周数查询 · ISO 8601 标准</div>
+        <div class="nav-title" data-i18n="wk_title">Week Number Lookup</div>
+        <div class="nav-subtitle" data-i18n="wk_navsub">Week numbers by year · ISO 8601 standard</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="wk_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="wk_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="wk_themeDark" data-i18n-light="wk_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="wk_themeDark" data-i18n-light="wk_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="wk_h1">周数查询</h1>
-      <p class="sub" data-i18n="wk_head_sub">输入年份或日期，查询对应的周数，支持 ISO 8601 周标准，适用于工期、考勤、报表等场景。</p>
+      <h1 data-i18n="wk_h1">Week Number Lookup</h1>
+      <p class="sub" data-i18n="wk_head_sub">Enter a year or date to look up the corresponding week number, based on the ISO 8601 week standard, suitable for project schedules, attendance and reports.</p>
     </header>
 
     <div class="layout">
-      <!-- ============ 输入面板 ============ -->
+      
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title" data-i18n="wk_input_title">日期信息</h2>
+        <h2 id="input-title" data-i18n="wk_input_title">Date Info</h2>
 
-        <div class="segmented" role="radiogroup" aria-label="查询方式" data-i18n-aria="wk_mode_aria">
-          <label><input type="radio" name="mode" value="date" checked><span data-i18n="wk_mode_date">按日期</span></label>
-          <label><input type="radio" name="mode" value="year"><span data-i18n="wk_mode_year">按年份</span></label>
-          <label><input type="radio" name="mode" value="week"><span data-i18n="wk_mode_week">按周数</span></label>
+        <div class="segmented" role="radiogroup" aria-label="Query method" data-i18n-aria="wk_mode_aria">
+          <label><input type="radio" name="mode" value="date" checked=""><span data-i18n="wk_mode_date">By date</span></label>
+          <label><input type="radio" name="mode" value="year"><span data-i18n="wk_mode_year">By year</span></label>
+          <label><input type="radio" name="mode" value="week"><span data-i18n="wk_mode_week">By week</span></label>
         </div>
 
         <fieldset id="modeDate">
-          <legend data-i18n="wk_legend_date">查询日期</legend>
+          <legend data-i18n="wk_legend_date">Query date</legend>
           <div class="field-grid">
             <div class="field">
-              <label for="queryDate" data-i18n="wk_label_date">日期</label>
+              <label for="queryDate" data-i18n="wk_label_date">Date</label>
               <input type="date" id="queryDate" min="1900-01-31" max="2100-12-31">
-              <span class="hint" data-i18n="wk_hint_date">默认今天，可改为任意日期</span>
+              <span class="hint" data-i18n="wk_hint_date">Defaults to today; change to any date</span>
             </div>
             <div class="field" style="justify-content:flex-end">
-              <button type="button" class="btn btn-inline" id="btnToday" data-i18n="wk_btn_today">使用今天</button>
+              <button type="button" class="btn btn-inline" id="btnToday" data-i18n="wk_btn_today">Use today</button>
             </div>
           </div>
         </fieldset>
 
-        <fieldset id="modeYear" hidden>
-          <legend data-i18n="wk_legend_year">查询年份</legend>
+        <fieldset id="modeYear" hidden="">
+          <legend data-i18n="wk_legend_year">Query year</legend>
           <div class="field-grid">
             <div class="field">
-              <label for="queryYear" data-i18n="wk_label_year">年份</label>
+              <label for="queryYear" data-i18n="wk_label_year">Year</label>
               <input type="number" id="queryYear" min="1900" max="2100" step="1">
-              <span class="hint" data-i18n="wk_hint_year">支持 1900 - 2100</span>
+              <span class="hint" data-i18n="wk_hint_year">Supports 1900 - 2100</span>
             </div>
             <div class="field" style="justify-content:flex-end">
-              <button type="button" class="btn btn-inline" id="btnThisYear" data-i18n="wk_btn_thisyear">今年</button>
+              <button type="button" class="btn btn-inline" id="btnThisYear" data-i18n="wk_btn_thisyear">This year</button>
             </div>
           </div>
         </fieldset>
 
-        <fieldset id="modeWeek" hidden>
-          <legend data-i18n="wk_legend_week">按年 + 周数反查</legend>
+        <fieldset id="modeWeek" hidden="">
+          <legend data-i18n="wk_legend_week">Year + week lookup</legend>
           <div class="field-grid">
             <div class="field">
-              <label for="weekYear" data-i18n="wk_label_year">年份</label>
+              <label for="weekYear" data-i18n="wk_label_year">Year</label>
               <input type="number" id="weekYear" min="1900" max="2100" step="1">
             </div>
             <div class="field">
-              <label for="weekNum" data-i18n="wk_label_week">周数</label>
+              <label for="weekNum" data-i18n="wk_label_week">Week</label>
               <input type="number" id="weekNum" min="1" max="53" step="1">
-              <span class="hint" id="weekNumHint">该年共有 52 周</span>
+              <span class="hint" id="weekNumHint">52 weeks in this year</span>
             </div>
             <div class="field" style="justify-content:flex-end">
-              <button type="button" class="btn btn-inline" id="btnThisWeek" data-i18n="wk_btn_thisweek">本周</button>
+              <button type="button" class="btn btn-inline" id="btnThisWeek" data-i18n="wk_btn_thisweek">This week</button>
             </div>
           </div>
         </fieldset>
@@ -486,159 +494,159 @@
         <p class="err" id="errMsg" role="alert"></p>
       </section>
 
-      <!-- ============ 结果面板 ============ -->
+      
       <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
-        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px" data-i18n="wk_result_title">计算结果</h2>
-        <p class="today-line" id="todayLine">今天：—</p>
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px" data-i18n="wk_result_title">Result</h2>
+        <p class="today-line" id="todayLine">Today: —</p>
         <div class="result-hero">
-          <div class="label" id="heroLabel">当前周数</div>
-          <div class="value" id="outTotal">—<small data-i18n="wk_weeks_unit">周</small></div>
+          <div class="label" id="heroLabel">Current week</div>
+          <div class="value" id="outTotal">—<small data-i18n="wk_weeks_unit">wks</small></div>
         </div>
         <ul class="breakdown">
-          <li><span class="k" data-i18n="wk_iso_year">ISO 周年</span><span class="v" id="outISOYear">—</span></li>
-          <li><span class="k" data-i18n="wk_range">本周起止</span><span class="v" id="outRange">—</span></li>
-          <li><span class="k" data-i18n="wk_ref_date">参考日期</span><span class="v" id="outRefDate">—</span></li>
-          <li><span class="k" data-i18n="wk_weekday">星期</span><span class="v" id="outWeekday">—</span></li>
-          <li><span class="k" data-i18n="wk_day_of_year">年内第几天</span><span class="v" id="outDayOfYear">—</span></li>
-          <li><span class="k" data-i18n="wk_weeks_in_year">全年总周数</span><span class="v" id="outWeeksInYear">—</span></li>
-          <li><span class="k" data-i18n="wk_remain_weeks">剩余周数</span><span class="v save" id="outRemainWeeks">—</span></li>
-          <li><span class="k" data-i18n="wk_progress">全年周进度</span><span class="v" id="outProgress">—</span></li>
+          <li><span class="k" data-i18n="wk_iso_year">ISO year</span><span class="v" id="outISOYear">—</span></li>
+          <li><span class="k" data-i18n="wk_range">Week range</span><span class="v" id="outRange">—</span></li>
+          <li><span class="k" data-i18n="wk_ref_date">Reference date</span><span class="v" id="outRefDate">—</span></li>
+          <li><span class="k" data-i18n="wk_weekday">Weekday</span><span class="v" id="outWeekday">—</span></li>
+          <li><span class="k" data-i18n="wk_day_of_year">Day of year</span><span class="v" id="outDayOfYear">—</span></li>
+          <li><span class="k" data-i18n="wk_weeks_in_year">Weeks in year</span><span class="v" id="outWeeksInYear">—</span></li>
+          <li><span class="k" data-i18n="wk_remain_weeks">Weeks left</span><span class="v save" id="outRemainWeeks">—</span></li>
+          <li><span class="k" data-i18n="wk_progress">Year progress</span><span class="v" id="outProgress">—</span></li>
         </ul>
       </aside>
     </div>
 
-    <!-- ============ 对比卡片 ============ -->
+    
     <section class="card compare" id="compare" aria-labelledby="compare-title">
-      <h2 id="compare-title" data-i18n="wk_compare_title">两种周数口径对比</h2>
+      <h2 id="compare-title" data-i18n="wk_compare_title">Comparison of the two week systems</h2>
       <div class="compare-grid">
         <article class="strategy" id="cardA">
-          <h3>ISO 8601 <span data-i18n="wk_weeks">周</span> <span class="tag" data-i18n="wk_iso_tag">周一为周首日</span></h3>
-          <div class="srow"><span class="k" data-i18n="wk_weeks_label">周数</span><span class="v" id="aPay">—</span></div>
-          <div class="srow"><span class="k" data-i18n="wk_start_date">起始日期</span><span class="v" id="aInterest">—</span></div>
-          <div class="srow"><span class="k" data-i18n="wk_end_date">结束日期</span><span class="v" id="aTime">—</span></div>
+          <h3>ISO 8601 <span data-i18n="wk_weeks">wks</span> <span class="tag" data-i18n="wk_iso_tag">Monday first</span></h3>
+          <div class="srow"><span class="k" data-i18n="wk_weeks_label">Weeks</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="wk_start_date">Start date</span><span class="v" id="aInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="wk_end_date">End date</span><span class="v" id="aTime">—</span></div>
         </article>
         <article class="strategy" id="cardB">
-          <h3><span data-i18n="wk_us_week">美式周</span> <span class="tag" data-i18n="wk_us_tag">周日为周首日</span></h3>
-          <div class="srow"><span class="k" data-i18n="wk_weeks_label">周数</span><span class="v" id="bPay">—</span></div>
-          <div class="srow"><span class="k" data-i18n="wk_start_date">起始日期</span><span class="v" id="bInterest">—</span></div>
-          <div class="srow"><span class="k" data-i18n="wk_end_date">结束日期</span><span class="v" id="bTime">—</span></div>
+          <h3><span data-i18n="wk_us_week">US week</span> <span class="tag" data-i18n="wk_us_tag">Sunday first</span></h3>
+          <div class="srow"><span class="k" data-i18n="wk_weeks_label">Weeks</span><span class="v" id="bPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="wk_start_date">Start date</span><span class="v" id="bInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="wk_end_date">End date</span><span class="v" id="bTime">—</span></div>
         </article>
       </div>
     </section>
 
-    <!-- ============ 图表 ============ -->
+    
     <section class="card chart" aria-labelledby="chart-title">
-      <h2 id="chart-title" data-i18n="wk_chart_title">全年周次进度</h2>
+      <h2 id="chart-title" data-i18n="wk_chart_title">Yearly week progress</h2>
       <div class="chart-legend">
-        <span><i class="swatch p"></i><span data-i18n="wk_chart_past">已经过的周</span></span>
-        <span><i class="swatch i"></i><span data-i18n="wk_chart_current">当前周位置</span></span>
+        <span><i class="swatch p"></i><span data-i18n="wk_chart_past">Weeks passed</span></span>
+        <span><i class="swatch i"></i><span data-i18n="wk_chart_current">Current week position</span></span>
       </div>
       <figure class="chart-figure">
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 200" role="img" aria-label="全年周次进度轴" data-i18n-aria="wk_chart_aria"></svg>
-        <figcaption id="chartCaption" data-i18n="wk_chart_caption">横轴为全年周次，蓝色部分表示从第 1 周到当前周已经度过的进度。</figcaption>
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 200" role="img" aria-label="Yearly week progress axis" data-i18n-aria="wk_chart_aria"></svg>
+        <figcaption id="chartCaption" data-i18n="wk_chart_caption">The horizontal axis is the week of the year; the blue part shows the progress from week 1 to the current week.</figcaption>
       </figure>
     </section>
 
-    <!-- ============ 周次表 ============ -->
+    
     <section class="card amort" aria-labelledby="amort-title">
-      <h2 id="amort-title" data-i18n="wk_table_title">全年周次表</h2>
+      <h2 id="amort-title" data-i18n="wk_table_title">Weeks of the year</h2>
       <div class="table-scroll">
         <table id="amortTable">
           <thead>
-            <tr><th data-i18n="wk_th_week">周数</th><th data-i18n="wk_th_start">起始日期</th><th data-i18n="wk_th_end">结束日期</th><th data-i18n="wk_th_status">状态</th></tr>
+            <tr><th data-i18n="wk_th_week">Week</th><th data-i18n="wk_th_start">Start date</th><th data-i18n="wk_th_end">End date</th><th data-i18n="wk_th_status">Status</th></tr>
           </thead>
           <tbody id="amortBody">
-            <tr class="empty-row"><td colspan="4" data-i18n="wk_empty_detail">请输入日期或年份后查看周次表。</td></tr>
+            <tr class="empty-row"><td colspan="4" data-i18n="wk_empty_detail">Enter a date or year to see the week table.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- ============ 说明 ============ -->
+    
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title" data-i18n="wk_content_title">使用说明</h2>
-      <p><span data-i18n="wk_content_1">本工具基于 </span><strong data-i18n="wk_strong_iso">ISO 8601</strong><span data-i18n="wk_content_2"> 国际标准计算周数，同时给出美式周（周日起始）的对照结果，适用于考勤统计、项目排期、财务报表、学校校历等场景。</span></p>
+      <h2 id="content-title" data-i18n="wk_content_title">How to use</h2>
+      <p><span data-i18n="wk_content_1">This tool calculates week numbers based on the </span><strong data-i18n="wk_strong_iso">ISO 8601</strong><span data-i18n="wk_content_2"> international standard, and also gives the US week (Sunday start) for comparison, suitable for attendance, project scheduling, financial reports and school calendars.</span></p>
 
-      <h3 data-i18n="wk_h3_three">三种查询方式</h3>
+      <h3 data-i18n="wk_h3_three">Three query methods</h3>
       <ul>
-        <li><strong data-i18n="wk_li1_strong">按日期</strong><span data-i18n="wk_li1_text">：输入任意日期，查询该日期属于当年的第几周，以及该周的起止日期。</span></li>
-        <li><strong data-i18n="wk_li2_strong">按年份</strong><span data-i18n="wk_li2_text">：输入年份，查询该年共有多少周（52 周或 53 周），并列出全年周次表。</span></li>
-        <li><strong data-i18n="wk_li3_strong">按周数</strong><span data-i18n="wk_li3_text">：输入年份与周数，反查该周对应的具体起止日期。</span></li>
+        <li><strong data-i18n="wk_li1_strong">By date</strong><span data-i18n="wk_li1_text">: enter any date to see which week of the year it belongs to and the start/end dates of that week.</span></li>
+        <li><strong data-i18n="wk_li2_strong">By year</strong><span data-i18n="wk_li2_text">: enter a year to see how many weeks it has (52 or 53) and list the whole year's week table.</span></li>
+        <li><strong data-i18n="wk_li3_strong">By week</strong><span data-i18n="wk_li3_text">: enter a year and week number to look up the specific start/end dates of that week.</span></li>
       </ul>
 
-      <h3 data-i18n="wk_h3_iso">ISO 8601 周标准</h3>
+      <h3 data-i18n="wk_h3_iso">ISO 8601 week standard</h3>
       <ul>
-        <li><span data-i18n="wk_li4_1">每周从 </span><strong data-i18n="wk_li4_strong">星期一</strong><span data-i18n="wk_li4_2"> 开始，到星期日结束。</span></li>
-        <li><span data-i18n="wk_li5_1">包含当年 </span><strong data-i18n="wk_li5_strong">1 月 4 日</strong><span data-i18n="wk_li5_2"> 的那一周，定为该年的第 1 周。</span></li>
-        <li data-i18n="wk_li6">因此第 1 周可能从上一年 12 月开始，最后一周可能延伸到下一年 1 月，这是正常现象。</li>
-        <li data-i18n="wk_li7">一年可能是 52 周或 53 周。最近出现 53 周的年份是 2020 年，下一次是 2026 年。</li>
+        <li><span data-i18n="wk_li4_1">Each week starts on </span><strong data-i18n="wk_li4_strong">Monday</strong><span data-i18n="wk_li4_2"> and ends on Sunday.</span></li>
+        <li><span data-i18n="wk_li5_1">The week containing </span><strong data-i18n="wk_li5_strong">January 4</strong><span data-i18n="wk_li5_2"> is week 1 of that year.</span></li>
+        <li data-i18n="wk_li6">So week 1 may start in December of the previous year, and the last week may extend into January of the next year; this is normal.</li>
+        <li data-i18n="wk_li7">A year may have 52 or 53 weeks. The recent 53-week years are 2020, and the next is 2026.</li>
       </ul>
 
-      <div class="example"><span data-i18n="wk_ex_1">示例：</span><b>2025-01-01</b><span data-i18n="wk_ex_2"> 是星期三，按 ISO 标准属于 </span><b>2025 年第 1 周</b><span data-i18n="wk_ex_3">（2024-12-30 至 2025-01-05）；但按美式周计算，它属于 </span><b>第 1 周</b><span data-i18n="wk_ex_4">（2024-12-29 至 2025-01-04）。</span></div>
+      <div class="example"><span data-i18n="wk_ex_1">Example: </span><b>2025-01-01</b><span data-i18n="wk_ex_2"> is a Wednesday; by the ISO standard it is in </span><b>Week 1 of 2025</b><span data-i18n="wk_ex_3"> (2024-12-30 to 2025-01-05); but by the US week it is in </span><b>Week 1</b><span data-i18n="wk_ex_4"> (2024-12-29 to 2025-01-04).</span></div>
 
-      <h3 data-i18n="wk_h3_us">美式周的差异</h3>
-      <p><span data-i18n="wk_p_us_1">美式周以 </span><strong data-i18n="wk_p_us_strong">星期日</strong><span data-i18n="wk_p_us_2"> 为每周第一天，并以 1 月 1 日所在的周作为第 1 周。由于规则不同，同一个日期在两种口径下可能落在不同的周数，跨年附近尤其明显。工具在对比卡片中并列展示两种结果，方便对照。</span></p>
+      <h3 data-i18n="wk_h3_us">Differences of the US week</h3>
+      <p><span data-i18n="wk_p_us_1">The US week starts on </span><strong data-i18n="wk_p_us_strong">Sunday</strong><span data-i18n="wk_p_us_2"> and uses the week containing January 1 as week 1. Because the rules differ, the same date may fall in different week numbers, especially near the year boundary. The comparison card shows both results side by side.</span></p>
 
-      <h3 data-i18n="wk_h3_uses">常见用途</h3>
+      <h3 data-i18n="wk_h3_uses">Common uses</h3>
       <ul>
-        <li data-i18n="wk_use1">考勤与排班：确定某个日期属于第几周，便于周报与工时统计。</li>
-        <li data-i18n="wk_use2">项目排期：按周拆分任务，用周数作为里程碑标识。</li>
-        <li data-i18n="wk_use3">财务报表：部分企业的财务周报采用 ISO 周编号。</li>
-        <li data-i18n="wk_use4">学校校历：教学周次通常以开学第一周为起点，可结合日期间隔工具换算。</li>
+        <li data-i18n="wk_use1">Attendance and scheduling: determine which week a date belongs to, for weekly reports and work-hour stats.</li>
+        <li data-i18n="wk_use2">Project scheduling: split tasks by week and use week numbers as milestone markers.</li>
+        <li data-i18n="wk_use3">Financial reports: some companies use ISO week numbers for weekly financial reports.</li>
+        <li data-i18n="wk_use4">School calendars: teaching weeks usually start from the first week of term and can be converted with the date interval tool.</li>
       </ul>
     </section>
 
     <!-- ============ FAQ ============ -->
     <section class="card faq" aria-labelledby="faq-title">
-      <h2 id="faq-title" data-i18n="wk_faq_title">常见问题</h2>
-      <details open>
-        <summary data-i18n="wk_faq_q1">为什么有些年份有 53 周？</summary>
-        <p data-i18n="wk_faq_a1">ISO 8601 规定，一年有 53 周的条件是：该年为闰年且 1 月 1 日是星期四，或者该年 1 月 1 日是星期三（平年）／星期四（闰年）。常见说法是「1 月 1 日为周四，或闰年 1 月 1 日为周三」。最近 53 周年份有 2015、2020、2026 年。</p>
+      <h2 id="faq-title" data-i18n="wk_faq_title">FAQ</h2>
+      <details open="">
+        <summary data-i18n="wk_faq_q1">Why do some years have 53 weeks?</summary>
+        <p data-i18n="wk_faq_a1">ISO 8601 says a year has 53 weeks if it is a leap year and January 1 is a Thursday, or if January 1 is a Wednesday (common year) / Thursday (leap year). A common saying is "January 1 is a Thursday, or a Wednesday in a leap year". Recent 53-week years include 2015, 2020 and 2026.</p>
       </details>
       <details>
-        <summary data-i18n="wk_faq_q2">为什么 1 月 1 日有时属于上一年的最后一周？</summary>
-        <p data-i18n="wk_faq_a2">因为 ISO 周以「包含 1 月 4 日的那一周」作为新年第一周。如果 1 月 1 日落在周五、周六或周日，它所在的这一周大部分天数属于上一年，因此会被归入上一年的第 52 或 53 周。</p>
+        <summary data-i18n="wk_faq_q2">Why does January 1 sometimes belong to the last week of the previous year?</summary>
+        <p data-i18n="wk_faq_a2">Because ISO weeks use "the week containing January 4" as week 1 of the new year. If January 1 falls on a Friday, Saturday or Sunday, most days of that week belong to the previous year, so it is counted as week 52 or 53 of the previous year.</p>
       </details>
       <details>
-        <summary data-i18n="wk_faq_q3">ISO 周数和日常说的「第几周」一样吗？</summary>
-        <p data-i18n="wk_faq_a3">不一定。国内很多场合把 1 月 1 日所在的周直接算作第 1 周，这更接近美式周的算法。如果你的场景是考勤、校历等内部口径，建议先确认单位采用哪种规则，工具已并列展示两种结果。</p>
+        <summary data-i18n="wk_faq_q3">Is the ISO week number the same as the everyday "which week"?</summary>
+        <p data-i18n="wk_faq_a3">Not necessarily. Many places in China count the week containing January 1 as week 1, which is closer to the US method. If your scenario is internal attendance or a school calendar, confirm which rule your organization uses; the tool shows both results side by side.</p>
       </details>
       <details>
-        <summary data-i18n="wk_faq_q4">支持哪些年份范围？</summary>
-        <p data-i18n="wk_faq_a4">公历支持 1900-01-31 至 2100-12-31，年份模式支持 1900 至 2100 年。</p>
+        <summary data-i18n="wk_faq_q4">What year range is supported?</summary>
+        <p data-i18n="wk_faq_a4">The Gregorian calendar supports 1900-01-31 to 2100-12-31, and year mode supports 1900 to 2100.</p>
       </details>
       <details>
-        <summary data-i18n="wk_faq_q5">结果能用于法律或官方证明吗？</summary>
-        <p data-i18n="wk_faq_a5">不能。本工具仅提供日期换算辅助，不同机构对周数口径可能有不同约定，正式场合请以相关单位的规则为准。</p>
+        <summary data-i18n="wk_faq_q5">Can the result be used for legal or official proof?</summary>
+        <p data-i18n="wk_faq_a5">No. This tool only provides date conversion help; different organizations may have different week-number conventions, so in formal settings the rules of the relevant organization should prevail.</p>
       </details>
     </section>
 
     <div class="disclaimer">
-      <p><strong data-i18n="wk_disclaimer_prefix">免责声明：</strong><span data-i18n="wk_disclaimer_body">本工具仅提供日期计算，计算结果基于用户输入，不构成任何法律或官方证明。周数计算遵循 ISO 8601 标准，不同地区习惯可能存在差异。</span></p>
+      <p><strong data-i18n="wk_disclaimer_prefix">Disclaimer: </strong><span data-i18n="wk_disclaimer_body">This tool only provides date calculations; results are based on user input and do not constitute any legal or official proof. Week calculation follows the ISO 8601 standard; conventions may differ by region.</span></p>
     </div>
 
         <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="wk_related_title">相关工具</h2>
+      <h2 id="related-title" data-i18n="wk_related_title">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/age-calculator/">
-          <span class="related-name" data-i18n="wk_rel1_name">年龄计算器</span>
-          <span class="related-desc" data-i18n="wk_rel1_desc">周岁与虚岁 · 生日倒计时</span>
+        <a class="related-item" href="../age-calculator/">
+          <span class="related-name" data-i18n="wk_rel1_name">Age Calculator</span>
+          <span class="related-desc" data-i18n="wk_rel1_desc">Real &amp; nominal age · birthday countdown</span>
         </a>
-        <a class="related-item" href="../../tools/date-interval/">
-          <span class="related-name" data-i18n="wk_rel2_name">日期间隔计算器</span>
-          <span class="related-desc" data-i18n="wk_rel2_desc">两个日期之间的天数差</span>
+        <a class="related-item" href="../date-interval/">
+          <span class="related-name" data-i18n="wk_rel2_name">Date Interval Calculator</span>
+          <span class="related-desc" data-i18n="wk_rel2_desc">Days between two dates</span>
         </a>
-        <a class="related-item" href="../../tools/countdown/">
-          <span class="related-name" data-i18n="wk_rel3_name">倒数日/纪念日</span>
-          <span class="related-desc" data-i18n="wk_rel3_desc">倒数与已过天数 · 纪念日管理</span>
+        <a class="related-item" href="../countdown/">
+          <span class="related-name" data-i18n="wk_rel3_name">Countdown / Anniversary</span>
+          <span class="related-desc" data-i18n="wk_rel3_desc">Countdown &amp; days since · anniversary manager</span>
         </a>
-        <a class="related-item" href="../../tools/world-clock/">
-          <span class="related-name" data-i18n="wk_rel4_name">世界时钟</span>
-          <span class="related-desc" data-i18n="wk_rel4_desc">World Clock · 多时区实时时间</span>
+        <a class="related-item" href="../world-clock/">
+          <span class="related-name" data-i18n="wk_rel4_name">World Clock</span>
+          <span class="related-desc" data-i18n="wk_rel4_desc">World Clock · real-time multiple time zones</span>
         </a>
-        <a class="related-item" href="../../tools/sleep-calculator/">
-          <span class="related-name" data-i18n="wk_rel5_name">睡眠计算器</span>
-          <span class="related-desc" data-i18n="wk_rel5_desc">根据睡眠周期计算最佳就寝与起床时间</span>
+        <a class="related-item" href="../sleep-calculator/">
+          <span class="related-name" data-i18n="wk_rel5_name">Sleep Calculator</span>
+          <span class="related-desc" data-i18n="wk_rel5_desc">Calculate best bed and wake times from sleep cycles</span>
         </a>
       </div>
     </section>
@@ -1094,6 +1102,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

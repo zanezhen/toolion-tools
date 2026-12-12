@@ -1,16 +1,19 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>汇率查询 | 在线货币汇率换算工具</title>
-  <meta name="description"
-    content="汇率查询与货币换算工具，支持人民币、美元、欧元、日元、港币等 40+ 种货币实时汇率查询与换算，支持手续费计算、双向换算，显示中间价与更新时间，本地计算无需上传，免费无需登录。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Currency Exchange Rates | Online Currency Converter</title>
+  <meta name="description" content="Currency exchange rate and conversion tool supporting real-time rate lookup and conversion for 40+ currencies including Chinese Yuan, US Dollar, Euro, Japanese Yen, and Hong Kong Dollar. Supports fee calculation and two-way conversion, shows the mid-market rate and update time, calculates locally without uploading, and is free with no login required.">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/currency-exchange').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -75,7 +78,7 @@
     .input-panel { padding: 22px }
     .result-panel { padding: 22px; position: sticky; top: 68px; align-self: start; max-height: calc(100vh - 80px); overflow: auto }
 
-    /* ---------- 导航栏 ---------- */
+    /* ---------- Navbar ---------- */
     .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
     .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
     .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
@@ -91,7 +94,7 @@
 
     h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
 
-    /* ---------- 按钮样式 ---------- */
+    /* ---------- Buttons ---------- */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 600;
@@ -104,7 +107,7 @@
     .btn-sm { padding: 7px 12px; font-size: 13px }
     .btn svg { width: 16px; height: 16px }
 
-    /* ---------- 换算面板 ---------- */
+    /* ---------- Conversion panel ---------- */
     .amount-row { display: flex; gap: 10px; align-items: stretch; margin-bottom: 14px }
     .amount-input-wrap { position: relative; flex: 1; min-width: 0 }
     .currency-symbol {
@@ -135,7 +138,7 @@
     .swap-btn:hover { border-color: var(--brand); background: var(--brand-soft); transform: rotate(180deg) }
     .swap-btn svg { width: 18px; height: 18px }
 
-    /* ---------- 快捷金额 ---------- */
+    /* ---------- Quick amounts ---------- */
     .quick-amount { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 }
     .quick-amount-btn {
       padding: 5px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2);
@@ -143,7 +146,7 @@
     }
     .quick-amount-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
 
-    /* ---------- 手续费设置 ---------- */
+    /* ---------- Fee settings ---------- */
     .fee-row { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center }
     .fee-row label { font-size: 13px; color: var(--ink-soft); white-space: nowrap }
     .fee-input-wrap { position: relative; width: 90px }
@@ -156,11 +159,11 @@
     .fee-unit { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--ink-mute) }
     .fee-desc { font-size: 12px; color: var(--ink-mute); margin-left: auto }
 
-    /* ---------- 操作按钮 ---------- */
+    /* ---------- Action buttons ---------- */
     .action-row { display:flex; gap:10px; margin-top:18px; }
     .action-row .btn { flex: 1 }
 
-    /* ---------- 结果 ---------- */
+    /* ---------- Result ---------- */
     .result-empty { text-align: center; color: var(--ink-mute); padding: 30px 10px; font-size: 14px }
     .result-empty .retry-btn { margin-top: 12px }
     .converted { text-align: center; padding: 6px 0 4px }
@@ -186,7 +189,7 @@
     }
     @keyframes spin { to { transform: rotate(360deg) } }
 
-    /* ---------- 常用汇率 ---------- */
+    /* ---------- Common rates ---------- */
     .quick-title { margin-top: 22px; font-size: 1rem; }
     .quick-table { width: 100%; border-collapse: collapse; font-size: 13.5px }
     .quick-table th, .quick-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--line) }
@@ -200,7 +203,7 @@
     .quick-table .cur-cell { color: var(--ink-soft) }
     .quick-table .cur-code { color: var(--ink-mute); font-size: 12px; margin-left: 5px }
 
-    /* ---------- 底部免责声明与相关工具 ---------- */
+    /* ---------- Footer disclaimer and related tools ---------- */
     .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
     .disclaimer p { margin: 0; }
     .disclaimer strong { color: var(--ink-soft) }
@@ -216,14 +219,14 @@
     .toast { position: fixed; left: 50%; bottom: 36px; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,.2); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 100 }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) }
 
-    /* ---------- 双向输入标记 ---------- */
+    /* ---------- Two-way input marker ---------- */
     .input-swap-hint {
       display: flex; align-items: center; justify-content: center;
       font-size: 12px; color: var(--ink-mute); margin: 8px 0; gap: 6px;
     }
     .input-swap-hint svg { width: 14px; height: 14px }
 
-    /* ---------- 响应式 ---------- */
+    /* ---------- Responsive ---------- */
     @media (max-width:900px) {
       .layout { grid-template-columns: 1fr }
       .result-panel { position: static; order: 2; max-height: none; }
@@ -239,99 +242,103 @@
     }
     @media (prefers-reduced-motion:reduce) { * { transition: none !important } .status.loading::before { animation: none } }
   </style>
-</head>
+
+  
+  
+  
+  </head>
 
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title">汇率查询</div>
-        <div class="nav-subtitle">实时货币汇率换算 · 支持手续费计算</div>
+        <div class="nav-title">Currency Exchange Rates</div>
+        <div class="nav-subtitle">Real-time currency conversion · Supports fee calculation</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label">暗色</span>
+        <span id="theme-label">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1>汇率查询</h1>
-      <p class="sub">支持人民币、美元、欧元、日元、港币等 40+ 种货币实时汇率查询与换算，支持双向换算、手续费计算，本地计算无需上传。</p>
+      <h1>Currency Exchange Rates</h1>
+      <p class="sub">Real-time exchange rate lookup and conversion for 40+ currencies including Chinese Yuan, US Dollar, Euro, Japanese Yen, and Hong Kong Dollar. Supports two-way conversion and fee calculation, with all calculations done locally without uploading.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title">货币换算</h2>
+        <h2 id="input-title">Currency Conversion</h2>
 
-        <!-- 原始货币输入 -->
+        <!-- Source currency input -->
         <div class="amount-row">
           <div class="amount-input-wrap">
             <span class="currency-symbol" id="from-symbol">¥</span>
-            <input type="number" class="amount-input" id="amount-from" value="100" min="0" step="any" inputmode="decimal" aria-label="原始金额">
+            <input type="number" class="amount-input" id="amount-from" value="100" min="0" step="any" inputmode="decimal" aria-label="Source amount">
           </div>
         </div>
         <label class="field">
-          <span>原始货币</span>
-          <select class="cur-select" id="from-cur" aria-label="原始货币"></select>
+          <span>Source currency</span>
+          <select class="cur-select" id="from-cur" aria-label="Source currency"></select>
         </label>
 
         <div class="input-swap-hint">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"/></svg>
-          双向实时换算，输入任意一边自动计算
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14l-5 5-5-5M17 10l-5-5-5 5"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"></path></svg>
+          Two-way real-time conversion; enter either side to calculate automatically
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14l-5 5-5-5M17 10l-5-5-5 5"></path></svg>
         </div>
 
-        <!-- 目标货币输入 -->
+        <!-- Target currency input -->
         <div class="amount-row">
           <div class="amount-input-wrap">
             <span class="currency-symbol" id="to-symbol">$</span>
-            <input type="number" class="amount-input" id="amount-to" value="" min="0" step="any" inputmode="decimal" aria-label="目标金额" readonly>
+            <input type="number" class="amount-input" id="amount-to" value="" min="0" step="any" inputmode="decimal" aria-label="Target amount" readonly="">
           </div>
         </div>
         <div style="display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:end;">
           <label class="field">
-            <span>目标货币</span>
-            <select class="cur-select" id="to-cur" aria-label="目标货币"></select>
+            <span>Target currency</span>
+            <select class="cur-select" id="to-cur" aria-label="Target currency"></select>
           </label>
-          <button type="button" class="swap-btn" id="btn-swap" title="交换货币" aria-label="交换货币">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16H3m0 0l4-4m-4 4l4 4"/><path d="M17 8h4m0 0l-4-4m4 4l-4 4"/><path d="M8 8h8M8 16h8"/></svg>
+          <button type="button" class="swap-btn" id="btn-swap" title="Swap currencies" aria-label="Swap currencies">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16H3m0 0l4-4m-4 4l4 4"></path><path d="M17 8h4m0 0l-4-4m4 4l-4 4"></path><path d="M8 8h8M8 16h8"></path></svg>
           </button>
           <div></div>
         </div>
 
-        <!-- 快捷金额 -->
+        <!-- Quick amounts -->
         <div class="quick-amount">
           <button type="button" class="quick-amount-btn" data-amount="1">1</button>
           <button type="button" class="quick-amount-btn" data-amount="100">100</button>
           <button type="button" class="quick-amount-btn" data-amount="1000">1000</button>
           <button type="button" class="quick-amount-btn" data-amount="10000">10000</button>
-          <button type="button" class="quick-amount-btn" data-amount="0" style="margin-left:auto;">清空</button>
+          <button type="button" class="quick-amount-btn" data-amount="0" style="margin-left:auto;">Clear</button>
         </div>
 
-        <!-- 手续费设置 -->
+        <!-- Fee settings -->
         <div class="fee-row">
-          <label for="fee-rate">手续费/汇差</label>
+          <label for="fee-rate">Fee / spread</label>
           <div class="fee-input-wrap">
             <input type="number" class="fee-input" id="fee-rate" value="0" min="0" max="100" step="0.1" inputmode="decimal">
             <span class="fee-unit">%</span>
           </div>
-          <span class="fee-desc">银行/换汇点通常收取0.3%-3%手续费</span>
+          <span class="fee-desc">Banks and exchange counters usually charge a 0.3%–3% fee</span>
         </div>
 
         <div class="action-row">
           <button type="button" class="btn btn-primary" id="btn-copy">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            复制换算结果
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copy conversion result
           </button>
         </div>
 
@@ -339,11 +346,11 @@
       </section>
 
       <aside class="card result-panel" aria-labelledby="result-title">
-        <h2 id="result-title">换算结果</h2>
+        <h2 id="result-title">Conversion Result</h2>
 
-        <div class="result-empty" id="result-empty">正在加载汇率数据……</div>
+        <div class="result-empty" id="result-empty">Loading exchange rate data…</div>
 
-        <div id="result-data" hidden>
+        <div id="result-data" hidden="">
           <div class="converted">
             <div class="from-line" id="from-line">—</div>
             <div><span class="to-amount" id="to-amount">—</span><span class="to-cur" id="to-cur-label">—</span></div>
@@ -352,66 +359,66 @@
           <div class="rate-box">
             <div class="rate-row"><span class="rk">1 <span id="rate-from-code">—</span> =</span><span class="rv" id="rate-main">—</span></div>
             <div class="rate-row"><span class="rk">1 <span id="rate-to-code">—</span> =</span><span class="rv" id="rate-inv">—</span></div>
-            <div class="rate-row fee" id="fee-row" hidden>
-              <span class="rk">手续费 (<span id="fee-percent">—</span>%)</span>
+            <div class="rate-row fee" id="fee-row" hidden="">
+              <span class="rk">Fee (<span id="fee-percent">—</span>%)</span>
               <span class="rv" id="fee-amount">—</span>
             </div>
-            <div class="rate-row fee" id="actual-row" hidden>
-              <span class="rk">实际到账</span>
+            <div class="rate-row fee" id="actual-row" hidden="">
+              <span class="rk">Actually received</span>
               <span class="rv" id="actual-amount">—</span>
             </div>
             <div class="update-time" id="update-time">—</div>
           </div>
         </div>
 
-        <h2 class="quick-title">常用汇率（1 <span id="quick-base">—</span> 兑）<small style="font-weight:normal;font-size:12px;color:var(--ink-mute);margin-left:6px;">点击切换</small></h2>
+        <h2 class="quick-title">Common rates (per 1 <span id="quick-base">—</span>)<small style="font-weight:normal;font-size:12px;color:var(--ink-mute);margin-left:6px;">Click to switch</small></h2>
         <table class="quick-table">
-          <thead><tr><th>货币</th><th style="text-align:right;">汇率</th></tr></thead>
+          <thead><tr><th>Currency</th><th style="text-align:right;">Rate</th></tr></thead>
           <tbody id="quick-body">
-            <tr><td class="cur-cell" colspan="2" style="color:var(--ink-mute);">加载中……</td></tr>
+            <tr><td class="cur-cell" colspan="2" style="color:var(--ink-mute);">Loading…</td></tr>
           </tbody>
         </table>
       </aside>
     </div>
 
     <div class="disclaimer">
-      <p><strong>说明：</strong>本工具汇率数据来源于公开汇率接口（open.er-api.com），为市场中间价，仅供参考，实际交易以银行或支付机构成交价为准。所有换算均在浏览器本地完成，输入内容不会上传到服务器。汇率通常每个工作日更新一次。</p>
+      <p><strong>Note:</strong>The exchange rate data in this tool comes from a public exchange rate API (open.er-api.com) and represents the market mid-market rate, for reference only; actual transactions are subject to the execution rate of the bank or payment institution. All conversions are performed locally in the browser, and your input is never uploaded to a server. Exchange rates are usually updated once every business day.</p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title">相关工具</h2>
+      <h2 id="related-title">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/loan-calculator/">
-          <span class="related-name">贷款计算器</span>
-          <span class="related-desc">房贷车贷计算，支持等额本息与等额本金</span>
+        <a class="related-item" href="../loan-calculator/">
+          <span class="related-name">Loan Calculator</span>
+          <span class="related-desc">Mortgage and auto loan calculations with equal installment (annuity) and equal principal options</span>
         </a>
-        <a class="related-item" href="../../tools/compound-calculator/">
-          <span class="related-name">复利计算器</span>
-          <span class="related-desc">计算复利终值、总本息与收益，支持定投</span>
+        <a class="related-item" href="../compound-calculator/">
+          <span class="related-name">Compound Interest Calculator</span>
+          <span class="related-desc">Calculate compound final value, total principal and interest, and returns; supports regular investments</span>
         </a>
-        <a class="related-item" href="../../tools/apr-calculator/">
-          <span class="related-name">APR 真实年化计算器</span>
-          <span class="related-desc">反解贷款真实年化利率，对比名义利率</span>
+        <a class="related-item" href="../apr-calculator/">
+          <span class="related-name">APR Calculator</span>
+          <span class="related-desc">Back-calculate the true annualized rate of a loan and compare it with the nominal rate</span>
         </a>
-        <a class="related-item" href="../../tools/deposit-compare/">
-          <span class="related-name">存款“平替”收益对比器</span>
-          <span class="related-desc">对比银行存款与理财产品的预期收益</span>
+        <a class="related-item" href="../deposit-compare/">
+          <span class="related-name">Deposit "Alternative" Yield Comparison</span>
+          <span class="related-desc">Compare the expected returns of bank deposits and wealth management products</span>
         </a>
-        <a class="related-item" href="../../tools/length-converter/">
-          <span class="related-name">长度单位换算器</span>
-          <span class="related-desc">毫米、厘米、米、千米、英寸、英尺等互转</span>
+        <a class="related-item" href="../length-converter/">
+          <span class="related-name">Length Unit Converter</span>
+          <span class="related-desc">Convert between millimeters, centimeters, meters, kilometers, inches, feet, and more</span>
         </a>
-        <a class="related-item" href="../../tools/area-converter/">
-          <span class="related-name">面积单位换算器</span>
-          <span class="related-desc">平方米、公顷、亩、英亩等互转</span>
+        <a class="related-item" href="../area-converter/">
+          <span class="related-name">Area Unit Converter</span>
+          <span class="related-desc">Convert between square meters, hectares, mu, acres, and more</span>
         </a>
-        <a class="related-item" href="../../tools/word-count/">
-          <span class="related-name">字数统计</span>
-          <span class="related-desc">实时统计字符、单词、行数与阅读时间</span>
+        <a class="related-item" href="../word-count/">
+          <span class="related-name">Word Count</span>
+          <span class="related-desc">Real-time counts of characters, words, lines, and reading time</span>
         </a>
-        <a class="related-item" href="../../tools/unix-timestamp/">
-          <span class="related-name">Unix 时间戳转换</span>
-          <span class="related-desc">时间戳与日期时间双向转换</span>
+        <a class="related-item" href="../unix-timestamp/">
+          <span class="related-name">Unix Timestamp Converter</span>
+          <span class="related-desc">Two-way conversion between timestamps and date-time</span>
         </a>
       </div>
     </section>
@@ -423,62 +430,62 @@
     (function () {
       'use strict';
 
-      /* ---------- 货币配置 ---------- */
-      // 常用货币置顶，其余按常用度排序
+      /* ---------- Currency config ---------- */
+      // Common currencies pinned to the top; the rest are sorted by popularity
       var CURRENCIES = [
-        // 常用货币
-        { code: 'CNY', name: '人民币', symbol: '¥', decimals: 2 },
-        { code: 'USD', name: '美元', symbol: '$', decimals: 2 },
-        { code: 'EUR', name: '欧元', symbol: '€', decimals: 2 },
-        { code: 'JPY', name: '日元', symbol: '¥', decimals: 0 },
-        { code: 'GBP', name: '英镑', symbol: '£', decimals: 2 },
-        { code: 'HKD', name: '港币', symbol: 'HK$', decimals: 2 },
-        { code: 'MOP', name: '澳门元', symbol: 'MOP$', decimals: 2 },
-        { code: 'TWD', name: '新台币', symbol: 'NT$', decimals: 2 },
-        { code: 'KRW', name: '韩元', symbol: '₩', decimals: 0 },
-        { code: 'SGD', name: '新加坡元', symbol: 'S$', decimals: 2 },
-        { code: 'AUD', name: '澳大利亚元', symbol: 'A$', decimals: 2 },
-        { code: 'CAD', name: '加拿大元', symbol: 'C$', decimals: 2 },
-        { code: 'CHF', name: '瑞士法郎', symbol: 'CHF', decimals: 2 },
-        { code: 'NZD', name: '新西兰元', symbol: 'NZ$', decimals: 2 },
-        { code: 'THB', name: '泰铢', symbol: '฿', decimals: 2 },
-        { code: 'MYR', name: '马来西亚林吉特', symbol: 'RM', decimals: 2 },
-        // 其他货币
-        { code: 'IDR', name: '印尼盾', symbol: 'Rp', decimals: 0 },
-        { code: 'PHP', name: '菲律宾比索', symbol: '₱', decimals: 2 },
-        { code: 'VND', name: '越南盾', symbol: '₫', decimals: 0 },
-        { code: 'INR', name: '印度卢比', symbol: '₹', decimals: 2 },
-        { code: 'RUB', name: '俄罗斯卢布', symbol: '₽', decimals: 2 },
-        { code: 'BRL', name: '巴西雷亚尔', symbol: 'R$', decimals: 2 },
-        { code: 'MXN', name: '墨西哥比索', symbol: 'Mex$', decimals: 2 },
-        { code: 'ZAR', name: '南非兰特', symbol: 'R', decimals: 2 },
-        { code: 'TRY', name: '土耳其里拉', symbol: '₺', decimals: 2 },
-        { code: 'AED', name: '阿联酋迪拉姆', symbol: 'د.إ', decimals: 2 },
-        { code: 'SAR', name: '沙特里亚尔', symbol: '﷼', decimals: 2 },
-        { code: 'SEK', name: '瑞典克朗', symbol: 'kr', decimals: 2 },
-        { code: 'NOK', name: '挪威克朗', symbol: 'kr', decimals: 2 },
-        { code: 'DKK', name: '丹麦克朗', symbol: 'kr', decimals: 2 },
-        { code: 'PLN', name: '波兰兹罗提', symbol: 'zł', decimals: 2 },
-        { code: 'CZK', name: '捷克克朗', symbol: 'Kč', decimals: 2 },
-        { code: 'HUF', name: '匈牙利福林', symbol: 'Ft', decimals: 0 },
-        { code: 'ILS', name: '以色列谢克尔', symbol: '₪', decimals: 2 },
-        { code: 'EGP', name: '埃及镑', symbol: '£', decimals: 2 },
-        { code: 'PKR', name: '巴基斯坦卢比', symbol: '₨', decimals: 0 },
-        { code: 'BDT', name: '孟加拉塔卡', symbol: '৳', decimals: 2 },
-        { code: 'ARS', name: '阿根廷比索', symbol: '$', decimals: 2 },
-        { code: 'CLP', name: '智利比索', symbol: '$', decimals: 0 },
-        { code: 'COP', name: '哥伦比亚比索', symbol: '$', decimals: 0 }
+        // Common currencies
+        { code: 'CNY', name: 'Chinese Yuan', symbol: '¥', decimals: 2 },
+        { code: 'USD', name: 'US Dollar', symbol: '$', decimals: 2 },
+        { code: 'EUR', name: 'Euro', symbol: '€', decimals: 2 },
+        { code: 'JPY', name: 'Japanese Yen', symbol: '¥', decimals: 0 },
+        { code: 'GBP', name: 'British Pound', symbol: '£', decimals: 2 },
+        { code: 'HKD', name: 'Hong Kong Dollar', symbol: 'HK$', decimals: 2 },
+        { code: 'MOP', name: 'Macanese Pataca', symbol: 'MOP$', decimals: 2 },
+        { code: 'TWD', name: 'New Taiwan Dollar', symbol: 'NT$', decimals: 2 },
+        { code: 'KRW', name: 'South Korean Won', symbol: '₩', decimals: 0 },
+        { code: 'SGD', name: 'Singapore Dollar', symbol: 'S$', decimals: 2 },
+        { code: 'AUD', name: 'Australian Dollar', symbol: 'A$', decimals: 2 },
+        { code: 'CAD', name: 'Canadian Dollar', symbol: 'C$', decimals: 2 },
+        { code: 'CHF', name: 'Swiss Franc', symbol: 'CHF', decimals: 2 },
+        { code: 'NZD', name: 'New Zealand Dollar', symbol: 'NZ$', decimals: 2 },
+        { code: 'THB', name: 'Thai Baht', symbol: '฿', decimals: 2 },
+        { code: 'MYR', name: 'Malaysian Ringgit', symbol: 'RM', decimals: 2 },
+        // Other currencies
+        { code: 'IDR', name: 'Indonesian Rupiah', symbol: 'Rp', decimals: 0 },
+        { code: 'PHP', name: 'Philippine Peso', symbol: '₱', decimals: 2 },
+        { code: 'VND', name: 'Vietnamese Dong', symbol: '₫', decimals: 0 },
+        { code: 'INR', name: 'Indian Rupee', symbol: '₹', decimals: 2 },
+        { code: 'RUB', name: 'Russian Ruble', symbol: '₽', decimals: 2 },
+        { code: 'BRL', name: 'Brazilian Real', symbol: 'R$', decimals: 2 },
+        { code: 'MXN', name: 'Mexican Peso', symbol: 'Mex$', decimals: 2 },
+        { code: 'ZAR', name: 'South African Rand', symbol: 'R', decimals: 2 },
+        { code: 'TRY', name: 'Turkish Lira', symbol: '₺', decimals: 2 },
+        { code: 'AED', name: 'UAE Dirham', symbol: 'د.إ', decimals: 2 },
+        { code: 'SAR', name: 'Saudi Riyal', symbol: '﷼', decimals: 2 },
+        { code: 'SEK', name: 'Swedish Krona', symbol: 'kr', decimals: 2 },
+        { code: 'NOK', name: 'Norwegian Krone', symbol: 'kr', decimals: 2 },
+        { code: 'DKK', name: 'Danish Krone', symbol: 'kr', decimals: 2 },
+        { code: 'PLN', name: 'Polish Zloty', symbol: 'zł', decimals: 2 },
+        { code: 'CZK', name: 'Czech Koruna', symbol: 'Kč', decimals: 2 },
+        { code: 'HUF', name: 'Hungarian Forint', symbol: 'Ft', decimals: 0 },
+        { code: 'ILS', name: 'Israeli Shekel', symbol: '₪', decimals: 2 },
+        { code: 'EGP', name: 'Egyptian Pound', symbol: '£', decimals: 2 },
+        { code: 'PKR', name: 'Pakistani Rupee', symbol: '₨', decimals: 0 },
+        { code: 'BDT', name: 'Bangladeshi Taka', symbol: '৳', decimals: 2 },
+        { code: 'ARS', name: 'Argentine Peso', symbol: '$', decimals: 2 },
+        { code: 'CLP', name: 'Chilean Peso', symbol: '$', decimals: 0 },
+        { code: 'COP', name: 'Colombian Peso', symbol: '$', decimals: 0 }
       ];
 
-      /* 常用汇率表默认展示的货币 */
+      /* Currencies shown by default in the common rates table */
       var QUICK_CODES = ['USD', 'CNY', 'EUR', 'JPY', 'GBP', 'HKD', 'KRW', 'SGD', 'AUD', 'CAD'];
 
       var CURR_MAP = {};
       CURRENCIES.forEach(function (c) { CURR_MAP[c.code] = c; });
 
-      // 缓存配置：汇率缓存24小时
+      // Cache config: rates cached for 24 hours
       var CACHE_KEY = 'currency_rates_cache_v1';
-      var CACHE_TTL = 24 * 60 * 60 * 1000; // 24小时
+      var CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours
 
       /* ---------- DOM ---------- */
       var fromSel = document.getElementById('from-cur');
@@ -514,13 +521,13 @@
         actualAmount: document.getElementById('actual-amount')
       };
 
-      /* ---------- 状态 ---------- */
+      /* ---------- State ---------- */
       var ratesCache = loadCache();     // base -> { rates, updated, timestamp }
-      var currentBase = null;  // 已加载 rates 的基准货币
+      var currentBase = null;  // Base currency whose rates are loaded
       var lastResult = null;   // { amount, from, to, converted, rate, fee, actual }
-      var isUpdating = false;  // 防止双向输入循环触发
+      var isUpdating = false;  // Prevent the two-way input loop from triggering
 
-      /* ---------- 本地缓存 ---------- */
+      /* ---------- Local cache ---------- */
       function loadCache() {
         try {
           var cached = localStorage.getItem(CACHE_KEY);
@@ -564,15 +571,15 @@
         toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1800);
       }
 
-      /* ---------- 初始化下拉框 ---------- */
+      /* ---------- Init dropdowns ---------- */
       function fillSelect(sel, selected) {
         sel.innerHTML = '';
-        // 常用货币组
+        // Common currencies group
         var groupCommon = document.createElement('optgroup');
-        groupCommon.label = '常用货币';
-        // 其他货币组
+        groupCommon.label = 'Common currencies';
+        // Other currencies group
         var groupOther = document.createElement('optgroup');
-        groupOther.label = '其他货币';
+        groupOther.label = 'Other currencies';
 
         CURRENCIES.forEach(function (c, idx) {
           var opt = document.createElement('option');
@@ -590,10 +597,10 @@
       }
       fillSelect(fromSel, 'USD');
       fillSelect(toSel, 'CNY');
-      loadPreference(); // 加载用户上次选择
+      loadPreference(); // Load the user's last selection
       updateSymbols();
 
-      /* ---------- 货币符号更新 ---------- */
+      /* ---------- Currency symbol update ---------- */
       function updateSymbols() {
         var fromCurr = CURR_MAP[fromSel.value];
         var toCurr = CURR_MAP[toSel.value];
@@ -601,7 +608,7 @@
         if (toCurr) toSymbolEl.textContent = toCurr.symbol;
       }
 
-      /* ---------- 数字格式化 ---------- */
+      /* ---------- Number formatting ---------- */
       function formatNumber(n, code) {
         if (!isFinite(n)) return '—';
         var curr = code ? CURR_MAP[code] : null;
@@ -616,44 +623,44 @@
           else if (abs >= 0.01) decimals = 6;
           else decimals = 8;
         }
-        return n.toLocaleString('zh-CN', {
+        return n.toLocaleString('en-US', {
           minimumFractionDigits: 0,
           maximumFractionDigits: decimals
         });
       }
 
-      /* ---------- 时间格式化 ---------- */
+      /* ---------- Time formatting ---------- */
       function formatUpdateTime(utcStr) {
-        if (!utcStr) return '数据更新时间：未知';
+        if (!utcStr) return 'Data updated: unknown';
         try {
           var utcDate = new Date(utcStr);
-          // 转换为北京时间（UTC+8）
+          // Convert to Beijing time (UTC+8)
           var beijingTime = new Date(utcDate.getTime() + 8 * 60 * 60 * 1000);
           var now = Date.now();
           var diffMs = now - utcDate.getTime();
           var diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
           var diffHours = Math.floor(diffMs / (1000 * 60 * 60));
 
-          var timeStr = beijingTime.toLocaleString('zh-CN', {
+          var timeStr = beijingTime.toLocaleString('en-US', {
             year: 'numeric', month: '2-digit', day: '2-digit',
             hour: '2-digit', minute: '2-digit'
           });
 
           var relative;
           if (diffDays < 1) {
-            relative = diffHours < 1 ? '刚刚更新' : diffHours + '小时前更新';
+            relative = diffHours < 1 ? 'just updated' : diffHours + ' hours ago';
           } else if (diffDays < 7) {
-            relative = diffDays + '天前更新';
+            relative = diffDays + ' days ago';
           } else {
-            relative = '更新时间较早，仅供参考';
+            relative = 'Updated a while ago, for reference only';
           }
-          return '数据更新时间：' + timeStr + '（北京时间）· ' + relative;
+          return 'Data updated: ' + timeStr + ' (Beijing time) · ' + relative;
         } catch (e) {
-          return '数据更新时间：' + utcStr;
+          return 'Data updated: ' + utcStr;
         }
       }
 
-      /* ---------- 状态提示 ---------- */
+      /* ---------- Status messages ---------- */
       function setStatus(msg, type) {
         statusEl.textContent = msg || '';
         statusEl.className = 'status' + (type ? ' ' + type : '');
@@ -662,7 +669,7 @@
       function showError(msg) {
         setStatus(msg, 'error');
         resultEmpty.hidden = false;
-        resultEmpty.innerHTML = msg + '<br><button type="button" class="btn btn-sm btn-primary retry-btn" id="btn-retry" style="margin-top:12px;">重新加载</button>';
+        resultEmpty.innerHTML = msg + '<br><button type="button" class="btn btn-sm btn-primary retry-btn" id="btn-retry" style="margin-top:12px;">Reload</button>';
         resultData.hidden = true;
         var retryBtn = document.getElementById('btn-retry');
         if (retryBtn) {
@@ -670,14 +677,14 @@
         }
       }
 
-      /* ---------- 拉取汇率 ---------- */
+      /* ---------- Fetch rates ---------- */
       function fetchRates(base) {
-        // 先检查缓存是否有效
+        // First check whether the cache is still valid
         var cached = ratesCache[base];
         if (cached && (Date.now() - cached.timestamp) < CACHE_TTL) {
           return Promise.resolve(cached);
         }
-        setStatus('正在获取 ' + base + ' 汇率…', 'loading');
+        setStatus('Fetching ' + base + ' rates…', 'loading');
         var url = 'https://open.er-api.com/v6/latest/' + encodeURIComponent(base);
         return fetch(url, { cache: 'no-cache' })
           .then(function (res) {
@@ -686,7 +693,7 @@
           })
           .then(function (data) {
             if (!data || data.result !== 'success' || !data.rates) {
-              throw new Error('汇率数据异常');
+              throw new Error('Invalid rate data');
             }
             var entry = {
               rates: data.rates,
@@ -699,7 +706,7 @@
           });
       }
 
-      /* ---------- 核心计算逻辑 ---------- */
+      /* ---------- Core calculation logic ---------- */
       function calculate(from, to, amount, feePercent) {
         if (!ratesCache[currentBase] || currentBase !== from) return null;
         var rate = ratesCache[from].rates[to];
@@ -723,9 +730,9 @@
         };
       }
 
-      /* ---------- 渲染 ---------- */
+      /* ---------- Render ---------- */
       function render(direction) {
-        // direction: 'from' 表示修改了原始金额，正向计算；'to' 表示修改了目标金额，反向计算；默认'from'
+        // direction: 'from' means the source amount was changed, forward calculation; 'to' means the target amount was changed, reverse calculation; defaults to 'from'
         direction = direction || 'from';
         var from = fromSel.value;
         var to = toSel.value;
@@ -743,7 +750,7 @@
           if (isNaN(amount) || amount < 0) amount = 0;
         }
 
-        // 需要先加载汇率
+        // Rates must be loaded first
         function applyAndRender(entry) {
           currentBase = from;
           setStatus('');
@@ -755,7 +762,7 @@
               amountToEl.value = formatNumber(result.converted, to);
             }
           } else {
-            // 反向计算：输入目标金额，反算原始金额
+            // Reverse calculation: enter the target amount to back-calculate the source amount
             var rateToFrom = entry.rates[from] ? (1 / entry.rates[from]) : NaN;
             var fromAmount = amount / entry.rates[to];
             amountFromEl.value = formatNumber(fromAmount, from);
@@ -763,9 +770,9 @@
           }
 
           if (!result) {
-            setStatus('暂不支持该货币对', 'error');
+            setStatus('This currency pair is not supported', 'error');
             resultEmpty.hidden = false;
-            resultEmpty.textContent = '暂不支持 ' + from + ' → ' + to;
+            resultEmpty.textContent = 'Not supported: ' + from + ' → ' + to;
             resultData.hidden = true;
             isUpdating = false;
             return;
@@ -781,13 +788,13 @@
           out.toAmount.textContent = formatNumber(result.converted, to);
           out.toCurLabel.textContent = to + ' · ' + toCurr.name;
 
-          // 修复原代码汇率显示错误的核心bug
+          // Fix the core bug behind the wrong rate display in the original code
           out.rateFromCode.textContent = from;
           out.rateToCode.textContent = to;
           out.rateMain.textContent = formatNumber(result.rate, to) + ' ' + to;
           out.rateInv.textContent = formatNumber(result.invRate, from) + ' ' + from;
 
-          // 手续费显示
+          // Fee display
           if (feePercent > 0) {
             out.feeRow.hidden = false;
             out.actualRow.hidden = false;
@@ -811,18 +818,18 @@
         if (from === currentBase && ratesCache[from]) {
           applyAndRender(ratesCache[from]);
         } else {
-          setStatus('正在获取 ' + from + ' 汇率…', 'loading');
+          setStatus('Fetching ' + from + ' rates…', 'loading');
           resultEmpty.hidden = false;
-          resultEmpty.textContent = '正在加载汇率数据……';
+          resultEmpty.textContent = 'Loading exchange rate data…';
           resultData.hidden = true;
           fetchRates(from).then(applyAndRender).catch(function (err) {
             console.error(err);
-            // 如果有过期缓存，降级使用缓存
+            // If there is a stale cache, fall back to cached data
             if (ratesCache[from]) {
-              setStatus('网络异常，使用缓存数据计算', 'error');
+              setStatus('Network error, calculating with cached data', 'error');
               applyAndRender(ratesCache[from]);
             } else {
-              showError('汇率获取失败，请检查网络后重试');
+              showError('Failed to fetch rates. Please check your network and retry.');
             }
             isUpdating = false;
           });
@@ -845,7 +852,7 @@
             + '</tr>';
           shown++;
         }
-        // 如果当前选中的货币不在QUICK_CODES里，加上
+        // If the currently selected currency is not in QUICK_CODES, add it
         if (QUICK_CODES.indexOf(activeCode) === -1 && rates[activeCode]) {
           var name = CURR_MAP[activeCode] ? CURR_MAP[activeCode].name : activeCode;
           html += '<tr class="active clickable" data-code="' + activeCode + '">'
@@ -855,11 +862,11 @@
           shown++;
         }
         if (shown === 0) {
-          html = '<tr><td class="cur-cell" colspan="2" style="color:var(--ink-mute);">暂无数据</td></tr>';
+          html = '<tr><td class="cur-cell" colspan="2" style="color:var(--ink-mute);">No data</td></tr>';
         }
         out.quickBody.innerHTML = html;
 
-        // 绑定点击事件，点击切换目标货币
+        // Bind click events to switch the target currency
         var rows = out.quickBody.querySelectorAll('tr.clickable');
         rows.forEach(function (row) {
           row.addEventListener('click', function () {
@@ -878,7 +885,7 @@
         });
       }
 
-      /* ---------- 事件绑定 ---------- */
+      /* ---------- Event binding ---------- */
       fromSel.addEventListener('change', function () { render('from'); });
       toSel.addEventListener('change', function () { render('from'); });
       feeRateEl.addEventListener('input', function () {
@@ -887,7 +894,7 @@
       });
       var feeTimer = null;
 
-      // 双向输入事件
+      // Two-way input events
       var amountTimer = null;
       amountFromEl.addEventListener('input', function () {
         amountToEl.readOnly = false;
@@ -899,7 +906,7 @@
         amountTimer = setTimeout(function () { render('to'); }, 150);
       });
 
-      // 交换货币
+      // Swap currencies
       swapBtn.addEventListener('click', function () {
         var f = fromSel.value;
         fromSel.value = toSel.value;
@@ -907,7 +914,7 @@
         render('from');
       });
 
-      // 快捷金额按钮
+      // Quick amount buttons
       document.querySelectorAll('.quick-amount-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var amount = parseFloat(this.getAttribute('data-amount'));
@@ -916,21 +923,21 @@
         });
       });
 
-      // 复制结果
+      // Copy result
       copyBtn.addEventListener('click', function () {
-        if (!lastResult) { showToast('请先获取汇率'); return; }
+        if (!lastResult) { showToast('Please fetch rates first'); return; }
         var r = lastResult;
         var fromName = CURR_MAP[r.from] ? CURR_MAP[r.from].name : r.from;
         var toName = CURR_MAP[r.to] ? CURR_MAP[r.to].name : r.to;
-        var text = formatNumber(r.amount, r.from) + ' ' + r.from + '（' + fromName + '） = ' + formatNumber(r.converted, r.to) + ' ' + r.to + '（' + toName + '）'
-          + '\n中间价汇率：1 ' + r.from + ' = ' + formatNumber(r.rate, r.to) + ' ' + r.to;
+        var text = formatNumber(r.amount, r.from) + ' ' + r.from + ' (' + fromName + ') = ' + formatNumber(r.converted, r.to) + ' ' + r.to + ' (' + toName + ')'
+          + '\nMid-market rate: 1 ' + r.from + ' = ' + formatNumber(r.rate, r.to) + ' ' + r.to;
         if (r.feePercent > 0) {
-          text += '\n扣除' + r.feePercent + '%手续费后，实际到账：' + formatNumber(r.actual, r.to) + ' ' + r.to;
+          text += '\nAfter deducting a ' + r.feePercent + '% fee, actual amount received: ' + formatNumber(r.actual, r.to) + ' ' + r.to;
         }
-        text += '\n数据仅供参考，实际交易以银行成交价为准';
+        text += '\nData is for reference only; actual transactions are subject to the execution rate of the bank and payment institution';
         if (navigator.clipboard && window.isSecureContext) {
           navigator.clipboard.writeText(text).then(function () {
-            showToast('已复制换算结果');
+            showToast('Result copied');
           }).catch(function () { fallbackCopy(text); });
         } else {
           fallbackCopy(text);
@@ -944,14 +951,14 @@
         var ok = false;
         try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
         document.body.removeChild(ta);
-        showToast(ok ? '已复制换算结果' : '复制失败，请手动选择复制');
+        showToast(ok ? 'Result copied' : 'Copy failed, please select and copy manually');
       }
 
-      /* ---------- 主题切换 ---------- */
+      /* ---------- Theme toggle ---------- */
       var themeBtn = document.getElementById('theme-toggle-btn');
       var themeLabel = document.getElementById('theme-label');
       function updateThemeLabel(theme) {
-        if (themeLabel) themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? 'Dark' : 'Light';
       }
       if (themeBtn) themeBtn.addEventListener('click', function () {
         if (window.ThemeManager) window.ThemeManager.toggleTheme();
@@ -959,11 +966,15 @@
       window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
       if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
 
-      /* ---------- 启动 ---------- */
+      /* ---------- Startup ---------- */
       render('from');
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+
+<script>/* en-l10n-brand */
+(function(){ try{ var B=[['\u5de5\u5177\u72ee','Toolion']]; function fix(n){ if(!n) return; if(n.nodeType===3){ var v=n.nodeValue; if(!v) return; for(var i=0;i<B.length;i++) if(v.indexOf(B[i][0])>=0) v=v.split(B[i][0]).join(B[i][1]); if(v!==n.nodeValue) n.nodeValue=v; return;} if(n.nodeType===1){ var t=n.tagName; if(t==='SCRIPT'||t==='STYLE'||t==='TEXTAREA') return; var c=n.childNodes; for(var j=0;j<c.length;j++) fix(c[j]); } } function run(){ try{ if(document.body) fix(document.body); }catch(e){} } if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run(); }catch(e){} })();
+</script>
+</body></html>

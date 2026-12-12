@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>UUID 生成器 | 批量生成 UUID / GUID</title>
-  <meta name="description"
-    content="UUID 生成器，支持批量生成 UUID v1/v3/v4/v5，可配置大写、去除连字符、指定数量，一键复制，本地处理无需上传，免费无需登录。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>UUID Generator | Toolion</title>
+  <meta name="description" content="UUID generator. Batch generate UUID v1/v3/v4/v5, with uppercase, remove hyphens, custom quantity options, one-click copy. Local processing, no upload required, free and no registration.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -68,7 +71,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/uuid-generator').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -314,129 +323,129 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="uuid_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="uuid_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="uuid_title">UUID 生成器</div>
-        <div class="nav-subtitle" data-i18n="uuid_navsub">批量生成 UUID / GUID · 本地处理</div>
+        <div class="nav-title" data-i18n="uuid_title">UUID Generator</div>
+        <div class="nav-subtitle" data-i18n="uuid_navsub">Batch-generate UUID / GUID · processed locally</div>
       </div>
-      <a href="https://www.toolion.cn/en/uuid-generator/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="uuid_themeToggle">
+      <a href="../uuid-generator/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">中文</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="uuid_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="uuid_themeDark" data-i18n-light="uuid_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="uuid_themeDark" data-i18n-light="uuid_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="uuid_title">UUID 生成器</h1>
-      <p class="sub" data-i18n="uuid_head_sub">批量生成 UUID / GUID，支持 v1/v3/v4/v5 版本、大写与去除连字符选项，一键复制，本地处理无需上传。</p>
+      <h1 data-i18n="uuid_title">UUID Generator</h1>
+      <p class="sub" data-i18n="uuid_head_sub">Batch-generate UUID / GUID with v1/v3/v4/v5 versions, uppercase and remove-hyphen options, one-click copy, all processed locally with no upload.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title" data-i18n="uuid_cfg">生成配置</h2>
+        <h2 id="input-title" data-i18n="uuid_cfg">Generation Settings</h2>
 
         <div class="form-group">
-          <label class="form-label" data-i18n="uuid_ver">UUID 版本</label>
+          <label class="form-label" data-i18n="uuid_ver">UUID Version</label>
           <div class="segmented" id="version-seg" role="tablist">
-            <button type="button" data-ver="v4" class="active" data-i18n="uuid_v4">v4（随机）</button>
-            <button type="button" data-ver="v1" data-i18n="uuid_v1">v1（时间戳）</button>
-            <button type="button" data-ver="v3" data-i18n="uuid_v3">v3（MD5）</button>
-            <button type="button" data-ver="v5" data-i18n="uuid_v5">v5（SHA-1）</button>
+            <button type="button" data-ver="v4" class="active" data-i18n="uuid_v4">v4 (random)</button>
+            <button type="button" data-ver="v1" data-i18n="uuid_v1">v1 (timestamp)</button>
+            <button type="button" data-ver="v3" data-i18n="uuid_v3">v3 (MD5)</button>
+            <button type="button" data-ver="v5" data-i18n="uuid_v5">v5 (SHA-1)</button>
           </div>
         </div>
 
-        <div class="form-group" id="ns-panel" hidden>
-          <label class="form-label" data-i18n="uuid_ns">命名空间</label>
+        <div class="form-group" id="ns-panel" hidden="">
+          <label class="form-label" data-i18n="uuid_ns">Namespace</label>
           <div class="segmented" id="ns-seg" role="tablist" style="margin-bottom:10px">
             <button type="button" data-ns="dns" class="active">DNS</button>
             <button type="button" data-ns="url">URL</button>
             <button type="button" data-ns="oid">OID</button>
             <button type="button" data-ns="x500">X.500</button>
-            <button type="button" data-ns="custom" data-i18n="uuid_ns_custom">自定义</button>
+            <button type="button" data-ns="custom" data-i18n="uuid_ns_custom">Custom</button>
           </div>
-          <input type="text" id="custom-ns-input" class="form-input" placeholder="自定义命名空间 UUID，例如 6ba7b810-9dad-11d1-80b4-00c04fd430c8" data-i18n-placeholder="uuid_ns_ph" hidden>
-          <label class="form-label" style="margin-top:10px" data-i18n="uuid_name">名称</label>
-          <input type="text" id="ns-name-input" class="form-input" placeholder="输入用于哈希的名称，例如 example.com" data-i18n-placeholder="uuid_name_ph" value="">
-          <p style="margin:8px 0 0;font-size:12px;color:var(--ink-mute);line-height:1.5" data-i18n="uuid_ns_hint">v3 / v5 为确定性哈希：相同命名空间与名称始终得到同一个 UUID。批量生成多条第 2 条起会在名称后追加序号区分，因此同一名称「生成 1 条」与「生成多条」时第一条结果不同；需要固定值请把数量设为 1。</p>
+          <input type="text" id="custom-ns-input" class="form-input" placeholder="Custom namespace UUID, e.g. 6ba7b810-9dad-11d1-80b4-00c04fd430c8" data-i18n-placeholder="uuid_ns_ph" hidden="">
+          <label class="form-label" style="margin-top:10px" data-i18n="uuid_name">Name</label>
+          <input type="text" id="ns-name-input" class="form-input" placeholder="Enter a name to hash, e.g. example.com" data-i18n-placeholder="uuid_name_ph" value="">
+          <p style="margin:8px 0 0;font-size:12px;color:var(--ink-mute);line-height:1.5" data-i18n="uuid_ns_hint">v3 / v5 are deterministic hashes: the same namespace and name always produce the same UUID. When batch-generating multiple items, the 2nd onward appends a sequence number to the name, so the first result differs between "generate 1" and "generate multiple"; set quantity to 1 for a fixed value.</p>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label" for="count-input" data-i18n="uuid_count">生成数量</label>
+            <label class="form-label" for="count-input" data-i18n="uuid_count">Quantity</label>
             <input type="number" id="count-input" class="form-input" min="1" max="5000" value="10">
           </div>
           <div class="form-group">
-            <label class="form-label" data-i18n="uuid_fmt">输出格式</label>
+            <label class="form-label" data-i18n="uuid_fmt">Output Format</label>
             <div class="check-group">
-              <label class="check-item"><input type="checkbox" id="opt-uppercase"> <span data-i18n="uuid_upper">大写字母</span></label>
-              <label class="check-item"><input type="checkbox" id="opt-nohyphen"> <span data-i18n="uuid_nohyphen">去除连字符（-）</span></label>
+              <label class="check-item"><input type="checkbox" id="opt-uppercase"> <span data-i18n="uuid_upper">Uppercase</span></label>
+              <label class="check-item"><input type="checkbox" id="opt-nohyphen"> <span data-i18n="uuid_nohyphen">Remove hyphens (-)</span></label>
             </div>
           </div>
         </div>
 
         <div class="btn-row">
           <button type="button" class="btn-primary" id="generate-btn">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-            <span data-i18n="uuid_genbtn">生成 UUID</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+            <span data-i18n="uuid_genbtn">Generate UUID</span>
           </button>
-          <button type="button" class="btn-secondary" id="copy-btn" data-i18n="uuid_copy">复制结果</button>
+          <button type="button" class="btn-secondary" id="copy-btn" data-i18n="uuid_copy">Copy Result</button>
         </div>
       </section>
 
       <aside class="card result-panel" aria-labelledby="result-title">
-        <h2 id="result-title" data-i18n="uuid_result">生成结果</h2>
+        <h2 id="result-title" data-i18n="uuid_result">Result</h2>
         <div class="result-stats" id="result-stats"></div>
-        <textarea id="result-area" class="result-area result-empty" readonly placeholder="点击左侧「生成 UUID」按钮开始……" data-i18n-placeholder="uuid_result_ph"></textarea>
+        <textarea id="result-area" class="result-area result-empty" readonly="" placeholder="Click &quot;Generate UUID&quot; on the left to start..." data-i18n-placeholder="uuid_result_ph"></textarea>
       </aside>
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="uuid_disclaimer_prefix">免责声明：</strong><span data-i18n="uuid_disclaimer_body">本工具仅在本地生成数据，内容不会上传到服务器，请放心使用。UUID 生成严格遵循 RFC 4122 规范：v4 优先使用浏览器 <code>crypto.getRandomValues</code> 密码学安全随机数（运行环境不支持时降级为 <code>Math.random</code>，届时结果区会给出提示）；v1 基于 100ns 时间戳与随机节点标识；v3 与 v5 分别基于 MD5、SHA-1 对命名空间+名称做哈希，其中 v5 需要 HTTPS 或 localhost 环境。v1 节点标识使用随机 MAC 地址（multicast 位置 1，不暴露真实 MAC）。</span></p>
+      <p><strong data-i18n="uuid_disclaimer_prefix">Disclaimer: </strong><span data-i18n="uuid_disclaimer_body">This tool generates data locally only; content is never uploaded to a server, so use it with confidence. UUID generation strictly follows RFC 4122: v4 prefers the browser crypto.getRandomValues cryptographically secure RNG (falls back to Math.random when unavailable, with a notice in the result area); v1 is based on a 100ns timestamp and a random node identifier; v3 and v5 hash namespace+name with MD5 and SHA-1 respectively, and v5 requires HTTPS or localhost. The v1 node identifier uses a random MAC address (multicast bit set, does not expose the real MAC).</span></p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="uuid_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="uuid_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/random-generator/">
-          <span class="related-name" data-i18n="uuid_rel1_name">随机密码 / 用户名 / API Key 生成器</span>
-          <span class="related-desc" data-i18n="uuid_rel1_desc">随机密码、用户名、API Key 等随机字符串生成</span>
+        <a class="related-item" href="../random-generator/">
+          <span class="related-name" data-i18n="uuid_rel1_name">Random Password / Username / API Key Generator</span>
+          <span class="related-desc" data-i18n="uuid_rel1_desc">Generate random passwords, usernames, API keys and more</span>
         </a>
-        <a class="related-item" href="../../tools/encode-decode/">
-          <span class="related-name" data-i18n="uuid_rel2_name">全能加密 / 解密工具箱</span>
-          <span class="related-desc" data-i18n="uuid_rel2_desc">MD5、SHA、HMAC、AES、Base64 等多种算法</span>
+        <a class="related-item" href="../encode-decode/">
+          <span class="related-name" data-i18n="uuid_rel2_name">All-in-One Encrypt / Decrypt Toolbox</span>
+          <span class="related-desc" data-i18n="uuid_rel2_desc">MD5, SHA, HMAC, AES, Base64 and more algorithms</span>
         </a>
-        <a class="related-item" href="../../tools/json-format/">
-          <span class="related-name" data-i18n="uuid_rel3_name">JSON 格式化 / 压缩 / 转义</span>
-          <span class="related-desc" data-i18n="uuid_rel3_desc">JSON 字符串格式化美化、压缩与转义</span>
+        <a class="related-item" href="../json-format/">
+          <span class="related-name" data-i18n="uuid_rel3_name">JSON Format / Compress / Escape</span>
+          <span class="related-desc" data-i18n="uuid_rel3_desc">Format, beautify, compress and escape JSON strings</span>
         </a>
-        <a class="related-item" href="../../tools/cron-expression/">
-          <span class="related-name" data-i18n="uuid_rel4_name">Cron 表达式可视化生成器</span>
-          <span class="related-desc" data-i18n="uuid_rel4_desc">Cron 表达式生成与解析，查看下次执行时间</span>
+        <a class="related-item" href="../cron-expression/">
+          <span class="related-name" data-i18n="uuid_rel4_name">Cron Expression Visual Generator</span>
+          <span class="related-desc" data-i18n="uuid_rel4_desc">Generate and parse Cron expressions, view next run time</span>
         </a>
-        <a class="related-item" href="../../tools/unix-timestamp/">
-          <span class="related-name" data-i18n="uuid_rel5_name">Unix 时间戳转换</span>
-          <span class="related-desc" data-i18n="uuid_rel5_desc">时间戳与日期时间双向转换，秒/毫秒自适应</span>
+        <a class="related-item" href="../unix-timestamp/">
+          <span class="related-name" data-i18n="uuid_rel5_name">Unix Timestamp Converter</span>
+          <span class="related-desc" data-i18n="uuid_rel5_desc">Bidirectional timestamp/date-time conversion, auto s/ms</span>
         </a>
-        <a class="related-item" href="../../tools/regex-tester/">
-          <span class="related-name" data-i18n="uuid_rel6_name">正则表达式测试器 / 解释器</span>
-          <span class="related-desc" data-i18n="uuid_rel6_desc">在线测试正则表达式，查看匹配结果</span>
+        <a class="related-item" href="../regex-tester/">
+          <span class="related-name" data-i18n="uuid_rel6_name">Regex Tester / Interpreter</span>
+          <span class="related-desc" data-i18n="uuid_rel6_desc">Test regular expressions online and view matches</span>
         </a>
-        <a class="related-item" href="../../tools/mock-data-generator/">
-          <span class="related-name" data-i18n="uuid_rel7_name">Mock 数据生成器</span>
-          <span class="related-desc" data-i18n="uuid_rel7_desc">输入 JSON Schema 生成随机 Mock 数据</span>
+        <a class="related-item" href="../mock-data-generator/">
+          <span class="related-name" data-i18n="uuid_rel7_name">Mock Data Generator</span>
+          <span class="related-desc" data-i18n="uuid_rel7_desc">Generate random mock data from a JSON Schema</span>
         </a>
-        <a class="related-item" href="../../tools/git-cheatsheet/">
-          <span class="related-name" data-i18n="uuid_rel8_name">Git 命令速查 / 交互式解释器</span>
-          <span class="related-desc" data-i18n="uuid_rel8_desc">Git 命令查询与交互式解释</span>
+        <a class="related-item" href="../git-cheatsheet/">
+          <span class="related-name" data-i18n="uuid_rel8_name">Git Command Cheatsheet / Interpreter</span>
+          <span class="related-desc" data-i18n="uuid_rel8_desc">Look up and interactively interpret Git commands</span>
         </a>
       </div>
     </section>
@@ -833,6 +842,64 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

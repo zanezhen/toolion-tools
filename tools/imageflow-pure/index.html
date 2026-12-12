@@ -1,21 +1,29 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="index, follow" />
-  <title>纯前端图片压缩与格式转换 - 不上传服务器，本地处理 | ImageFlow</title>
-  <meta name="description" content="免费纯前端图片压缩与格式转换工具：拖入图片即可在浏览器本地完成压缩、转 WebP / JPEG / PNG、尺寸调整、去噪与锐化，支持批量处理并打包 ZIP 下载。图片全程不上传服务器，无需注册。">
-  <meta name="keywords" content="纯前端图片压缩, 图片不上传, 本地图片压缩, 图片转 WebP, 批量图片压缩, 图片格式转换, 浏览器图片处理, 隐私图片处理, ImageFlow 纯前端版">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <meta name="robots" content="index, follow">
+  <title>ImageFlow (Pure Frontend) | Toolion</title>
+  <meta name="description" content="Pure frontend image processing tool. Supports resize, compress, format conversion, watermark, filter, template. All processing in browser, no upload.">
+  
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
-  <meta property="og:title" content="纯前端图片压缩与格式转换 - 不上传服务器，本地处理 | ImageFlow" />
-  <meta property="og:description" content="拖入图片即可在浏览器本地完成压缩、转 WebP/JPEG/PNG、尺寸调整、去噪与锐化，批量打包 ZIP 下载，图片全程不上传服务器。" />
-  <meta property="og:type" content="website" />
-<!-- 引入 ZIP 打包库（defer 不阻塞首屏解析） -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js" defer></script>
+  <meta property="og:title" content="ImageFlow (Pure Frontend)">
+  <meta property="og:description" content="Pure frontend image processing tool. Supports resize, compress, format conversion, watermark, filter, template. All processing in browser, no upload.">
+  <meta property="og:type" content="website">
+  
+
+  <script id="imageflow-pure-seo-jsonld" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"ImageFlow (Pure Frontend)","url":"https://www.toolion.cn/en/imageflow-pure/","applicationCategory":"ImageEditingApplication","operatingSystem":"All","browserRequirements":"JavaScript Required","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Pure frontend image processing tool. Supports resize, compress, format conversion, watermark, filter, template. All processing in browser, no upload.","featureList":["Pure client-side local processing","No image upload to server","Bulk image upload","Image compression (quality 1–100 + 4 presets)","Format conversion (JPEG / PNG / WebP)","Resize (inside / cover / contain / fill)","Image enhancement (denoise / sharpen / auto color enhancement)","Batch processing with ZIP download","Free to use","No registration required"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.toolion.cn/en/"},{"@type":"ListItem","position":2,"name":"Image Processing Service","item":"https://www.toolion.cn/en/imageflow/"},{"@type":"ListItem","position":3,"name":"ImageFlow (Pure Frontend)","item":"https://www.toolion.cn/en/imageflow-pure/"}]},{"@type":"HowTo","name":"How to batch compress and convert image formats fully on the frontend","totalTime":"PT2M","step":[{"@type":"HowToStep","name":"Upload images","text":"Drag and drop or click the upload area to select images (multiple selection supported), with a maximum file size of 20MB. Images are loaded only in your local browser and are never uploaded to a server."},{"@type":"HowToStep","name":"Configure options","text":"Configure the compression quality or preset, output format (keep original format / JPEG / PNG / WebP), dimensions and fit mode (inside / cover / contain / fill), and denoise, sharpen, and auto color enhancement, as needed."},{"@type":"HowToStep","name":"Process and download","text":"Click \"Start Processing & Download\" to process the first image and save it immediately; click \"Batch Process & Package ZIP\" to process all images using the current options and download them all at once as a ZIP file."}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Will images be uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. All processing is done with Canvas inside your browser; images never leave your machine and never pass through any server. As long as the page is loaded, it works even offline."}},{"@type":"Question","name":"What processing capabilities are supported?","acceptedAnswer":{"@type":"Answer","text":"Image compression (quality 1–100 adjustable, plus 4 presets), format conversion (output JPEG / PNG / WebP or keep original), resizing (inside / cover / contain / fill), and image enhancement (light/medium/strong denoise, sharpen, auto color). Export supports single download or batch ZIP."}},{"@type":"Question","name":"Which image formats are supported?","acceptedAnswer":{"@type":"Answer","text":"Input supports all formats your browser can decode, including JPEG, PNG, WebP, GIF, BMP, TIFF, SVG, up to 20MB each. Output can keep the original format or be set to JPEG, PNG or WebP."}},{"@type":"Question","name":"Is there a batch count limit?","acceptedAnswer":{"@type":"Answer","text":"No hard limit; how many you can process depends on available browser memory and per-image size. We recommend no more than a few dozen per batch and under 20MB each, otherwise processing may slow down or fail."}},{"@type":"Question","name":"How does this differ from the standard ImageFlow?","acceptedAnswer":{"@type":"Answer","text":"The pure frontend version does all processing locally in your browser, with no server upload and no login, ideal for privacy-sensitive images; the standard version processes on the server, requires login, and supports sync/async task queues, larger batch limits and Pro benefits, suited to account management and cross-device processing."}}]}]}</script>
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer=""></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js" defer=""></script>
 
   <style>
     :root {
@@ -348,65 +356,65 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="ifp_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="ifp_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
         <div class="nav-title">ImageFlow</div>
-        <div class="nav-subtitle" data-i18n="ifp_navsub">图像处理服务 · 纯本地处理，保护隐私</div>
+        <div class="nav-subtitle" data-i18n="ifp_navsub">Image processing service · processed locally, privacy protected</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="ifp_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="ifp_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="ifp_themeDark" data-i18n-light="ifp_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="ifp_themeDark" data-i18n-light="ifp_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="ifp_headline">纯前端图片压缩与格式转换：不上传服务器，浏览器本地完成压缩 / 转 WebP / 尺寸调整</h1>
-      <p class="sub" data-i18n="ifp_head_sub">拖入图片即可在浏览器本地完成压缩、转 WebP / JPEG / PNG、尺寸调整、去噪与锐化，支持批量打包 ZIP 下载。图片全程不会离开你的设备。</p>
+      <h1 data-i18n="ifp_headline">Pure Frontend Image Compression &amp; Format Conversion: No server upload; compress / convert to WebP / resize right in your browser</h1>
+      <p class="sub" data-i18n="ifp_head_sub">Drop in images to compress, convert to WebP / JPEG / PNG, resize, denoise and sharpen locally in your browser, with batch ZIP download. Your images never leave your device.</p>
     </header>
 
     <div class="layout">
-      <!-- 左侧主面板 -->
+      
       <div class="main-panel">
         <div class="card" style="padding: 22px;">
           <div class="upload-zone" id="upload-zone">
             <div class="icon">📁</div>
-            <div class="hint" data-i18n="ifp_drop_hint">拖拽图片到此处，或点击选择文件</div>
-            <div class="subhint" data-i18n="ifp_drop_sub">支持多图，单文件最大 20MB</div>
-            <input type="file" id="file-input" accept="image/*" multiple style="display:none;" />
+            <div class="hint" data-i18n="ifp_drop_hint">Drag images here, or click to select files</div>
+            <div class="subhint" data-i18n="ifp_drop_sub">Multiple images supported, up to 20MB each</div>
+            <input type="file" id="file-input" accept="image/*" multiple="" style="display:none;">
           </div>
           <div class="upload-preview" id="upload-preview"></div>
 
           <div id="process-options" style="display:none;">
             <div class="form-section">
-              <div class="form-section-title" data-i18n="ifp_opts">⚙️ 处理选项</div>
+              <div class="form-section-title" data-i18n="ifp_opts">⚙️ Processing Options</div>
               <div class="form-row">
                 <div class="form-group">
-                  <label data-i18n="ifp_quality">质量 (1-100)</label>
-                  <input type="number" id="opt-quality" min="1" max="100" placeholder="80" />
+                  <label data-i18n="ifp_quality">Quality (1-100)</label>
+                  <input type="number" id="opt-quality" min="1" max="100" placeholder="80">
                 </div>
                 <div class="form-group">
-                  <label data-i18n="ifp_preset">压缩预设</label>
+                  <label data-i18n="ifp_preset">Compression Preset</label>
                   <select id="opt-preset">
-                    <option value="" data-i18n="ifp_none">无</option>
-                    <option value="low" data-i18n="ifp_low">低压缩 (85%)</option>
-                    <option value="medium" selected data-i18n="ifp_medium">中压缩 (70%)</option>
-                    <option value="high" data-i18n="ifp_high">高压缩 (50%)</option>
-                    <option value="extreme" data-i18n="ifp_extreme">极致压缩 (30%)</option>
+                    <option value="" data-i18n="ifp_none">None</option>
+                    <option value="low" data-i18n="ifp_low">Low compression (85%)</option>
+                    <option value="medium" selected="" data-i18n="ifp_medium">Medium compression (70%)</option>
+                    <option value="high" data-i18n="ifp_high">High compression (50%)</option>
+                    <option value="extreme" data-i18n="ifp_extreme">Extreme compression (30%)</option>
                   </select>
                 </div>
                 <div class="form-group">
-                  <label data-i18n="ifp_format">输出格式</label>
+                  <label data-i18n="ifp_format">Output Format</label>
                   <select id="opt-format">
-                    <option value="" data-i18n="ifp_keep">保持原格式</option>
+                    <option value="" data-i18n="ifp_keep">Keep original format</option>
                     <option value="jpeg">JPEG</option>
                     <option value="png">PNG</option>
                     <option value="webp">WebP</option>
@@ -416,79 +424,79 @@
             </div>
 
             <div class="form-section">
-              <div class="form-section-title" data-i18n="ifp_resize">📐 尺寸调整</div>
+              <div class="form-section-title" data-i18n="ifp_resize">📐 Resize</div>
               <div class="form-row">
                 <div class="form-group">
-                  <label data-i18n="ifp_width">宽度 (px)</label>
-                  <input type="number" id="opt-width" min="1" max="16384" placeholder="自动" data-i18n-placeholder="ifp_auto" />
+                  <label data-i18n="ifp_width">Width (px)</label>
+                  <input type="number" id="opt-width" min="1" max="16384" placeholder="Auto" data-i18n-placeholder="ifp_auto">
                 </div>
                 <div class="form-group">
-                  <label data-i18n="ifp_height">高度 (px)</label>
-                  <input type="number" id="opt-height" min="1" max="16384" placeholder="自动" data-i18n-placeholder="ifp_auto" />
+                  <label data-i18n="ifp_height">Height (px)</label>
+                  <input type="number" id="opt-height" min="1" max="16384" placeholder="Auto" data-i18n-placeholder="ifp_auto">
                 </div>
                 <div class="form-group">
-                  <label data-i18n="ifp_fit">适应模式</label>
+                  <label data-i18n="ifp_fit">Fit Mode</label>
                   <select id="opt-fit">
-                    <option value="inside" data-i18n="ifp_fit_inside">等比适应 (不放大)</option>
-                    <option value="cover" data-i18n="ifp_fit_cover">覆盖裁剪</option>
-                    <option value="contain" data-i18n="ifp_fit_contain">等比包含</option>
-                    <option value="fill" data-i18n="ifp_fit_fill">拉伸填充</option>
+                    <option value="inside" data-i18n="ifp_fit_inside">Fit inside (no upscale)</option>
+                    <option value="cover" data-i18n="ifp_fit_cover">Cover (crop)</option>
+                    <option value="contain" data-i18n="ifp_fit_contain">Contain</option>
+                    <option value="fill" data-i18n="ifp_fit_fill">Fill (stretch)</option>
                   </select>
                 </div>
               </div>
             </div>
 
             <div class="form-section">
-              <div class="form-section-title" data-i18n="ifp_enhance">✨ 图像增强</div>
+              <div class="form-section-title" data-i18n="ifp_enhance">✨ Image Enhancement</div>
               <div class="form-row">
                 <div class="form-group">
-                  <label data-i18n="ifp_denoise">去噪 / 模糊</label>
+                  <label data-i18n="ifp_denoise">Denoise / Blur</label>
                   <select id="opt-denoise">
-                    <option value="" data-i18n="ifp_none">无</option>
-                    <option value="light" data-i18n="ifp_light">轻度</option>
-                    <option value="medium" data-i18n="ifp_medium2">中度</option>
-                    <option value="heavy" data-i18n="ifp_heavy">强度</option>
+                    <option value="" data-i18n="ifp_none">None</option>
+                    <option value="light" data-i18n="ifp_light">Light</option>
+                    <option value="medium" data-i18n="ifp_medium2">Medium</option>
+                    <option value="heavy" data-i18n="ifp_heavy">Strong</option>
                   </select>
                 </div>
                 <div class="form-group" style="justify-content: flex-end;">
                   <label class="checkbox-group">
-                    <input type="checkbox" id="opt-sharpen" />
-                    <span data-i18n="ifp_sharpen">锐化 / 对比度</span>
+                    <input type="checkbox" id="opt-sharpen">
+                    <span data-i18n="ifp_sharpen">Sharpen / Contrast</span>
                   </label>
                   <label class="checkbox-group">
-                    <input type="checkbox" id="opt-autocolor" />
-                    <span data-i18n="ifp_autocolor">自动色彩增强</span>
+                    <input type="checkbox" id="opt-autocolor">
+                    <span data-i18n="ifp_autocolor">Auto color enhancement</span>
                   </label>
                 </div>
               </div>
             </div>
 
             <div class="btn-row">
-              <button class="btn btn-primary" id="btn-process" data-i18n="ifp_process">开始处理并下载</button>
-              <button class="btn btn-secondary" id="btn-batch" data-i18n="ifp_batch">批量处理打包 ZIP</button>
+              <button class="btn btn-primary" id="btn-process" data-i18n="ifp_process">Process &amp; Download</button>
+              <button class="btn btn-secondary" id="btn-batch" data-i18n="ifp_batch">Batch Process &amp; ZIP</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 右侧结果面板 -->
+      
       <aside class="card result-panel">
         <div id="result-card">
-          <h2 style="margin-bottom:20px;" data-i18n="ifp_result">处理结果</h2>
+          <h2 style="margin-bottom:20px;" data-i18n="ifp_result">Processing Result</h2>
           <div id="single-result-view">
             <div class="result-image">
-              <img id="result-img" src="" alt="Result" />
+              <img id="result-img" src="" alt="Result">
             </div>
             <table class="result-table">
-              <tr><td data-i18n="ifp_r_format">格式</td><td id="res-format"></td></tr>
-              <tr><td data-i18n="ifp_r_dim">尺寸</td><td id="res-dimensions"></td></tr>
-              <tr><td data-i18n="ifp_r_orig">原始大小</td><td id="res-original-size"></td></tr>
-              <tr><td data-i18n="ifp_r_comp">处理后大小</td><td id="res-compressed-size"></td></tr>
-              <tr><td data-i18n="ifp_r_ratio">压缩比</td><td id="res-ratio"></td></tr>
-              <tr><td data-i18n="ifp_r_saved">节省</td><td id="res-saved"></td></tr>
-            </table>
+              <tbody><tr><td data-i18n="ifp_r_format">Format</td><td id="res-format"></td></tr>
+              <tr><td data-i18n="ifp_r_dim">Dimensions</td><td id="res-dimensions"></td></tr>
+              <tr><td data-i18n="ifp_r_orig">Original Size</td><td id="res-original-size"></td></tr>
+              <tr><td data-i18n="ifp_r_comp">Processed Size</td><td id="res-compressed-size"></td></tr>
+              <tr><td data-i18n="ifp_r_ratio">Ratio</td><td id="res-ratio"></td></tr>
+              <tr><td data-i18n="ifp_r_saved">Saved</td><td id="res-saved"></td></tr>
+            </tbody></table>
             <div class="result-actions">
-              <a class="btn btn-primary" id="result-download" href="#" download data-i18n="ifp_download">下载保存</a>
+              <a class="btn btn-primary" id="result-download" href="#" download="" data-i18n="ifp_download">Download</a>
             </div>
           </div>
         </div>
@@ -499,91 +507,91 @@
             <circle cx="8.5" cy="8.5" r="1.5"></circle>
             <polyline points="21 15 16 10 5 21"></polyline>
           </svg>
-          <p style="font-size: 14px;" data-i18n="ifp_placeholder">处理结果将在这里展示</p>
+          <p style="font-size: 14px;" data-i18n="ifp_placeholder">The processing result will be shown here</p>
         </div>
       </aside>
     </div>
 
     <!-- ============ HowTo ============ -->
     <section class="card howto-section" aria-labelledby="howto-title">
-      <h2 id="howto-title" data-i18n="ifp_howto_title">如何用纯前端方式批量压缩和转换图片格式</h2>
+      <h2 id="howto-title" data-i18n="ifp_howto_title">How to batch compress and convert image formats fully on the frontend</h2>
       <ol class="howto-steps">
-        <li><strong data-i18n="ifp_howto1_t">上传图片</strong><span data-i18n="ifp_howto1_d">：拖拽或点击上传区选择图片，支持多选，单文件最大 20MB。图片只在本机浏览器加载，不会上传服务器。</span></li>
-        <li><strong data-i18n="ifp_howto2_t">配置处理选项</strong><span data-i18n="ifp_howto2_d">：按需设置压缩质量或预设、输出格式（保持原格式 / JPEG / PNG / WebP）、尺寸与适应模式（inside / cover / contain / fill），以及去噪、锐化、自动色彩增强。</span></li>
-        <li><strong data-i18n="ifp_howto3_t">处理并下载</strong><span data-i18n="ifp_howto3_d">：点击「开始处理并下载」会处理第一张图片并立即保存；点击「批量处理打包 ZIP」会按当前选项处理全部图片，并打包成 ZIP 一次下载。</span></li>
+        <li><strong data-i18n="ifp_howto1_t">Upload images</strong><span data-i18n="ifp_howto1_d">: drag or click the upload area to select images, multiple supported, up to 20MB each. Images load only in your local browser and are never uploaded.</span></li>
+        <li><strong data-i18n="ifp_howto2_t">Configure options</strong><span data-i18n="ifp_howto2_d">: set compression quality or preset, output format (keep original / JPEG / PNG / WebP), size and fit mode (inside / cover / contain / fill), plus denoise, sharpen and auto color enhancement.</span></li>
+        <li><strong data-i18n="ifp_howto3_t">Process and download</strong><span data-i18n="ifp_howto3_d">: clicking "Process &amp; Download" processes the first image and saves it immediately; clicking "Batch Process &amp; ZIP" processes all images with the current options and downloads them as a single ZIP.</span></li>
       </ol>
     </section>
 
     <!-- ============ FAQ ============ -->
     <section class="card faq-section" aria-labelledby="faq-title">
-      <h2 id="faq-title" data-i18n="ifp_faq_title">常见问题</h2>
+      <h2 id="faq-title" data-i18n="ifp_faq_title">FAQ</h2>
       <ul class="faq-list">
         <li class="faq-item">
-          <p class="faq-q" data-i18n="ifp_faq1_q">图片会上传到服务器吗？</p>
-          <p class="faq-a" data-i18n="ifp_faq1_a">不会。所有处理都在你的浏览器内用 Canvas 完成，图片从头到尾都不离开本机，也不经过任何服务器。断网状态下只要页面已加载即可正常使用。</p>
+          <p class="faq-q" data-i18n="ifp_faq1_q">Will images be uploaded to a server?</p>
+          <p class="faq-a" data-i18n="ifp_faq1_a">No. All processing is done with Canvas inside your browser; images never leave your machine and never pass through any server. As long as the page is loaded, it works even offline.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="ifp_faq2_q">支持哪些处理能力？</p>
-          <p class="faq-a" data-i18n="ifp_faq2_a">支持图片压缩（质量 1–100 可调，另有 4 档预设）、格式转换（可输出 JPEG / PNG / WebP，或保持原格式）、尺寸调整（inside / cover / contain / fill 四种适应模式）、图像增强（去噪轻/中/强度、锐化、自动色彩增强）。导出支持单张下载或批量打包 ZIP 下载。</p>
+          <p class="faq-q" data-i18n="ifp_faq2_q">What processing capabilities are supported?</p>
+          <p class="faq-a" data-i18n="ifp_faq2_a">Image compression (quality 1–100 adjustable, plus 4 presets), format conversion (output JPEG / PNG / WebP or keep original), resizing (inside / cover / contain / fill), and image enhancement (light/medium/strong denoise, sharpen, auto color). Export supports single download or batch ZIP.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="ifp_faq3_q">支持哪些图片格式？</p>
-          <p class="faq-a" data-i18n="ifp_faq3_a">输入支持浏览器能解码的所有图片格式，包括 JPEG、PNG、WebP、GIF、BMP、TIFF、SVG 等，单文件最大 20MB。输出可选保持原格式，或指定为 JPEG、PNG、WebP。</p>
+          <p class="faq-q" data-i18n="ifp_faq3_q">Which image formats are supported?</p>
+          <p class="faq-a" data-i18n="ifp_faq3_a">Input supports all formats your browser can decode, including JPEG, PNG, WebP, GIF, BMP, TIFF, SVG, up to 20MB each. Output can keep the original format or be set to JPEG, PNG or WebP.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="ifp_faq4_q">批量处理有数量限制吗？</p>
-          <p class="faq-a" data-i18n="ifp_faq4_a">没有硬性数量限制，能处理多少取决于浏览器可用内存和单张图片大小。建议单次不超过几十张、单张不超过 20MB，否则可能出现处理变慢或失败。</p>
+          <p class="faq-q" data-i18n="ifp_faq4_q">Is there a batch count limit?</p>
+          <p class="faq-a" data-i18n="ifp_faq4_a">No hard limit; how many you can process depends on available browser memory and per-image size. We recommend no more than a few dozen per batch and under 20MB each, otherwise processing may slow down or fail.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="ifp_faq5_q">和 ImageFlow 普通版有什么区别？</p>
-          <p class="faq-a" data-i18n="ifp_faq5_a">纯前端版所有处理都在你的浏览器本地完成，不上传服务器，不需要登录，适合对图片隐私敏感的场景；普通版由服务器处理，需要登录，支持同步与异步任务队列、更大的批量上限和 Pro 权益，适合需要账号管理、跨设备处理的场景。</p>
+          <p class="faq-q" data-i18n="ifp_faq5_q">How does this differ from the standard ImageFlow?</p>
+          <p class="faq-a" data-i18n="ifp_faq5_a">The pure frontend version does all processing locally in your browser, with no server upload and no login, ideal for privacy-sensitive images; the standard version processes on the server, requires login, and supports sync/async task queues, larger batch limits and Pro benefits, suited to account management and cross-device processing.</p>
         </li>
       </ul>
     </section>
 
-    <!-- ============ 相关工具 ============ -->
+    
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" style="margin-bottom: 16px;" data-i18n="ifp_related">相关工具</h2>
+      <h2 id="related-title" style="margin-bottom: 16px;" data-i18n="ifp_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="https://www.toolion.cn/imageflow/">
-          <span class="related-name" data-i18n="ifp_rel1_name">图像处理服务</span>
-          <span class="related-desc" data-i18n="ifp_rel1_desc">自动压缩、格式转换、尺寸调整，支持同步和异步处理模式</span>
+        <a class="related-item" href="https://www.toolion.cn/en/imageflow/">
+          <span class="related-name" data-i18n="ifp_rel1_name">Image Processing Service</span>
+          <span class="related-desc" data-i18n="ifp_rel1_desc">Auto compress, format conversion, resize, with sync and async modes</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/imagecraft/">
-          <span class="related-name" data-i18n="ifp_rel2_name">批量图片设计工具</span>
-          <span class="related-desc" data-i18n="ifp_rel2_desc">批量水印、滤镜、文字叠加、尺寸模板，打包下载</span>
+        <a class="related-item" href="https://www.toolion.cn/en/imagecraft/">
+          <span class="related-name" data-i18n="ifp_rel2_name">Batch Image Design Tool</span>
+          <span class="related-desc" data-i18n="ifp_rel2_desc">Batch watermark, filters, text overlay, size templates, packaged download</span>
         </a>
-        <a class="related-item" href="../../tools/imagecraft-pure/">
-          <span class="related-name" data-i18n="ifp_rel3_name">ImageCraft（纯前端版）</span>
-          <span class="related-desc" data-i18n="ifp_rel3_desc">纯前端批量图片处理，无需上传，全部在浏览器本地完成</span>
+        <a class="related-item" href="../imagecraft-pure/">
+          <span class="related-name" data-i18n="ifp_rel3_name">ImageCraft (Pure Frontend)</span>
+          <span class="related-desc" data-i18n="ifp_rel3_desc">Pure frontend batch image processing, no upload, all done locally in the browser</span>
         </a>
-        <a class="related-item" href="../../tools/color-picker/">
-          <span class="related-name" data-i18n="ifp_rel4_name">颜色选择器/调色板生成器</span>
-          <span class="related-desc" data-i18n="ifp_rel4_desc">从图片提取主色，生成配色方案</span>
+        <a class="related-item" href="../color-picker/">
+          <span class="related-name" data-i18n="ifp_rel4_name">Color Picker / Palette Generator</span>
+          <span class="related-desc" data-i18n="ifp_rel4_desc">Extract dominant colors, generate color schemes</span>
         </a>
-        <a class="related-item" href="../../tools/color-blindness-simulator/">
-          <span class="related-name" data-i18n="ifp_rel5_name">色盲模拟器</span>
-          <span class="related-desc" data-i18n="ifp_rel5_desc">色觉障碍模拟与无障碍设计辅助</span>
+        <a class="related-item" href="../color-blindness-simulator/">
+          <span class="related-name" data-i18n="ifp_rel5_name">Color Blindness Simulator</span>
+          <span class="related-desc" data-i18n="ifp_rel5_desc">Color vision deficiency simulation and accessibility design aid</span>
         </a>
-        <a class="related-item" href="../../tools/contrast-checker/">
-          <span class="related-name" data-i18n="ifp_rel6_name">对比度检查器</span>
-          <span class="related-desc" data-i18n="ifp_rel6_desc">WCAG 无障碍标准对比度检测</span>
+        <a class="related-item" href="../contrast-checker/">
+          <span class="related-name" data-i18n="ifp_rel6_name">Contrast Checker</span>
+          <span class="related-desc" data-i18n="ifp_rel6_desc">WCAG accessibility contrast checking</span>
         </a>
-        <a class="related-item" href="../../tools/css-gradient-generator/">
-          <span class="related-name" data-i18n="ifp_rel7_name">CSS 渐变生成器</span>
-          <span class="related-desc" data-i18n="ifp_rel7_desc">生成 CSS 渐变代码，支持多种渐变类型</span>
+        <a class="related-item" href="../css-gradient-generator/">
+          <span class="related-name" data-i18n="ifp_rel7_name">CSS Gradient Generator</span>
+          <span class="related-desc" data-i18n="ifp_rel7_desc">Generate CSS gradient code with multiple gradient types</span>
         </a>
-        <a class="related-item" href="../../tools/qr-art-decode/">
-          <span class="related-name" data-i18n="ifp_rel8_name">QR 艺术解码</span>
-          <span class="related-desc" data-i18n="ifp_rel8_desc">识别二维码/条码，支持艺术二维码解析</span>
+        <a class="related-item" href="../qr-art-decode/">
+          <span class="related-name" data-i18n="ifp_rel8_name">QR Art Decode</span>
+          <span class="related-desc" data-i18n="ifp_rel8_desc">Recognize QR/bar codes with artistic QR code parsing</span>
         </a>
-        <a class="related-item" href="../../tools/image-to-pdf/">
-          <span class="related-name" data-i18n="ifp_rel9_name">图片转PDF</span>
-          <span class="related-desc" data-i18n="ifp_rel9_desc">将多张图片合并为 PDF 文档</span>
+        <a class="related-item" href="../image-to-pdf/">
+          <span class="related-name" data-i18n="ifp_rel9_name">Images to PDF</span>
+          <span class="related-desc" data-i18n="ifp_rel9_desc">Merge multiple images into a PDF document</span>
         </a>
-        <a class="related-item" href="../../tools/pdf-img-convert/">
-          <span class="related-name" data-i18n="ifp_rel10_name">PDF 图片转换</span>
-          <span class="related-desc" data-i18n="ifp_rel10_desc">PDF 与图片格式相互转换</span>
+        <a class="related-item" href="../pdf-img-convert/">
+          <span class="related-name" data-i18n="ifp_rel10_name">PDF Image Conversion</span>
+          <span class="related-desc" data-i18n="ifp_rel10_desc">Convert between PDF and image formats</span>
         </a>
       </div>
     </section>
@@ -591,19 +599,15 @@
 
   <!-- ================= Footer ================= -->
   <div class="footer">
-    <a href="https://beian.miit.gov.cn" target="_blank" rel="noopener noreferrer">粤ICP备2026080755号-1</a>
-    <span style="margin:0 6px;">·</span>
-    <a href="https://www.beian.gov.cn" target="_blank" rel="noopener noreferrer">粤公网安备44010502004159号</a>
-    <span style="margin:0 6px;">·</span>
-    <span>Toolion · 工具狮 © 2026</span>
+    <span>Toolion · © 2026</span>
   </div>
 
   <div class="toast-container" id="toast-container"></div>
 
   <noscript>
     <div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;color:#14213d;">
-      <h2 style="font-size:1.1rem;margin:0 0 8px;">需要启用 JavaScript</h2>
-      <p>ImageFlow 纯前端版的图片处理能力依赖浏览器的 Canvas API，需要启用 JavaScript 才能使用。启用后，拖入图片即可在本地完成压缩、转 WebP / JPEG / PNG、尺寸调整、去噪与锐化，支持批量打包 ZIP 下载，图片不会上传服务器。</p>
+      <h2 style="font-size:1.1rem;margin:0 0 8px;">JavaScript Required</h2>
+      <p>ImageFlow (pure client-side) relies on the browser's Canvas API for image processing and requires JavaScript. Once enabled, drag in images to compress, convert to WebP / JPEG / PNG, resize, denoise and sharpen locally, with batch ZIP download; images are never uploaded to a server.</p>
     </div>
   </noscript>
 
@@ -1050,5 +1054,62 @@
       setTimeout(() => el.remove(), 3000);
     }
   </script>
-</body>
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

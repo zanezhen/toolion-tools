@@ -1,15 +1,20 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>APR 真实年化计算器 | 名义利率与实际成本对比</title>
-  <meta name="description" content="输入贷款金额、名义利率、手续费与评估费，用 IRR 反解贷款的真实年化利率（APR），对比名义利率与实际成本，查看费用率与期限对 APR 的影响。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>True Annualized Rate (APR) Calculator | Nominal Rate vs. Actual Cost</title>
+  <meta name="description" content="Enter the loan amount, nominal rate, origination fee and appraisal fee, and use IRR to solve for the loan's true annual percentage rate (APR). Compare the nominal rate with the actual cost, and see how the fee rate and term affect APR.">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+
 
   <script src="../../assets/theme.js"></script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/apr-calculator').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       --bg: #f4f6fa;
       --card: #fff;
@@ -191,7 +196,7 @@
       margin: 0 0 10px
     }
 
-    /* ---------- 主布局 ---------- */
+    /* ---------- Main layout ---------- */
     .layout {
       display: grid;
       grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -209,7 +214,7 @@
       top: 20px
     }
 
-    /* ---------- 还款方式切换 ---------- */
+    /* ---------- Repayment method switch ---------- */
     .segmented {
       display: flex;
       gap: 4px;
@@ -260,7 +265,7 @@
       line-height: 1.5;
     }
 
-    /* ---------- 表单 ---------- */
+    /* ---------- Form ---------- */
     .field-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -344,7 +349,7 @@
       margin-top: 4px
     }
 
-    /* ---------- 结果面板 ---------- */
+    /* ---------- Result panel ---------- */
     .result-hero {
       background: linear-gradient(135deg, #0f4c81, #1a6aa8);
       color: #fff;
@@ -379,7 +384,7 @@
       margin-top: 6px
     }
 
-    /* ---------- 对比条 ---------- */
+    /* ---------- Comparison bars ---------- */
     .compare-bars {
       margin-bottom: 16px
     }
@@ -450,7 +455,7 @@
       color: var(--ink-mute)
     }
 
-    /* ---------- 统计 ---------- */
+    /* ---------- Stats ---------- */
     .stat-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -539,7 +544,7 @@
       margin-top: 6px
     }
 
-    /* ---------- 敏感度表 ---------- */
+    /* ---------- Sensitivity table ---------- */
     .sensitivity {
       padding: 22px
     }
@@ -609,7 +614,7 @@
       font-weight: 400
     }
 
-    /* ---------- 曲线图 ---------- */
+    /* ---------- Line chart ---------- */
     .chart {
       padding: 22px
     }
@@ -632,7 +637,7 @@
       line-height: 1.6
     }
 
-    /* ---------- 支撑内容 ---------- */
+    /* ---------- Supporting content ---------- */
     .content {
       padding: 22px
     }
@@ -715,7 +720,7 @@
       font-size: 14px
     }
 
-    /* ---------- 免责声明 ---------- */
+    /* ---------- Disclaimer ---------- */
     .disclaimer {
       margin-top: 16px;
       padding: 14px 16px;
@@ -731,7 +736,7 @@
       color: var(--ink-soft);
     }
 
-    /* ---------- 相关工具 ---------- */
+    /* ---------- Related tools ---------- */
     .related-tools {
       padding: 22px
     }
@@ -771,7 +776,7 @@
       color: var(--ink-mute);
     }
 
-    /* ---------- 导航栏 ---------- */
+    /* ---------- Navbar ---------- */
     .navbar {
       position: sticky;
       top: 0;
@@ -887,7 +892,7 @@
       height: 15px;
     }
 
-    /* ---------- 页脚 ---------- */
+    /* ---------- Footer ---------- */
     .site-footer {
       margin-top: 40px;
       padding: 24px 20px;
@@ -909,7 +914,7 @@
       text-decoration: underline;
     }
 
-    /* ---------- 响应式 ---------- */
+    /* ---------- Responsive ---------- */
     @media (max-width:900px) {
       .layout {
         grid-template-columns: 1fr
@@ -945,29 +950,30 @@
       }
     }
   </style>
-</head>
+
+  
+  
+  
+  </head>
 
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title">APR 真实年化计算器</div>
-        <div class="nav-subtitle">名义利率 vs 实际成本 · 手续费评估费 · IRR 反解</div>
+        <div class="nav-title">True Annualized Rate (APR) Calculator</div>
+        <div class="nav-subtitle">Nominal rate vs. actual cost · origination/appraisal fees · solved by IRR</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path
-            d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path
-            d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path
-            d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label">暗色</span>
+        <span id="theme-label">Dark</span>
       </button>
     </div>
   </nav>
@@ -975,79 +981,73 @@
   <div class="wrap">
 
     <header class="page-head">
-      <h1>APR 真实年化计算器：把手续费折算进利率</h1>
-      <p class="sub">输入贷款金额、名义利率、期限与前期费用，用 IRR 反解真实年化利率 APR。同样 3.5% 的名义利率，收 1% 手续费和收 3% 手续费，APR 差距可能超过 0.2
-        个百分点。输入会自动同步到地址栏。</p>
+      <h1>True Annualized Rate (APR) Calculator: Translating Fees into the Rate</h1>
+      <p class="sub">Enter the loan amount, nominal rate, term and upfront fees, and use IRR to solve for the true annual percentage rate (APR). With the same 3.5% nominal rate, charging a 1% fee versus a 3% fee can make the APR differ by more than 0.2
+        percentage points. Inputs sync automatically to the address bar.</p>
     </header>
 
     <div class="layout">
 
-      <!-- ============ 输入面板 ============ -->
+      <!-- ============ Input panel ============ -->
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title">贷款与费用信息</h2>
+        <h2 id="input-title">Loan and fee details</h2>
 
         <fieldset style="margin-top:0">
-          <legend>还款方式</legend>
-          <div class="segmented" role="radiogroup" aria-label="还款方式">
+          <legend>Repayment method</legend>
+          <div class="segmented" role="radiogroup" aria-label="Repayment method">
             <label>
-              <input type="radio" name="repayMode" value="equal-payment" checked>
-              <span>等额本息</span>
+              <input type="radio" name="repayMode" value="equal-payment" checked="">
+              <span>Equal installment</span>
             </label>
             <label>
               <input type="radio" name="repayMode" value="equal-principal">
-              <span>等额本金</span>
+              <span>Equal principal</span>
             </label>
           </div>
-          <p class="mode-note" id="modeNote">等额本息：每月月供固定，前期利息占比高，总利息较高，月供可预期。</p>
+          <p class="mode-note" id="modeNote">Equal installment: the monthly payment is fixed, interest makes up a high share early on, the total interest is higher, and the monthly payment is predictable.</p>
         </fieldset>
 
         <div class="field-grid" style="margin-top:18px">
           <div class="field">
-            <label for="principal">贷款金额 <span class="hint">合同本金</span></label>
-            <div class="affix"><input id="principal" name="principal" type="number" min="0" step="10000" value="1000000"
-                inputmode="numeric"><span class="unit">元</span></div>
+            <label for="principal">Loan amount <span class="hint">principal</span></label>
+            <div class="affix"><input id="principal" name="principal" type="number" min="0" step="10000" value="1000000" inputmode="numeric"><span class="unit">$</span></div>
           </div>
           <div class="field">
-            <label for="rate">名义年利率 <span class="hint">合同标注利率</span></label>
-            <div class="affix"><input id="rate" name="rate" type="number" min="0" max="30" step="0.05" value="3.5"
-                inputmode="decimal"><span class="unit">%</span></div>
+            <label for="rate">Annual nominal rate <span class="hint">rate stated in the contract</span></label>
+            <div class="affix"><input id="rate" name="rate" type="number" min="0" max="30" step="0.05" value="3.5" inputmode="decimal"><span class="unit">%</span></div>
           </div>
           <div class="field">
-            <label for="years">贷款年限</label>
-            <div class="affix"><input id="years" name="years" type="number" min="1" max="40" step="1" value="30"
-                inputmode="numeric"><span class="unit">年</span></div>
+            <label for="years">Loan term</label>
+            <div class="affix"><input id="years" name="years" type="number" min="1" max="40" step="1" value="30" inputmode="numeric"><span class="unit">years</span></div>
           </div>
         </div>
 
         <fieldset>
-          <legend>前期费用</legend>
+          <legend>Upfront fees</legend>
           <div class="field-grid">
             <div class="field">
-              <label for="feeRate">手续费率 <span class="hint">按贷款金额百分比</span></label>
-              <div class="affix"><input id="feeRate" name="feeRate" type="number" min="0" max="20" step="0.1" value="1"
-                  inputmode="decimal"><span class="unit">%</span></div>
-              <div class="fee-hint" id="feeAmountHint">约 10,000 元</div>
+              <label for="feeRate">Origination fee rate <span class="hint">as a percentage of the loan amount</span></label>
+              <div class="affix"><input id="feeRate" name="feeRate" type="number" min="0" max="20" step="0.1" value="1" inputmode="decimal"><span class="unit">%</span></div>
+              <div class="fee-hint" id="feeAmountHint">About $10,000</div>
             </div>
             <div class="field">
-              <label for="appraisal">评估费</label>
-              <div class="affix"><input id="appraisal" name="appraisal" type="number" min="0" step="100" value="500"
-                  inputmode="numeric"><span class="unit">元</span></div>
+              <label for="appraisal">Appraisal fee</label>
+              <div class="affix"><input id="appraisal" name="appraisal" type="number" min="0" step="100" value="500" inputmode="numeric"><span class="unit">$</span></div>
             </div>
             <div class="field">
-              <label for="otherFee">其他费用 <span class="hint">公证、担保等</span></label>
-              <div class="affix"><input id="otherFee" name="otherFee" type="number" min="0" step="100" value="0"
-                  inputmode="numeric"><span class="unit">元</span></div>
+              <label for="otherFee">Other fees <span class="hint">notary, guarantee, etc.</span></label>
+              <div class="affix"><input id="otherFee" name="otherFee" type="number" min="0" step="100" value="0" inputmode="numeric"><span class="unit">$</span></div>
             </div>
           </div>
         </fieldset>
       </section>
 
-      <!-- ============ 结果面板 ============ -->
+      <!-- ============ Result panel ============ -->
       <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
-        <h2 id="result-title" style="position:absolute;left:-9999px">APR 计算结果</h2>
+        <h2 id="result-title" style="position:absolute;left:-9999px">APR calculation result</h2>
 
         <div class="result-hero">
-          <div class="label">真实年化利率（APR）</div>
+          <div class="label">True annual percentage rate (APR)</div>
           <div class="value" id="outAPR">—<small>%</small></div>
           <div class="hero-sub" id="outHeroSub"></div>
         </div>
@@ -1055,7 +1055,7 @@
         <div class="compare-bars">
           <div class="compare-row">
             <div class="compare-label">
-              <span>名义利率</span>
+              <span>Nominal rate</span>
               <b id="outNominal">—</b>
             </div>
             <div class="compare-bar-track">
@@ -1064,204 +1064,203 @@
           </div>
           <div class="compare-row">
             <div class="compare-label">
-              <span>APR（含前期费用）</span>
+              <span>APR (incl. upfront fees)</span>
               <b id="outAPRLabel">—</b>
             </div>
-            <div class="compare-bar-track" title="深色部分为名义利率，浅色部分为费用推高的部分">
+            <div class="compare-bar-track" title="The darker part is the nominal rate; the lighter part is the portion pushed up by fees">
               <div class="compare-bar-nominal" id="barAPRNominal" style="width:0%"></div>
               <div class="compare-bar-extra" id="barAPRExtra" style="width:0%"></div>
             </div>
           </div>
           <div class="compare-gap">
-            <span class="k">费用推高的年化成本</span>
+            <span class="k">Annualized cost pushed up by fees</span>
             <span class="v" id="outGap">—</span>
           </div>
         </div>
 
         <ul class="breakdown">
-          <li><span class="k">总前期费用</span><span class="v warn" id="outTotalFees">—</span></li>
-          <li><span class="k">实际到手金额</span><span class="v" id="outNetProceeds">—</span></li>
-          <li><span class="k">总利息</span><span class="v" id="outInterest">—</span></li>
-          <li><span class="k">总还款（本金 + 利息）</span><span class="v" id="outTotalPaid">—</span></li>
-          <li><span class="k">总成本（利息 + 费用）</span><span class="v warn" id="outTotalCost">—</span></li>
+          <li><span class="k">Total upfront fees</span><span class="v warn" id="outTotalFees">—</span></li>
+          <li><span class="k">Net proceeds</span><span class="v" id="outNetProceeds">—</span></li>
+          <li><span class="k">Total interest</span><span class="v" id="outInterest">—</span></li>
+          <li><span class="k">Total repayment (principal + interest)</span><span class="v" id="outTotalPaid">—</span></li>
+          <li><span class="k">Total cost (interest + fees)</span><span class="v warn" id="outTotalCost">—</span></li>
         </ul>
 
         <div class="stat-grid">
           <div class="stat">
-            <div class="k" id="monthlyLabel">当前月供</div>
+            <div class="k" id="monthlyLabel">Current monthly payment</div>
             <div class="v" id="outMonthly">—</div>
           </div>
           <div class="stat">
-            <div class="k">还款期数</div>
+            <div class="k">Number of periods</div>
             <div class="v" id="outMonths">—</div>
           </div>
         </div>
 
-        <a class="cta" href="#sensitivity" aria-label="查看费用率对 APR 的影响">
-          <span>查看费用率对 APR 的影响</span><span class="arrow">→</span>
+        <a class="cta" href="#sensitivity" aria-label="View the effect of the fee rate on APR">
+          <span>View the effect of the fee rate on APR</span><span class="arrow">→</span>
         </a>
-        <p class="cta-note">当前为站内跳转。面向国内用户时，金融产品营销链接须指向持牌机构自营平台，接入前请确认合规路径。</p>
+        <p class="cta-note">This is currently an in-page jump. When targeting domestic users, marketing links for financial products must point to the licensed institutions' own platforms; confirm the compliance path before integration.</p>
       </aside>
 
     </div>
 
-    <!-- ============ 费用敏感度表 ============ -->
+    <!-- ============ Fee sensitivity table ============ -->
     <section class="card sensitivity" id="sensitivity" aria-labelledby="sensitivity-title">
-      <h2 id="sensitivity-title">费用率对 APR 的影响</h2>
+      <h2 id="sensitivity-title">The effect of the fee rate on APR</h2>
       <div class="table-scroll">
         <table>
           <thead>
             <tr>
-              <th>手续费率</th>
-              <th>手续费金额</th>
-              <th>真实年化 APR</th>
-              <th>与名义利率差距</th>
-              <th>总成本</th>
+              <th>Origination fee rate</th>
+              <th>Origination fee amount</th>
+              <th>True annualized APR</th>
+              <th>Gap vs. nominal rate</th>
+              <th>Total cost</th>
             </tr>
           </thead>
           <tbody id="sensitivityBody">
             <tr>
-              <td colspan="5" style="text-align:center;color:var(--ink-mute);padding:20px">输入贷款信息后显示</td>
+              <td colspan="5" style="text-align:center;color:var(--ink-mute);padding:20px">Shown after entering the loan details</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="cta-note" style="margin-top:10px">表格以贷款金额为基准，假设评估费与其他费用固定，仅手续费率变化。当前费率所在行高亮。</p>
+      <p class="cta-note" style="margin-top:10px">The table is based on the loan amount, assuming the appraisal fee and other fees are fixed and only the origination fee rate changes. The row for the current rate is highlighted.</p>
     </section>
 
-    <!-- ============ APR 随期限曲线 ============ -->
+    <!-- ============ APR vs term curve ============ -->
     <section class="card chart" aria-labelledby="chart-title">
-      <h2 id="chart-title">APR 随贷款期限的变化</h2>
+      <h2 id="chart-title">How APR changes with the loan term</h2>
       <figure class="chart-figure">
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 240" role="img" aria-label="APR 随贷款期限变化的折线图"></svg>
-        <figcaption>固定当前费用金额，改变贷款期限时 APR 的变化。期限越长，一次性前期费用被分摊到更多期，APR 与名义利率的差距越小。虚线为名义利率。</figcaption>
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 240" role="img" aria-label="Line chart of how APR changes with the loan term"></svg>
+        <figcaption>How APR changes when the loan term changes while the current fee amount is held fixed. The longer the term, the more the one-time upfront fee is spread over more periods, and the smaller the gap between APR and the nominal rate. The dashed line is the nominal rate.</figcaption>
       </figure>
     </section>
 
-    <!-- ============ 支撑内容 ============ -->
+    <!-- ============ Supporting content ============ -->
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title">计算说明与解读</h2>
+      <h2 id="content-title">Calculation notes and interpretation</h2>
 
-      <h2>APR 和名义利率有什么区别？</h2>
-      <p>名义利率是<strong>合同上标注的利率</strong>，只反映利息成本；APR（Annual Percentage
-        Rate，真实年化利率）把<strong>手续费、评估费等前期费用</strong>计入，反映贷款的实际年化成本。同样名义利率下，前期费用越高，APR 越高，两者差距越大。比较不同银行的报价时，用 APR
-        比只比名义利率更公平。</p>
-      <div class="example">示例：贷款 <b>100 万元</b>、名义利率 <b>3.5%</b>、<b>30 年</b>、等额本息。无费用时 APR = <b>3.50%</b>；手续费 <b>1%</b>（1
-        万元）+ 评估费 <b>500 元</b>时，APR 约 <b>3.59%</b>，比名义利率高约 <b>0.09 个百分点</b>。若手续费提到 <b>3%</b>，APR 约 <b>3.77%</b>，差距扩大到约
-        <b>0.27 个百分点</b>。</div>
+      <h2>What is the difference between APR and the nominal rate?</h2>
+      <p>The nominal rate is the <strong>rate stated in the contract</strong>, reflecting only the interest cost; APR (Annual Percentage
+        Rate) includes <strong>upfront fees such as origination and appraisal fees</strong> and reflects the actual annualized cost of the loan. For the same nominal rate, the higher the upfront fees, the higher the APR and the larger the gap. When comparing quotes from different banks, using APR
+        is fairer than comparing nominal rates alone.</p>
+      <div class="example">Example: a loan of <b>$1,000,000</b>, nominal rate <b>3.5%</b>, <b>30 years</b>, equal installment. With no fees, APR = <b>3.50%</b>; with a <b>1%</b> origination fee (<b>$10,000</b>)
+        + a <b>$500</b> appraisal fee, APR is about <b>3.59%</b>, about <b>0.09 percentage points</b> above the nominal rate. If the origination fee rises to <b>3%</b>, APR is about <b>3.77%</b>, and the gap widens to about
+        <b>0.27 percentage points</b>.</div>
 
-      <h2>APR 是怎么算出来的？</h2>
-      <p>APR 用 <strong>IRR（内部收益率）</strong>反解：把贷款实际到手的净金额作为期初现金流入，把每期还款作为现金流出，找到使两者<strong>现值相等</strong>的月利率，再乘以 12 得到年化
-        APR。它考虑了资金的时间价值，比简单用“总费用 ÷ 贷款金额”更准确——后者会显著低估实际成本。</p>
-      <div class="example">示例：贷款 <b>100 万元</b>、<b>3.5%</b>、<b>30 年</b>、手续费 <b>1 万元</b>。简单算法“1 万 ÷ 100 万 ÷ 30 年 ≈
-        0.03%”会得出“年化成本只多 0.03%”的错误结论；IRR 反解得到的 APR 差距约 <b>0.09 个百分点</b>，是简单算法的 3 倍。原因是一次性费用集中在期初扣除，对前期现金流的影响远大于后期。</div>
+      <h2>How is APR calculated?</h2>
+      <p>APR is solved using <strong>IRR (internal rate of return)</strong>: take the net amount actually received on the loan as the initial cash inflow and each period's payment as a cash outflow, find the monthly rate that makes the two
+        <strong>present values equal</strong>, then multiply by 12 to get the annualized APR. It accounts for the time value of money and is more accurate than simply using "total fees ÷ loan amount"—the latter significantly understates the actual cost.</p>
+      <div class="example">Example: a loan of <b>$1,000,000</b>, <b>3.5%</b>, <b>30 years</b>, with a <b>$10,000</b> origination fee. The simple method "10,000 ÷ 1,000,000 ÷ 30 years ≈
+        0.03%" would reach the wrong conclusion that "the annualized cost is only 0.03% higher"; the APR gap solved by IRR is about <b>0.09 percentage points</b>, three times the simple method's result. The reason is that the one-time fee is deducted up front, so its effect on early cash flows is far greater than on later ones.</div>
 
-      <h2>为什么期限越长，同样的费用对 APR 影响越小？</h2>
-      <p>前期费用是<strong>一次性支出</strong>。期限越长，这笔费用被分摊到更多期还款中，对每期现金流的相对影响越小，APR 与名义利率的差距也越小。反之，短期贷款中同样金额的费用会让 APR
-        显著高于名义利率。下方曲线图直观展示了这一规律。</p>
-      <div class="example">示例：贷款 <b>100 万元</b>、<b>3.5%</b>、手续费 <b>1 万元</b> + 评估费 <b>500 元</b>。期限 <b>10 年</b>时 APR 约
-        <b>3.73%</b>（差距 0.23 个百分点）；期限 <b>30 年</b>时 APR 约 <b>3.59%</b>（差距 0.09 个百分点）。同样的费用，短期贷款的 APR 差距是长期贷款的 2.5 倍。
+      <h2>Why does the same fee have a smaller effect on APR over a longer term?</h2>
+      <p>The upfront fee is a <strong>one-time expense</strong>. The longer the term, the more this fee is spread across more repayment periods, the smaller its relative effect on each period's cash flow, and the smaller the gap between APR and the nominal rate. Conversely, in a short-term loan the same fee
+        amount will make the APR significantly higher than the nominal rate. The line chart below illustrates this pattern.</p>
+      <div class="example">Example: a loan of <b>$1,000,000</b>, <b>3.5%</b>, with a <b>$10,000</b> origination fee + a <b>$500</b> appraisal fee. Over a <b>10-year</b> term, APR is about
+        <b>3.73%</b> (a gap of 0.23 percentage points); over a <b>30-year</b> term, APR is about <b>3.59%</b> (a gap of 0.09 percentage points). For the same fees, the APR gap on a short-term loan is 2.5 times that on a long-term loan.
       </div>
 
-      <h2>哪些费用应该计入 APR？</h2>
-      <p>通常包括<strong>手续费、评估费、公证费、担保费、保险费</strong>等与贷款直接相关的前期费用。利息本身不计入前期费用，因为它已经通过每期还款体现。不同机构对 APR
-        的计算口径可能略有差异，比较时以同一口径为准。部分银行还会把“账户管理费”“资金监管费”等计入，填写时可以先归入“其他费用”。</p>
-      <div class="example">示例：某产品宣传“年利率 3.8%”，但收取 <b>2%</b> 手续费 + <b>1,000 元</b>评估费。100 万元、30 年、等额本息下，APR 约
-        <b>3.99%</b>，比宣传利率高约 <b>0.19 个百分点</b>。如果只看 3.8%，会低估实际成本约 5%。</div>
+      <h2>Which fees should be included in APR?</h2>
+      <p>Typically these include <strong>origination fees, appraisal fees, notary fees, guarantee fees, insurance premiums</strong> and other upfront fees directly related to the loan. Interest itself is not counted as an upfront fee, because it is already reflected in each period's payment. Different institutions may use slightly different definitions for APR, so compare on a like-for-like basis. Some banks also include "account management fees" and "escrow fees", which you can initially group under "other fees".</p>
+      <div class="example">Example: a product advertises an "annual rate of 3.8%" but charges a <b>2%</b> origination fee + a <b>$1,000</b> appraisal fee. For $1,000,000, 30 years, equal installment, APR is about
+        <b>3.99%</b>, about <b>0.19 percentage points</b> above the advertised rate. If you look only at 3.8%, you will understate the actual cost by about 5%.</div>
     </section>
 
     <!-- ============ FAQ ============ -->
     <section class="card faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">常见问题</h2>
+      <h2 id="faq-title">FAQ</h2>
 
-      <details open>
-        <summary>APR 和名义利率有什么区别？</summary>
-        <p>名义利率是合同上标注的利率，只反映利息成本；APR（Annual Percentage Rate，真实年化利率）把手续费、评估费等前期费用计入，反映贷款的实际年化成本。同样名义利率下，前期费用越高，APR
-          越高，两者差距越大。</p>
+      <details open="">
+        <summary>What is the difference between APR and the nominal rate?</summary>
+        <p>The nominal rate is the rate stated in the contract and reflects only the interest cost; APR (Annual Percentage Rate) includes upfront fees such as origination and appraisal fees and reflects the actual annualized cost of the loan. For the same nominal rate, the higher the upfront fees, the higher the APR
+          and the larger the gap.</p>
       </details>
 
       <details>
-        <summary>APR 是怎么算出来的？</summary>
-        <p>APR 用 IRR（内部收益率）反解：把贷款实际到手的净金额作为期初现金流入，把每期还款作为现金流出，找到使两者现值相等的月利率，再乘以 12 得到年化 APR。它考虑了资金的时间价值，比简单用“总费用 ÷
-          贷款金额”更准确。</p>
+        <summary>How is APR calculated?</summary>
+        <p>APR is solved using IRR (internal rate of return): take the net amount actually received on the loan as the initial cash inflow and each period's payment as a cash outflow, find the monthly rate that makes the two present values equal, then multiply by 12 to get the annualized APR. It accounts for the time value of money and is more accurate than simply using "total fees ÷
+          loan amount".</p>
       </details>
 
       <details>
-        <summary>为什么期限越长，同样的费用对 APR 影响越小？</summary>
-        <p>前期费用是一次性支出，期限越长，这笔费用被分摊到更多期还款中，对每期现金流的相对影响越小，APR 与名义利率的差距也越小。反之，短期贷款中同样金额的费用会让 APR 显著高于名义利率。</p>
+        <summary>Why does the same fee have a smaller effect on APR over a longer term?</summary>
+        <p>The upfront fee is a one-time expense; the longer the term, the more this fee is spread across more repayment periods, the smaller its relative effect on each period's cash flow, and the smaller the gap between APR and the nominal rate. Conversely, in a short-term loan the same fee amount will make the APR significantly higher than the nominal rate.</p>
       </details>
 
       <details>
-        <summary>哪些费用应该计入 APR？</summary>
-        <p>通常包括手续费、评估费、公证费、担保费、保险费等与贷款直接相关的前期费用。利息本身不计入前期费用，因为它已经通过每期还款体现。不同机构对 APR 的计算口径可能略有差异，比较时以同一口径为准。</p>
+        <summary>Which fees should be included in APR?</summary>
+        <p>Typically these include origination fees, appraisal fees, notary fees, guarantee fees, insurance premiums and other upfront fees directly related to the loan. Interest itself is not counted as an upfront fee, because it is already reflected in each period's payment. Different institutions may use slightly different definitions for APR, so compare on a like-for-like basis.</p>
       </details>
 
       <details>
-        <summary>等额本金和等额本息下 APR 一样吗？</summary>
-        <p>同样的贷款金额、名义利率、期限和费用下，等额本金与等额本息的 APR 会略有差异，因为两种方式的每期还款额不同，资金的时间价值不同。等额本金前期还款多、后期少，APR 通常略低于等额本息。</p>
+        <summary>Is APR the same under equal principal and equal installment?</summary>
+        <p>For the same loan amount, nominal rate, term and fees, the APR under equal principal and equal installment will differ slightly, because the per-period payments differ and so the time value of money differs. With equal principal, more is repaid early and less later, so the APR is usually slightly lower than under equal installment.</p>
       </details>
     </section>
 
     <div class="disclaimer">
-      <p><strong>免责声明：</strong>本工具仅提供数学计算，计算结果基于用户输入，不构成贷款建议或产品推荐，不代表任何金融机构的实际报价。页面不包含贷款产品的营销或转接链接。APR
-        的计算口径（哪些费用计入、是否按单利或复利折算）可能因机构而异，实际成本以贷款合同和银行出具的还款计划为准。</p>
+      <p><strong>Disclaimer:</strong> This tool provides mathematical calculations only; the results are based on user inputs and do not constitute loan advice or product recommendations, nor do they represent the actual quote of any financial institution. The page contains no marketing or referral links for loan products. The APR
+        definition (which fees are included, and whether simple or compound interest is used) may vary by institution; the actual cost is subject to the loan contract and the repayment schedule issued by the bank.</p>
     </div>
 
-    <!-- ============ 相关工具 ============ -->
+    <!-- ============ Related tools ============ -->
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title">相关工具</h2>
+      <h2 id="related-title">Related tools</h2>
             <div class="related-grid">
-        <a class="related-item" href="../../tools/loan-calculator/">
-          <span class="related-name">房贷计算器</span>
-          <span class="related-desc">PITI 月供、等额本息/等额本金、商业/公积金/组合贷与逐月摊销表</span>
+        <a class="related-item" href="../loan-calculator/">
+          <span class="related-name">Mortgage calculator</span>
+          <span class="related-desc">PITI monthly payment, equal installment/equal principal, commercial/government-subsidized/combination loan, and monthly amortization schedule</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-calculator/">
-          <span class="related-name">提前还款计算器</span>
-          <span class="related-desc">提前还一笔钱，对比缩短年限与减少月供的利息节省</span>
+        <a class="related-item" href="../prepayment-calculator/">
+          <span class="related-name">Prepayment calculator</span>
+          <span class="related-desc">Prepay a sum and compare the interest saved by shortening the term versus reducing the monthly payment</span>
         </a>
-        <a class="related-item" href="../../tools/loan-compare/">
-          <span class="related-name">贷款方案对比</span>
-          <span class="related-desc">并排比较两家银行或两种利率方案的总成本差异</span>
+        <a class="related-item" href="../loan-compare/">
+          <span class="related-name">Loan plan comparison</span>
+          <span class="related-desc">Compare the total cost difference between two banks or two rate plans side by side</span>
         </a>
-        <a class="related-item" href="../../tools/amortization-table/">
-          <span class="related-name">摊销表查询</span>
-          <span class="related-desc">按年份查看任意一笔贷款的剩余本金与已付利息</span>
+        <a class="related-item" href="../amortization-table/">
+          <span class="related-name">Amortization schedule lookup</span>
+          <span class="related-desc">View the remaining principal and interest paid on any loan by year</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-strategy/">
-          <span class="related-name">提前还款策略对比器</span>
-          <span class="related-desc">对比多种提前还款策略的利息节省与还清时间</span>
+        <a class="related-item" href="../prepayment-strategy/">
+          <span class="related-name">Prepayment strategy comparison</span>
+          <span class="related-desc">Compare the interest savings and payoff time of multiple prepayment strategies</span>
         </a>
-        <a class="related-item" href="../../tools/lpr-repricing/">
-          <span class="related-name">LPR 重定价模拟器</span>
-          <span class="related-desc">模拟 LPR 基点调整后的贷款月供与总利息变化</span>
+        <a class="related-item" href="../lpr-repricing/">
+          <span class="related-name">Benchmark rate repricing simulator</span>
+          <span class="related-desc">Simulate how the monthly payment and total interest change after a benchmark-rate point adjustment</span>
         </a>
-        <a class="related-item" href="../../tools/combo-loan-payoff/">
-          <span class="related-name">组合贷先还哪一笔</span>
-          <span class="related-desc">商贷与公积金贷提前还款优先级模拟</span>
+        <a class="related-item" href="../combo-loan-payoff/">
+          <span class="related-name">Which to pay off first in a combination loan</span>
+          <span class="related-desc">Simulate the prepayment priority between the commercial and government-subsidized portions</span>
         </a>
-        <a class="related-item" href="../../tools/irr-calculator/">
-          <span class="related-name">车贷/消费贷真实年化（IRR）反算器</span>
-          <span class="related-desc">输入贷款金额、月供、期数与前期费用，反解贷款的真实年化利率</span>
+        <a class="related-item" href="../irr-calculator/">
+          <span class="related-name">Auto/consumer loan true annualized rate (IRR) solver</span>
+          <span class="related-desc">Enter the loan amount, monthly payment, number of periods and upfront fees to derive the loan's true annualized rate</span>
         </a>
-        <a class="related-item" href="../../tools/bonus-tax/">
-          <span class="related-name">年终奖“二选一”对比计算器</span>
-          <span class="related-desc">对比单独计税与并入综合所得的个税差异，含跳档预警</span>
+        <a class="related-item" href="../bonus-tax/">
+          <span class="related-name">Year-end bonus "either/or" comparison calculator</span>
+          <span class="related-desc">Compare the income tax difference between separate taxation and inclusion in comprehensive income, with bracket-jump warnings</span>
         </a>
-        <a class="related-item" href="../../tools/flexible-employment-social-security/">
-          <span class="related-name">灵活就业社保回本计算器</span>
-          <span class="related-desc">模拟社保缴费后的养老金回收年限</span>
+        <a class="related-item" href="../flexible-employment-social-security/">
+          <span class="related-name">Flexible-employment social insurance payback calculator</span>
+          <span class="related-desc">Simulate the pension payback period after social insurance contributions</span>
         </a>
-        <a class="related-item" href="../../tools/deposit-compare/">
-          <span class="related-name">存款“平替”收益对比器</span>
-          <span class="related-desc">对比存款与理财产品预期收益</span>
+        <a class="related-item" href="../deposit-compare/">
+          <span class="related-name">Deposit "alternative" yield comparison</span>
+          <span class="related-desc">Compare the expected yields of deposits and wealth-management products</span>
         </a>
-        <a class="related-item" href="../../tools/pension-account/">
-          <span class="related-name">个人养老金账户节税与收益计算器</span>
-          <span class="related-desc">每年12000元缴纳的节税效果与账户收益</span>
+        <a class="related-item" href="../pension-account/">
+          <span class="related-name">Personal pension account tax-saving and yield calculator</span>
+          <span class="related-desc">The tax-saving effect and account yield of contributing $12,000 per year</span>
         </a>
-              <a class="related-item" href="../../tools/bookkeeping/">
-          <span class="related-name">记账（轻量版）</span>
-          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+              <a class="related-item" href="../bookkeeping/">
+          <span class="related-name">Bookkeeping (lightweight)</span>
+          <span class="related-desc">Minimal income-and-expense bookkeeping with monthly statistics and trend charts</span>
         </a>
 </div>
     </section>
@@ -1272,7 +1271,7 @@
     (function () {
       'use strict';
 
-      /* ---------- 工具函数 ---------- */
+      /* ---------- Utility functions ---------- */
       var fmt = function (n, d) {
         d = d || 0;
         if (!isFinite(n)) return '—';
@@ -1284,15 +1283,20 @@
       };
       var shortNum = function (v) {
         if (!isFinite(v)) return '—';
-        if (v >= 10000) {
-          var w = v / 10000;
-          if (Math.abs(w - Math.round(w)) < 0.05) return Math.round(w) + '万';
-          return w.toFixed(1) + '万';
+        if (v >= 1000000) {
+          var m = v / 1000000;
+          if (Math.abs(m - Math.round(m)) < 0.05) return Math.round(m) + 'M';
+          return m.toFixed(1) + 'M';
+        }
+        if (v >= 1000) {
+          var k = v / 1000;
+          if (Math.abs(k - Math.round(k)) < 0.05) return Math.round(k) + 'K';
+          return k.toFixed(1) + 'K';
         }
         return Math.round(v).toString();
       };
 
-      /* ---------- 核心计算 ---------- */
+      /* ---------- Core calculation ---------- */
       function calcPayment(P, i, N) {
         if (N <= 0 || P <= 0) return 0;
         if (i === 0) return P / N;
@@ -1332,11 +1336,11 @@
         return rows;
       }
 
-      /* 给定还款计划与净到手金额，用 IRR 二分法反解 APR（年化，百分比） */
+      /* Given the repayment schedule and the net proceeds, solve for APR (annualized, percentage) using IRR bisection */
       function computeAPRFromRows(rows, netProceeds) {
         if (!rows.length || netProceeds <= 0) return null;
 
-        // 修复 1: 将二分法上限提升至 10.0，避免极端高昂手续费导致计算无解
+        // Fix 1: raise the bisection upper bound to 10.0 to avoid the calculation failing under extremely high fees
         var lo = 0, hi = 10.0;
         for (var iter = 0; iter < 120; iter++) {
           var mid = (lo + hi) / 2;
@@ -1373,12 +1377,12 @@
 
       var MODE_TEXT = {
         'equal-payment': {
-          note: '等额本息：每月月供固定，前期利息占比高，总利息较高，月供可预期。',
-          monthlyLabel: '当前月供'
+          note: 'Equal installment: the monthly payment is fixed, interest makes up a high share early on, the total interest is higher, and the monthly payment is predictable.',
+          monthlyLabel: 'Current monthly payment'
         },
         'equal-principal': {
-          note: '等额本金：每月偿还本金固定，利息逐月减少，月供逐月递减，总利息较低，但前期月供压力较大。',
-          monthlyLabel: '首月月供'
+          note: 'Equal principal: the principal repaid each month is fixed, interest decreases month by month, the monthly payment declines month by month, and the total interest is lower, but the early monthly payments are heavier.',
+          monthlyLabel: 'First monthly payment'
         }
       };
 
@@ -1389,7 +1393,7 @@
         return 'equal-payment';
       }
 
-      /* ---------- URL 参数同步 ---------- */
+      /* ---------- URL parameter sync ---------- */
       var urlKeys = ['principal', 'rate', 'years', 'feeRate', 'appraisal', 'otherFee'];
 
       function readFromURL() {
@@ -1414,7 +1418,7 @@
         urlKeys.forEach(function (key) {
           var el = inputs[key];
           if (!el) return;
-          // 修复 3: 排除空值，避免 URL 过于冗长
+          // Fix 3: exclude empty values to keep the URL from becoming too long
           if (el.value !== '' && String(el.value) !== String(el.defaultValue)) {
             params.set(key, el.value);
           }
@@ -1426,7 +1430,7 @@
         try { history.replaceState(null, '', url); } catch (e) { }
       }
 
-      /* ---------- 敏感度表 ---------- */
+      /* ---------- Sensitivity table ---------- */
       function renderSensitivity(P, i, N, mode, rows, currentFeeRate, fixedOtherFees) {
         var rates = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
         var html = '';
@@ -1457,24 +1461,24 @@
             gapCls = 'gap-cell zero';
           }
 
-          // 修复 2: 移除了这里的无效变量 totalCost 计算
+          // Fix 2: removed the invalid totalCost calculation that used to be here
           var sumInterest = 0;
           for (var t = 0; t < rows.length; t++) sumInterest += rows[t].interest;
           var totalCost = sumInterest + totalFees;
 
           html += '<tr' + cls + '>';
           html += '<td>' + fr.toFixed(1) + '%</td>';
-          html += '<td>' + fmt(feeAmt, 0) + ' 元</td>';
+          html += '<td>$' + fmt(feeAmt, 0) + '</td>';
           html += '<td>' + aprText + '</td>';
-          html += '<td class="' + gapCls + '">' + gapText + ' 个百分点</td>';
-          html += '<td>' + fmt(totalCost, 0) + ' 元</td>';
+          html += '<td class="' + gapCls + '">' + gapText + ' percentage points</td>';
+          html += '<td>$' + fmt(totalCost, 0) + '</td>';
           html += '</tr>';
         }
 
         sensitivityBody.innerHTML = html;
       }
 
-      /* ---------- 曲线图 ---------- */
+      /* ---------- Line chart ---------- */
       function renderChart(P, i, mode, fixedFees) {
         var W = 760, H = 240;
         var padL = 56, padR = 16, padT = 16, padB = 32;
@@ -1482,7 +1486,7 @@
         var plotH = H - padT - padB;
 
         if (P <= 0 || fixedFees >= P) {
-          chartSvg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" font-size="14" fill="var(--ink-mute)">输入有效的贷款金额与费用</text>';
+          chartSvg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" font-size="14" fill="var(--ink-mute)">Please enter a valid loan amount and fees</text>';
           return;
         }
 
@@ -1520,7 +1524,7 @@
 
         var parts = [];
 
-        /* 网格线与 Y 轴标签 */
+        /* Grid lines and Y-axis labels */
         var yTicks = 4;
         for (var g = 0; g <= yTicks; g++) {
           var val = yBottom + (ySpan * g / yTicks);
@@ -1529,12 +1533,12 @@
           parts.push('<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--ink-mute)">' + val.toFixed(2) + '%</text>');
         }
 
-        /* 名义利率虚线 */
+        /* Nominal rate dashed line */
         var yNominal = yScale(nominal);
         parts.push('<line x1="' + padL + '" y1="' + yNominal + '" x2="' + (W - padR) + '" y2="' + yNominal + '" stroke="var(--bar-nominal)" stroke-width="1" stroke-dasharray="5 4"/>');
-        parts.push('<text x="' + (W - padR - 4) + '" y="' + (yNominal - 6) + '" text-anchor="end" font-size="11" fill="var(--ink-mute)">名义 ' + nominal.toFixed(2) + '%</text>');
+        parts.push('<text x="' + (W - padR - 4) + '" y="' + (yNominal - 6) + '" text-anchor="end" font-size="11" fill="var(--ink-mute)">Nominal ' + nominal.toFixed(2) + '%</text>');
 
-        /* 折线 */
+        /* Line */
         var linePath = '';
         points.forEach(function (p, idx) {
           var x = xScale(idx);
@@ -1543,7 +1547,7 @@
         });
         parts.push('<path d="' + linePath + '" fill="none" stroke="var(--chart-line)" stroke-width="2.5"/>');
 
-        /* 数据点与标签 */
+        /* Data points and labels */
         points.forEach(function (p, idx) {
           var x = xScale(idx);
           var y = yScale(p.apr);
@@ -1551,16 +1555,16 @@
           parts.push('<text x="' + x + '" y="' + (y - 10) + '" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">' + p.apr.toFixed(2) + '%</text>');
         });
 
-        /* X 轴 */
+        /* X-axis */
         points.forEach(function (p, idx) {
           var x = xScale(idx);
-          parts.push('<text x="' + x + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--ink-mute)">' + p.y + '年</text>');
+          parts.push('<text x="' + x + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--ink-mute)">' + p.y + 'y</text>');
         });
 
         chartSvg.innerHTML = parts.join('');
       }
 
-      /* ---------- 主计算 ---------- */
+      /* ---------- Main calculation ---------- */
       function recalc() {
         var mode = currentMode();
         var text = MODE_TEXT[mode];
@@ -1578,7 +1582,7 @@
         var N = Math.max(1, Math.round(years * 12));
 
         var feeAmount = P * feeRate / 100;
-        feeAmountHint.textContent = '约 ' + fmt(feeAmount, 0) + ' 元';
+        feeAmountHint.textContent = 'About $' + fmt(feeAmount, 0);
 
         var fixedOtherFees = appraisal + otherFee;
         var totalFees = feeAmount + fixedOtherFees;
@@ -1601,7 +1605,7 @@
           out.totalCost.textContent = '—';
           out.monthly.textContent = '—';
           out.months.textContent = '—';
-          sensitivityBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--ink-mute);padding:20px">请输入有效的贷款金额</td></tr>';
+          sensitivityBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--ink-mute);padding:20px">Please enter a valid loan amount</td></tr>';
           renderChart(0, 0, mode, 0);
           writeToURL();
           return;
@@ -1620,20 +1624,20 @@
           apr = totalFees <= 0 ? nominal : computeAPRFromRows(rows, netProceeds);
         }
 
-        /* 结果面板 */
+        /* Result panel */
         if (apr !== null && isFinite(apr)) {
           out.apr.innerHTML = apr.toFixed(2) + '<small>%</small>';
           out.aprLabel.textContent = apr.toFixed(2) + '%';
 
           var gap = apr - nominal;
           if (Math.abs(gap) < 0.005) {
-            out.gap.textContent = '0.00 个百分点（无前期费用）';
+            out.gap.textContent = '0.00 percentage points (no upfront fees)';
             out.gap.className = 'v zero';
-            out.heroSub.textContent = '无前期费用，APR 等于名义利率';
+            out.heroSub.textContent = 'With no upfront fees, APR equals the nominal rate';
           } else {
-            out.gap.textContent = '+' + gap.toFixed(2) + ' 个百分点';
+            out.gap.textContent = '+' + gap.toFixed(2) + ' percentage points';
             out.gap.className = 'v';
-            out.heroSub.textContent = '比名义利率高 ' + gap.toFixed(2) + ' 个百分点';
+            out.heroSub.textContent = gap.toFixed(2) + ' percentage points above the nominal rate';
           }
 
           var scaleBase = Math.max(nominal, apr, 1) * 1.1;
@@ -1642,32 +1646,32 @@
           out.barAPRExtra.style.width = (Math.max(0, apr - nominal) / scaleBase * 100).toFixed(1) + '%';
         } else {
           out.apr.innerHTML = '—<small>%</small>';
-          out.aprLabel.textContent = '无法计算';
-          out.gap.textContent = '前期费用不低于贷款金额';
+          out.aprLabel.textContent = 'Cannot calculate';
+          out.gap.textContent = 'Upfront fees are not less than the loan amount';
           out.gap.className = 'v';
-          out.heroSub.textContent = '前期费用已达到或超过贷款金额，APR 无解';
+          out.heroSub.textContent = 'Upfront fees have reached or exceeded the loan amount; no APR solution';
           out.barNominal.style.width = '100%';
           out.barAPRNominal.style.width = '0%';
           out.barAPRExtra.style.width = '0%';
         }
 
         out.nominal.textContent = nominal.toFixed(2) + '%';
-        out.totalFees.textContent = fmt(totalFees, 0) + ' 元';
-        out.netProceeds.textContent = fmt(netProceeds, 0) + ' 元';
-        out.interest.textContent = fmt(sumInterest, 0) + ' 元';
-        out.totalPaid.textContent = fmt(sumPaid, 0) + ' 元';
-        out.totalCost.textContent = fmt(sumInterest + totalFees, 0) + ' 元';
-        out.monthly.textContent = fmt(rows.length ? rows[0].payment : 0, 2) + ' 元';
-        out.months.textContent = N + ' 期';
+        out.totalFees.textContent = '$' + fmt(totalFees, 0);
+        out.netProceeds.textContent = '$' + fmt(netProceeds, 0);
+        out.interest.textContent = '$' + fmt(sumInterest, 0);
+        out.totalPaid.textContent = '$' + fmt(sumPaid, 0);
+        out.totalCost.textContent = '$' + fmt(sumInterest + totalFees, 0);
+        out.monthly.textContent = '$' + fmt(rows.length ? rows[0].payment : 0, 2);
+        out.months.textContent = N + ' periods';
 
-        /* 敏感度表与曲线图 */
+        /* Sensitivity table and line chart */
         renderSensitivity(P, i, N, mode, rows, feeRate, fixedOtherFees);
         renderChart(P, i, mode, totalFees);
 
         writeToURL();
       }
 
-      /* ---------- 事件 ---------- */
+      /* ---------- Events ---------- */
       var timer = null;
       function onInput() {
         clearTimeout(timer);
@@ -1695,7 +1699,7 @@
 
       function updateThemeLabel(theme) {
         if (themeLabel) {
-          themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+          themeLabel.textContent = theme === 'light' ? 'Dark' : 'Light';
         }
       }
 
@@ -1715,6 +1719,64 @@
     })();
   </script>
 <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

@@ -1,19 +1,27 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="robots" content="index, follow" />
-<meta name="description" content="数独 - 经典逻辑游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
-<meta name="keywords" content="数独, 逻辑游戏, 益智游戏, 经典游戏, 在线游戏, Sudoku" />
-<title data-i18n="gsudokuTitle">数独 - 经典逻辑游戏</title>
-<meta property="og:title" content="数独 - 经典逻辑游戏" />
-<meta property="og:description" content="数独 - 经典逻辑游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
-<meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+<meta name="robots" content="index, follow">
+<meta name="description" content="Classic Sudoku logic puzzle with Easy/Medium/Hard difficulties, auto-generated puzzles, notes and undo support.">
+
+
+  
+  
+  
+<title data-i18n="gsudokuTitle">Sudoku | Toolion</title>
+<meta property="og:title" content="Sudoku">
+<meta property="og:description" content="Classic Sudoku logic puzzle with Easy/Medium/Hard difficulties, auto-generated puzzles, notes and undo support.">
+<meta property="og:type" content="website">
+
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 <script src="../../assets/i18n.js"></script>
 <script src="../../assets/theme.js"></script>
 <script src="../../assets/sfx.js"></script>
+<script>
+  if (window.AuthApp && window.self === window.top) {
+    AuthApp.apiRequest('POST', '/api/user/recent-apps/sudoku').catch(function () {});
+  }
+</script>
 <style>
   /* ============ Toolion 设计变量 ============ */
   *, *::before, *::after {
@@ -810,78 +818,78 @@
 </head>
 <body>
 
-<!-- 顶部导航栏 -->
+
 <header class="app-header">
-  <a class="nav-back" href="../../index.html" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+  <a class="nav-back" href="../../" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
   <div class="nav-icon">9</div>
   <div class="nav-brand">
-    <div class="nav-title" data-i18n="gsudokuName">数独</div>
-    <div class="nav-subtitle" data-i18n="gsudokuSubtitle">每行每列每宫填入 1-9</div>
+    <div class="nav-title" data-i18n="gsudokuName">Sudoku</div>
+    <div class="nav-subtitle" data-i18n="gsudokuSubtitle">Fill 1-9 in every row, column and 3x3 box without duplicates</div>
   </div>
   <div class="header-actions">
-    <button type="button" class="btn-icon sfx-btn" data-sfx-toggle title="开启音效" data-i18n-title="gsfxOn" aria-label="Toggle sound">🔇</button>
-    <button type="button" id="help-btn" class="btn-icon" data-i18n-title="gsudokuHelp" title="游戏帮助">?</button>
-    <button type="button" id="theme-toggle-btn" class="btn-pill" data-i18n-title="gsudokuThemeToggle" title="切换主题">
+    <button type="button" class="btn-icon sfx-btn" data-sfx-toggle="" title="Enable sound" data-i18n-title="gsfxOn" aria-label="Toggle sound">🔇</button>
+    <button type="button" id="help-btn" class="btn-icon" data-i18n-title="gsudokuHelp" title="How to play">?</button>
+    <button type="button" id="theme-toggle-btn" class="btn-pill" data-i18n-title="gsudokuThemeToggle" title="Toggle theme">
       <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/>
-        <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/>
-        <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/>
-        <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/>
-        <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/>
+        <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+        <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+        <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+        <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+        <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
       </svg>
       <span class="btn-label" id="theme-label"></span>
     </button>
     <button type="button" id="lang-switch-btn" class="btn-pill" title="Switch language">
       <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/>
-        <line x1="2" y1="12" x2="22" y2="12"/>
-        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
       </svg>
-      <span class="btn-label" id="lang-label" data-i18n="langSwitch">EN</span>
+      <span class="btn-label" id="lang-label" data-i18n="langSwitch">中文</span>
     </button>
   </div>
 </header>
 
-<!-- 主内容 -->
+
 <main class="app-body">
   <div class="content-wrap">
 
-    <!-- 状态卡 -->
+    
     <div class="game-status-card">
-      <div class="segmented" role="radiogroup" aria-label="难度">
-        <button type="button" class="difficulty-btn active" data-i18n="gsudokuEasy" data-level="easy">简单</button>
-        <button type="button" class="difficulty-btn" data-i18n="gsudokuMedium" data-level="medium">中等</button>
-        <button type="button" class="difficulty-btn" data-i18n="gsudokuHard" data-level="hard">困难</button>
+      <div class="segmented" role="radiogroup" aria-label="Difficulty">
+        <button type="button" class="difficulty-btn active" data-i18n="gsudokuEasy" data-level="easy">Easy</button>
+        <button type="button" class="difficulty-btn" data-i18n="gsudokuMedium" data-level="medium">Medium</button>
+        <button type="button" class="difficulty-btn" data-i18n="gsudokuHard" data-level="hard">Hard</button>
       </div>
 
       <div class="score-row">
         <div class="score-card">
-          <div class="score-label" data-i18n="gsudokuTime">时间</div>
+          <div class="score-label" data-i18n="gsudokuTime">Time</div>
           <div class="score-value" id="timer">0</div>
         </div>
         <div class="score-card">
-          <div class="score-label" data-i18n="gsudokuMistakes">错误</div>
+          <div class="score-label" data-i18n="gsudokuMistakes">Mistakes</div>
           <div class="score-value" id="mistakes">0</div>
         </div>
         <div class="score-card">
-          <div class="score-label" data-i18n="gsudokuBest">最好成绩</div>
+          <div class="score-label" data-i18n="gsudokuBest">Best time</div>
           <div class="score-value" id="bestTime">-</div>
         </div>
       </div>
 
       <div class="controls">
-        <button type="button" class="btn btn-primary" data-i18n="gsudokuNewGame" onclick="game.newGame()">重新开始</button>
-        <button type="button" class="btn btn-secondary" data-i18n="gsudokuUndo" onclick="game.undo()">撤销</button>
-        <button type="button" class="btn btn-secondary" id="note-toggle" data-i18n="gsudokuNote">笔记</button>
+        <button type="button" class="btn btn-primary" data-i18n="gsudokuNewGame" onclick="game.newGame()">New Game</button>
+        <button type="button" class="btn btn-secondary" data-i18n="gsudokuUndo" onclick="game.undo()">Undo</button>
+        <button type="button" class="btn btn-secondary" id="note-toggle" data-i18n="gsudokuNote">Notes</button>
       </div>
     </div>
 
-    <!-- 棋盘 -->
+    
     <div class="board-wrapper">
       <div class="game-board" id="board"></div>
     </div>
 
-    <!-- 数字键盘 -->
+    
     <div class="numpad" id="numpad">
       <button type="button" class="numpad-btn" data-num="1">1</button>
       <button type="button" class="numpad-btn" data-num="2">2</button>
@@ -895,37 +903,37 @@
       <button type="button" class="numpad-btn delete" data-num="0">⌫</button>
     </div>
 
-    <p class="hint" data-i18n="gsudokuHint">点击格子选择，再点数字填入 · 双击或长按格子清空内容</p>
+    <p class="hint" data-i18n="gsudokuHint">Click a cell to select, then tap a number to fill  |  Long press a cell for notes</p>
 
   <section class="related-section" aria-labelledby="related-title">
-  <h2 id="related-title">相关应用</h2>
+  <h2 id="related-title">Related Apps</h2>
   <div class="related-grid"></div>
 </section>
   </div>
 </main>
 
-<!-- 帮助面板 -->
+
 <div class="help-panel" id="help-panel">
   <div class="help-card">
-    <h3><span class="help-emoji">🔢</span><span data-i18n="gsudokuHelpTitle">游戏帮助</span></h3>
+    <h3><span class="help-emoji">🔢</span><span data-i18n="gsudokuHelpTitle">How to play</span></h3>
     <ul>
-      <li><span class="help-dot">1</span><span data-i18n="gsudokuHelpRule1">在 9×9 的格子里填入 <b>1 到 9</b>，每行、每列、每个 3×3 粗线宫内<b>都不能出现重复数字</b>。</span></li>
-      <li><span class="help-dot">2</span><span data-i18n="gsudokuHelpRule2">先点击格子选中它，再点下方的数字键填入；<span class="help-keys">⌫</span> 可清除已填的数字。</span></li>
-      <li><span class="help-dot">3</span><span data-i18n="gsudokuHelpRule4">数字填错会<b>标红</b>提示，可随时用「撤销」退回上一步；「重新开始」会换一道新题。</span></li>
-      <li><span class="help-dot">4</span><span data-i18n="gsudokuHelpRule5">点击「笔记」按钮可在小格子中记下<b>候选数字</b>，方便推理且不影响判题。再次点击关闭笔记时，已记的笔记<b>不会丢失</b>。</span></li>
-      <li><span class="help-dot">5</span><span data-i18n="gsudokuHelpRule3">全部填对即通关，上方可切换 <b>简单 / 中等 / 困难</b>，用时越短越好且成绩会本地保存。</span></li>
+      <li><span class="help-dot">1</span><span data-i18n="gsudokuHelpRule1">Fill 1 to 9 in the 9×9 grid. No number may repeat in the same row, column or 3×3 bold-line box.</span></li>
+      <li><span class="help-dot">2</span><span data-i18n="gsudokuHelpRule2">Tap a cell to select it, then tap a number below to fill it. Use ⌫ to clear a number.</span></li>
+      <li><span class="help-dot">3</span><span data-i18n="gsudokuHelpRule4">Wrong numbers are highlighted in red. Use Undo to step back, or New Game for a fresh puzzle.</span></li>
+      <li><span class="help-dot">4</span><span data-i18n="gsudokuHelpRule5">Tap the Notes button (or long press a cell) to jot down candidate numbers for easier deduction. Notes do not affect judging.</span></li>
+      <li><span class="help-dot">5</span><span data-i18n="gsudokuHelpRule3">Fill the whole grid correctly to win. Switch Easy / Medium / Hard above, and your best time is saved locally.</span></li>
     </ul>
-    <button type="button" class="help-close" id="help-close" data-i18n="gsudokuHelpClose">知道了</button>
+    <button type="button" class="help-close" id="help-close" data-i18n="gsudokuHelpClose">Got it</button>
   </div>
 </div>
 
-<!-- 通关遮罩 -->
+
 <div class="overlay" id="overlay">
   <div class="overlay-inner">
-    <h2 id="overlayTitle" data-i18n="gsudokuGameOver">游戏结束</h2>
+    <h2 id="overlayTitle" data-i18n="gsudokuGameOver">Game Over</h2>
     <p id="overlayMsg"></p>
     <div class="controls">
-      <button type="button" class="btn btn-primary" data-i18n="gsudokuPlayAgain" onclick="game.newGame()">再玩一次</button>
+      <button type="button" class="btn btn-primary" data-i18n="gsudokuPlayAgain" onclick="game.newGame()">Play Again</button>
     </div>
   </div>
 </div>
@@ -1437,5 +1445,62 @@
 </script>
 
 <script src="../../assets/footer.js"></script>
-</body>
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

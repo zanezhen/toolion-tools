@@ -1,19 +1,30 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="robots" content="index, follow" />
-  <meta name="description" content="批量数据脱敏工作台：纯本地识别手机号/身份证/地址/姓名/银行卡/邮箱等敏感列，支持掩码/哈希(SHA-256)/替换/假数据脱敏，左右对比预览，导出脱敏表+规则JSON+脱敏报告，数据不上传、不落盘。适用于财务数据外发前的本地脱敏和客户信息打码。" />
-  <meta name="keywords" content="数据脱敏,批量脱敏,敏感信息,手机号脱敏,身份证脱敏,地址脱敏,银行卡脱敏,邮箱脱敏,哈希脱敏,假数据,数据不上传,Batch Data Masking Studio" />
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Pure-local batch data masking: auto-detect sensitive columns (phone/ID/address/name/bank card/email), mask via masking, SHA-256 hash, replacement or fake data, preview side-by-side, export masked table + rule JSON + report. No upload, no disk writes, deterministic and reproducible.">
+  
+  
+  
+  
+  
+  
+  
+  
   <link rel="stylesheet" href="../../assets/scene-module.css">
-  <title>批量数据脱敏工作台 - 本地批量脱敏，外发更安心 | Batch Data Masking Studio - 财务数据外发脱敏 / 客户信息打码</title>
-  <meta property="og:title" content="批量数据脱敏工作台 - Batch Data Masking Studio" />
-  <meta property="og:description" content="纯本地批量脱敏：自动识别敏感列，掩码/哈希/替换/假数据，导出脱敏表+规则+报告，数据不上传。" />
-  <meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
-  <link rel="manifest" href="manifest.json" />
-<script src="../../assets/i18n.js"></script>
+  <title>Batch Data Masking Studio | Toolion</title>
+  <meta property="og:title" content="Batch Data Masking Studio">
+  <meta property="og:description" content="Pure-local batch data masking: auto-detect sensitive columns (phone/ID/address/name/bank card/email), mask via masking, SHA-256 hash, replacement or fake data, preview side-by-side, export masked table + rule JSON + report. No upload, no disk writes, deterministic and reproducible.">
+  <meta property="og:type" content="website">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/batch-data-masking-studio').catch(function () {});
+    }
+  </script>
+  <script src="../../assets/i18n.js"></script>
   <script>
     (function () {
       var zh = {
@@ -146,13 +157,13 @@
     })();
   </script>
 
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer=""></script>
 
   <style>
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
-    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;}
+    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;}
     [data-theme="dark"]{--bg:#0f172a;--surface:#1e293b;--surface-elev:#334155;--text:#f8fafc;--text-muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-hover:#3b82f6;--accent-light:#1e3a8a;--success:#4ade80;--warning:#fbbf24;--danger:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--shadow-md:0 4px 6px -1px rgb(0 0 0/.4);--ring-focus:rgba(96,165,250,.35);}
     html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
     body{min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;}
@@ -260,127 +271,127 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bdm_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34"/></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="bdm_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="bdm_title">批量数据脱敏工作台</div>
-        <div class="nav-subtitle" data-i18n="bdm_navsub">Batch Data Masking Studio · 本地批量脱敏</div>
+        <div class="nav-title" data-i18n="bdm_title">Batch Data Masking Studio</div>
+        <div class="nav-subtitle" data-i18n="bdm_navsub">Batch Data Masking Studio · local batch masking</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bdm_themeToggle">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
-        <span id="theme-label" data-i18n-dark="bdm_themeDark" data-i18n-light="bdm_themeLight">暗色</span>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="bdm_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path></svg>
+        <span id="theme-label" data-i18n-dark="bdm_themeDark" data-i18n-light="bdm_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="bdm_h1">批量数据脱敏工作台：外发表格前，本地一键脱敏</h1>
-      <p class="sub" data-i18n="bdm_head_sub">导入 CSV/Excel，自动识别手机号、身份证、地址、姓名、银行卡、邮箱等敏感列（也可手动指定），选择掩码 / SHA-256 哈希 / 替换 / 假数据脱敏，左右对比预览，导出脱敏表 + 规则 JSON + 脱敏报告。全程本地处理、不上传、不落盘，结果确定可复现。</p>
-      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span id="privacy-text" data-i18n="bdm_privacy">数据不外传 · 不落盘 · 本地内存处理</span></span>
+      <h1 data-i18n="bdm_h1">Batch data masking studio: mask locally in one click before exporting</h1>
+      <p class="sub" data-i18n="bdm_head_sub">Import CSV/Excel and auto-detect sensitive columns like phone, ID card, address, name, bank card, email (or specify manually); choose mask / SHA-256 hash / replace / fake data, preview side by side, and export the masked table + rules JSON + masking report. Fully local, no upload, no disk writes; results are deterministic and reproducible.</p>
+      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> <span id="privacy-text" data-i18n="bdm_privacy">Data never leaves · no disk writes · processed in local memory</span></span>
     </header>
     <section class="card scene-module" aria-labelledby="scene-module-title">
-      <h2 class="scene-title" id="scene-module-title" data-i18n="bdm_sceneTitle">🎯 典型场景</h2>
-      <p class="scene-sub" data-i18n="bdm_sceneSub">搜这些问题的人，通常就是在这个场景里用它的。</p>
-      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🔒</span><span data-i18n="bdm_scene1t">财务数据外发前脱敏</span></div><p class="scene-card-d" data-i18n="bdm_scene1d">识别公司名、银行账号、金额等敏感列并打码，原始数据不出本机。</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">📦</span><span data-i18n="bdm_scene2t">客户信息打包发外包</span></div><p class="scene-card-d" data-i18n="bdm_scene2d">掩码 / 哈希 / 假数据 / 区间化，左右对比预览后再发。</p></div></div>
-      <div class="scene-users"><span data-i18n="bdm_sceneUsers">典型用户：</span><span class="scene-chip" data-i18n="bdm_chip1">财务</span><span class="scene-chip" data-i18n="bdm_chip2">行政</span><span class="scene-chip" data-i18n="bdm_chip3">审计对接人</span></div>
-      <div class="scene-ctas"><a class="scene-cta primary" href="../../tools/batch-data-masking-studio/" data-i18n="bdm_cta1">试试脱敏 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/data-masking/" data-i18n="bdm_cta2">了解数据外发脱敏 →</a></div>
+      <h2 class="scene-title" id="scene-module-title" data-i18n="bdm_sceneTitle">🎯 Typical Scenarios</h2>
+      <p class="scene-sub" data-i18n="bdm_sceneSub">People searching these questions are usually using it in this scenario.</p>
+      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🔒</span><span data-i18n="bdm_scene1t">🔒 Mask finance data before export</span></div><p class="scene-card-d" data-i18n="bdm_scene1d">Detect company names, bank accounts, amounts and other sensitive columns and mask them; raw data never leaves this device.</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">📦</span><span data-i18n="bdm_scene2t">📦 Package customer info for outsourcing</span></div><p class="scene-card-d" data-i18n="bdm_scene2d">Mask / hash / fake data / range, preview side by side before sending.</p></div></div>
+      <div class="scene-users"><span data-i18n="bdm_sceneUsers">Typical users: </span><span class="scene-chip" data-i18n="bdm_chip1">Finance</span><span class="scene-chip" data-i18n="bdm_chip2">Admin</span><span class="scene-chip" data-i18n="bdm_chip3">Audit liaison</span></div>
+      <div class="scene-ctas"><a class="scene-cta primary" href="../batch-data-masking-studio/" data-i18n="bdm_cta1">Try masking →</a><a class="scene-cta ghost" href="https://www.toolion.cn/en/solutions/data-masking/" data-i18n="bdm_cta2">See data-export masking →</a></div>
     </section>
 
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">1</span> <span data-i18n="bdm_import">导入表格</span> <span class="count" id="count"></span></div>
-        <div class="head-actions"><button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden data-i18n="bdm_clear">清空</button></div>
+        <div class="card-title"><span class="step">1</span> <span data-i18n="bdm_import">Import Table</span> <span class="count" id="count"></span></div>
+        <div class="head-actions"><button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden="" data-i18n="bdm_clear">Clear</button></div>
       </div>
       <div class="upload-zone" id="zone" role="button" tabindex="0">
-        <div class="uz-hint" data-i18n="bdm_uzHint">拖入表格（CSV / Excel）或点击选择</div>
-        <div class="uz-sub" data-i18n="bdm_uzSub">本地解析不上传 · 单文件建议 ≤100MB</div>
-        <input type="file" id="file" accept=".csv,.xlsx,.xls" multiple hidden>
+        <div class="uz-hint" data-i18n="bdm_uzHint">Drop a table (CSV / Excel) or click to select</div>
+        <div class="uz-sub" data-i18n="bdm_uzSub">Parsed locally, no upload · single file ≤100MB recommended</div>
+        <input type="file" id="file" accept=".csv,.xlsx,.xls" multiple="" hidden="">
       </div>
-      <div class="field" style="max-width:240px;margin-top:10px;"><label data-i18n="bdm_hdrRow">表头所在行</label><input type="number" class="form-input" id="hdr" min="1" value="1"></div>
-      <div class="hint" id="meta" style="margin-top:6px;" data-i18n="bdm_notImported">未导入</div>
+      <div class="field" style="max-width:240px;margin-top:10px;"><label data-i18n="bdm_hdrRow">Header row</label><input type="number" class="form-input" id="hdr" min="1" value="1"></div>
+      <div class="hint" id="meta" style="margin-top:6px;" data-i18n="bdm_notImported">Not imported</div>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">2</span> <span data-i18n="bdm_colsTitle">敏感列与脱敏方式</span></div>
+        <div class="card-title"><span class="step">2</span> <span data-i18n="bdm_colsTitle">Sensitive Columns &amp; Masking</span></div>
         <div class="head-actions">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-detect" data-i18n="bdm_detect">重新自动识别</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rule" data-i18n="bdm_copyRule">复制规则</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-import-rule" data-i18n="bdm_importRule">导入规则</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-detect" data-i18n="bdm_detect">Re-detect</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rule" data-i18n="bdm_copyRule">Copy Rules</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-import-rule" data-i18n="bdm_importRule">Import Rules</button>
         </div>
       </div>
       <div class="col-list" id="cols"></div>
-      <div class="empty-tip" id="cols-empty" data-i18n="bdm_colsEmpty">先导入表格，系统会自动识别敏感列</div>
+      <div class="empty-tip" id="cols-empty" data-i18n="bdm_colsEmpty">Import a table first; sensitive columns are detected automatically</div>
       <div class="warn-list">
-        <div class="warn-item" data-i18n="bdm_warn">安全提示：脱敏后仍建议人工抽检；哈希不可逆但可能被彩虹表反推，高敏感场景建议加盐（在规则里设置 salt）或改用假数据。</div>
+        <div class="warn-item" data-i18n="bdm_warn">Security note: manual spot-checks are still recommended after masking; hashing is irreversible but may be reversed via rainbow tables — for high-sensitivity cases add a salt (set salt in the rule) or use fake data.</div>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-head"><div class="card-title"><span class="step">3</span> <span data-i18n="bdm_runTitle">执行脱敏</span></div></div>
-      <div style="margin-bottom:12px;"><button type="button" class="btn btn-primary" id="btn-run" disabled data-i18n="bdm_runBtn">🚀 执行脱敏</button></div>
+      <div class="card-head"><div class="card-title"><span class="step">3</span> <span data-i18n="bdm_runTitle">Run Masking</span></div></div>
+      <div style="margin-bottom:12px;"><button type="button" class="btn btn-primary" id="btn-run" disabled="" data-i18n="bdm_runBtn">🚀 Run Masking</button></div>
       <div class="kpis">
-        <div class="kpi"><div class="k" data-i18n="bdm_kpiRows">数据行</div><div class="v" id="kpi-rows">0</div><div class="s" data-i18n="bdm_kpiRowsSub">导入行数</div></div>
-        <div class="kpi"><div class="k" data-i18n="bdm_kpiCols">脱敏列</div><div class="v" id="kpi-cols">0</div><div class="s" data-i18n="bdm_kpiColsSub">已配置规则</div></div>
-        <div class="kpi"><div class="k" data-i18n="bdm_kpiCells">影响单元格</div><div class="v" id="kpi-cells">0</div><div class="s" data-i18n="bdm_kpiCellsSub">实际被改写</div></div>
-        <div class="kpi"><div class="k" data-i18n="bdm_kpiMs">耗时</div><div class="v" id="kpi-ms">—</div><div class="s" data-i18n="bdm_kpiMsSub">本地引擎</div></div>
+        <div class="kpi"><div class="k" data-i18n="bdm_kpiRows">Data rows</div><div class="v" id="kpi-rows">0</div><div class="s" data-i18n="bdm_kpiRowsSub">Imported rows</div></div>
+        <div class="kpi"><div class="k" data-i18n="bdm_kpiCols">Masked cols</div><div class="v" id="kpi-cols">0</div><div class="s" data-i18n="bdm_kpiColsSub">Rules configured</div></div>
+        <div class="kpi"><div class="k" data-i18n="bdm_kpiCells">Cells affected</div><div class="v" id="kpi-cells">0</div><div class="s" data-i18n="bdm_kpiCellsSub">Actually rewritten</div></div>
+        <div class="kpi"><div class="k" data-i18n="bdm_kpiMs">Elapsed</div><div class="v" id="kpi-ms">—</div><div class="s" data-i18n="bdm_kpiMsSub">Local engine</div></div>
       </div>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">4</span> <span data-i18n="bdm_previewTitle">预览与导出</span></div>
+        <div class="card-title"><span class="step">4</span> <span data-i18n="bdm_previewTitle">Preview &amp; Export</span></div>
         <div class="head-actions">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled data-i18n="bdm_exportXlsx">导出 Excel</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv" disabled data-i18n="bdm_exportCsv">导出 CSV</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled data-i18n="bdm_exportZip">ZIP（表+规则+报告）</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled="" data-i18n="bdm_exportXlsx">Export Excel</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv" disabled="" data-i18n="bdm_exportCsv">Export CSV</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled="" data-i18n="bdm_exportZip">ZIP (table+rules+report)</button>
         </div>
       </div>
       <div class="vt-wrap both">
         <div id="vt-left"></div>
         <div id="vt-right"></div>
       </div>
-      <div class="legend"><span><i style="background:rgba(59,130,246,.35)"></i><span data-i18n="bdm_legend1">蓝色为已脱敏单元格</span></span><span data-i18n="bdm_legend2">左：原值 · 右：脱敏值（前 50 行）</span></div>
-      <div class="hint" style="margin-top:8px;" data-i18n="bdm_reportHint">脱敏报告含：哪些列被脱敏、用了什么方式、影响行数，随导出一起提供，便于复核。</div>
+      <div class="legend"><span><i style="background:rgba(59,130,246,.35)"></i><span data-i18n="bdm_legend1">Blue cells are masked</span></span><span data-i18n="bdm_legend2">Left: original · Right: masked (first 50 rows)</span></div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bdm_reportHint">The masking report lists which columns were masked, by what method, and affected rows, provided with the export for review.</div>
     </section>
 
     <section class="card info-section">
-      <h2 data-i18n="bdm_howto">怎么用？</h2>
+      <h2 data-i18n="bdm_howto">How to use?</h2>
       <ol class="steps">
-        <li><strong data-i18n="bdm_howto1s">导入表格</strong><span data-i18n="bdm_howto1t">：拖入 CSV/Excel，设置表头行。</span></li>
-        <li><strong data-i18n="bdm_howto2s">确认敏感列与方式</strong><span data-i18n="bdm_howto2t">：系统自动识别，逐列选择掩码/哈希/替换/假数据并调参数。</span></li>
-        <li><strong data-i18n="bdm_howto3s">执行与导出</strong><span data-i18n="bdm_howto3t">：左右对比预览，导出脱敏表 + 规则 JSON + 脱敏报告。</span></li>
+        <li><strong data-i18n="bdm_howto1s">Import table</strong><span data-i18n="bdm_howto1t">: drop CSV/Excel, set the header row.</span></li>
+        <li><strong data-i18n="bdm_howto2s">Confirm columns &amp; method</strong><span data-i18n="bdm_howto2t">: auto-detected; choose mask/hash/replace/fake per column and tune parameters.</span></li>
+        <li><strong data-i18n="bdm_howto3s">Run and export</strong><span data-i18n="bdm_howto3t">: preview side by side, export masked table + rules JSON + masking report.</span></li>
       </ol>
     </section>
 
     <section class="card info-section">
-      <h2 data-i18n="bdm_faq">常见问题</h2>
-      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq1q">数据会上传或落盘吗？</div><div class="faq-a" data-i18n="bdm_faq1a">不会。解析、脱敏、导出全在浏览器内存中完成，不请求后端、不写 IndexedDB。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq2q">结果可复现吗？</div><div class="faq-a" data-i18n="bdm_faq2a">可以。脱敏是确定性规则，同一数据 + 同一规则输出完全一致；哈希支持加盐，假数据用确定性伪随机（同值同结果）。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq3q">哈希安全吗？</div><div class="faq-a" data-i18n="bdm_faq3a">SHA-256 不可逆，但可能被彩虹表反推；高敏感场景建议加盐或改用假数据。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq4q">只脱敏指定列可以吗？</div><div class="faq-a" data-i18n="bdm_faq4a">可以。未配置规则的列原样保留。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq5q">大表快吗？</div><div class="faq-a" data-i18n="bdm_faq5a">脱敏在 Web Worker 执行，10 万行秒级完成，预览虚拟滚动。</div></div>
+      <h2 data-i18n="bdm_faq">FAQ</h2>
+      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq1q">Will data be uploaded or written to disk?</div><div class="faq-a" data-i18n="bdm_faq1a">No. Parsing, masking and export all run in browser memory; no backend requests, no IndexedDB writes.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq2q">Are results reproducible?</div><div class="faq-a" data-i18n="bdm_faq2a">Yes. Masking uses deterministic rules; same data + same rules → identical output; hashing supports salt, and fake data uses deterministic pseudo-randomness (same value → same result).</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq3q">Is hashing safe?</div><div class="faq-a" data-i18n="bdm_faq3a">SHA-256 is irreversible but may be reversed via rainbow tables; for high-sensitivity cases add a salt or use fake data.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq4q">Can I mask only specific columns?</div><div class="faq-a" data-i18n="bdm_faq4a">Yes. Columns without a configured rule are kept as-is.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq5q">Is it fast for large tables?</div><div class="faq-a" data-i18n="bdm_faq5a">Masking runs in a Web Worker; 100k rows complete in seconds, with virtual-scroll preview.</div></div>
     
-      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq6q">脱敏后的数据还能用于对账吗？</div><div class="faq-a" data-i18n="bdm_faq6a">可以。掩码保留前后缀（如 6222****1234），区间化保留量级，既能隐藏原始信息，又能支撑对账、统计等用途。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq6q">Can masked data still be used for reconciliation?</div><div class="faq-a" data-i18n="bdm_faq6a">Yes. Masks keep prefixes/suffixes (e.g. 6222****1234) and ranges keep magnitude, hiding raw info while supporting reconciliation and statistics.</div></div>
     </section>
 
     <section class="card info-section related-section">
-      <h2 data-i18n="bdm_related">相关工具</h2>
+      <h2 data-i18n="bdm_related">Related Tools</h2>
       <div class="related-grid">
-        <a href="../../tools/batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel1n">SKU 批量清洗与映射</span><span class="related-desc" data-i18n="bdm_rel1d">清洗表格、表头映射</span></a>
-        <a href="../../tools/batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel2n">多平台财务账单对账</span><span class="related-desc" data-i18n="bdm_rel2d">本地零上传对账引擎</span></a>
-        <a href="../../tools/batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel3n">批量文案生成与多平台适配</span><span class="related-desc" data-i18n="bdm_rel3d">本地模板批量生成多平台文案</span></a>
-        <a href="../../tools/batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel4n">电商合规批量预检</span><span class="related-desc" data-i18n="bdm_rel4d">禁用词/绝对化用语/资质核验</span></a>
-        <a href="../../tools/batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel5n">电商利润批量测算</span><span class="related-desc" data-i18n="bdm_rel5d">算清每个 SKU 真实利润</span></a>
-        <a href="../../tools/json-convert/" class="related-item"><span class="related-name" data-i18n="bdm_rel6n">JSON ↔ YAML ↔ CSV 互转</span><span class="related-desc" data-i18n="bdm_rel6d">三种格式互相转换</span></a>
+        <a href="../batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel1n">SKU Batch Cleaning &amp; Mapping</span><span class="related-desc" data-i18n="bdm_rel1d">Clean tables, header mapping</span></a>
+        <a href="../batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel2n">Multi-Platform Bill Reconciliation</span><span class="related-desc" data-i18n="bdm_rel2d">Local zero-upload reconciliation engine</span></a>
+        <a href="../batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel3n">Batch Copy Studio &amp; Multi-Platform</span><span class="related-desc" data-i18n="bdm_rel3d">Local templates, batch multi-platform copy</span></a>
+        <a href="../batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel4n">E-commerce Compliance Pre-check</span><span class="related-desc" data-i18n="bdm_rel4d">Banned words / absolute terms / qualification check</span></a>
+        <a href="../batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel5n">E-commerce Profit Batch Calc</span><span class="related-desc" data-i18n="bdm_rel5d">Compute true profit per SKU</span></a>
+        <a href="../json-convert/" class="related-item"><span class="related-name" data-i18n="bdm_rel6n">JSON ↔ YAML ↔ CSV Convert</span><span class="related-desc" data-i18n="bdm_rel6d">Convert among three formats</span></a>
       </div>
     </section>
   </div>
 
   <div class="toast-container" id="toast-container"></div>
-  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bdm_noscriptTitle">需要启用 JavaScript</h2><p data-i18n="bdm_noscriptBody">本工具的脱敏依赖浏览器本地计算，需要启用 JavaScript。数据不会上传服务器。</p></div></noscript>
+  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bdm_noscriptTitle">JavaScript required</h2><p data-i18n="bdm_noscriptBody">This tool needs browser-local computation and requires JavaScript. Data is never uploaded.</p></div></noscript>
 
   <script src="../../assets/theme.js"></script>
   <script>
@@ -492,7 +503,7 @@
         if(m==='replace') return {out: (rule.replaceWith!=null?rule.replaceWith:'***'), changed:true};
         if(m==='range'){
           var w=(rule.rangeWidth|0)||1000; if(w<=0) w=1000;
-          var num=parseFloat(String(v).replace(/[,，¥$￥元\s]/g,''));
+          var num=parseFloat(String(v).replace(/[,，$$$元\s]/g,''));
           if(isNaN(num)) throw new Error('数值非法：'+v);
           var lo=Math.floor(num/w)*w;
           return {out: lo+'-'+(lo+w), changed:true};
@@ -821,7 +832,7 @@
     /* ============ 导出 ============ */
     function ruleJSON(){ return { columns: state.cols.filter(function(c){return c.method!=='none';}).map(function(c){ return {name:c.name,type:c.type,method:c.method,keepFront:c.keepFront,keepBack:c.keepBack,hashLen:c.hashLen,salt:c.salt,replaceWith:c.replaceWith,fakeType:c.fakeType,rangeWidth:c.rangeWidth}; }) }; }
     function reportAOA(){ var a=[[t('bdm_repTh1'),t('bdm_repTh2'),t('bdm_repTh3'),t('bdm_repTh4')]]; (state.result.report||[]).forEach(function(r){ a.push([r.name,typeLabel(r.type)||r.type,methodLabel(r.method)||r.method,r.affected]); }); return a; }
-    function exportCSV(){ var r=state.result; if(!r)return; downloadBlob(new Blob(['\ufeff'+toCSV([r.headers].concat(r.rows))],{type:'text/csv;charset=utf-8'}),'脱敏结果-'+stamp()+'.csv'); toast(t('bdm_exportedCsv'),'success'); }
+    function exportCSV(){ var r=state.result; if(!r)return; downloadBlob(new Blob(['\ufeff'+toCSV([r.headers].concat(r.rows))],{type:'text/csv;charset=utf-8'}),'masked-result-'+stamp()+'.csv'); toast(t('bdm_exportedCsv'),'success'); }
     function exportXLSX(){
       var r=state.result; if(!r)return; if(typeof XLSX==='undefined'){ toast(t('bdm_excelExportMissing'),'error'); return; }
       var wb=XLSX.utils.book_new();
@@ -829,7 +840,7 @@
       XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(reportAOA()),t('bdm_sheetReport'));
       XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([[t('bdm_ruleJson')],[JSON.stringify(ruleJSON(),null,2)]]),t('bdm_sheetRule'));
       var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
-      downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'脱敏结果-'+stamp()+'.xlsx');
+      downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'masked-result-'+stamp()+'.xlsx');
       toast(t('bdm_exportedXlsx'),'success');
     }
     var exporting=false;
@@ -840,11 +851,11 @@
       exporting=true;
       try{
         var zip=new JSZip();
-        zip.file('脱敏结果.csv','\ufeff'+toCSV([r.headers].concat(r.rows)));
-        zip.file('脱敏报告.csv','\ufeff'+toCSV(reportAOA()));
+        zip.file('masked-result.csv','\ufeff'+toCSV([r.headers].concat(r.rows)));
+        zip.file('masking-report.csv','\ufeff'+toCSV(reportAOA()));
         zip.file('规则.json',JSON.stringify(ruleJSON(),null,2));
         var blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
-        downloadBlob(blob,'脱敏结果-'+stamp()+'.zip');
+        downloadBlob(blob,'masked-result-'+stamp()+'.zip');
         toast(t('bdm_zipped'),'success');
       }catch(e){ toast(t('bdm_zipFail')+(e&&e.message?e.message:''),'error'); }
       finally{ exporting=false; }
@@ -929,7 +940,7 @@
         }
       });
       if('serviceWorker' in navigator && location.protocol==='https:'){
-        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'/batch-data-masking-studio/'}).catch(function(){}); });
       }
     }
 
@@ -959,5 +970,63 @@
   <script src="share-card.js"></script>
   <script src="share-text.js"></script>
   <script src="share-ui.js"></script>
-</body>
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

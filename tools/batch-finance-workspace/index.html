@@ -1,14 +1,24 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="robots" content="index, follow" />
-  <title>Toolion 财务工作区 - 财务数据不出本机</title>
-  <meta name="description" content="本地财务代账工作区：把 OCR、SKU 清洗、对账、利润测算、数据脱敏串成月度流水对账、发票核对、客户汇总、外发脱敏工作流，数据不上传。" />
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
-  <link rel="manifest" href="manifest.json" />
-<script src="../../assets/i18n.js"></script>
+  <meta name="robots" content="index, follow">
+  <title>Batch Finance Workspace | Toolion</title>
+  <meta name="description" content="A local finance/accounting workspace that chains OCR, SKU cleaning, reconciliation, profit/tax calculation and data masking into monthly bank reconciliation, invoice checking, client consolidation and external-sharing masking workflows. Data never leaves your device.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/batch-finance-workspace').catch(function () {});
+    }
+  </script>
+  <script src="../../assets/i18n.js"></script>
   <script>
     (function () {
       var zh = {
@@ -59,7 +69,7 @@
         bfw_tool_sku_name: '凭证表清洗', bfw_tool_sku_desc: '清洗/多 sheet 合并/税号标准化',
         bfw_tool_recon_name: '对账 / 发票核对', bfw_tool_recon_desc: '双边匹配 + 金额/日期容差',
         bfw_tool_reconinv_name: '发票核对', bfw_tool_reconinv_desc: '按发票号 + 金额核对',
-        bfw_tool_profit_name: '税负 / 毛利测算', bfw_tool_profit_desc: '增值税/附加税/所得税',
+        bfw_tool_profit_name: '税负 / 毛利测算', bfw_tool_profit_desc: 'VAT/Surcharge/Income tax',
         bfw_tool_mask_name: '财务数据脱敏', bfw_tool_mask_desc: '公司名/账号/金额区间化',
         bfw_tpl_monthly_name: '月度流水对账', bfw_tpl_monthly_desc: '银行流水 + 账面凭证 → 对账 → 底稿 → 脱敏',
         bfw_tpl_invoice_name: '批量发票核对', bfw_tpl_invoice_desc: '税局明细 + 内部收票 → 缺票/重票/金额不符 → 差异清单',
@@ -126,8 +136,8 @@
   </script>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
-    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;}
+    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;}
     [data-theme="dark"]{--bg:#0f172a;--surface:#1e293b;--surface-elev:#334155;--text:#f8fafc;--text-muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-hover:#3b82f6;--accent-light:#1e3a8a;--success:#4ade80;--warning:#fbbf24;--danger:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--shadow-md:0 4px 6px -1px rgb(0 0 0/.4);--ring-focus:rgba(96,165,250,.35);}
     html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
     body{min-height:100vh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;}
@@ -232,61 +242,61 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bfw_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34"/></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="bfw_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="bfw_title">Toolion 财务工作区</div>
-        <div class="nav-subtitle" data-i18n="bfw_navsub">财务数据不出本机 · 月度对账一键跑完</div>
+        <div class="nav-title" data-i18n="bfw_title">Toolion Finance Workspace</div>
+        <div class="nav-subtitle" data-i18n="bfw_navsub">Finance data stays on this device · monthly reconciliation in one run</div>
       </div>
-      <a href="../../tools/batch-workspace/" class="nav-switch" title="切换到电商工作区" data-i18n-title="bfw_switchTitle"><span data-i18n="bfw_switch">切换工作区</span></a>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bfw_themeToggle">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
-        <span id="theme-label" data-i18n-dark="bfw_themeDark" data-i18n-light="bfw_themeLight">暗色</span>
+      <a href="../batch-workspace/" class="nav-switch" title="Switch to E-commerce Workspace" data-i18n-title="bfw_switchTitle"><span data-i18n="bfw_switch">Switch Workspace</span></a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="bfw_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path></svg>
+        <span id="theme-label" data-i18n-dark="bfw_themeDark" data-i18n-light="bfw_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="bfw_h1">财务代账工作区：把财务工具串成一条月度流程</h1>
-      <p class="sub" data-i18n="bfw_head_sub">在一个项目里按顺序打开工具，每个工具的结果自动传给下一个：导入流水/发票 → 清洗 → 对账/核对 → 脱敏外发。数据只在本机流转，不上传、不落盘。</p>
-      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span data-i18n="bfw_privacy">财务数据不外传 · 只在本机流转</span></span>
+      <h1 data-i18n="bfw_h1">Finance bookkeeping workspace: chain finance tools into one monthly workflow</h1>
+      <p class="sub" data-i18n="bfw_head_sub">Open tools in order inside one project; each tool's result is passed to the next: import statements/invoices → clean → reconcile/verify → mask for export. Data flows only on this device, never uploaded or written to disk.</p>
+      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> <span data-i18n="bfw_privacy">Finance data never leaves this device · flows locally only</span></span>
     </header>
 
-    <!-- 自然语言入口（由 nl-parser.js + nl-ui.js 渲染） -->
+    
     <section class="card" id="nl-entry"></section>
 
     <section class="card" id="view-list">
       <div class="card-head">
-        <div class="card-title"><span class="step">1</span> <span data-i18n="bfw_myprojects">我的财务项目</span></div>
+        <div class="card-title"><span class="step">1</span> <span data-i18n="bfw_myprojects">My Finance Projects</span></div>
         <div class="head-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-new-project" data-i18n="bfw_newproject">+ 新建项目</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-new-project" data-i18n="bfw_newproject">+ New Project</button>
         </div>
       </div>
       <div class="head-actions" style="margin-bottom:10px;">
-        <input type="text" class="form-input" id="f-client" placeholder="按客户名筛选" data-i18n-placeholder="bfw_filterClient_ph" style="max-width:180px">
-        <input type="text" class="form-input" id="f-period" placeholder="按月份(2025-03)" data-i18n-placeholder="bfw_filterPeriod_ph" style="max-width:150px">
-        <select class="form-select" id="f-status" style="max-width:150px"><option value="" data-i18n="bfw_allStatus">全部状态</option><option value="done" data-i18n="bfw_statusDoneOpt">已完成</option><option value="doing" data-i18n="bfw_statusDoingOpt">进行中</option></select>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-batch-export" data-i18n="bfw_batchExport">批量导出摘要</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-batch-del" data-i18n="bfw_batchDel">批量删除</button>
+        <input type="text" class="form-input" id="f-client" placeholder="Filter by client name" data-i18n-placeholder="bfw_filterClient_ph" style="max-width:180px">
+        <input type="text" class="form-input" id="f-period" placeholder="By month (2025-03)" data-i18n-placeholder="bfw_filterPeriod_ph" style="max-width:150px">
+        <select class="form-select" id="f-status" style="max-width:150px"><option value="" data-i18n="bfw_allStatus">All statuses</option><option value="done" data-i18n="bfw_statusDoneOpt">Completed</option><option value="doing" data-i18n="bfw_statusDoingOpt">In progress</option></select>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-batch-export" data-i18n="bfw_batchExport">Batch export summary</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-batch-del" data-i18n="bfw_batchDel">Batch delete</button>
       </div>
       <div class="project-grid" id="project-grid"></div>
-      <div class="empty-tip" id="project-empty" data-i18n="bfw_projectEmpty">还没有项目，点「新建项目」或从下方模板一键创建。</div>
+      <div class="empty-tip" id="project-empty" data-i18n="bfw_projectEmpty">No projects yet. Click "New Project" or create one from a template below.</div>
     </section>
 
     <section class="card" id="view-tpls">
-      <div class="card-head"><div class="card-title"><span class="step">2</span> <span data-i18n="bfw_tplTitle">财务工作流模板</span></div></div>
+      <div class="card-head"><div class="card-title"><span class="step">2</span> <span data-i18n="bfw_tplTitle">Finance Workflow Templates</span></div></div>
       <div class="tpl-grid" id="tpl-grid"></div>
     </section>
 
-    <section class="card" id="view-detail" hidden>
+    <section class="card" id="view-detail" hidden="">
       <div class="card-head">
-        <div class="card-title" id="detail-title" data-i18n="bfw_detailTitle">项目详情</div>
+        <div class="card-title" id="detail-title" data-i18n="bfw_detailTitle">Project Details</div>
         <div class="head-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-run-workflow" data-i18n="bfw_runWorkflow">▶ 运行工作流</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-add-step" data-i18n="bfw_addStep">+ 添加步骤</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-delete-project" data-i18n="bfw_delProject">删除项目</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-back" data-i18n="bfw_backToList">← 返回列表</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-run-workflow" data-i18n="bfw_runWorkflow">▶ Run Workflow</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-add-step" data-i18n="bfw_addStep">+ Add Step</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-delete-project" data-i18n="bfw_delProject">Delete Project</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-back" data-i18n="bfw_backToList">← Back to List</button>
         </div>
       </div>
       <div class="hint" id="run-hint" style="margin-bottom:10px;display:none;"></div>
@@ -296,42 +306,42 @@
 
   <div class="modal-overlay" id="modal-new">
     <div class="modal">
-      <h3 data-i18n="bfw_newModalTitle">新建财务项目</h3>
-      <div class="field"><label data-i18n="bfw_newNameLabel">项目名称</label><input type="text" class="form-input" id="new-name" placeholder="例如：2025年3月对账-客户A" data-i18n-placeholder="bfw_newNamePh"></div>
-      <div class="field" style="margin-top:10px;"><label data-i18n="bfw_newClientLabel">客户名（可选）</label><input type="text" class="form-input" id="new-client" placeholder="例如：XX有限公司" data-i18n-placeholder="bfw_newClientPh"></div>
-      <div class="field" style="margin-top:10px;"><label data-i18n="bfw_newPeriodLabel">所属期间（可选）</label><input type="text" class="form-input" id="new-period" placeholder="例如：2025-03" data-i18n-placeholder="bfw_newPeriodPh"></div>
-      <div class="field" style="margin-top:10px;"><label data-i18n="bfw_newTplLabel">从模板创建（可选）</label><select class="form-input" id="new-tpl"></select></div>
+      <h3 data-i18n="bfw_newModalTitle">New Finance Project</h3>
+      <div class="field"><label data-i18n="bfw_newNameLabel">Project name</label><input type="text" class="form-input" id="new-name" placeholder="e.g. March 2025 reconciliation - Client A" data-i18n-placeholder="bfw_newNamePh"></div>
+      <div class="field" style="margin-top:10px;"><label data-i18n="bfw_newClientLabel">Client name (optional)</label><input type="text" class="form-input" id="new-client" placeholder="e.g. XX Co., Ltd." data-i18n-placeholder="bfw_newClientPh"></div>
+      <div class="field" style="margin-top:10px;"><label data-i18n="bfw_newPeriodLabel">Period (optional)</label><input type="text" class="form-input" id="new-period" placeholder="e.g. 2025-03" data-i18n-placeholder="bfw_newPeriodPh"></div>
+      <div class="field" style="margin-top:10px;"><label data-i18n="bfw_newTplLabel">Create from template (optional)</label><select class="form-input" id="new-tpl"></select></div>
       <div class="btn-row">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-new" data-i18n="bfw_cancel">取消</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-new" data-i18n="bfw_create">创建</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-new" data-i18n="bfw_cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-new" data-i18n="bfw_create">Create</button>
       </div>
     </div>
   </div>
 
   <div class="modal-overlay" id="modal-addstep">
     <div class="modal">
-      <h3 data-i18n="bfw_addStepTitle">添加步骤</h3>
-      <div class="field"><label data-i18n="bfw_selectTool">选择工具</label><select class="form-input" id="addstep-tool"></select></div>
+      <h3 data-i18n="bfw_addStepTitle">Add Step</h3>
+      <div class="field"><label data-i18n="bfw_selectTool">Select tool</label><select class="form-input" id="addstep-tool"></select></div>
       <div class="btn-row">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-addstep" data-i18n="bfw_cancel">取消</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-addstep" data-i18n="bfw_add">添加</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-addstep" data-i18n="bfw_cancel">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-addstep" data-i18n="bfw_add">Add</button>
       </div>
     </div>
   </div>
 
   <div class="modal-overlay" id="modal-preview">
     <div class="modal" style="max-width:720px;max-height:80vh;display:flex;flex-direction:column;">
-      <h3 id="preview-title" data-i18n="bfw_previewTitle">步骤结果</h3>
+      <h3 id="preview-title" data-i18n="bfw_previewTitle">Step Result</h3>
       <div id="preview-body" style="flex:1;overflow:auto;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface-elev);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:10px;max-height:50vh;"></div>
       <div class="btn-row">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-close-preview" data-i18n="bfw_close">关闭</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-download-csv" data-i18n="bfw_downloadCsv">下载 CSV</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-close-preview" data-i18n="bfw_close">Close</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-download-csv" data-i18n="bfw_downloadCsv">Download CSV</button>
       </div>
     </div>
   </div>
 
   <div class="toast-container" id="toast-container"></div>
-  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bfw_noscriptTitle">需要启用 JavaScript</h2><p data-i18n="bfw_noscriptBody">工作区依赖浏览器本地存储，需要启用 JavaScript。</p></div></noscript>
+  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bfw_noscriptTitle">JavaScript required</h2><p data-i18n="bfw_noscriptBody">The workspace relies on browser local storage and requires JavaScript.</p></div></noscript>
 
   <script src="../../assets/theme.js"></script>
   <script>
@@ -346,7 +356,7 @@
       'sku-studio':{name:'凭证表清洗',desc:'清洗/多 sheet 合并/税号标准化',url:'../batch-sku-studio/?mode=finance'},
       'reconciliation-studio':{name:'对账 / 发票核对',desc:'双边匹配 + 金额/日期容差',url:'../batch-reconciliation-studio/?mode=finance'},
       'reconciliation-invoice':{name:'发票核对',desc:'按发票号 + 金额核对',url:'../batch-reconciliation-studio/?mode=invoice'},
-      'profit-studio':{name:'税负 / 毛利测算',desc:'增值税/附加税/所得税',url:'../batch-profit-studio/?mode=finance'},
+      'profit-studio':{name:'税负 / 毛利测算',desc:'VAT/Surcharge/Income tax',url:'../batch-profit-studio/?mode=finance'},
       'data-masking-studio':{name:'财务数据脱敏',desc:'公司名/账号/金额区间化',url:'../batch-data-masking-studio/?mode=finance'}
     };
 
@@ -738,7 +748,7 @@
       if(!list.length){ toast(t('bfw_noExport'),'error'); return; }
       var aoa=[[t('bfw_csvProject'),t('bfw_csvClient'),t('bfw_csvPeriod'),t('bfw_csvTemplate'),t('bfw_csvSteps'),t('bfw_csvDone'),t('bfw_csvUpdated')]];
       list.forEach(function(p){ var done=p.steps.filter(function(s){return s.status==='done';}).length; aoa.push([p.name,p.clientName||'',p.period||'',p.templateName||'',p.steps.length,done,stamp(p.updatedAt)]); });
-      downloadBlob(new Blob(['\ufeff'+toCSV(aoa)],{type:'text/csv;charset=utf-8'}),'项目摘要-'+stamp().slice(0,10)+'.csv');
+      downloadBlob(new Blob(['\ufeff'+toCSV(aoa)],{type:'text/csv;charset=utf-8'}),'project-summary-'+stamp().slice(0,10)+'.csv');
       toast(t('bfw_exportedSummary').replace('{n}',list.length),'success');
     }
     function batchDelete(){
@@ -790,5 +800,62 @@
   <script src="../../assets/footer.js"></script>
   <script src="../batch-workspace/demo-projects.js"></script>
   <script src="../batch-workspace/onboarding.js"></script>
-</body>
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

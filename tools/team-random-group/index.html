@@ -1,13 +1,17 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>团队随机分组器 | 随机分队 · 随机分组 · 团建/体育课分组工具</title>
-  <meta name="description"
-    content="团队随机分组器：支持人名粘贴、自定义分组数或每组人数，一键随机打乱分组，适用于体育课、团建、分组讨论等场景，本地处理无需上传。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Team Random Grouping | Toolion</title>
+  <meta name="description" content="Team random grouping tool: paste names, customize number of groups or people per group, one-click random grouping. For sports class, team building, group discussion scenarios.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -68,7 +72,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/team-random-group').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -230,63 +240,69 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="trg_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="trg_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="trg_title">团队随机分组器</div>
-        <div class="nav-subtitle" data-i18n="trg_navsub">随机分队 · 随机分组 · 团建/体育课分组</div>
+        <div class="nav-title" data-i18n="trg_title">Team Random Group Generator</div>
+        <div class="nav-subtitle" data-i18n="trg_navsub">Random teams · random groups · for sports / team building</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="trg_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="trg_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="trg_themeDark" data-i18n-light="trg_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="trg_themeDark" data-i18n-light="trg_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="trg_title">团队随机分组器</h1>
-      <p class="sub" data-i18n="trg_head_sub">支持人名粘贴、自定义分组数或每组人数，一键随机打乱分组，适用于体育课、团建、分组讨论等场景。</p>
+      <h1 data-i18n="trg_title">Team Random Group Generator</h1>
+      <p class="sub" data-i18n="trg_head_sub">Paste names, set the number of groups or members per group, and shuffle into groups in one click. Great for PE class, team building and group discussions.</p>
     </header>
 
     <div class="layout">
-      <!-- 左侧输入面板 -->
+      
       <section class="card input-panel">
-        <h2 data-i18n="trg_list_settings">名单设置</h2>
+        <h2 data-i18n="trg_list_settings">Member List</h2>
         <div class="field">
-          <label for="names-input" data-i18n="trg_members_label">成员名单（支持换行、逗号、顿号、分号分隔）</label>
-          <textarea id="names-input" placeholder="每行一个名字，或使用逗号/顿号分隔。&#10;例如：&#10;张三&#10;李四&#10;王五&#10;&#10;或：张三、李四、王五" data-i18n-placeholder="trg_ph"></textarea>
+          <label for="names-input" data-i18n="trg_members_label">Members (separated by newline, comma, enumeration comma or semicolon)</label>
+          <textarea id="names-input" placeholder="One name per line, or separated by commas.
+e.g.:
+Alice
+Bob
+Carol
+
+or: Alice, Bob, Carol" data-i18n-placeholder="trg_ph"></textarea>
         </div>
 
         <div class="field" style="flex: none;">
-          <label data-i18n="trg_mode_label">分组模式</label>
+          <label data-i18n="trg_mode_label">Grouping Mode</label>
           <div class="segmented">
-            <label><input type="radio" name="split-mode" value="groups" checked><span data-i18n="trg_by_groups">按组数</span></label>
-            <label><input type="radio" name="split-mode" value="size"><span data-i18n="trg_by_size">按每组人数</span></label>
+            <label><input type="radio" name="split-mode" value="groups" checked=""><span data-i18n="trg_by_groups">By group count</span></label>
+            <label><input type="radio" name="split-mode" value="size"><span data-i18n="trg_by_size">By members per group</span></label>
           </div>
         </div>
 
         <div class="field" style="flex: none;">
-          <label id="split-value-label" for="split-value" data-i18n="trg_groups_label">分为多少组？</label>
+          <label id="split-value-label" for="split-value" data-i18n="trg_groups_label">How many groups?</label>
           <div class="number-input-wrap">
             <input type="number" id="split-value" min="1" value="3">
-            <span id="split-value-unit" data-i18n="trg_unit_group">组</span>
+            <span id="split-value-unit" data-i18n="trg_unit_group">groups</span>
           </div>
         </div>
 
-        <button type="button" class="btn btn-primary" id="btn-split" data-i18n="trg_split">开始随机分组</button>
+        <button type="button" class="btn btn-primary" id="btn-split" data-i18n="trg_split">Start Random Grouping</button>
       </section>
 
-      <!-- 右侧结果面板 -->
+      
       <aside class="card result-panel">
         <div class="result-header">
-          <h2 data-i18n="trg_result">分组结果</h2>
+          <h2 data-i18n="trg_result">Grouping Result</h2>
           <div class="result-stats" id="result-stats"></div>
         </div>
         
@@ -298,31 +314,31 @@
               <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
               <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
-            <p data-i18n="trg_empty">请在左侧输入名单并点击“开始随机分组”</p>
+            <p data-i18n="trg_empty">Enter names on the left and click "Start Random Grouping"</p>
           </div>
         </div>
 
-        <div class="btn-group" id="action-group" hidden>
-          <button type="button" class="btn" id="btn-copy" data-i18n="trg_copy">复制结果</button>
-          <button type="button" class="btn" id="btn-reshuffle" data-i18n="trg_reshuffle">重新分组</button>
+        <div class="btn-group" id="action-group" hidden="">
+          <button type="button" class="btn" id="btn-copy" data-i18n="trg_copy">Copy Result</button>
+          <button type="button" class="btn" id="btn-reshuffle" data-i18n="trg_reshuffle">Regroup</button>
         </div>
       </aside>
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="trg_disclaimer_prefix">免责声明：</strong><span data-i18n="trg_disclaimer_body">本工具基于浏览器原生随机数进行打乱，结果仅供参考。数据完全在本地处理，不会上传至任何服务器。</span></p>
+      <p><strong data-i18n="trg_disclaimer_prefix">Disclaimer: </strong><span data-i18n="trg_disclaimer_body">This tool shuffles using the browser’s native randomness; results are for reference only. All data is processed locally and never uploaded to any server.</span></p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="trg_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="trg_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="https://www.toolion.cn/collabnote/">
-          <span class="related-name" data-i18n="trg_rel1_name">实时协作备忘录</span>
-          <span class="related-desc" data-i18n="trg_rel1_desc">多人同时编辑，无需登录即可使用</span>
+        <a class="related-item" href="https://www.toolion.cn/en/collabnote/">
+          <span class="related-name" data-i18n="trg_rel1_name">Real-time Collaborative Notepad</span>
+          <span class="related-desc" data-i18n="trg_rel1_desc">Multi-user editing, no login required</span>
         </a>
-        <a class="related-item" href="../../tools/decision-wheel/">
-          <span class="related-name" data-i18n="trg_rel2_name">决策转盘 / 随机抽签</span>
-          <span class="related-desc" data-i18n="trg_rel2_desc">在线抽奖转盘 · 随机决定</span>
+        <a class="related-item" href="../decision-wheel/">
+          <span class="related-name" data-i18n="trg_rel2_name">Decision Wheel / Random Draw</span>
+          <span class="related-desc" data-i18n="trg_rel2_desc">Spin-to-win wheel · random decisions</span>
         </a>
       </div>
     </section>
@@ -538,6 +554,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

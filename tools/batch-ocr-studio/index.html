@@ -1,18 +1,24 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="robots" content="index, follow" />
-  <meta name="description" content="批量图片文字提取与结构化工作台：纯本地 OCR（tesseract.js）+ 规则化字段提取，导入图片识别文字并按模板（正则/关键词/位置）结构化成表格，原图与结果并排复核，导出 CSV/Excel + ZIP，图片不上传。适用于发票流水凭证截图提取和报价单面单结构化导出。" />
-  <meta name="keywords" content="图片OCR,批量OCR,文字提取,结构化,快递面单识别,发票识别,报价单识别,营业执照识别,tesseract,本地OCR,图片不上传,Batch OCR Studio" />
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Pure-local batch OCR + rule-based field extraction: import quote screenshots, waybills, invoices or business licenses, recognize text locally and structure it into a table via templates (regex/keyword/position), review side-by-side, export CSV/Excel + ZIP (images, full text, results, template, report). Images never leave your device.">
+  
+  
+  
+  
+  
+  
+  
+  
   <link rel="stylesheet" href="../../assets/scene-module.css">
-  <title>批量图片文字提取与结构化工作台 - 本地批量 OCR | Batch OCR Studio - 发票流水识别 / 结构化导出</title>
-  <meta property="og:title" content="批量图片文字提取与结构化工作台 - Batch OCR Studio" />
-  <meta property="og:description" content="纯本地批量 OCR + 规则化字段提取，原图与结果并排复核，导出 CSV/Excel + ZIP，图片不上传。" />
-  <meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
-  <link rel="manifest" href="manifest.json" />
+  <title>Batch OCR Studio | Toolion</title>
+  <meta property="og:title" content="Batch OCR Studio">
+  <meta property="og:description" content="Pure-local batch OCR + rule-based field extraction: import quote screenshots, waybills, invoices or business licenses, recognize text locally and structure it into a table via templates (regex/keyword/position), review side-by-side, export CSV/Excel + ZIP (images, full text, results, template, report). Images never leave your device.">
+  <meta property="og:type" content="website">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="manifest.json">
   <script src="../../assets/i18n.js"></script>
   <script>
     (function () {
@@ -67,7 +73,7 @@
         bocr_rel6_name: '电商利润批量测算', bocr_rel6_desc: '算清每个 SKU 利润',
         bocr_noscript_title: '需要启用 JavaScript', bocr_noscript_body: '本工具的 OCR 依赖浏览器本地计算，需要启用 JavaScript。图片不会上传服务器。',
         bocr_tpl_kuaidi: '快递面单', bocr_tpl_fapiao: '发票', bocr_tpl_baojia: '报价单', bocr_tpl_yingye: '营业执照',
-        bocr_tpl_liushui: '银行流水', bocr_tpl_zengzhi: '增值税发票', bocr_tpl_pingzheng: '纸质凭证', bocr_tpl_shouju: '收据',
+        bocr_tpl_liushui: '银行流水', bocr_tpl_zengzhi: 'VAT发票', bocr_tpl_pingzheng: '纸质凭证', bocr_tpl_shouju: '收据',
         bocr_tpl_custom: '自定义', bocr_tpl_custom_option: '自定义模板',
         bocr_fl_receiver: '收件人', bocr_fl_phone: '电话', bocr_fl_address: '地址', bocr_fl_tracking: '运单号',
         bocr_fl_invoice: '发票号', bocr_fl_amount: '金额', bocr_fl_tax: '税额', bocr_fl_date: '开票日期', bocr_fl_seller: '销售方',
@@ -189,15 +195,21 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/batch-ocr-studio').catch(function () {});
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer=""></script>
 
   <style>
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
-    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;}
+    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;}
     [data-theme="dark"]{--bg:#0f172a;--surface:#1e293b;--surface-elev:#334155;--text:#f8fafc;--text-muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-hover:#3b82f6;--accent-light:#1e3a8a;--success:#4ade80;--warning:#fbbf24;--danger:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--shadow-md:0 4px 6px -1px rgb(0 0 0/.4);--ring-focus:rgba(96,165,250,.35);}
     html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
     body{min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;}
@@ -314,136 +326,136 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bocr_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34"/></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="bocr_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="bocr_title">批量图片文字提取与结构化工作台</div>
-        <div class="nav-subtitle" data-i18n="bocr_navsub">Batch OCR Studio · 本地批量 OCR</div>
+        <div class="nav-title" data-i18n="bocr_title">Batch OCR Studio</div>
+        <div class="nav-subtitle" data-i18n="bocr_navsub">Batch OCR Studio · Local batch OCR</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bocr_themeToggle">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
-        <span id="theme-label" data-i18n-dark="bocr_themeDark" data-i18n-light="bocr_themeLight">暗色</span>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="bocr_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path></svg>
+        <span id="theme-label" data-i18n-dark="bocr_themeDark" data-i18n-light="bocr_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="bocr_h1">批量图片文字提取与结构化工作台：本地 OCR，把图片变成表格</h1>
-      <p class="sub" data-i18n="bocr_sub">导入报价截图、快递面单、发票、营业执照等图片，浏览器本地 OCR 识别文字，再按模板（正则 / 关键词 / 位置）把文字结构化成表格；左侧原图、右侧结果并排复核，错误标红、低置信度标黄，导出 CSV/Excel + ZIP（含原图、OCR 全文、结构化结果、模板与报告）。OCR 在本地运行，图片不上传。</p>
-      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span data-i18n="bocr_privacy">图片与识别结果不外传 · 本地处理</span></span>
+      <h1 data-i18n="bocr_h1">Batch OCR Studio: local OCR that turns images into tables</h1>
+      <p class="sub" data-i18n="bocr_sub">Import images such as quote screenshots, shipping labels, invoices and business licenses; the browser runs OCR locally to recognize text, then structures it into a table by template (regex / keyword / position). Review the original on the left and results on the right side by side — errors are marked red, low confidence yellow. Export CSV/Excel + ZIP (originals, full OCR text, structured results, template and report). OCR runs locally; images are never uploaded.</p>
+      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> <span data-i18n="bocr_privacy">Images and results never leave your device · processed locally</span></span>
     </header>
     <section class="card scene-module" aria-labelledby="scene-module-title">
-      <h2 class="scene-title" id="scene-module-title" data-i18n="bocr_scene_title">🎯 典型场景</h2>
-      <p class="scene-sub" data-i18n="bocr_scene_sub">搜这些问题的人，通常就是在这个场景里用它的。</p>
-      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🧾</span><span data-i18n="bocr_scene1_t">发票 / 流水 / 凭证识别</span></div><p class="scene-card-d" data-i18n="bocr_scene1_d">批量识别截图文字，按模板结构化成表格字段，原图与结果并排复核。</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">📄</span><span data-i18n="bocr_scene2_t">报价单 / 面单识别</span></div><p class="scene-card-d" data-i18n="bocr_scene2_d">结构化导出 CSV / Excel，省掉手工录入。</p></div></div>
-      <div class="scene-users"><span data-i18n="bocr_scene_users">典型用户：</span><span class="scene-chip" data-i18n="bocr_chip1">财务</span><span class="scene-chip" data-i18n="bocr_chip2">采购</span><span class="scene-chip" data-i18n="bocr_chip3">电商</span></div>
-      <div class="scene-ctas"><a class="scene-cta primary" href="../../tools/batch-ocr-studio/" data-i18n="bocr_cta1">试试 OCR →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/monthly-reconciliation/" data-i18n="bocr_cta2">了解月度对账 →</a></div>
+      <h2 class="scene-title" id="scene-module-title" data-i18n="bocr_scene_title">🎯 Typical Scenarios</h2>
+      <p class="scene-sub" data-i18n="bocr_scene_sub">People searching for these questions are usually using it in this scenario.</p>
+      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🧾</span><span data-i18n="bocr_scene1_t">Invoice / statement / voucher recognition</span></div><p class="scene-card-d" data-i18n="bocr_scene1_d">Batch-recognize text in screenshots, structure it into table fields by template, review original and results side by side.</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">📄</span><span data-i18n="bocr_scene2_t">Quote / label recognition</span></div><p class="scene-card-d" data-i18n="bocr_scene2_d">Export structured CSV / Excel, eliminating manual entry.</p></div></div>
+      <div class="scene-users"><span data-i18n="bocr_scene_users">Typical users:</span><span class="scene-chip" data-i18n="bocr_chip1">Finance</span><span class="scene-chip" data-i18n="bocr_chip2">Purchasing</span><span class="scene-chip" data-i18n="bocr_chip3">E-commerce</span></div>
+      <div class="scene-ctas"><a class="scene-cta primary" href="../batch-ocr-studio/" data-i18n="bocr_cta1">Try OCR →</a><a class="scene-cta ghost" href="https://www.toolion.cn/en/solutions/monthly-reconciliation/" data-i18n="bocr_cta2">See monthly reconciliation →</a></div>
     </section>
 
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">1</span> <span data-i18n="bocr_import">导入图片</span> <span class="count" id="count"></span></div>
-        <div class="head-actions"><button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden data-i18n="bocr_clear">清空</button></div>
+        <div class="card-title"><span class="step">1</span> <span data-i18n="bocr_import">Import Images</span> <span class="count" id="count"></span></div>
+        <div class="head-actions"><button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden="" data-i18n="bocr_clear">Clear</button></div>
       </div>
       <div class="upload-zone" id="zone" role="button" tabindex="0">
-        <div class="uz-hint" data-i18n="bocr_upload_hint">拖入图片（JPG / PNG / WebP / HEIC / BMP）或点击选择</div>
-        <div class="uz-sub" data-i18n="bocr_upload_sub">批量多选 · 单张 ≤20MB · 单批建议 ≤200 张 · 本地识别不上传</div>
-        <input type="file" id="file" accept="image/*,.heic,.heif" multiple hidden>
+        <div class="uz-hint" data-i18n="bocr_upload_hint">Drop images (JPG / PNG / WebP / HEIC / BMP) or click to select</div>
+        <div class="uz-sub" data-i18n="bocr_upload_sub">Multi-select · up to 20MB each · up to 200 per batch recommended · recognized locally, never uploaded</div>
+        <input type="file" id="file" accept="image/*,.heic,.heif" multiple="" hidden="">
       </div>
-      <div class="section-sub" data-i18n="bocr_preprocess">预处理（可选，对模糊/歪斜照片提升明显）</div>
+      <div class="section-sub" data-i18n="bocr_preprocess">Preprocessing (optional; noticeably improves blurry/skewed photos)</div>
       <div class="grid2">
-        <div class="field"><label data-i18n="bocr_rotate">旋转</label><select class="form-select" id="opt-rotate"><option value="0" data-i18n="bocr_rot_0">不旋转</option><option value="90" data-i18n="bocr_rot_90">顺时针 90°</option><option value="180" data-i18n="bocr_rot_180">180°</option><option value="270" data-i18n="bocr_rot_270">逆时针 90°</option></select></div>
-        <div class="field"><label data-i18n="bocr_scale">缩放</label><select class="form-select" id="opt-scale"><option value="1" data-i18n="bocr_scale_1">原始</option><option value="1.5" data-i18n="bocr_scale_15">放大 1.5x</option><option value="2" data-i18n="bocr_scale_2">放大 2x</option><option value="0.75" data-i18n="bocr_scale_075">缩小 0.75x</option></select></div>
-        <div class="field"><label data-i18n="bocr_gray">灰度化</label><select class="form-select" id="opt-gray"><option value="0" data-i18n="bocr_no">否</option><option value="1" data-i18n="bocr_yes">是</option></select></div>
-        <div class="field"><label data-i18n="bocr_bin">二值化</label><select class="form-select" id="opt-bin"><option value="0" data-i18n="bocr_no">否</option><option value="1" data-i18n="bocr_yes">是</option></select></div>
+        <div class="field"><label data-i18n="bocr_rotate">Rotate</label><select class="form-select" id="opt-rotate"><option value="0" data-i18n="bocr_rot_0">No rotation</option><option value="90" data-i18n="bocr_rot_90">90° clockwise</option><option value="180" data-i18n="bocr_rot_180">180°</option><option value="270" data-i18n="bocr_rot_270">90° counterclockwise</option></select></div>
+        <div class="field"><label data-i18n="bocr_scale">Scale</label><select class="form-select" id="opt-scale"><option value="1" data-i18n="bocr_scale_1">Original</option><option value="1.5" data-i18n="bocr_scale_15">Enlarge 1.5x</option><option value="2" data-i18n="bocr_scale_2">Enlarge 2x</option><option value="0.75" data-i18n="bocr_scale_075">Reduce 0.75x</option></select></div>
+        <div class="field"><label data-i18n="bocr_gray">Grayscale</label><select class="form-select" id="opt-gray"><option value="0" data-i18n="bocr_no">No</option><option value="1" data-i18n="bocr_yes">Yes</option></select></div>
+        <div class="field"><label data-i18n="bocr_bin">Binarize</label><select class="form-select" id="opt-bin"><option value="0" data-i18n="bocr_no">No</option><option value="1" data-i18n="bocr_yes">Yes</option></select></div>
       </div>
-      <div class="field" style="max-width:240px;margin-top:10px;"><label data-i18n="bocr_lang">OCR 语言</label><select class="form-select" id="opt-lang"><option value="chi_sim+eng" data-i18n="bocr_lang_chi_eng">中文简体 + 英文</option><option value="eng" data-i18n="bocr_lang_eng">仅英文</option><option value="chi_sim" data-i18n="bocr_lang_chi">仅中文简体</option><option value="jpn" data-i18n="bocr_lang_jpn">日文</option></select></div>
-      <div class="hint" id="meta" style="margin-top:6px;" data-i18n="bocr_not_imported">未导入</div>
-      <div class="warn-list"><div class="warn-item" data-i18n="bocr_warn_review">OCR 结果需人工复核：引擎不承诺 100% 准确；低置信度行标黄、正则未命中标红。首次使用需联网下载语言模型（约 10-15MB），之后浏览器缓存、可离线复用。</div></div>
+      <div class="field" style="max-width:240px;margin-top:10px;"><label data-i18n="bocr_lang">OCR language</label><select class="form-select" id="opt-lang"><option value="chi_sim+eng" data-i18n="bocr_lang_chi_eng">Simplified Chinese + English</option><option value="eng" selected data-i18n="bocr_lang_eng">English only</option><option value="chi_sim" data-i18n="bocr_lang_chi">Simplified Chinese only</option><option value="jpn" data-i18n="bocr_lang_jpn">Japanese</option></select></div>
+      <div class="hint" id="meta" style="margin-top:6px;" data-i18n="bocr_not_imported">Not imported</div>
+      <div class="warn-list"><div class="warn-item" data-i18n="bocr_warn_review">OCR results need human review: the engine does not guarantee 100% accuracy; low-confidence rows are yellow, regex misses red. The first use downloads the language model (about 10-15MB) online; the browser then caches it for offline reuse.</div></div>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">2</span> <span data-i18n="bocr_tpl">字段模板</span></div>
+        <div class="card-title"><span class="step">2</span> <span data-i18n="bocr_tpl">Field Template</span></div>
         <div class="head-actions">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-tpl" data-i18n="bocr_edit_tpl">编辑模板 JSON</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-tpl" data-i18n="bocr_copy_tpl">复制模板</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-tpl" data-i18n="bocr_edit_tpl">Edit template JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-tpl" data-i18n="bocr_copy_tpl">Copy template</button>
         </div>
       </div>
-      <div class="field" style="max-width:320px;"><label data-i18n="bocr_choose_tpl">选择模板</label><select class="form-select" id="tpl"></select></div>
-      <div class="section-sub" data-i18n="bocr_tpl_fields_hint">模板字段（key / 标签 / 提取方式 / 正则或位置 / 校验）</div>
+      <div class="field" style="max-width:320px;"><label data-i18n="bocr_choose_tpl">Choose template</label><select class="form-select" id="tpl"></select></div>
+      <div class="section-sub" data-i18n="bocr_tpl_fields_hint">Template fields (key / label / method / regex or position / validation)</div>
       <div class="vt-wrap" style="height:auto;max-height:260px;" id="tpl-fields"></div>
     </section>
 
     <section class="card">
-      <div class="card-head"><div class="card-title"><span class="step">3</span> <span data-i18n="bocr_run">执行识别</span></div></div>
-      <div style="margin-bottom:12px;"><button type="button" class="btn btn-primary" id="btn-run" disabled data-i18n="bocr_start">🚀 开始本地 OCR</button></div>
+      <div class="card-head"><div class="card-title"><span class="step">3</span> <span data-i18n="bocr_run">Run Recognition</span></div></div>
+      <div style="margin-bottom:12px;"><button type="button" class="btn btn-primary" id="btn-run" disabled="" data-i18n="bocr_start">🚀 Start local OCR</button></div>
       <div class="progress-wrap">
         <div class="progress-bar"><div class="progress-fill" id="bar"></div></div>
-        <div class="progress-meta"><span id="ptext" data-i18n="bocr_ready">就绪</span><span id="ppct">0%</span></div>
+        <div class="progress-meta"><span id="ptext" data-i18n="bocr_ready">Ready</span><span id="ppct">0%</span></div>
       </div>
       <div class="kpis">
-        <div class="kpi"><div class="k" data-i18n="bocr_kpi_img">图片数</div><div class="v" id="kpi-img">0</div><div class="s" data-i18n="bocr_kpi_imported">已导入</div></div>
-        <div class="kpi"><div class="k" data-i18n="bocr_kpi_ok">成功</div><div class="v" id="kpi-ok">0</div><div class="s" data-i18n="bocr_kpi_done">识别完成</div></div>
-        <div class="kpi"><div class="k" data-i18n="bocr_kpi_warn">需复核</div><div class="v warn" id="kpi-warn">0</div><div class="s" data-i18n="bocr_kpi_warn_sub">低置信/缺字段</div></div>
-        <div class="kpi"><div class="k" data-i18n="bocr_kpi_err">失败</div><div class="v neg" id="kpi-err">0</div><div class="s" data-i18n="bocr_kpi_err_sub">识别失败</div></div>
+        <div class="kpi"><div class="k" data-i18n="bocr_kpi_img">Images</div><div class="v" id="kpi-img">0</div><div class="s" data-i18n="bocr_kpi_imported">Imported</div></div>
+        <div class="kpi"><div class="k" data-i18n="bocr_kpi_ok">Success</div><div class="v" id="kpi-ok">0</div><div class="s" data-i18n="bocr_kpi_done">Recognized</div></div>
+        <div class="kpi"><div class="k" data-i18n="bocr_kpi_warn">Needs review</div><div class="v warn" id="kpi-warn">0</div><div class="s" data-i18n="bocr_kpi_warn_sub">Low confidence / missing fields</div></div>
+        <div class="kpi"><div class="k" data-i18n="bocr_kpi_err">Failed</div><div class="v neg" id="kpi-err">0</div><div class="s" data-i18n="bocr_kpi_err_sub">Recognition failed</div></div>
       </div>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">4</span> <span data-i18n="bocr_review">复核与导出</span></div>
+        <div class="card-title"><span class="step">4</span> <span data-i18n="bocr_review">Review &amp; Export</span></div>
         <div class="head-actions">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled data-i18n="bocr_export_xlsx">导出 Excel</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv" disabled data-i18n="bocr_export_csv">导出 CSV</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled data-i18n="bocr_export_zip">ZIP（图+全文+结果+模板+报告）</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled="" data-i18n="bocr_export_xlsx">Export Excel</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv" disabled="" data-i18n="bocr_export_csv">Export CSV</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled="" data-i18n="bocr_export_zip">ZIP (images + full text + results + template + report)</button>
         </div>
       </div>
       <div class="review">
-        <div class="img-pane"><img id="preview" alt="原图预览" data-i18n-aria="bocr_preview_alt" hidden><div class="cap" id="preview-cap" data-i18n="bocr_preview_cap">点击右侧某行查看原图</div></div>
+        <div class="img-pane"><img id="preview" alt="Original image preview" data-i18n-aria="bocr_preview_alt" hidden="" aria-label="Original preview"><div class="cap" id="preview-cap" data-i18n="bocr_preview_cap">Click a row on the right to view the original</div></div>
         <div class="vt-wrap" id="vt"></div>
       </div>
-      <div class="hint" style="margin-top:8px;" data-i18n="bocr_edit_hint">直接在表格里修改字段，修改后自动重新校验；红色=格式不符，黄色=低置信度建议核对。</div>
-      <div class="warn-list"><div class="warn-item" data-i18n="bocr_export_hint">导出的资质台账可直接导入 Batch Compliance Studio；发票台账可导入 Reconciliation Studio；报价表可导入 SKU Studio。</div></div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bocr_edit_hint">Edit fields directly in the table; changes are re-validated automatically. Red = format mismatch, yellow = low confidence, please verify.</div>
+      <div class="warn-list"><div class="warn-item" data-i18n="bocr_export_hint">The exported qualification ledger can be imported into Batch Compliance Studio; invoice ledgers into Reconciliation Studio; quote sheets into SKU Studio.</div></div>
     </section>
 
     <section class="card info-section">
-      <h2 data-i18n="bocr_howto">怎么用？</h2>
+      <h2 data-i18n="bocr_howto">How to use?</h2>
       <ol class="steps">
-        <li><strong data-i18n="bocr_step1">导入图片</strong><span data-i18n="bocr_step1_text">：拖入批量图片，按需设置旋转/缩放/灰度/二值化与语言。</span></li>
-        <li><strong data-i18n="bocr_step2">选模板</strong><span data-i18n="bocr_step2_text">：面单/发票/报价单/营业执照/自定义，字段与正则可编辑。</span></li>
-        <li><strong data-i18n="bocr_step3">执行与复核</strong><span data-i18n="bocr_step3_text">：本地 OCR + 结构化，左原图右结果，改错后导出 CSV/Excel/ZIP。</span></li>
+        <li><strong data-i18n="bocr_step1">Import images</strong><span data-i18n="bocr_step1_text">: drop in images, set rotation/scale/grayscale/binarize and language as needed.</span></li>
+        <li><strong data-i18n="bocr_step2">Choose template</strong><span data-i18n="bocr_step2_text">: label/invoice/quote/business license/custom, with editable fields and regex.</span></li>
+        <li><strong data-i18n="bocr_step3">Run and review</strong><span data-i18n="bocr_step3_text">: local OCR + structuring, original left, results right; fix errors then export CSV/Excel/ZIP.</span></li>
       </ol>
     </section>
 
     <section class="card info-section">
-      <h2 data-i18n="bocr_faq">常见问题</h2>
-      <div class="faq-item"><div class="faq-q" data-i18n="bocr_faq_q1">图片会上传吗？</div><div class="faq-a" data-i18n="bocr_faq_a1">不会。OCR 与结构化全在浏览器本地完成，图片不上传、不落盘。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bocr_faq_q2">识别不准怎么办？</div><div class="faq-a" data-i18n="bocr_faq_a2">开启灰度/二值化/放大，尽量用清晰印刷体；结果需人工复核，低置信度标黄、正则未命中标红。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bocr_faq_q3">断网能用吗？</div><div class="faq-a" data-i18n="bocr_faq_a3">语言模型首次加载后浏览器缓存，断网可继续识别新图片；页面壳由 PWA 缓存。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bocr_faq_q4">支持 PDF / 手写体吗？</div><div class="faq-a" data-i18n="bocr_faq_a4">一期先做图片；PDF 请先转图片，手写体建议改用印刷体。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bocr_faq_q5">结果可复现吗？</div><div class="faq-a" data-i18n="bocr_faq_a5">同图 + 同预处理 + 同模板，OCR 文本与规则提取稳定一致。</div></div>
+      <h2 data-i18n="bocr_faq">FAQ</h2>
+      <div class="faq-item"><div class="faq-q" data-i18n="bocr_faq_q1">Will images be uploaded?</div><div class="faq-a" data-i18n="bocr_faq_a1">No. OCR and structuring are all done locally in the browser; images are never uploaded or written to disk.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bocr_faq_q2">What if recognition is inaccurate?</div><div class="faq-a" data-i18n="bocr_faq_a2">Enable grayscale/binarization/enlargement and use clear printed text; results need human review — low confidence is yellow, regex misses red.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bocr_faq_q3">Can I use it offline?</div><div class="faq-a" data-i18n="bocr_faq_a3">The language model is cached by the browser after the first load, so you can keep recognizing new images offline; the app shell is cached by the PWA.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bocr_faq_q4">Does it support PDF / handwriting?</div><div class="faq-a" data-i18n="bocr_faq_a4">Phase one supports images only; convert PDFs to images first, and use printed text instead of handwriting.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bocr_faq_q5">Are results reproducible?</div><div class="faq-a" data-i18n="bocr_faq_a5">Same image + same preprocessing + same template yields stable, consistent OCR text and rule extraction.</div></div>
     
-      <div class="faq-item"><div class="faq-q" data-i18n="bocr_faq_q6">发票和流水截图能直接提取成表格吗？</div><div class="faq-a" data-i18n="bocr_faq_a6">可以。批量导入截图，用「模板」把识别结果按正则 / 关键词 / 位置结构化成表格字段，原图与结果并排复核后导出 CSV/Excel。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bocr_faq_q6">Can invoice and statement screenshots be extracted into a table directly?</div><div class="faq-a" data-i18n="bocr_faq_a6">Yes. Import screenshots in bulk, use a "template" to structure recognized results into table fields by regex / keyword / position, review original and results side by side, then export CSV/Excel.</div></div>
     </section>
 
     <section class="card info-section related-section">
-      <h2 data-i18n="bocr_related">相关工具</h2>
+      <h2 data-i18n="bocr_related">Related Tools</h2>
       <div class="related-grid">
-        <a href="../../tools/batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="bocr_rel1_name">电商合规批量预检</span><span class="related-desc" data-i18n="bocr_rel1_desc">资质台账核验</span></a>
-        <a href="../../tools/batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bocr_rel2_name">多平台财务账单对账</span><span class="related-desc" data-i18n="bocr_rel2_desc">发票台账对账</span></a>
-        <a href="../../tools/batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="bocr_rel3_name">SKU 批量清洗与映射</span><span class="related-desc" data-i18n="bocr_rel3_desc">报价表清洗</span></a>
-        <a href="../../tools/batch-data-masking-studio/" class="related-item"><span class="related-name" data-i18n="bocr_rel4_name">批量数据脱敏</span><span class="related-desc" data-i18n="bocr_rel4_desc">面单信息脱敏</span></a>
-        <a href="../../tools/batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bocr_rel5_name">批量文案生成与多平台适配</span><span class="related-desc" data-i18n="bocr_rel5_desc">提取卖点生成文案</span></a>
-        <a href="../../tools/batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bocr_rel6_name">电商利润批量测算</span><span class="related-desc" data-i18n="bocr_rel6_desc">算清每个 SKU 利润</span></a>
+        <a href="../batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="bocr_rel1_name">E-commerce Compliance Batch Pre-check</span><span class="related-desc" data-i18n="bocr_rel1_desc">Qualification ledger verification</span></a>
+        <a href="../batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bocr_rel2_name">Multi-platform Financial Bill Reconciliation</span><span class="related-desc" data-i18n="bocr_rel2_desc">Invoice ledger reconciliation</span></a>
+        <a href="../batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="bocr_rel3_name">SKU Batch Cleaning &amp; Mapping</span><span class="related-desc" data-i18n="bocr_rel3_desc">Quote sheet cleaning</span></a>
+        <a href="../batch-data-masking-studio/" class="related-item"><span class="related-name" data-i18n="bocr_rel4_name">Batch Data Masking</span><span class="related-desc" data-i18n="bocr_rel4_desc">Label information masking</span></a>
+        <a href="../batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bocr_rel5_name">Batch Copywriting Generator &amp; Multi-platform Adaptation</span><span class="related-desc" data-i18n="bocr_rel5_desc">Extract selling points to generate copy</span></a>
+        <a href="../batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bocr_rel6_name">E-commerce Profit Batch Calculator</span><span class="related-desc" data-i18n="bocr_rel6_desc">Compute each SKU's profit</span></a>
       </div>
     </section>
   </div>
 
   <div class="toast-container" id="toast-container"></div>
-  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bocr_noscript_title">需要启用 JavaScript</h2><p data-i18n="bocr_noscript_body">本工具的 OCR 依赖浏览器本地计算，需要启用 JavaScript。图片不会上传服务器。</p></div></noscript>
+  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bocr_noscript_title">JavaScript required</h2><p data-i18n="bocr_noscript_body">This tool's OCR relies on local browser computation and needs JavaScript enabled. Images are never uploaded to a server.</p></div></noscript>
 
   <script src="../../assets/theme.js"></script>
   <script>
@@ -457,22 +469,22 @@
     /* ============ 内置模板 ============ */
     var TEMPLATES={
       '快递面单':{name:t('bocr_tpl_kuaidi'),fields:[
-        {key:'receiver',label:t('bocr_fl_receiver'),method:'regex',pattern:'收件人[:：]?\\s*([\\u4e00-\\u9fa5]{2,4})'},
+        {key:'receiver',label:t('bocr_fl_receiver'),method:'regex',pattern:'(?:Receiver|收件人)[:：]?\\s*([\\u4e00-\\u9fa5]{2,4})'},
         {key:'phone',label:t('bocr_fl_phone'),method:'regex',pattern:'(1[3-9]\\d{9})',validate:'^1[3-9]\\d{9}$'},
-        {key:'address',label:t('bocr_fl_address'),method:'regex',pattern:'地址[:：]?\\s*(.+)'},
+        {key:'address',label:t('bocr_fl_address'),method:'regex',pattern:'(?:Address|地址)[:：]?\\s*(.+)'},
         {key:'trackingNo',label:t('bocr_fl_tracking'),method:'regex',pattern:'\\b([A-Z][A-Z0-9]{9,19})\\b'}
       ]},
       '发票':{name:t('bocr_tpl_fapiao'),fields:[
         {key:'invoiceNo',label:t('bocr_fl_invoice'),method:'regex',pattern:'发票号码[:：]?\\s*(\\d{8,20})'},
-        {key:'amount',label:t('bocr_fl_amount'),method:'regex',pattern:'[（(]?价税合计[）)]?[:：]?\\s*[¥￥Yy]?\\s*([\\d,]+(?:\\.\\d{1,2})?)'},
-        {key:'tax',label:t('bocr_fl_tax'),method:'regex',pattern:'税额[:：]?\\s*[¥￥Yy]?\\s*([\\d,]+(?:\\.\\d{1,2})?)'},
+        {key:'amount',label:t('bocr_fl_amount'),method:'regex',pattern:'[（(]?价税合计[）)]?[:：]?\\s*[$$Yy]?\\s*([\\d,]+(?:\\.\\d{1,2})?)'},
+        {key:'tax',label:t('bocr_fl_tax'),method:'regex',pattern:'税额[:：]?\\s*[$$Yy]?\\s*([\\d,]+(?:\\.\\d{1,2})?)'},
         {key:'date',label:t('bocr_fl_date'),method:'regex',pattern:'(\\d{4}年\\d{1,2}月\\d{1,2}日|\\d{4}-\\d{2}-\\d{2})'},
         {key:'seller',label:t('bocr_fl_seller'),method:'regex',pattern:'销售方[:：]?\\s*(.+)'}
       ]},
       '报价单':{name:t('bocr_tpl_baojia'),fields:[
         {key:'product',label:t('bocr_fl_product'),method:'regex',pattern:'(?:商品名|品名)[:：]?\\s*(.+)'},
         {key:'spec',label:t('bocr_fl_spec'),method:'regex',pattern:'(?:规格|型号)[:：]?\\s*(.+)'},
-        {key:'price',label:t('bocr_fl_price'),method:'regex',pattern:'(?:单价|价格)[:：]?\\s*[¥￥]?\\s*([\\d,]+(?:\\.\\d{1,2})?)'},
+        {key:'price',label:t('bocr_fl_price'),method:'regex',pattern:'(?:单价|价格)[:：]?\\s*[$$]?\\s*([\\d,]+(?:\\.\\d{1,2})?)'},
         {key:'moq',label:t('bocr_fl_moq'),method:'regex',pattern:'(?:起订量|MOQ)[:：]?\\s*(\\d+)'}
       ]},
       '营业执照':{name:t('bocr_tpl_yingye'),fields:[
@@ -487,10 +499,10 @@
         {key:'summary',label:t('bocr_fl_summary'),method:'regex',pattern:'(?:摘要|备注|用途)[:：]?\\s*(.+)'},
         {key:'balance',label:t('bocr_fl_balance'),method:'regex',pattern:'(?:余额)[:：]?\\s*([\\d,]+\\.\\d{2})'}
       ]},
-      '增值税发票':{name:t('bocr_tpl_zengzhi'),fields:[
+      'VAT发票':{name:t('bocr_tpl_zengzhi'),fields:[
         {key:'invoiceNo',label:t('bocr_fl_invoice'),method:'regex',pattern:'发票号码[:：]?\\s*(\\d{8,20})'},
-        {key:'amount',label:t('bocr_fl_amount'),method:'regex',pattern:'[（(]?价税合计[）)]?[:：]?\\s*[¥￥]?\\s*([\\d,]+(?:\\.\\d{1,2})?)'},
-        {key:'tax',label:t('bocr_fl_tax'),method:'regex',pattern:'税额[:：]?\\s*[¥￥]?\\s*([\\d,]+(?:\\.\\d{1,2})?)'},
+        {key:'amount',label:t('bocr_fl_amount'),method:'regex',pattern:'[（(]?价税合计[）)]?[:：]?\\s*[$$]?\\s*([\\d,]+(?:\\.\\d{1,2})?)'},
+        {key:'tax',label:t('bocr_fl_tax'),method:'regex',pattern:'税额[:：]?\\s*[$$]?\\s*([\\d,]+(?:\\.\\d{1,2})?)'},
         {key:'buyer',label:t('bocr_fl_buyer'),method:'regex',pattern:'购买方[:：]?\\s*(.+)'},
         {key:'seller',label:t('bocr_fl_seller'),method:'regex',pattern:'销售方[:：]?\\s*(.+)'},
         {key:'date',label:t('bocr_fl_date'),method:'regex',pattern:'(\\d{4}年\\d{1,2}月\\d{1,2}日|\\d{4}-\\d{2}-\\d{2})'}
@@ -503,7 +515,7 @@
       ]},
       '收据':{name:t('bocr_tpl_shouju'),fields:[
         {key:'receiptNo',label:t('bocr_fl_receipt'),method:'regex',pattern:'收据号码[:：]?\\s*([A-Z0-9]+)'},
-        {key:'amount',label:t('bocr_fl_amount'),method:'regex',pattern:'[¥￥]?\\s*([\\d,]+\\.\\d{2})'},
+        {key:'amount',label:t('bocr_fl_amount'),method:'regex',pattern:'[$$]?\\s*([\\d,]+\\.\\d{2})'},
         {key:'payee',label:t('bocr_fl_payee'),method:'regex',pattern:'(?:收款方|收款人)[:：]?\\s*(.+)'},
         {key:'date',label:t('bocr_fl_date'),method:'regex',pattern:'(20\\d{2}[-/]\\d{1,2}[-/]\\d{1,2})'}
       ]}
@@ -529,7 +541,7 @@
              .replace(/(\d)\s+(?=\d)/g,'$1')
              .replace(/(\d)\s+(?=[年月日])/g,'$1')
              .replace(/([年月日])\s+(?=\d)/g,'$1')
-             .replace(/(^|[^A-Za-z0-9])[Yy](?=\d)/g,'$1¥')
+             .replace(/(^|[^A-Za-z0-9])[Yy](?=\d)/g,'$1$')
              .replace(/[ \t]{2,}/g,' ');
       // 按字段标签切行，避免 (.+) 跨字段吞行
       var labels=['统一社会信用代码','发票号码','发票号','价税合计','开票日期','销售方','购买方','货物或应税劳务','起订量','商品名','品名','规格','型号','单价','价格','收件人','寄件人','电话','地址','运单号','名称','公司名','营业期限','类型','法定代表人','注册资本','成立日期','住所','经营范围','登记机关','报价日期','报价单号','日期','金额','税额','税率','收据号码','收款方','凭证号','摘要','借方','贷方'];
@@ -669,7 +681,7 @@
     }
 
     /* ============ 模板渲染 ============ */
-    function tplNameKey(k){ return { '快递面单':'bocr_tpl_kuaidi','发票':'bocr_tpl_fapiao','报价单':'bocr_tpl_baojia','营业执照':'bocr_tpl_yingye','银行流水':'bocr_tpl_liushui','增值税发票':'bocr_tpl_zengzhi','纸质凭证':'bocr_tpl_pingzheng','收据':'bocr_tpl_shouju' }[k] || k; }
+    function tplNameKey(k){ return { '快递面单':'bocr_tpl_kuaidi','发票':'bocr_tpl_fapiao','报价单':'bocr_tpl_baojia','营业执照':'bocr_tpl_yingye','银行流水':'bocr_tpl_liushui','VAT发票':'bocr_tpl_zengzhi','纸质凭证':'bocr_tpl_pingzheng','收据':'bocr_tpl_shouju' }[k] || k; }
     function currentTpl(){ return state.tplName===CUSTOM_KEY ? (state.tpl||{name:t('bocr_tpl_custom'),fields:[]}) : TEMPLATES[state.tplName]; }
     function renderTplSelect(){
       var sel=$('tpl'); var keys=Object.keys(TEMPLATES).concat([CUSTOM_KEY]);
@@ -883,7 +895,7 @@
       });
       return rows;
     }
-    function exportCSV(){ var a=aoa(); downloadBlob(new Blob(['\ufeff'+toCSV(a)],{type:'text/csv;charset=utf-8'}),'OCR结构化-'+stamp()+'.csv'); toast(t('bocr_exported_csv'),'success'); }
+    function exportCSV(){ var a=aoa(); downloadBlob(new Blob(['\ufeff'+toCSV(a)],{type:'text/csv;charset=utf-8'}),'ocr-structured-'+stamp()+'.csv'); toast(t('bocr_exported_csv'),'success'); }
     function exportXLSX(){
       if(typeof XLSX==='undefined'){toast(t('bocr_err_xlsx_lib'),'error');return;}
       var a=aoa(); var wb=XLSX.utils.book_new();
@@ -895,7 +907,7 @@
       XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rep),t('bocr_sheet_report'));
       XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([[t('bocr_tpl_json')],[JSON.stringify(currentTpl(),null,2)]]),t('bocr_sheet_tpl'));
       var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
-      downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'OCR结构化-'+stamp()+'.xlsx');
+      downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'ocr-structured-'+stamp()+'.xlsx');
       toast(t('bocr_exported_xlsx'),'success');
     }
     var exporting=false;
@@ -984,13 +996,13 @@
     function init(){
       var mode=(new URLSearchParams(location.search)).get('mode');
       if(mode==='finance' && TEMPLATES['银行流水']){ state.tplName='银行流水'; var uh=document.querySelector('.uz-hint'); if(uh) uh.textContent=t('bocr_finance_hint'); }
-      if(mode==='invoice' && TEMPLATES['增值税发票']){ state.tplName='增值税发票'; }
+      if(mode==='invoice' && TEMPLATES['VAT发票']){ state.tplName='VAT发票'; }
       initTheme(); renderTplSelect(); renderTplFields(); bind(); renderTable(); updateKPIs();
       WorkflowBridge.init({ tool: 'ocr-studio' });
       window.__toolionDemoImporter = addFiles;
       WorkflowBridge.onDataReceived(function(p){ window.__wbUpstream=p; if(p&&p.rows&&p.rows.length) toast(t('bocr_upstream').replace('{n}',p.rows.length),'info'); });
       if('serviceWorker' in navigator && location.protocol==='https:'){
-        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'/batch-ocr-studio/'}).catch(function(){}); });
       }
     }
 
@@ -1004,7 +1016,7 @@
         var cv=null;
         try{
           cv=await preprocess(image,opts);
-          var lang=(options&&options.lang)||'chi_sim+eng';
+          var lang=(options&&options.lang)||(document.getElementById('opt-lang')&&document.getElementById('opt-lang').value)||'eng';
           var w=await getWorker(lang);
           var res=await w.recognize(cv);
           var text=(res.data&&res.data.text)||'';
@@ -1021,5 +1033,63 @@
   <script src="../../assets/footer.js"></script>
   <script src="../batch-workspace/assets/workflow-bridge.js"></script>
   <script src="../batch-workspace/demo-loader.js"></script>
-</body>
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

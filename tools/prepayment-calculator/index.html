@@ -1,12 +1,11 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>提前还款计算器 | 提前还多少、省多少利息 · 缩短年限 vs 减少月供</title>
-  <meta name="description" content="输入贷款本金、利率、年限与已还期数，计算当前剩余本金；输入提前还款金额，对比“缩短年限”与“减少月供”两种策略的利息节省、新月供与还清时间。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Prepayment Calculator | How Much to Prepay, How Much Interest You Save · Shorten Term vs Lower Monthly Payment</title>
+  <meta name="description" content="Enter the loan principal, interest rate, term, and number of payments made to calculate the current remaining balance; enter a prepayment amount to compare the interest savings, new monthly payment, and payoff time of the “shorten term” and “lower monthly payment” strategies.">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+
 
   <style>
     :root {
@@ -197,7 +196,7 @@
       margin: 0 0 10px
     }
 
-    /* ---------- 主布局 ---------- */
+    /* ---------- Main layout ---------- */
     .layout {
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -215,7 +214,7 @@
       top: 20px
     }
 
-    /* ---------- 还款方式切换 ---------- */
+    /* ---------- Repayment method toggle ---------- */
     .segmented {
       display: flex;
       gap: 4px;
@@ -266,7 +265,7 @@
       line-height: 1.5;
     }
 
-    /* ---------- 表单 ---------- */
+    /* ---------- Form ---------- */
     .field-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -343,7 +342,7 @@
       text-transform: uppercase
     }
 
-    /* ---------- 结果面板 ---------- */
+    /* ---------- Result panel ---------- */
     .result-hero {
       background: linear-gradient(135deg, #0f4c81, #1a6aa8);
       color: #fff;
@@ -461,7 +460,7 @@
       margin-top: 6px
     }
 
-    /* ---------- 对比区 ---------- */
+    /* ---------- Comparison section ---------- */
     .compare {
       padding: 22px
     }
@@ -535,7 +534,7 @@
       line-height: 1.5
     }
 
-    /* ---------- 图表 ---------- */
+    /* ---------- Chart ---------- */
     .chart {
       padding: 22px
     }
@@ -588,7 +587,7 @@
       line-height: 1.6
     }
 
-    /* ---------- 摊销表 ---------- */
+    /* ---------- Amortization table ---------- */
     .amort {
       padding: 22px
     }
@@ -666,7 +665,7 @@
       border-color: #c7dcee
     }
 
-    /* ---------- 支撑内容 ---------- */
+    /* ---------- Supporting content ---------- */
     .content {
       padding: 22px
     }
@@ -749,7 +748,7 @@
       font-size: 14px
     }
 
-    /* ---------- 免责声明 ---------- */
+    /* ---------- Disclaimer ---------- */
     .disclaimer {
       margin-top: 16px;
       padding: 14px 16px;
@@ -765,7 +764,7 @@
       color: var(--ink-soft);
     }
 
-    /* ---------- 相关工具 ---------- */
+    /* ---------- Related tools ---------- */
     .related-tools {
       padding: 22px
     }
@@ -805,7 +804,7 @@
       color: var(--ink-mute);
     }
 
-    /* ---------- 导航栏 ---------- */
+    /* ---------- Navbar ---------- */
     .navbar {
       position: sticky;
       top: 0;
@@ -921,7 +920,7 @@
       height: 15px;
     }
 
-    /* ---------- 页脚 ---------- */
+    /* ---------- Footer ---------- */
     .site-footer {
       margin-top: 40px;
       padding: 24px 20px;
@@ -943,7 +942,7 @@
       text-decoration: underline;
     }
 
-    /* ---------- 响应式 ---------- */
+    /* ---------- Responsive ---------- */
     @media (max-width:900px) {
       .layout {
         grid-template-columns: 1fr
@@ -984,29 +983,35 @@
     }
   </style>
   <script src="../../assets/theme.js"></script>
-</head>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/prepayment-calculator').catch(function () {});
+    }
+  </script>
+
+  
+  
+  
+  </head>
 
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to home"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title">提前还款计算器</div>
-        <div class="nav-subtitle">缩短年限 vs 减少月供 · 利息节省 · 还清时间</div>
+        <div class="nav-title">Prepayment Calculator</div>
+        <div class="nav-subtitle">Shorten Term vs Lower Monthly Payment · Interest Savings · Payoff Time</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path
-            d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path
-            d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path
-            d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label">暗色</span>
+        <span id="theme-label">Dark</span>
       </button>
     </div>
   </nav>
@@ -1014,291 +1019,281 @@
   <div class="wrap">
 
     <header class="page-head">
-      <h1>提前还款计算器：提前还多少、省多少利息</h1>
-      <p class="sub">输入贷款信息与已还期数，先看当前还剩多少本金、未来还要付多少利息；再输入提前还款金额，对比“缩短年限”与“减少月供”两种策略的利息节省与还清时间。输入会自动同步到地址栏。</p>
+      <h1>Prepayment Calculator: How Much to Prepay, How Much Interest You Save</h1>
+      <p class="sub">Enter your loan information and the number of payments made to first see how much principal remains and how much interest you still owe; then enter a prepayment amount to compare the interest savings and payoff time of the “shorten term” and “lower monthly payment” strategies. Your input is automatically synced to the address bar.</p>
     </header>
 
     <div class="layout">
 
-      <!-- ============ 输入面板 ============ -->
+      <!-- ============ Input Panel ============ -->
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title">贷款与还款信息</h2>
+        <h2 id="input-title">Loan and Repayment Information</h2>
 
         <fieldset style="margin-top:0">
-          <legend>还款方式</legend>
-          <div class="segmented" role="radiogroup" aria-label="还款方式">
+          <legend>Repayment Method</legend>
+          <div class="segmented" role="radiogroup" aria-label="Repayment Method">
             <label>
-              <input type="radio" name="repayMode" value="equal-payment" checked>
-              <span>等额本息</span>
+              <input type="radio" name="repayMode" value="equal-payment" checked="">
+              <span>Equal Installment (Annuity)</span>
             </label>
             <label>
               <input type="radio" name="repayMode" value="equal-principal">
-              <span>等额本金</span>
+              <span>Equal Principal</span>
             </label>
           </div>
-          <p class="mode-note" id="modeNote">等额本息：每月月供固定，前期利息占比高，总利息较高，月供可预期。</p>
+          <p class="mode-note" id="modeNote">Equal installment (annuity): the monthly payment is fixed, interest makes up a large share early on, total interest is higher, and the monthly payment is predictable.</p>
         </fieldset>
 
         <div class="field-grid" style="margin-top:18px">
           <div class="field">
-            <label for="principal">贷款金额 <span class="hint">原始本金</span></label>
-            <div class="affix"><input id="principal" name="principal" type="number" min="0" step="10000" value="1000000"
-                inputmode="numeric"><span class="unit">元</span></div>
+            <label for="principal">Loan Amount <span class="hint">Original principal</span></label>
+            <div class="affix"><input id="principal" name="principal" type="number" min="0" step="10000" value="1000000" inputmode="numeric"><span class="unit">$</span></div>
           </div>
           <div class="field">
-            <label for="rate">年利率 <span class="hint">年化名义利率</span></label>
-            <div class="affix"><input id="rate" name="rate" type="number" min="0" max="30" step="0.05" value="3.5"
-                inputmode="decimal"><span class="unit">%</span></div>
+            <label for="rate">Annual Interest Rate <span class="hint">Annual nominal rate</span></label>
+            <div class="affix"><input id="rate" name="rate" type="number" min="0" max="30" step="0.05" value="3.5" inputmode="decimal"><span class="unit">%</span></div>
           </div>
           <div class="field">
-            <label for="years">贷款年限</label>
-            <div class="affix"><input id="years" name="years" type="number" min="1" max="40" step="1" value="30"
-                inputmode="numeric"><span class="unit">年</span></div>
+            <label for="years">Loan Term</label>
+            <div class="affix"><input id="years" name="years" type="number" min="1" max="40" step="1" value="30" inputmode="numeric"><span class="unit">years</span></div>
           </div>
           <div class="field">
-            <label for="paidMonths">已还款月数 <span class="hint">从放款至今</span></label>
-            <div class="affix"><input id="paidMonths" name="paidMonths" type="number" min="0" step="1" value="60"
-                inputmode="numeric"><span class="unit">月</span></div>
+            <label for="paidMonths">Months Paid <span class="hint">Since disbursement</span></label>
+            <div class="affix"><input id="paidMonths" name="paidMonths" type="number" min="0" step="1" value="60" inputmode="numeric"><span class="unit">months</span></div>
           </div>
         </div>
 
         <fieldset>
-          <legend>提前还款</legend>
+          <legend>Prepayment</legend>
           <div class="field-grid">
             <div class="field">
-              <label for="lump">一次性提前还款金额 <span class="hint">冲抵剩余本金</span></label>
-              <div class="affix"><input id="lump" name="lump" type="number" min="0" step="10000" value="100000"
-                  inputmode="numeric"><span class="unit">元</span></div>
+              <label for="lump">Lump-Sum Prepayment Amount <span class="hint">Applied to remaining principal</span></label>
+              <div class="affix"><input id="lump" name="lump" type="number" min="0" step="10000" value="100000" inputmode="numeric"><span class="unit">$</span></div>
             </div>
             <div class="field">
-              <label for="extra">每月额外还款 <span class="hint">可选，仅缩短年限策略生效</span></label>
-              <div class="affix"><input id="extra" name="extra" type="number" min="0" step="100" value="0"
-                  inputmode="numeric"><span class="unit">元/月</span></div>
+              <label for="extra">Extra Monthly Payment <span class="hint">Optional, applies only to the shorten-term strategy</span></label>
+              <div class="affix"><input id="extra" name="extra" type="number" min="0" step="100" value="0" inputmode="numeric"><span class="unit">$/mo</span></div>
             </div>
           </div>
         </fieldset>
       </section>
 
-      <!-- ============ 结果面板 ============ -->
+      <!-- ============ Result Panel ============ -->
       <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
-        <h2 id="result-title" style="position:absolute;left:-9999px">当前贷款状态</h2>
+        <h2 id="result-title" style="position:absolute;left:-9999px">Current Loan Status</h2>
 
         <div class="result-hero">
-          <div class="label">当前剩余本金</div>
-          <div class="value" id="outBalance">—<small>元</small></div>
+          <div class="label">Current Remaining Principal</div>
+          <div class="value" id="outBalance">—<small>$</small></div>
           <div class="hero-sub" id="outHeroSub"></div>
         </div>
 
         <ul class="breakdown">
-          <li><span class="k">原月供（本金 + 利息）</span><span class="v" id="outMonthly">—</span></li>
-          <li><span class="k">已还期数 / 总期数</span><span class="v" id="outPaidRatio">—</span></li>
-          <li><span class="k">已还利息</span><span class="v" id="outPaidInterest">—</span></li>
-          <li><span class="k">剩余期数</span><span class="v" id="outRemainMonths">—</span></li>
-          <li><span class="k">原计划剩余利息</span><span class="v" id="outRemainInterest">—</span></li>
+          <li><span class="k">Original Monthly Payment (Principal + Interest)</span><span class="v" id="outMonthly">—</span></li>
+          <li><span class="k">Payments Made / Total Periods</span><span class="v" id="outPaidRatio">—</span></li>
+          <li><span class="k">Interest Paid</span><span class="v" id="outPaidInterest">—</span></li>
+          <li><span class="k">Remaining Periods</span><span class="v" id="outRemainMonths">—</span></li>
+          <li><span class="k">Remaining Interest on Original Plan</span><span class="v" id="outRemainInterest">—</span></li>
         </ul>
 
-        <a class="cta" href="#compare" aria-label="对比两种提前还款策略">
-          <span>对比两种提前还款策略</span><span class="arrow">→</span>
+        <a class="cta" href="#compare" aria-label="Compare the two prepayment strategies">
+          <span>Compare the two prepayment strategies</span><span class="arrow">→</span>
         </a>
-        <p class="cta-note">当前为站内跳转。面向国内用户时，金融产品营销链接须指向持牌机构自营平台，接入前请确认合规路径。</p>
+        <p class="cta-note">This is currently an in-page jump. For users, marketing links for financial products must point to a licensed institution’s own platform; please confirm the compliant path before integration.</p>
       </aside>
 
     </div>
 
-    <!-- ============ 提前还款对比 ============ -->
+    <!-- ============ Prepayment Comparison ============ -->
     <section class="card compare" id="compare" aria-labelledby="compare-title">
-      <h2 id="compare-title">提前还款对比：缩短年限 vs 减少月供</h2>
+      <h2 id="compare-title">Prepayment Comparison: Shorten Term vs Lower Monthly Payment</h2>
       <div class="compare-grid">
 
         <article class="strategy" id="cardA">
-          <h3>策略 A：缩短年限 <span class="tag">月供不变</span></h3>
-          <div class="srow"><span class="k" id="aPayLabel">新月供（含额外还款）</span><span class="v" id="aPay">—</span></div>
-          <div class="srow"><span class="k">新还清时间</span><span class="v" id="aTime">—</span></div>
-          <div class="srow"><span class="k">缩短了</span><span class="v save" id="aShorten">—</span></div>
-          <div class="srow"><span class="k">新剩余期数</span><span class="v" id="aMonths">—</span></div>
-          <div class="srow"><span class="k">节省利息</span><span class="v save" id="aSave">—</span></div>
-          <div class="srow"><span class="k">新剩余利息</span><span class="v" id="aInterest">—</span></div>
+          <h3>Strategy A: Shorten Term <span class="tag">Payment unchanged</span></h3>
+          <div class="srow"><span class="k" id="aPayLabel">New monthly payment (incl. extra payment)</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k">New payoff time</span><span class="v" id="aTime">—</span></div>
+          <div class="srow"><span class="k">Shortened by</span><span class="v save" id="aShorten">—</span></div>
+          <div class="srow"><span class="k">New remaining periods</span><span class="v" id="aMonths">—</span></div>
+          <div class="srow"><span class="k">Interest saved</span><span class="v save" id="aSave">—</span></div>
+          <div class="srow"><span class="k">New remaining interest</span><span class="v" id="aInterest">—</span></div>
         </article>
 
         <article class="strategy" id="cardB">
-          <h3>策略 B：减少月供 <span class="tag">期限不变</span></h3>
-          <div class="srow"><span class="k" id="bPayLabel">新月供（本金利息）</span><span class="v" id="bPay">—</span></div>
-          <div class="srow"><span class="k">还清时间</span><span class="v" id="bTime">—</span></div>
-          <div class="srow"><span class="k">月供变化</span><span class="v" id="bDelta">—</span></div>
-          <div class="srow"><span class="k">剩余期数</span><span class="v" id="bMonths">—</span></div>
-          <div class="srow"><span class="k">节省利息</span><span class="v save" id="bSave">—</span></div>
-          <div class="srow"><span class="k">新剩余利息</span><span class="v" id="bInterest">—</span></div>
-          <div class="note" id="bNote" hidden></div>
+          <h3>Strategy B: Lower Monthly Payment <span class="tag">Term unchanged</span></h3>
+          <div class="srow"><span class="k" id="bPayLabel">New monthly payment (principal + interest)</span><span class="v" id="bPay">—</span></div>
+          <div class="srow"><span class="k">Payoff time</span><span class="v" id="bTime">—</span></div>
+          <div class="srow"><span class="k">Change in monthly payment</span><span class="v" id="bDelta">—</span></div>
+          <div class="srow"><span class="k">Remaining Periods</span><span class="v" id="bMonths">—</span></div>
+          <div class="srow"><span class="k">Interest saved</span><span class="v save" id="bSave">—</span></div>
+          <div class="srow"><span class="k">New remaining interest</span><span class="v" id="bInterest">—</span></div>
+          <div class="note" id="bNote" hidden=""></div>
         </article>
 
       </div>
     </section>
 
-    <!-- ============ 本金/利息分布图 ============ -->
+    <!-- ============ Principal/Interest Distribution Chart ============ -->
     <section class="card chart" aria-labelledby="chart-title">
-      <h2 id="chart-title">提前还款后的本金与利息分布</h2>
+      <h2 id="chart-title">Principal and Interest Distribution After Prepayment</h2>
       <div class="chart-legend">
-        <span><i class="swatch p"></i>本金</span>
-        <span><i class="swatch i"></i>利息</span>
+        <span><i class="swatch p"></i>Principal</span>
+        <span><i class="swatch i"></i>Interest</span>
       </div>
       <figure class="chart-figure">
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 240" role="img" aria-label="按年展示提前还款后本金与利息分布的堆叠柱状图"></svg>
-        <figcaption id="chartCaption">展示“缩短年限”策略下，提前还款后每年的还款额构成。一次性冲抵本金后，剩余本金下降，利息占比随之降低。图表跟随上方输入实时更新。</figcaption>
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 240" role="img" aria-label="Stacked bar chart showing the principal and interest distribution after prepayment by year"></svg>
+        <figcaption id="chartCaption">Shows the annual payment composition after prepayment under the “shorten term” strategy. After a lump-sum offset against the principal, the remaining principal falls and the interest share drops accordingly. The chart updates in real time with the inputs above.</figcaption>
       </figure>
     </section>
 
-    <!-- ============ 摊销表 ============ -->
+    <!-- ============ Amortization Table ============ -->
     <section class="card amort" aria-labelledby="amort-title">
-      <h2 id="amort-title">提前还款后的逐月还款计划</h2>
+      <h2 id="amort-title">Monthly Repayment Plan After Prepayment</h2>
       <div class="table-scroll">
         <table id="amortTable">
           <thead>
             <tr>
-              <th>期数</th>
-              <th>月供</th>
-              <th>本金</th>
-              <th>利息</th>
-              <th>剩余余额</th>
+              <th>Period</th>
+              <th>Payment</th>
+              <th>Principal</th>
+              <th>Interest</th>
+              <th>Remaining Balance</th>
             </tr>
           </thead>
           <tbody id="amortBody">
             <tr class="empty-row">
-              <td colspan="5">输入贷款信息后显示提前还款后的还款计划</td>
+              <td colspan="5">Enter loan information to display the repayment plan after prepayment</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <button class="btn" id="toggleAll" type="button" aria-expanded="false">展开全部 <span id="totalCount">0</span>
-        期</button>
+      <button class="btn" id="toggleAll" type="button" aria-expanded="false">Expand all <span id="totalCount">0</span>
+        periods</button>
     </section>
 
-    <!-- ============ 支撑内容 ============ -->
+    <!-- ============ Supporting Content ============ -->
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title">计算说明与解读</h2>
+      <h2 id="content-title">Calculation Notes and Interpretation</h2>
 
-      <h2>提前还款为什么“越早越划算”？</h2>
+      <h2>Why Is Prepaying “the Earlier, the Better”?</h2>
       <p>
-        无论等额本息还是等额本金，利息都按<strong>剩余本金</strong>计算。还款前期剩余本金高、利息占比大；同样提前还一笔钱，越早还，被冲抵的高息本金越多，节省的利息越多。到还款后期，剩余本金已经很低，提前还款的利息节省会明显变小。
+        Whether equal installment (annuity) or equal principal, interest is calculated on the <strong>remaining principal</strong>. Early in the repayment period the remaining principal is high and interest makes up a large share; for the same amount prepaid, the earlier you pay, the more high-interest principal is offset, and the more interest you save. Later in the repayment period the remaining principal is already low, so the interest saved by prepaying drops noticeably.
       </p>
-      <div class="example">示例：贷款 <b>100 万元</b>、<b>3.5%</b>、<b>30 年</b>、等额本息，提前还款 <b>10 万元</b>。若在第 <b>5 年</b>（第 60
-        期）操作，缩短年限策略可节省利息约 <b>12 万元</b>；若拖到第 <b>15 年</b>（第 180 期），同样还 10 万元，节省利息约 <b>6 万元</b>。具体数值以页面上方实时计算为准。</div>
+      <div class="example">Example: a loan of <b>$1,000,000</b> at <b>3.5%</b> over <b>30 years</b>, equal installment (annuity), with a prepayment of <b>$100,000</b>. If made in <b>Year 5</b> (period 60) operation, the shorten-term strategy saves about <b>$120,000</b> in interest; if delayed until <b>Year 15</b> (period 180), prepaying the same $100,000 saves about <b>$60,000</b> in interest. Refer to the live calculation at the top of the page for the exact figures.</div>
 
-      <h2>缩短年限 vs 减少月供，怎么选？</h2>
+      <h2>Shorten Term vs Lower Monthly Payment: How to Choose?</h2>
       <p>
-        <strong>缩短年限</strong>：月供不变，提前还款全部冲抵本金，还清时间提前，总利息节省最多，适合现金流稳定、希望尽快无债的人。<strong>减少月供</strong>：期限不变，按剩余期限重算月供，每月压力下降，但总利息节省较少，适合收入波动或希望保留现金流的人。两者不是“谁更划算”的问题，而是“你更需要省利息还是省月供”的问题。
+        <strong>Shorten term</strong>: the monthly payment stays the same, the entire prepayment goes toward the principal, the loan is paid off sooner, and total interest savings are the greatest; it suits people with stable cash flow who want to be debt-free as soon as possible. <strong>Lower monthly payment</strong>: the term stays the same, the monthly payment is recalculated over the remaining term, the monthly burden drops, but the total interest saved is smaller; it suits people with variable income or who want to preserve cash flow. It is not a question of “which is more cost-effective” but of “whether you need to save interest or to lower your monthly payment”.
       </p>
-      <div class="example">示例：贷款 <b>100 万元</b>、<b>3.5%</b>、<b>30 年</b>、等额本息，已还 <b>5 年</b>，提前还款 <b>10 万元</b>。策略 A
-        可将还清时间缩短约 <b>4 年 2 个月</b>，节省利息约 <b>12 万元</b>；策略 B 月供从约 <b>4,490 元</b>降至约 <b>3,989 元</b>，节省利息约 <b>5
-          万元</b>。具体数值以页面上方实时计算为准。</div>
+      <div class="example">Example: a loan of <b>$1,000,000</b> at <b>3.5%</b> over <b>30 years</b>, equal installment (annuity), with <b>5 years</b> already paid and a prepayment of <b>$100,000</b>. Strategy A
+        can shorten the payoff time by about <b>4 years 2 months</b> and save about <b>$120,000</b> in interest; Strategy B lowers the monthly payment from about <b>$4,490</b> to about <b>$3,989</b>, saving about <b>50,000</b>. Refer to the live calculation at the top of the page for the exact figures.</div>
 
-      <h2>提前还款前，先确认三件事</h2>
-      <p><strong>一是有没有违约金。</strong>部分银行对放款后一定期限内（常见 1 至 3 年）的提前还款收取违约金，比例通常为提前还款金额的 1% 至
-        3%，或收取若干个月利息。超过约定期限后通常免收。<strong>二是有没有更好的用途。</strong>如果这笔钱的理财收益率高于贷款利率，提前还款未必划算；如果只是放在活期，提前还款的“无风险收益”就是省下的利息。<strong>三是保留应急资金。</strong>提前还款后手头现金过紧，遇到突发支出反而要借更高成本的资金，得不偿失。
+      <h2>Confirm Three Things Before Prepaying</h2>
+      <p><strong>First, is there a prepayment penalty?</strong> Some banks charge a prepayment penalty for prepayments within a certain period after disbursement (commonly 1 to 3 years), usually 1% to 3%, or a certain number of months’ interest. It is usually waived after that period. <strong>Second, is there a better use for the money?</strong> If the return on investing this money is higher than the loan interest rate, prepaying may not be worthwhile; if it is just sitting in a demand deposit, the “risk-free return” of prepaying is the interest you save. <strong>Third, keep an emergency fund.</strong> If prepaying leaves you too short of cash, an unexpected expense may force you to borrow at a higher cost, which is not worth it.
       </p>
-      <div class="example">示例：提前还款 <b>10 万元</b>，若银行收取 <b>1%</b> 违约金即 <b>1,000 元</b>，会直接抵消部分利息节省。在页面上方把提前还款金额改为 <b>9.9
-          万元</b>，可以近似看到扣除违约金后的净效果。</div>
+      <div class="example">Example: with a prepayment of <b>$100,000</b>, if the bank charges a <b>1%</b> penalty of <b>$1,000</b>, it directly offsets part of the interest saved. In the input above, change the prepayment amount to <b>$99,000</b> to approximate the net effect after deducting the penalty.</div>
 
-      <h2>等额本金下的提前还款</h2>
+      <h2>Prepayment Under Equal Principal</h2>
       <p>
-        等额本金每月偿还的本金固定、利息随剩余本金递减。提前还款冲抵本金后，<strong>缩短年限</strong>策略下每月本金保持原值、期数减少；<strong>减少月供</strong>策略下期限不变、每月本金按新余额重新均摊，月供进一步降低。由于等额本金本身利息总额较低，提前还款的利息节省通常小于等额本息，但“越早越划算”的规律不变。
+        With equal principal, the principal repaid each month is fixed and interest decreases as the remaining principal falls. After a prepayment is applied to the principal, <strong>Shorten term</strong>: the monthly principal stays at its original value and the number of periods decreases; <strong>lower monthly payment</strong>: the term stays the same, the monthly principal is re-amortized over the new balance, and the monthly payment drops further. Because equal principal itself has a lower total interest, the interest saved by prepaying is usually smaller than with equal installment (annuity), but the rule that “the earlier, the better” still holds.
       </p>
-      <div class="example">示例：贷款 <b>100 万元</b>、<b>3.5%</b>、<b>30 年</b>、等额本金，已还 <b>5 年</b>，剩余本金约 <b>83.3 万元</b>。提前还款
-        <b>10 万元</b>后，缩短年限策略可将剩余期数从 300 期缩短至约 <b>265 期</b>，节省利息约 <b>5 万元</b>。</div>
+      <div class="example">Example: a loan of <b>$1,000,000</b> at <b>3.5%</b> over <b>30 years</b>, equal principal, with <b>5 years</b> paid and a remaining principal of about <b>$833,000</b>. Prepaying
+        <b>$100,000</b> lets the shorten-term strategy cut the remaining periods from 300 to about <b>265</b>, saving about <b>$50,000</b> in interest.</div>
     </section>
 
     <!-- ============ FAQ ============ -->
     <section class="card faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">常见问题</h2>
+      <h2 id="faq-title">Frequently Asked Questions</h2>
 
-      <details open>
-        <summary>提前还款选“缩短年限”还是“减少月供”？</summary>
+      <details open="">
+        <summary>Should I choose “shorten term” or “lower monthly payment” when prepaying?</summary>
         <p>
-          缩短年限指月供不变、提前还款全部冲抵本金，还清时间提前、总利息节省最多，适合现金流稳定、希望尽快无债的人。减少月供指一次性还一部分本金后按剩余期限重算月供，每月压力下降但总利息节省较少，适合收入波动或希望保留现金流的人。
+          “Shorten term” means the monthly payment stays the same and the entire prepayment goes toward the principal, paying off the loan sooner and saving the most total interest; it suits people with stable cash flow who want to be debt-free as soon as possible. “Lower monthly payment” means that after paying down part of the principal at once, the monthly payment is recalculated over the remaining term; the monthly burden drops but the total interest saved is smaller, suiting people with variable income or who want to preserve cash flow.
         </p>
       </details>
 
       <details>
-        <summary>为什么还款前期提前还最划算？</summary>
-        <p>等额本息下利息按剩余本金计算，还款前期剩余本金高、利息占比大。在同样提前还款金额下，越早还款，被冲抵的高息本金越多，节省的利息越多。到还款后期，剩余本金已经很低，提前还款的利息节省会明显变小。</p>
+        <summary>Why is prepaying most worthwhile early in the repayment period?</summary>
+        <p>With equal installment (annuity), interest is calculated on the remaining principal; early in the repayment period the remaining principal is high and interest makes up a large share. For the same prepayment amount, the earlier you pay, the more high-interest principal is offset, and the more interest you save. Later in the repayment period the remaining principal is already low, so the interest saved by prepaying drops noticeably.</p>
       </details>
 
       <details>
-        <summary>提前还款有违约金吗？</summary>
-        <p>部分银行对放款后一定期限内（常见 1 至 3 年）的提前还款收取违约金，比例通常为提前还款金额的 1% 至 3%，或收取若干个月利息。超过约定期限后通常免收。具体以贷款合同和银行当期政策为准。</p>
+        <summary>Is there a prepayment penalty?</summary>
+        <p>Some banks charge a prepayment penalty for prepayments within a certain period after disbursement (commonly 1 to 3 years), usually 1% to 3% of the prepayment amount, or a certain number of months’ interest. It is usually waived after that period. The specific terms are subject to the loan contract and the bank’s current policy.</p>
       </details>
 
       <details>
-        <summary>提前还款后，月供什么时候开始变化？</summary>
-        <p>多数银行在提前还款成功后的下一个还款周期按新计划执行，部分银行需要重新签约或审批，可能延后一个月。缩短年限策略下月供通常不变、期数减少；减少月供策略下期数不变、月供降低。</p>
+        <summary>After prepaying, when does the monthly payment start to change?</summary>
+        <p>Most banks apply the new plan in the next repayment cycle after a successful prepayment; some banks require re-signing or approval, which may delay it by one month. Under the shorten-term strategy the monthly payment usually stays the same and the number of periods decreases; under the lower-monthly-payment strategy the number of periods stays the same and the monthly payment is reduced.</p>
       </details>
 
       <details>
-        <summary>等额本金提前还款怎么算？</summary>
-        <p>等额本金每月偿还的本金固定、利息随剩余本金递减。提前还款冲抵本金后，缩短年限策略下每月本金保持原值、期数减少；减少月供策略下期限不变、每月本金按新余额重新均摊，月供进一步降低。</p>
+        <summary>How is prepayment calculated for equal principal?</summary>
+        <p>With equal principal, the principal repaid each month is fixed and interest decreases as the remaining principal falls. After a prepayment is applied to the principal, under the shorten-term strategy the monthly principal stays at its original value and the number of periods decreases; under the lower-monthly-payment strategy the term stays the same, the monthly principal is re-amortized over the new balance, and the monthly payment drops further.</p>
       </details>
     </section>
 
     <div class="disclaimer">
       <p>
-        <strong>免责声明：</strong>本工具仅提供数学计算，计算结果基于用户输入，不构成贷款建议或产品推荐，不代表任何金融机构的实际报价。页面不包含贷款产品的营销或转接链接。实际提前还款的违约金、办理流程与生效时间以贷款合同和银行政策为准。
+        <strong>Disclaimer:</strong> This tool provides mathematical calculations only; the results are based on user input, do not constitute loan advice or product recommendations, and do not represent the actual quotes of any financial institution. The page contains no marketing or redirect links for loan products. The actual prepayment penalty, processing procedure, and effective time are subject to the loan contract and bank policy.
       </p>
     </div>
 
-    <!-- ============ 相关工具 ============ -->
+    <!-- ============ Related Tools ============ -->
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title">相关工具</h2>
+      <h2 id="related-title">Related Tools</h2>
             <div class="related-grid">
-        <a class="related-item" href="../../tools/loan-calculator/">
-          <span class="related-name">房贷计算器</span>
-          <span class="related-desc">PITI 月供、等额本息/等额本金、商业/公积金/组合贷与逐月摊销表</span>
+        <a class="related-item" href="../loan-calculator/">
+          <span class="related-name">Mortgage Calculator</span>
+          <span class="related-desc">PITI monthly payment, equal installment/equal principal, commercial/government-subsidized/combination loan, and monthly amortization table</span>
         </a>
-        <a class="related-item" href="../../tools/loan-compare/">
-          <span class="related-name">贷款方案对比</span>
-          <span class="related-desc">并排比较两家银行或两种利率方案的总成本差异</span>
+        <a class="related-item" href="../loan-compare/">
+          <span class="related-name">Loan Plan Comparison</span>
+          <span class="related-desc">Compare the total cost difference of two banks or two rate plans side by side</span>
         </a>
-        <a class="related-item" href="../../tools/apr-calculator/">
-          <span class="related-name">APR 真实年化计算器</span>
-          <span class="related-desc">输入手续费与评估费，反解贷款的真实年化成本</span>
+        <a class="related-item" href="../apr-calculator/">
+          <span class="related-name">APR True Annual Rate Calculator</span>
+          <span class="related-desc">Enter fees and appraisal costs to derive the loan’s true annual cost</span>
         </a>
-        <a class="related-item" href="../../tools/amortization-table/">
-          <span class="related-name">摊销表查询</span>
-          <span class="related-desc">按年份查看任意一笔贷款的剩余本金与已付利息</span>
+        <a class="related-item" href="../amortization-table/">
+          <span class="related-name">Amortization Table Lookup</span>
+          <span class="related-desc">View the remaining principal and interest paid of any loan by year</span>
         </a>
-        <a class="related-item" href="../../tools/prepayment-strategy/">
-          <span class="related-name">提前还款策略对比器</span>
-          <span class="related-desc">对比多种提前还款策略的利息节省与还清时间</span>
+        <a class="related-item" href="../prepayment-strategy/">
+          <span class="related-name">Prepayment Strategy Comparer</span>
+          <span class="related-desc">Compare the interest savings and payoff time of multiple prepayment strategies</span>
         </a>
-        <a class="related-item" href="../../tools/lpr-repricing/">
-          <span class="related-name">LPR 重定价模拟器</span>
-          <span class="related-desc">模拟 LPR 基点调整后的贷款月供与总利息变化</span>
+        <a class="related-item" href="../lpr-repricing/">
+          <span class="related-name">LPR Repricing Simulator</span>
+          <span class="related-desc">Simulate how the loan’s monthly payment and total interest change after an LPR basis-point adjustment</span>
         </a>
-        <a class="related-item" href="../../tools/combo-loan-payoff/">
-          <span class="related-name">组合贷先还哪一笔</span>
-          <span class="related-desc">商贷与公积金贷提前还款优先级模拟</span>
+        <a class="related-item" href="../combo-loan-payoff/">
+          <span class="related-name">Which Loan to Pay First in a Combination Loan</span>
+          <span class="related-desc">Simulate the prepayment priority of commercial vs government-subsidized loans</span>
         </a>
-        <a class="related-item" href="../../tools/irr-calculator/">
-          <span class="related-name">车贷/消费贷真实年化（IRR）反算器</span>
-          <span class="related-desc">输入贷款金额、月供、期数与前期费用，反解贷款的真实年化利率</span>
+        <a class="related-item" href="../irr-calculator/">
+          <span class="related-name">Car/Consumer Loan True Annual Rate (IRR) Solver</span>
+          <span class="related-desc">Enter the loan amount, monthly payment, number of periods, and upfront fees to derive the loan’s true annual interest rate</span>
         </a>
-        <a class="related-item" href="../../tools/bonus-tax/">
-          <span class="related-name">年终奖“二选一”对比计算器</span>
-          <span class="related-desc">对比单独计税与并入综合所得的个税差异，含跳档预警</span>
+        <a class="related-item" href="../bonus-tax/">
+          <span class="related-name">Year-End Bonus “Choose One” Comparison Calculator</span>
+          <span class="related-desc">Compare the income tax difference of separate taxation vs including it in comprehensive income, with bracket-jump alerts</span>
         </a>
-        <a class="related-item" href="../../tools/flexible-employment-social-security/">
-          <span class="related-name">灵活就业社保回本计算器</span>
-          <span class="related-desc">模拟社保缴费后的养老金回收年限</span>
+        <a class="related-item" href="../flexible-employment-social-security/">
+          <span class="related-name">Flexible Employment Social Insurance Payback Calculator</span>
+          <span class="related-desc">Simulate the years to recover pension contributions after social insurance payments</span>
         </a>
-        <a class="related-item" href="../../tools/deposit-compare/">
-          <span class="related-name">存款“平替”收益对比器</span>
-          <span class="related-desc">对比存款与理财产品预期收益</span>
+        <a class="related-item" href="../deposit-compare/">
+          <span class="related-name">Deposit “Alternative” Yield Comparer</span>
+          <span class="related-desc">Compare the expected yield of deposits and wealth-management products</span>
         </a>
-        <a class="related-item" href="../../tools/pension-account/">
-          <span class="related-name">个人养老金账户节税与收益计算器</span>
-          <span class="related-desc">每年12000元缴纳的节税效果与账户收益</span>
+        <a class="related-item" href="../pension-account/">
+          <span class="related-name">Personal Pension Account Tax-Saving and Return Calculator</span>
+          <span class="related-desc">The tax-saving effect and account returns of a $12,000 annual contribution</span>
         </a>
-              <a class="related-item" href="../../tools/bookkeeping/">
-          <span class="related-name">记账（轻量版）</span>
-          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+              <a class="related-item" href="../bookkeeping/">
+          <span class="related-name">Bookkeeping (Lite)</span>
+          <span class="related-desc">Minimal income/expense bookkeeping, monthly statistics, and trend charts</span>
         </a>
 </div>
     </section>
@@ -1309,14 +1304,14 @@
     (function () {
       'use strict';
 
-      /* ---------- 工具函数 ---------- */
+      /* ---------- Utility functions ---------- */
       var fmt = function (n, d) {
         d = d || 0;
         if (!isFinite(n)) return '—';
         return n.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
       };
       
-      // 修复 1：输入框为空时返回 0，避免回退旧值导致无法输入
+      // Fix 1: return 0 when the input is empty, so an old value is not restored and blocks typing
       var getVal = function (id) {
         var el = document.getElementById(id);
         if (!el) return 0;
@@ -1330,21 +1325,25 @@
         var d = new Date();
         d.setDate(1);
         d.setMonth(d.getMonth() + months);
-        return d.getFullYear() + '年' + (d.getMonth() + 1) + '月';
+        return (d.getMonth() + 1) + '/' + d.getFullYear();
       };
       var formatDuration = function (months) {
         months = Math.max(0, Math.round(months));
         var y = Math.floor(months / 12);
         var m = months % 12;
-        if (y === 0) return m + ' 个月';
-        if (m === 0) return y + ' 年';
-        return y + ' 年 ' + m + ' 个月';
+        if (y === 0) return m + ' months';
+        if (m === 0) return y + ' years';
+        return y + ' years ' + m + ' months';
       };
       var shortNum = function (v) {
         if (!isFinite(v)) return '—';
-        if (v >= 10000) {
-          var w = v / 10000;
-          return (Math.abs(w - Math.round(w)) < 0.05 ? Math.round(w) : w.toFixed(1)) + '万';
+        if (v >= 1000000) {
+          var m = v / 1000000;
+          return (Math.abs(m - Math.round(m)) < 0.05 ? Math.round(m) : m.toFixed(1)) + 'M';
+        }
+        if (v >= 1000) {
+          var k = v / 1000;
+          return (Math.abs(k - Math.round(k)) < 0.05 ? Math.round(k) : k.toFixed(1)) + 'K';
         }
         return Math.round(v).toString();
       };
@@ -1357,18 +1356,18 @@
         return nice * base;
       };
 
-      /* ---------- 核心计算 ---------- */
+      /* ---------- Core calculations ---------- */
       function calcPayment(P, i, n) {
         if (n <= 0) return 0;
         if (P <= 0) return 0;
         if (i === 0) return P / n;
         var f = Math.pow(1 + i, n);
-        // 修复 2：防止极端利率导致 Infinity
+        // Fix 2: prevent extreme rates from producing Infinity
         if (!isFinite(f)) return P * i;
         return P * i * f / (f - 1);
       }
 
-      /* 等额本息：已还 paid 期后的剩余本金 */
+      /* Equal installment (annuity): remaining principal after 'paid' periods */
       function balanceEP(P, i, N, paid) {
         if (paid <= 0) return P;
         if (paid >= N) return 0;
@@ -1379,14 +1378,14 @@
         return Math.max(0, P * f - m * (f - 1) / i);
       }
 
-      /* 等额本息：已还 paid 期的利息 */
+      /* Equal installment (annuity): interest paid over 'paid' periods */
       function paidInterestEP(P, i, N, paid) {
         if (paid <= 0) return 0;
         var m = calcPayment(P, i, N);
         return m * paid - (P - balanceEP(P, i, N, paid));
       }
 
-      /* 等额本息：已知 P、i、月供 m，求期数 */
+      /* Equal installment (annuity): given P, i, and monthly payment m, solve for the number of periods */
       function solveMonths(P, i, m) {
         if (P <= 0) return 0;
         if (i === 0) return P / m;
@@ -1394,26 +1393,26 @@
         return -Math.log(1 - P * i / m) / Math.log(1 + i);
       }
 
-      /* 等额本金：已还 paid 期后的剩余本金 */
+      /* Equal principal: remaining principal after 'paid' periods */
       function balanceEP2(P, N, paid) {
         if (paid <= 0) return P;
         if (paid >= N) return 0;
         return P * (1 - paid / N);
       }
 
-      /* 等额本金：已还 paid 期的利息 */
+      /* Equal principal: interest paid over 'paid' periods */
       function paidInterestEP2(P, i, N, paid) {
         if (paid <= 0) return 0;
         return paid * P * i - (P / N) * i * paid * (paid - 1) / 2;
       }
 
-      /* 等额本金：剩余 M 期的利息（剩余本金 B，每月本金 perMonth） */
+      /* Equal principal: interest over the remaining M periods (remaining principal B, monthly principal perMonth) */
       function remainInterestEP2(B, i, M, perMonth) {
         if (M <= 0 || B <= 0) return 0;
         return M * B * i - perMonth * i * M * (M - 1) / 2;
       }
 
-      /* 等额本息：从剩余本金 B、期数 M、月供 m 出发，模拟摊销 */
+      /* Equal installment (annuity): simulate amortization from remaining principal B, M periods, monthly payment m */
       function buildScheduleEP(B, i, M, monthlyPayment) {
         var rows = [];
         var balance = B;
@@ -1438,7 +1437,7 @@
         return { rows: rows, totalInterest: totalInterest, months: rows.length };
       }
 
-      /* 等额本金：从剩余本金 B、期数 M、每月本金 perMonth 出发，模拟摊销 */
+      /* Equal principal: simulate amortization from remaining principal B, M periods, monthly principal perMonth */
       function buildScheduleEP2(B, i, M, perMonth) {
         var rows = [];
         var balance = B;
@@ -1490,16 +1489,16 @@
 
       var MODE_TEXT = {
         'equal-payment': {
-          note: '等额本息：每月月供固定，前期利息占比高，总利息较高，月供可预期。',
-          aPayLabel: '新月供（含额外还款）',
-          bPayLabel: '新月供（本金利息）',
-          chartCaption: '展示“缩短年限”策略下，提前还款后每年的还款额构成。一次性冲抵本金后，剩余本金下降，利息占比随之降低。图表跟随上方输入实时更新。'
+          note: 'Equal installment (annuity): the monthly payment is fixed, interest makes up a large share early on, total interest is higher, and the monthly payment is predictable.',
+          aPayLabel: 'New monthly payment (incl. extra payment)',
+          bPayLabel: 'New monthly payment (principal + interest)',
+          chartCaption: 'Shows the annual payment composition after prepayment under the “shorten term” strategy. After a lump-sum offset against the principal, the remaining principal falls and the interest share drops accordingly. The chart updates in real time with the inputs above.'
         },
         'equal-principal': {
-          note: '等额本金：每月偿还本金固定，利息逐月减少，月供逐月递减，总利息较低，但前期月供压力较大。',
-          aPayLabel: '首月月供（含额外还款）',
-          bPayLabel: '首月月供（本金利息）',
-          chartCaption: '展示“缩短年限”策略下，提前还款后每年的还款额构成。等额本金下每年偿还的本金基本固定，利息逐年下降，柱子总高度逐年降低。图表跟随上方输入实时更新。'
+          note: 'Equal principal: the principal repaid each month is fixed, interest decreases monthly, the monthly payment decreases monthly, total interest is lower, but the monthly burden is greater early on.',
+          aPayLabel: 'First-month payment (incl. extra payment)',
+          bPayLabel: 'First-month payment (principal + interest)',
+          chartCaption: 'Shows the annual payment composition after prepayment under the “shorten term” strategy. Under equal principal, the principal repaid each year is essentially fixed, interest declines year by year, and the total bar height decreases year by year. The chart updates in real time with the inputs above.'
         }
       };
 
@@ -1510,7 +1509,7 @@
         return 'equal-payment';
       }
 
-      /* ---------- URL 参数同步 ---------- */
+      /* ---------- URL parameter sync ---------- */
       var urlKeys = ['principal', 'rate', 'years', 'paidMonths', 'lump', 'extra'];
 
       function readFromURL() {
@@ -1544,7 +1543,7 @@
         try { history.replaceState(null, '', url); } catch (e) { }
       }
 
-      /* ---------- 图表渲染 ---------- */
+      /* ---------- Chart rendering ---------- */
       function renderChart(rows) {
         var W = 760, H = 240;
         var padL = 56, padR = 10, padT = 12, padB = 28;
@@ -1560,7 +1559,7 @@
         }
         var n = years.length;
         if (n === 0) {
-          chartSvg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" font-size="14" fill="var(--ink-mute)">请输入有效的贷款信息与提前还款金额</text>';
+          chartSvg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" font-size="14" fill="var(--ink-mute)">Please enter valid loan information and a prepayment amount</text>';
           return;
         }
 
@@ -1591,10 +1590,10 @@
           var yiRect = yp - hi;
 
           if (hi > 0.5) {
-            parts.push('<rect x="' + x + '" y="' + yiRect + '" width="' + barW + '" height="' + hi + '" fill="var(--chart-interest)" rx="1"><title>提前还款后第 ' + (b + 1) + ' 年 · 利息 ' + fmt(years[b].i, 0) + ' 元</title></rect>');
+            parts.push('<rect x="' + x + '" y="' + yiRect + '" width="' + barW + '" height="' + hi + '" fill="var(--chart-interest)" rx="1"><title>Year ' + (b + 1) + ' after prepayment · Interest $' + fmt(years[b].i, 0) + '</title></rect>');
           }
           if (hp > 0.5) {
-            parts.push('<rect x="' + x + '" y="' + yp + '" width="' + barW + '" height="' + hp + '" fill="var(--chart-principal)" rx="1"><title>提前还款后第 ' + (b + 1) + ' 年 · 本金 ' + fmt(years[b].p, 0) + ' 元</title></rect>');
+            parts.push('<rect x="' + x + '" y="' + yp + '" width="' + barW + '" height="' + hp + '" fill="var(--chart-principal)" rx="1"><title>Year ' + (b + 1) + ' after prepayment · Principal $' + fmt(years[b].p, 0) + '</title></rect>');
           }
         }
 
@@ -1607,13 +1606,13 @@
 
         marks.forEach(function (idx) {
           var cx = padL + bandW * idx + bandW / 2;
-          parts.push('<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--ink-mute)">第' + (idx + 1) + '年</text>');
+          parts.push('<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--ink-mute)">Year ' + (idx + 1) + '</text>');
         });
 
         chartSvg.innerHTML = parts.join('');
       }
 
-      /* ---------- 摊销表渲染 ---------- */
+      /* ---------- Amortization table rendering ---------- */
       function renderAmort(rows) {
         lastSchedule = rows;
         var total = rows.length;
@@ -1623,30 +1622,30 @@
         var html = '';
         for (var k = 0; k < limit; k++) {
           var r = rows[k];
-          html += '<tr><td>第 ' + r.month + ' 期</td>' +
+          html += '<tr><td>Period ' + r.month + '</td>' +
             '<td>' + fmt(r.payment, 2) + '</td>' +
             '<td>' + fmt(r.principal, 2) + '</td>' +
             '<td>' + fmt(r.interest, 2) + '</td>' +
             '<td>' + fmt(r.balance, 2) + '</td></tr>';
         }
-        amortBody.innerHTML = html || '<tr class="empty-row"><td colspan="5">请输入有效的贷款信息与提前还款金额</td></tr>';
+        amortBody.innerHTML = html || '<tr class="empty-row"><td colspan="5">Please enter valid loan information and a prepayment amount</td></tr>';
         totalCount.textContent = total || 0;
 
         if (expanded) {
           if (visibleCount >= total) {
-            toggleBtn.firstChild.textContent = '收起至前 12 期';
+            toggleBtn.firstChild.textContent = 'Collapse to first 12 periods';
           } else {
-            toggleBtn.firstChild.textContent = '再展开 100 期（已显示 ' + visibleCount + ' 期）';
+            toggleBtn.firstChild.textContent = 'Show 100 more periods (' + visibleCount + ' shown)';
           }
         } else {
-          toggleBtn.firstChild.textContent = '展开全部 ';
+          toggleBtn.firstChild.textContent = 'Expand all ';
         }
       }
 
-      // 修复 3：统一重置函数
+      // Fix 3: unified reset function
       function resetOutputs() {
-        out.balance.innerHTML = '—<small>元</small>';
-        out.heroSub.textContent = '贷款已还清';
+        out.balance.innerHTML = '—<small>$</small>';
+        out.heroSub.textContent = 'Loan paid off';
         out.monthly.textContent = '—';
         out.paidRatio.textContent = '—';
         out.paidInterest.textContent = '—';
@@ -1671,7 +1670,7 @@
         renderChart([]);
       }
 
-      /* ---------- 主计算 ---------- */
+      /* ---------- Main calculation ---------- */
       function recalc() {
         var mode = currentMode();
         var text = MODE_TEXT[mode];
@@ -1712,18 +1711,18 @@
           remainInt = remainInterestEP2(B, i, M, P / N);
         }
 
-        /* 结果面板 */
-        out.balance.innerHTML = fmt(B, 2) + '<small>元</small>';
-        out.heroSub.textContent = '已还 ' + paid + ' 期，剩余 ' + M + ' 期';
+        /* Result panel */
+        out.balance.innerHTML = fmt(B, 2) + '<small>$</small>';
+        out.heroSub.textContent = 'Paid ' + paid + ' periods, ' + M + ' remaining';
         out.monthly.textContent = mode === 'equal-payment'
-          ? fmt(originalMonthly, 2) + ' 元'
-          : '首月 ' + fmt(originalMonthly, 2) + ' 元，逐月递减';
-        out.paidRatio.textContent = paid + ' / ' + N + ' 期';
-        out.paidInterest.textContent = fmt(paidInt, 0) + ' 元';
-        out.remainMonths.textContent = M + ' 期';
-        out.remainInterest.textContent = fmt(remainInt, 0) + ' 元';
+          ? '$' + fmt(originalMonthly, 2)
+          : 'First month ' + fmt(originalMonthly, 2) + ' $, decreasing monthly';
+        out.paidRatio.textContent = paid + ' / ' + N + ' periods';
+        out.paidInterest.textContent = fmt(paidInt, 0) + ' $';
+        out.remainMonths.textContent = M + ' periods';
+        out.remainInterest.textContent = fmt(remainInt, 0) + ' $';
 
-        /* 策略 A：缩短年限 */
+        /* Strategy A: shorten term */
         var schedA, saveA, newMonthlyA, monthsA;
         if (mode === 'equal-payment') {
           var newB = Math.max(0, B - lump);
@@ -1741,7 +1740,7 @@
         }
         saveA = Math.max(0, remainInt - schedA.totalInterest);
 
-        /* 策略 B：减少月供 */
+        /* Strategy B: lower monthly payment */
         var schedB, saveB, newMonthlyB, monthsB;
         if (mode === 'equal-payment') {
           var newBB = Math.max(0, B - lump);
@@ -1758,29 +1757,29 @@
         }
         saveB = Math.max(0, remainInt - schedB.totalInterest);
 
-        /* 策略 A 输出 */
-        cmp.aPay.textContent = fmt(newMonthlyA, 2) + ' 元/月';
+        /* Strategy A output */
+        cmp.aPay.textContent = fmt(newMonthlyA, 2) + ' $/mo';
         cmp.aTime.textContent = addMonths(monthsA);
         cmp.aShorten.textContent = formatDuration(M - monthsA);
-        cmp.aMonths.textContent = monthsA + ' 期';
-        cmp.aSave.textContent = fmt(saveA, 0) + ' 元';
-        cmp.aInterest.textContent = fmt(schedA.totalInterest, 0) + ' 元';
+        cmp.aMonths.textContent = monthsA + ' periods';
+        cmp.aSave.textContent = fmt(saveA, 0) + ' $';
+        cmp.aInterest.textContent = fmt(schedA.totalInterest, 0) + ' $';
 
-        /* 策略 B 输出 */
-        cmp.bPay.textContent = fmt(newMonthlyB, 2) + ' 元/月';
+        /* Strategy B output */
+        cmp.bPay.textContent = fmt(newMonthlyB, 2) + ' $/mo';
         cmp.bTime.textContent = addMonths(monthsB);
         var deltaVal = originalMonthly - newMonthlyB;
         cmp.bDelta.textContent = deltaVal > 0
-          ? '每月少还 ' + fmt(deltaVal, 2) + ' 元'
-          : '每月多还 ' + fmt(-deltaVal, 2) + ' 元';
-        cmp.bMonths.textContent = monthsB + ' 期';
-        cmp.bSave.textContent = fmt(saveB, 0) + ' 元';
-        cmp.bInterest.textContent = fmt(schedB.totalInterest, 0) + ' 元';
+          ? '$' + fmt(deltaVal, 2) + ' less per month'
+          : '$' + fmt(-deltaVal, 2) + ' more per month';
+        cmp.bMonths.textContent = monthsB + ' periods';
+        cmp.bSave.textContent = fmt(saveB, 0) + ' $';
+        cmp.bInterest.textContent = fmt(schedB.totalInterest, 0) + ' $';
 
-        /* 策略 B 提示 */
+        /* Strategy B note */
         if (extra > 0) {
           cmp.bNote.hidden = false;
-          cmp.bNote.textContent = '每月额外还款在“减少月供”策略下不生效：期限不变时，多还本金只会让月供等额下降，净节省为 0。如需用每月额外还款省钱，请参考策略 A。';
+          cmp.bNote.textContent = 'Extra monthly payments have no effect under the “lower monthly payment” strategy: when the term stays the same, paying down more principal only lowers the monthly payment by an equal amount, for a net saving of 0. To save money with extra monthly payments, see Strategy A.';
         } else {
           cmp.bNote.hidden = true;
         }
@@ -1788,7 +1787,7 @@
         cmp.cardA.classList.toggle('best', saveA > saveB && saveA > 0);
         cmp.cardB.classList.toggle('best', saveB > saveA && saveB > 0);
 
-        /* 摊销表与图表：展示策略 A 的路径 */
+        /* Amortization table and chart: show the Strategy A path */
         var actualRows = schedA.rows.length ? schedA.rows : [];
         visibleCount = 12;
         renderAmort(actualRows);
@@ -1796,7 +1795,7 @@
         writeToURL();
       }
 
-      /* ---------- 事件 ---------- */
+      /* ---------- Events ---------- */
       var timer = null;
       function onInput() {
         clearTimeout(timer);
@@ -1838,7 +1837,7 @@
 
       function updateThemeLabel(theme) {
         if (themeLabel) {
-          themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+          themeLabel.textContent = theme === 'light' ? 'Dark' : 'Light';
         }
       }
 
@@ -1858,6 +1857,64 @@
     })();
   </script>
 <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

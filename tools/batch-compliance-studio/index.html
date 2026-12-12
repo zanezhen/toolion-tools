@@ -1,19 +1,30 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="robots" content="index, follow" />
-  <meta name="description" content="电商合规批量预检工作台：纯本地、规则驱动的合规预检。批量扫描禁用词/绝对化用语/医疗功效/时限诱导，核验类目资质（缺失/过期/不匹配），多平台规则对比，导出整改表与规则快照，数据不上传。适用于上架前标题合规检查和批量商品图文违禁词预检。" />
-  <meta name="keywords" content="电商合规,违禁词检测,广告法,绝对化用语,资质核验,类目资质,多平台规则,合规预检,数据不上传,Batch Compliance Studio" />
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="A pure-local, rule-driven compliance pre-check: batch-scan prohibited words, absolute claims, medical efficacy and time-pressure phrases, verify category qualifications (missing/expired/mismatch), compare platform rules, export a remediation sheet and rule snapshot. Rule JSON is reproducible; data never leaves your device.">
+  
+  
+  
+  
+  
+  
+  
+  
   <link rel="stylesheet" href="../../assets/scene-module.css">
-  <title>电商合规批量预检工作台 - 本地规则驱动的合规扫描 | Batch Compliance Studio - 上架前合规预检 / 禁用词扫描</title>
-  <meta property="og:title" content="电商合规批量预检工作台 - Batch Compliance Studio" />
-  <meta property="og:description" content="纯本地规则驱动合规预检：禁用词/绝对化用语/医疗功效扫描、类目资质核验、多平台规则对比，导出整改表，数据不上传。" />
-  <meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
-  <link rel="manifest" href="manifest.json" />
-<script src="../../assets/i18n.js"></script>
+  <title>Batch Compliance Studio | Toolion</title>
+  <meta property="og:title" content="Batch Compliance Studio">
+  <meta property="og:description" content="A pure-local, rule-driven compliance pre-check: batch-scan prohibited words, absolute claims, medical efficacy and time-pressure phrases, verify category qualifications (missing/expired/mismatch), compare platform rules, export a remediation sheet and rule snapshot. Rule JSON is reproducible; data never leaves your device.">
+  <meta property="og:type" content="website">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/batch-compliance-studio').catch(function () {});
+    }
+  </script>
+  <script src="../../assets/i18n.js"></script>
   <script>
     (function () {
       var zh = {
@@ -47,18 +58,18 @@
         bcs_resultHint: '点击任意行查看证据上下文、命中规则与依据（法条/平台规则标签）。',
         bcs_resultDisclaimer: '结果页提示：本工具为发布前预检辅助，不构成法律意见，最终以平台审核和监管认定为准。',
         bcs_step5: '多平台规则对比',
-        bcs_compareHint: '同一批文案分别按各平台规则扫描，格内为风险等级；「—」表示该平台未禁用。解决「淘宝能过、抖音被限」的漏检。',
+        bcs_compareHint: '同一批文案分别按各平台规则扫描，格内为风险等级；「—」表示该平台未禁用。解决「Amazon能过、TikTok Shop被限」的漏检。',
         bcs_howto: '怎么用？',
         bcs_howto1s: '配置规则集', bcs_howto1t: '：选平台、勾选检查项，可「编辑/导入 JSON」维护团队规则。',
         bcs_howto2s: '导入待检数据', bcs_howto2t: '：拖入商品表（或粘贴文案）；资质核验再导入资质台账，确认列映射与类目-资质映射。',
         bcs_howto3s: '执行与导出', bcs_howto3t: '：一键扫描，按风险查看问题清单、下钻证据；导出整改表（原文/命中词/依据/建议替换）与规则快照。',
         bcs_faq: '常见问题',
         bcs_faq1q: '文案和资质会上传或落盘吗？', bcs_faq1a: '不会。扫描与比对全在浏览器内存中完成，不请求后端、不写 IndexedDB。',
-        bcs_faq2q: '「最后」会被「最」误杀吗？', bcs_faq2a: '不会。规则支持「排除短语/白名单」，如绝对化用语默认排除「最后/最近/最初」。',
+        bcs_faq2q: '「最后」会被「最」误杀吗？', bcs_faq2a: '不会。规则支持「排除短语/白名单」，如绝对化用语默认排除「latest/recently」。',
         bcs_faq3q: '结果能复现吗？', bcs_faq3a: '能。规则集可序列化为 JSON，同一份文本 + 同一份规则命中完全一致；导出规则快照便于复核。',
         bcs_faq4q: '资质核验会判断真伪吗？', bcs_faq4a: '不会。只做结构化比对（缺失/过期/类目不匹配/无法判断），真伪与经营范围需人工核实。',
         bcs_faq5q: '断网能用吗？', bcs_faq5a: '首次加载后 PWA 缓存页面壳，断网仍可扫描与导出。',
-        bcs_faq6q: '合规预检能覆盖哪些平台的违禁词？', bcs_faq6a: '内置通用广告法，以及淘宝、拼多多、抖音、快手、小红书的平台规则，检查项含绝对化用语、医疗功效、时限诱导、类目资质缺失 / 过期 / 不匹配，规则为可编辑 JSON。',
+        bcs_faq6q: '合规预检能覆盖哪些平台的违禁词？', bcs_faq6a: '内置通用广告法，以及Amazon、eBay、TikTok Shop、Facebook Shop、Etsy的平台规则，检查项含绝对化用语、医疗功效、时限诱导、类目资质缺失 / 过期 / 不匹配，规则为可编辑 JSON。',
         bcs_related: '相关工具',
         bcs_rel1n: '批量文案生成与多平台适配', bcs_rel1d: '本地模板批量生成多平台文案',
         bcs_rel2n: '电商主图批量处理工作台', bcs_rel2d: '自然语言下规则，本地批量处理主图',
@@ -135,18 +146,18 @@
         bcs_resultHint: 'Click any row to view evidence context, matched rule and basis (law/platform rule tag).',
         bcs_resultDisclaimer: 'Note: this tool is a pre-publish aid and not legal advice; final decisions rest with platform review and regulators.',
         bcs_step5: 'Multi-Platform Rule Comparison',
-        bcs_compareHint: 'The same batch of copy is scanned by each platform\'s rules; cells show risk level; "—" means not banned on that platform. Catches misses like "passes on Taobao, limited on Douyin".',
+        bcs_compareHint: 'The same batch of copy is scanned by each platform\'s rules; cells show risk level; "—" means not banned on that platform. Catches misses like "passes on Amazon, limited on TikTok Shop".',
         bcs_howto: 'How to use?',
         bcs_howto1s: 'Configure rule set', bcs_howto1t: ': pick platform, check items, use "Edit/Import JSON" to maintain team rules.',
         bcs_howto2s: 'Import data', bcs_howto2t: ': drop a product table (or paste copy); for qualification checks import the ledger and confirm column/category mapping.',
         bcs_howto3s: 'Run and export', bcs_howto3t: ': one-click scan, review issues by risk, drill into evidence; export remediation table (original/hit/basis/suggested replacement) and rule snapshot.',
         bcs_faq: 'FAQ',
         bcs_faq1q: 'Will copy and qualifications be uploaded or written to disk?', bcs_faq1a: 'No. Scanning and comparison run entirely in browser memory; no backend requests, no IndexedDB writes.',
-        bcs_faq2q: 'Will "最后" (last) be wrongly hit by "最" (most)?', bcs_faq2a: 'No. Rules support "exclude phrases/whitelist"; absolute terms exclude "最后/最近/最初" by default.',
+        bcs_faq2q: 'Will "last" be wrongly flagged as an absolute term?', bcs_faq2a: 'No. Rules support "exclude phrases/whitelist"; absolute terms exclude "latest/recently" by default.',
         bcs_faq3q: 'Are results reproducible?', bcs_faq3a: 'Yes. The rule set serializes to JSON; same text + same rules → identical hits; export a rule snapshot for review.',
         bcs_faq4q: 'Does the qualification check judge authenticity?', bcs_faq4a: 'No. It only does structural comparison (missing/expired/category mismatch/undetermined); authenticity and scope require manual verification.',
         bcs_faq5q: 'Does it work offline?', bcs_faq5a: 'After first load, the PWA caches the app shell, so scanning and export still work offline.',
-        bcs_faq6q: 'Which platforms\' banned words does the compliance pre-check cover?', bcs_faq6a: 'Built-in general advertising law plus platform rules for Taobao, Pinduoduo, Douyin, Kuaishou and Xiaohongshu; checks include absolute terms, medical claims, time-pressure inducement, and missing/expired/mismatched category qualifications; rules are editable JSON.',
+        bcs_faq6q: 'Which platforms\' banned words does the compliance pre-check cover?', bcs_faq6a: 'Built-in general advertising law plus platform rules for Amazon, eBay, TikTok Shop, Facebook Shop and Etsy; checks include absolute terms, medical claims, time-pressure inducement, and missing/expired/mismatched category qualifications; rules are editable JSON.',
         bcs_related: 'Related Tools',
         bcs_rel1n: 'Batch Copy Studio & Multi-Platform', bcs_rel1d: 'Local templates, batch multi-platform copy',
         bcs_rel2n: 'E-commerce Main Image Batch Studio', bcs_rel2d: 'Natural-language rules, local batch image processing',
@@ -196,14 +207,14 @@
     })();
   </script>
 
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer=""></script>
 
   <style>
     /* 样式与原文件完全一致，省略 */
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
-    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;}
+    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#f59e0b;--danger:#ef4444;}
     [data-theme="dark"]{--bg:#0f172a;--surface:#1e293b;--surface-elev:#334155;--text:#f8fafc;--text-muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-hover:#3b82f6;--accent-light:#1e3a8a;--success:#4ade80;--warning:#fbbf24;--danger:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--shadow-md:0 4px 6px -1px rgb(0 0 0/.4);--ring-focus:rgba(96,165,250,.35);}
     html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
     body{min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;}
@@ -330,162 +341,162 @@
 
 </head>
 <body>
-  <!-- 所有 HTML 结构与原文件一致，不重复粘贴，仅替换下方脚本 -->
+  
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bcs_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="bcs_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="bcs_title">电商合规批量预检工作台</div>
-        <div class="nav-subtitle" data-i18n="bcs_navsub">Batch Compliance Studio · 本地规则驱动的合规扫描</div>
+        <div class="nav-title" data-i18n="bcs_title">E-commerce Compliance Pre-check Studio</div>
+        <div class="nav-subtitle" data-i18n="bcs_navsub">Batch Compliance Studio · local rule-driven compliance scan</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bcs_themeToggle">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
-        <span id="theme-label" data-i18n-dark="bcs_themeDark" data-i18n-light="bcs_themeLight">暗色</span>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="bcs_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path></svg>
+        <span id="theme-label" data-i18n-dark="bcs_themeDark" data-i18n-light="bcs_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="bcs_h1">电商合规批量预检工作台：上架前，本地一次性扫清合规风险</h1>
-      <p class="sub" data-i18n="bcs_head_sub">把平台规则与自身资质配置成规则集（JSON），导入商品表或粘贴文案，浏览器本地逐行扫描，输出「禁用词命中、绝对化用语、医疗功效、时限诱导、类目资质缺失/过期/不匹配」等问题，并给出可替换建议与整改清单。规则驱动、结果确定、可复核；商品文案与资质台账全程不上传、不落盘。</p>
-      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span data-i18n="bcs_privacy">文案与资质不外传 · 全部本地扫描</span></span>
+      <h1 data-i18n="bcs_h1">E-commerce compliance pre-check studio: clear compliance risks locally in one pass before listing</h1>
+      <p class="sub" data-i18n="bcs_head_sub">Configure platform rules and your own qualifications into a rule set (JSON), import a product table or paste copy, and scan line by line locally in the browser; it flags issues like banned-word hits, absolute terms, medical claims, time-pressure inducement, and missing/expired/mismatched category qualifications, with replacement suggestions and a remediation list. Rule-driven, deterministic, reviewable; product copy and qualification ledgers are never uploaded or written to disk.</p>
+      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> <span data-i18n="bcs_privacy">Copy and qualifications never leave · all scanned locally</span></span>
     </header>
     <section class="card scene-module" aria-labelledby="scene-module-title">
-      <h2 class="scene-title" id="scene-module-title" data-i18n="bcs_sceneTitle">🎯 典型场景</h2>
-      <p class="scene-sub" data-i18n="bcs_sceneSub">搜这些问题的人，通常就是在这个场景里用它的。</p>
-      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🔍</span><span data-i18n="bcs_scene1t">上架前扫标题</span></div><p class="scene-card-d" data-i18n="bcs_scene1d">绝对化用语、医疗功效、时限诱导，逐行标记并给出可替换建议。</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🚫</span><span data-i18n="bcs_scene2t">批量商品图文预检</span></div><p class="scene-card-d" data-i18n="bcs_scene2d">多平台规则对比，导出整改清单与规则快照。</p></div></div>
-      <div class="scene-users"><span data-i18n="bcs_sceneUsers">典型用户：</span><span class="scene-chip" data-i18n="bcs_chip1">电商运营</span><span class="scene-chip" data-i18n="bcs_chip2">合规岗</span></div>
-      <div class="scene-ctas"><a class="scene-cta primary" href="../../tools/batch-compliance-studio/" data-i18n="bcs_cta1">试试合规预检 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/ecommerce-new-product/" data-i18n="bcs_cta2">了解完整上新流程 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/store-move/" data-i18n="bcs_cta3">了解搬店流程 →</a></div>
+      <h2 class="scene-title" id="scene-module-title" data-i18n="bcs_sceneTitle">🎯 Typical Scenarios</h2>
+      <p class="scene-sub" data-i18n="bcs_sceneSub">People searching these questions are usually using it in this scenario.</p>
+      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🔍</span><span data-i18n="bcs_scene1t">🔍 Scan titles before listing</span></div><p class="scene-card-d" data-i18n="bcs_scene1d">Absolute terms, medical claims, time-pressure inducement flagged line by line with replacement suggestions.</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🚫</span><span data-i18n="bcs_scene2t">🚫 Batch product image/copy pre-check</span></div><p class="scene-card-d" data-i18n="bcs_scene2d">Compare rules across platforms, export remediation lists and rule snapshots.</p></div></div>
+      <div class="scene-users"><span data-i18n="bcs_sceneUsers">Typical users: </span><span class="scene-chip" data-i18n="bcs_chip1">E-commerce ops</span><span class="scene-chip" data-i18n="bcs_chip2">Compliance</span></div>
+      <div class="scene-ctas"><a class="scene-cta primary" href="../batch-compliance-studio/" data-i18n="bcs_cta1">Try compliance pre-check →</a><a class="scene-cta ghost" href="https://www.toolion.cn/en/solutions/ecommerce-new-product/" data-i18n="bcs_cta2">See the full launch flow →</a><a class="scene-cta ghost" href="https://www.toolion.cn/en/solutions/store-move/" data-i18n="bcs_cta3">See the store-move flow →</a></div>
     </section>
 
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">1</span> <span data-i18n="bcs_step1">规则集</span></div>
+        <div class="card-title"><span class="step">1</span> <span data-i18n="bcs_step1">Rule Set</span></div>
         <div class="head-actions">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-json" data-i18n="bcs_editJson">编辑/导入 JSON</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-json" data-i18n="bcs_copyJson">复制规则 JSON</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-export-json" data-i18n="bcs_exportJson">导出规则 JSON</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-rules" title="恢复默认规则集" data-i18n-title="bcs_resetRulesTitle" data-i18n="bcs_resetRules">恢复默认</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-json" data-i18n="bcs_editJson">Edit/Import JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-json" data-i18n="bcs_copyJson">Copy Rule JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-export-json" data-i18n="bcs_exportJson">Export Rule JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-rules" title="Restore default rule set" data-i18n-title="bcs_resetRulesTitle" data-i18n="bcs_resetRules">Reset</button>
         </div>
       </div>
-      <div class="field" style="max-width:320px;"><label data-i18n="bcs_platform">平台规则</label><select class="form-select" id="platform"></select></div>
-      <div class="section-sub" data-i18n="bcs_checkItems">检查项（勾选启用）</div>
+      <div class="field" style="max-width:320px;"><label data-i18n="bcs_platform">Platform rules</label><select class="form-select" id="platform"></select></div>
+      <div class="section-sub" data-i18n="bcs_checkItems">Check items (check to enable)</div>
       <div class="cat-list" id="cat-list"></div>
-      <div class="hint" style="margin-top:8px;" data-i18n="bcs_ruleHint">规则与引擎分离：平台规则更新时只改 JSON，不改代码。同一份数据 + 同一份规则，命中结果完全一致。</div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bcs_ruleHint">Rules are separated from the engine: when platform rules change, edit only the JSON, not the code. Same data + same rules → identical hits.</div>
     </section>
 
     <section class="card">
-      <div class="card-head"><div class="card-title"><span class="step">2</span> <span data-i18n="bcs_step2">待检数据</span></div></div>
+      <div class="card-head"><div class="card-title"><span class="step">2</span> <span data-i18n="bcs_step2">Data to Check</span></div></div>
       <div class="grid2">
         <div>
-          <div class="section-sub" data-i18n="bcs_prodTable">商品表（CSV / Excel）</div>
+          <div class="section-sub" data-i18n="bcs_prodTable">Product table (CSV / Excel)</div>
           <div class="upload-zone" id="zone-product" role="button" tabindex="0">
-            <div class="uz-hint" data-i18n="bcs_uzProdHint">拖入商品表 / 点击选择</div>
-            <div class="uz-sub" data-i18n="bcs_uzProdSub">含 标题 / 卖点 / 详情 / 类目 列</div>
-            <input type="file" id="file-product" accept=".csv,.xlsx,.xls" multiple hidden>
+            <div class="uz-hint" data-i18n="bcs_uzProdHint">Drop a product table / click to select</div>
+            <div class="uz-sub" data-i18n="bcs_uzProdSub">Columns: title / selling points / details / category</div>
+            <input type="file" id="file-product" accept=".csv,.xlsx,.xls" multiple="" hidden="">
           </div>
-          <div class="hint" id="meta-product" style="margin-top:6px;" data-i18n="bcs_notImported">未导入</div>
-          <div class="field" style="margin-top:8px;"><label data-i18n="bcs_hdrRow">表头所在行</label><input type="number" class="form-input" id="hdr-product" min="1" value="1"></div>
+          <div class="hint" id="meta-product" style="margin-top:6px;" data-i18n="bcs_notImported">Not imported</div>
+          <div class="field" style="margin-top:8px;"><label data-i18n="bcs_hdrRow">Header row</label><input type="number" class="form-input" id="hdr-product" min="1" value="1"></div>
         </div>
         <div>
-          <div class="section-sub" data-i18n="bcs_pasteTitle">直接粘贴文案（每行一条）</div>
-          <textarea class="form-input" id="paste-text" rows="5" placeholder="每行一条标题/卖点，例如：全网最低价，第一品牌，治疗痘痘" data-i18n-placeholder="bcs_pastePh"></textarea>
-          <div style="margin-top:8px;"><button type="button" class="btn btn-secondary btn-sm" id="btn-paste-add" data-i18n="bcs_pasteAdd">按行加入待检</button></div>
-          <div class="section-sub" data-i18n="bcs_ledgerTitle">资质台账（CSV / Excel）</div>
+          <div class="section-sub" data-i18n="bcs_pasteTitle">Or paste copy (one per line)</div>
+          <textarea class="form-input" id="paste-text" rows="5" placeholder="One title/selling point per line, e.g. lowest price online, No.1 brand, treats acne" data-i18n-placeholder="bcs_pastePh"></textarea>
+          <div style="margin-top:8px;"><button type="button" class="btn btn-secondary btn-sm" id="btn-paste-add" data-i18n="bcs_pasteAdd">Add lines to check</button></div>
+          <div class="section-sub" data-i18n="bcs_ledgerTitle">Qualification ledger (CSV / Excel)</div>
           <div class="upload-zone" id="zone-ledger" role="button" tabindex="0">
-            <div class="uz-hint" data-i18n="bcs_uzLedgerHint">拖入资质台账 / 点击选择</div>
-            <div class="uz-sub" data-i18n="bcs_uzLedgerSub">含 资质名称 / 证书编号 / 有效期 / 覆盖类目</div>
-            <input type="file" id="file-ledger" accept=".csv,.xlsx,.xls" hidden>
+            <div class="uz-hint" data-i18n="bcs_uzLedgerHint">Drop a qualification ledger / click to select</div>
+            <div class="uz-sub" data-i18n="bcs_uzLedgerSub">Columns: qualification name / certificate no. / validity / covered categories</div>
+            <input type="file" id="file-ledger" accept=".csv,.xlsx,.xls" hidden="">
           </div>
-          <div class="hint" id="meta-ledger" style="margin-top:6px;" data-i18n="bcs_ledgerNotImported">未导入（资质核验需要）</div>
+          <div class="hint" id="meta-ledger" style="margin-top:6px;" data-i18n="bcs_ledgerNotImported">Not imported (needed for qualification check)</div>
         </div>
       </div>
-      <div class="section-sub" data-i18n="bcs_colMap">列映射（商品表 → 标准字段）</div>
+      <div class="section-sub" data-i18n="bcs_colMap">Column mapping (product table → standard fields)</div>
       <div class="map-grid" id="map-product" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;"></div>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">3</span> <span data-i18n="bcs_step3">类目-资质映射</span></div>
-        <div class="head-actions"><button type="button" class="btn btn-ghost btn-sm" id="btn-copy-mapping" data-i18n="bcs_copyMapping">复制映射 JSON</button></div>
+        <div class="card-title"><span class="step">3</span> <span data-i18n="bcs_step3">Category-Qualification Mapping</span></div>
+        <div class="head-actions"><button type="button" class="btn btn-ghost btn-sm" id="btn-copy-mapping" data-i18n="bcs_copyMapping">Copy Mapping JSON</button></div>
       </div>
-      <div class="hint" style="margin-bottom:8px;" data-i18n="bcs_mapHint">商品类目命中关键字 → 需要哪些资质。可编辑 JSON 扩展。</div>
+      <div class="hint" style="margin-bottom:8px;" data-i18n="bcs_mapHint">Product category matches keyword → required qualifications. Edit JSON to extend.</div>
       <div class="cat-list" id="mapping-list"></div>
-      <div class="disclaimer" data-i18n="bcs_disclaimer">本工具为发布前预检辅助，不构成法律意见；资质真伪与实际经营范围仍需人工核实，最终以平台审核和监管认定为准。</div>
+      <div class="disclaimer" data-i18n="bcs_disclaimer">This tool is a pre-publish aid and not legal advice; qualification authenticity and actual business scope still require manual verification; final decisions rest with platform review and regulators.</div>
     </section>
 
     <section class="card">
       <div class="card-head">
-        <div class="card-title"><span class="step">4</span> <span data-i18n="bcs_step4">扫描结果</span> <span class="count" id="result-count"></span></div>
+        <div class="card-title"><span class="step">4</span> <span data-i18n="bcs_step4">Scan Results</span> <span class="count" id="result-count"></span></div>
         <div class="head-actions">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv" disabled data-i18n="bcs_exportCsv">导出整改表 CSV</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled data-i18n="bcs_exportXlsx">导出 Excel</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv" disabled="" data-i18n="bcs_exportCsv">Export Remediation CSV</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled="" data-i18n="bcs_exportXlsx">Export Excel</button>
         </div>
       </div>
-      <div style="margin-bottom:14px;"><button type="button" class="btn btn-primary" id="btn-run" data-i18n="bcs_runBtn">🚀 执行扫描</button></div>
+      <div style="margin-bottom:14px;"><button type="button" class="btn btn-primary" id="btn-run" data-i18n="bcs_runBtn">🚀 Run Scan</button></div>
       <div class="kpis">
-        <div class="kpi"><div class="k" data-i18n="bcs_kpiRows">待检行数</div><div class="v" id="kpi-rows">0</div><div class="s" data-i18n="bcs_kpiRowsSub">商品/文案行</div></div>
-        <div class="kpi"><div class="k" data-i18n="bcs_kpiHits">命中问题</div><div class="v neg" id="kpi-hits">0</div><div class="s" id="kpi-hits-sub"></div></div>
-        <div class="kpi"><div class="k" data-i18n="bcs_kpiHigh">高风险</div><div class="v neg" id="kpi-high">0</div><div class="s" data-i18n="bcs_kpiHighSub">法律/平台明确禁用</div></div>
-        <div class="kpi"><div class="k" data-i18n="bcs_kpiQual">资质问题</div><div class="v warn" id="kpi-qual">0</div><div class="s" id="kpi-qual-sub"></div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs_kpiRows">Rows to check</div><div class="v" id="kpi-rows">0</div><div class="s" data-i18n="bcs_kpiRowsSub">Product/copy rows</div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs_kpiHits">Issues hit</div><div class="v neg" id="kpi-hits">0</div><div class="s" id="kpi-hits-sub"></div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs_kpiHigh">High risk</div><div class="v neg" id="kpi-high">0</div><div class="s" data-i18n="bcs_kpiHighSub">Explicitly banned by law/platform</div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs_kpiQual">Qualification issues</div><div class="v warn" id="kpi-qual">0</div><div class="s" id="kpi-qual-sub"></div></div>
       </div>
       <div class="tabs" style="margin-top:14px;" id="tabs"></div>
       <div class="vt-wrap" id="result-vt"></div>
-      <div class="hint" style="margin-top:8px;" data-i18n="bcs_resultHint">点击任意行查看证据上下文、命中规则与依据（法条/平台规则标签）。</div>
-      <div class="disclaimer" data-i18n="bcs_resultDisclaimer">结果页提示：本工具为发布前预检辅助，不构成法律意见，最终以平台审核和监管认定为准。</div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bcs_resultHint">Click any row to view evidence context, matched rule and basis (law/platform rule tag).</div>
+      <div class="disclaimer" data-i18n="bcs_resultDisclaimer">Note: this tool is a pre-publish aid and not legal advice; final decisions rest with platform review and regulators.</div>
     </section>
 
     <section class="card">
-      <div class="card-head"><div class="card-title"><span class="step">5</span> <span data-i18n="bcs_step5">多平台规则对比</span></div></div>
+      <div class="card-head"><div class="card-title"><span class="step">5</span> <span data-i18n="bcs_step5">Multi-Platform Rule Comparison</span></div></div>
       <div class="chip-row" id="compare-chips" style="margin-bottom:10px;"></div>
       <div class="vt-wrap" id="compare-vt" style="height:auto;max-height:360px;"></div>
-      <div class="hint" style="margin-top:8px;" data-i18n="bcs_compareHint">同一批文案分别按各平台规则扫描，格内为风险等级；「—」表示该平台未禁用。解决「淘宝能过、抖音被限」的漏检。</div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bcs_compareHint">The same batch of copy is scanned by each platform's rules; cells show risk level; "—" means not banned on that platform. Catches misses like "passes on Amazon, limited on TikTok Shop".</div>
     </section>
 
     <section class="card info-section">
-      <h2 data-i18n="bcs_howto">怎么用？</h2>
+      <h2 data-i18n="bcs_howto">How to use?</h2>
       <ol class="steps">
-        <li><strong data-i18n="bcs_howto1s">配置规则集</strong><span data-i18n="bcs_howto1t">：选平台、勾选检查项，可「编辑/导入 JSON」维护团队规则。</span></li>
-        <li><strong data-i18n="bcs_howto2s">导入待检数据</strong><span data-i18n="bcs_howto2t">：拖入商品表（或粘贴文案）；资质核验再导入资质台账，确认列映射与类目-资质映射。</span></li>
-        <li><strong data-i18n="bcs_howto3s">执行与导出</strong><span data-i18n="bcs_howto3t">：一键扫描，按风险查看问题清单、下钻证据；导出整改表（原文/命中词/依据/建议替换）与规则快照。</span></li>
+        <li><strong data-i18n="bcs_howto1s">Configure rule set</strong><span data-i18n="bcs_howto1t">: pick platform, check items, use "Edit/Import JSON" to maintain team rules.</span></li>
+        <li><strong data-i18n="bcs_howto2s">Import data</strong><span data-i18n="bcs_howto2t">: drop a product table (or paste copy); for qualification checks import the ledger and confirm column/category mapping.</span></li>
+        <li><strong data-i18n="bcs_howto3s">Run and export</strong><span data-i18n="bcs_howto3t">: one-click scan, review issues by risk, drill into evidence; export remediation table (original/hit/basis/suggested replacement) and rule snapshot.</span></li>
       </ol>
     </section>
 
     <section class="card info-section">
-      <h2 data-i18n="bcs_faq">常见问题</h2>
-      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq1q">文案和资质会上传或落盘吗？</div><div class="faq-a" data-i18n="bcs_faq1a">不会。扫描与比对全在浏览器内存中完成，不请求后端、不写 IndexedDB。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq2q">「最后」会被「最」误杀吗？</div><div class="faq-a" data-i18n="bcs_faq2a">不会。规则支持「排除短语/白名单」，如绝对化用语默认排除「最后/最近/最初」。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq3q">结果能复现吗？</div><div class="faq-a" data-i18n="bcs_faq3a">能。规则集可序列化为 JSON，同一份文本 + 同一份规则命中完全一致；导出规则快照便于复核。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq4q">资质核验会判断真伪吗？</div><div class="faq-a" data-i18n="bcs_faq4a">不会。只做结构化比对（缺失/过期/类目不匹配/无法判断），真伪与经营范围需人工核实。</div></div>
-      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq5q">断网能用吗？</div><div class="faq-a" data-i18n="bcs_faq5a">首次加载后 PWA 缓存页面壳，断网仍可扫描与导出。</div></div>
+      <h2 data-i18n="bcs_faq">FAQ</h2>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq1q">Will copy and qualifications be uploaded or written to disk?</div><div class="faq-a" data-i18n="bcs_faq1a">No. Scanning and comparison run entirely in browser memory; no backend requests, no IndexedDB writes.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq2q">Will "last" be wrongly flagged as an absolute term?</div><div class="faq-a" data-i18n="bcs_faq2a">No. Rules support "exclude phrases/whitelist"; absolute terms exclude "latest/recently" by default.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq3q">Are results reproducible?</div><div class="faq-a" data-i18n="bcs_faq3a">Yes. The rule set serializes to JSON; same text + same rules → identical hits; export a rule snapshot for review.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq4q">Does the qualification check judge authenticity?</div><div class="faq-a" data-i18n="bcs_faq4a">No. It only does structural comparison (missing/expired/category mismatch/undetermined); authenticity and scope require manual verification.</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq5q">Does it work offline?</div><div class="faq-a" data-i18n="bcs_faq5a">After first load, the PWA caches the app shell, so scanning and export still work offline.</div></div>
     
-      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq6q">合规预检能覆盖哪些平台的违禁词？</div><div class="faq-a" data-i18n="bcs_faq6a">内置通用广告法，以及淘宝、拼多多、抖音、快手、小红书的平台规则，检查项含绝对化用语、医疗功效、时限诱导、类目资质缺失 / 过期 / 不匹配，规则为可编辑 JSON。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq6q">Which platforms' banned words does the compliance pre-check cover?</div><div class="faq-a" data-i18n="bcs_faq6a">Built-in general advertising law plus platform rules for Amazon, eBay, TikTok Shop, Facebook Shop and Etsy; checks include absolute terms, medical claims, time-pressure inducement, and missing/expired/mismatched category qualifications; rules are editable JSON.</div></div>
     </section>
 
     <section class="card info-section related-section">
-      <h2 data-i18n="bcs_related">相关工具</h2>
+      <h2 data-i18n="bcs_related">Related Tools</h2>
       <div class="related-grid">
-        <a href="../../tools/batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel1n">批量文案生成与多平台适配</span><span class="related-desc" data-i18n="bcs_rel1d">本地模板批量生成多平台文案</span></a>
-        <a href="../../tools/batch-image-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel2n">电商主图批量处理工作台</span><span class="related-desc" data-i18n="bcs_rel2d">自然语言下规则，本地批量处理主图</span></a>
-        <a href="../../tools/batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel3n">多平台财务账单对账</span><span class="related-desc" data-i18n="bcs_rel3d">本地零上传对账引擎</span></a>
-        <a href="../../tools/batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel4n">SKU 批量清洗与映射</span><span class="related-desc" data-i18n="bcs_rel4d">清洗表格、表头映射</span></a>
-        <a href="../../tools/batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel5n">电商利润批量测算</span><span class="related-desc" data-i18n="bcs_rel5d">算清每个 SKU 真实利润</span></a>
+        <a href="../batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel1n">Batch Copy Studio &amp; Multi-Platform</span><span class="related-desc" data-i18n="bcs_rel1d">Local templates, batch multi-platform copy</span></a>
+        <a href="../batch-image-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel2n">E-commerce Main Image Batch Studio</span><span class="related-desc" data-i18n="bcs_rel2d">Natural-language rules, local batch image processing</span></a>
+        <a href="../batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel3n">Multi-Platform Bill Reconciliation</span><span class="related-desc" data-i18n="bcs_rel3d">Local zero-upload reconciliation engine</span></a>
+        <a href="../batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel4n">SKU Batch Cleaning &amp; Mapping</span><span class="related-desc" data-i18n="bcs_rel4d">Clean tables, header mapping</span></a>
+        <a href="../batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel5n">E-commerce Profit Batch Calc</span><span class="related-desc" data-i18n="bcs_rel5d">Compute true profit per SKU</span></a>
       </div>
     </section>
   </div>
 
   <div class="modal-overlay" id="modal" role="dialog" aria-modal="true">
     <div class="modal">
-      <div class="modal-head"><h3 id="modal-title" data-i18n="bcs_modalTitle">证据下钻</h3><button type="button" class="modal-close" id="modal-close">✕</button></div>
+      <div class="modal-head"><h3 id="modal-title" data-i18n="bcs_modalTitle">Evidence Drill-down</h3><button type="button" class="modal-close" id="modal-close">✕</button></div>
       <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
 
   <div class="toast-container" id="toast-container"></div>
-  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bcs_noscriptTitle">需要启用 JavaScript</h2><p data-i18n="bcs_noscriptBody">本工具的合规扫描依赖浏览器本地计算，需要启用 JavaScript。数据不会上传服务器。</p></div></noscript>
+  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bcs_noscriptTitle">JavaScript required</h2><p data-i18n="bcs_noscriptBody">This tool needs browser-local computation and requires JavaScript. Data is never uploaded.</p></div></noscript>
 
   <script src="../../assets/theme.js"></script>
   <script>
@@ -500,32 +511,32 @@
     /* ============ 默认规则集 ============ */
     function cat(id,label,severity,patterns,basis,suggestion,exclude,mode){ return {id:id,label:label,severity:severity,patterns:patterns,basis:basis,suggestion:suggestion,excludePhrases:exclude||[],mode:mode||'substring'}; }
     var GENERAL=[
-      cat('absolute_terms','绝对化用语','high',['最','第一','国家级','顶级','极致','最佳','最优','全网最低','第一品牌'],'《广告法》第九条；平台规则：滥用极限用语','改为具体事实描述或删除极限词',['最后','最近','最初']),
-      cat('medical_claim','医疗功效暗示','high',['治疗','消炎','根治','防脱','祛斑','抗癌','杀菌'],'普通化妆品/食品不得宣称医疗作用','删除功效承诺或改为合规的感官描述',[]),
-      cat('authority_claim','权威性禁用','medium',['国家级','权威认证','官方指定','央视推荐','免检'],'《广告法》禁止虚假权威背书','删除无依据的权威背书',[]),
-      cat('false_time','时限诱导','medium',['限时秒杀','仅剩','马上涨价','错过再等一年'],'制造虚假紧迫感','改为真实活动时间',[])
+      cat('absolute_terms','Absolute claims','high',['best','#1','number one','guaranteed','100%',"world's best"],'FTC: objective claims must be substantiated','Use specific, verifiable facts or remove the claim',['latest','recently']),
+      cat('medical_claim','Health & medical claims','high',['cure','treat','heal','anti-cancer','detox','FDA approved'],'FTC/FDA: no unsubstantiated health claims','Remove efficacy promises or use compliant sensory descriptions',[]),
+      cat('authority_claim','Unsupported authority','medium',['clinically proven','doctor recommended','award-winning','certified'],'FTC: no misleading endorsements or certifications','Remove unsupported endorsements or certifications',[]),
+      cat('false_time','False urgency','medium',['flash sale','only 3 left','price goes up soon','last chance'],'FTC: avoid deceptive urgency','Use real promotion dates',[])
     ];
     function clone(arr){ return JSON.parse(JSON.stringify(arr)); }
-    function withExtra(base,extra){ var r=clone(base); r.push(cat('platform_extra','平台特有禁用','high',extra,'平台规则：平台特有违禁词','按平台规则替换或删除',[])); return r; }
+    function withExtra(base,extra){ var r=clone(base); r.push(cat('platform_extra','Platform-specific banned words','high',extra,'Platform rules: platform-specific prohibited terms','Replace or remove per platform rules',[])); return r; }
     var DEFAULT_RULESETS={
-      '通用广告法':{platform:'通用广告法',categories:clone(GENERAL)},
-      '淘宝':{platform:'淘宝',categories:clone(GENERAL)},
-      '拼多多':{platform:'拼多多',categories:withExtra(GENERAL,['全网最低价','史上最低','亏本','血亏'])},
-      '抖音':{platform:'抖音',categories:withExtra(GENERAL,['首个','首选','独家','冠军','爆款'])},
-      '快手':{platform:'快手',categories:withExtra(GENERAL,['全网最低','秒杀','双击'])},
-      '小红书':{platform:'小红书',categories:withExtra(GENERAL,['宝藏','独家','神仙','绝了'])}
+      'General (FTC)':{platform:'General (FTC)',categories:clone(GENERAL)},
+      'Amazon':{platform:'Amazon',categories:clone(GENERAL)},
+      'eBay':{platform:'eBay',categories:withExtra(GENERAL,['lowest price ever','cheapest','at a loss','clearance fire sale'])},
+      'TikTok Shop':{platform:'TikTok Shop',categories:withExtra(GENERAL,['first ever','exclusive','champion','viral'])},
+      'Facebook Shop':{platform:'Facebook Shop',categories:withExtra(GENERAL,['lowest','flash sale','double tap'])},
+      'Etsy':{platform:'Etsy',categories:withExtra(GENERAL,['hidden gem','exclusive','insane','must-have'])}
     };
     var DEFAULT_MAPPING={
-      '食品':['食品经营许可证','食品生产许可证','预包装食品备案凭证'],
-      '化妆品':['化妆品备案证','化妆品注册证','化妆品生产许可证'],
-      '医疗器械':['第二类医疗器械经营备案凭证','第三类医疗器械经营许可证','医疗器械网络销售备案'],
-      '保健食品':['保健食品注册证书','保健食品备案凭证'],
-      'CCC':['CCC认证证书']
+      'Food':['Food business license','Food production license'],
+      'Cosmetics':['Cosmetics registration','Cosmetics manufacturing license'],
+      'Medical devices':['Class II device registration','Class III device license'],
+      'Health supplements':['Supplement registration'],
+      'CE/FCC':['CE certificate','FCC certificate']
     };
 
     var state={
       rulesets:loadRulesets(),
-      platform:'抖音',
+      platform:'TikTok Shop',
       enabled:{},
       rows:[],            // 包含商品表行 + 粘贴行
       productRows:[],     // 纯商品表行（不含粘贴）
@@ -947,7 +958,7 @@
       r.quals.forEach(function(q){ if(!q.issues.length)return; q.issues.forEach(function(is){ aoa.push([q.rowLabel,q.category,is.qual,t('bcs_high'),t('bcs_qualCheck'),t('bcs_categoryMapping'),t('bcs_qualAdvice')]); }); });
       return aoa;
     }
-    function exportCSV(){ if(!state.result)return; downloadBlob(new Blob(['\ufeff'+toCSV(exportAOA())],{type:'text/csv;charset=utf-8'}),'合规整改表-'+stamp()+'.csv'); toast(t('bcs_exportedCsv'),'success'); }
+    function exportCSV(){ if(!state.result)return; downloadBlob(new Blob(['\ufeff'+toCSV(exportAOA())],{type:'text/csv;charset=utf-8'}),'compliance-remediation-'+stamp()+'.csv'); toast(t('bcs_exportedCsv'),'success'); }
     function exportXLSX(){
       if(!state.result)return; if(typeof XLSX==='undefined'){ toast(t('bcs_excelExportMissing'),'error'); return; }
       var wb=XLSX.utils.book_new();
@@ -960,7 +971,7 @@
     }
 
     /* ============ 多平台对比 ============ */
-    var comparePlatforms=['淘宝','抖音','拼多多'];
+    var comparePlatforms=['Amazon','TikTok Shop','eBay'];
     function renderCompareChips(){
       var box=$('compare-chips');
       box.innerHTML=Object.keys(state.rulesets).map(function(n){ var on=comparePlatforms.indexOf(n)>=0; return '<button type="button" class="chip'+(on?' active':'')+'" data-cp="'+escapeHtml(n)+'">'+escapeHtml(n)+'</button>'; }).join('');
@@ -1036,7 +1047,7 @@
       WorkflowBridge.init({ tool: 'compliance-studio' });
       WorkflowBridge.onDataReceived(function(payload){ loadUpstreamCompliance(payload); });
       if('serviceWorker' in navigator && location.protocol==='https:'){
-        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'/batch-compliance-studio/'}).catch(function(){}); });
       }
     }
 
@@ -1067,5 +1078,63 @@
   <script src="share-card.js"></script>
   <script src="share-text.js"></script>
   <script src="share-ui.js"></script>
-</body>
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

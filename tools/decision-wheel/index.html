@@ -1,13 +1,17 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>决策转盘 / 随机抽签 | 在线抽奖转盘 · 随机决定 · 批量抽签</title>
-  <meta name="description"
-    content="决策转盘 / 随机抽签工具：自定义选项、旋转转盘随机抽奖或做决定，支持批量抽签与多轮抽取，无需登录即可使用。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Decision Wheel / Random Draw | Toolion</title>
+  <meta name="description" content="Custom options, spinning wheel for random draws or decisions. Supports batch drawing and multi-round draws, no login required.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -52,7 +56,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/decision-wheel').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -254,101 +264,105 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="dw_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="dw_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="dw_title">决策转盘 / 随机抽签</div>
-        <div class="nav-subtitle" data-i18n="dw_navsub">在线抽奖转盘 · 随机决定 · 批量抽签</div>
+        <div class="nav-title" data-i18n="dw_title">Decision Wheel / Random Draw</div>
+        <div class="nav-subtitle" data-i18n="dw_navsub">Spin-to-win wheel · random decisions · batch draw</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="dw_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="dw_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="dw_themeDark" data-i18n-light="dw_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="dw_themeDark" data-i18n-light="dw_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="dw_title">决策转盘 / 随机抽签</h1>
-      <p class="sub" data-i18n="dw_head_sub">自定义选项、旋转转盘随机抽奖或做决定，支持批量抽签与多轮抽取，无需登录即可使用。</p>
+      <h1 data-i18n="dw_title">Decision Wheel / Random Draw</h1>
+      <p class="sub" data-i18n="dw_head_sub">Customize options, spin the wheel for a random pick or decision, with batch draw and multiple rounds. No login required.</p>
     </header>
 
     <div class="layout">
-      <!-- 左侧：操作面板 -->
+      
       <section class="card input-panel">
-        <div class="segmented" role="radiogroup" aria-label="功能模式" data-i18n-aria="dw_mode_aria">
-          <label><input type="radio" name="mode" value="wheel" checked><span data-i18n="dw_mode_wheel">🎡 旋转转盘</span></label>
-          <label><input type="radio" name="mode" value="batch"><span data-i18n="dw_mode_batch">📋 批量抽签</span></label>
+        <div class="segmented" role="radiogroup" aria-label="Mode" data-i18n-aria="dw_mode_aria">
+          <label><input type="radio" name="mode" value="wheel" checked=""><span data-i18n="dw_mode_wheel">🎡 Spin Wheel</span></label>
+          <label><input type="radio" name="mode" value="batch"><span data-i18n="dw_mode_batch">📋 Batch Draw</span></label>
         </div>
 
         <div class="field">
-          <label data-i18n="dw_options_label">选项列表（每行一个）</label>
-          <textarea id="option-input" placeholder="例如：&#10;吃火锅&#10;吃烤肉&#10;吃日料&#10;吃快餐" data-i18n-placeholder="dw_options_ph"></textarea>
+          <label data-i18n="dw_options_label">Options (one per line)</label>
+          <textarea id="option-input" placeholder="e.g.:
+Hotpot
+BBQ
+Japanese
+Fast food" data-i18n-placeholder="dw_options_ph"></textarea>
         </div>
 
-        <!-- 转盘模式操作 -->
+        
         <div id="panel-wheel">
-          <button type="button" class="btn btn-primary" id="btn-spin" data-i18n="dw_spin">开始抽奖</button>
+          <button type="button" class="btn btn-primary" id="btn-spin" data-i18n="dw_spin">Start Spin</button>
         </div>
 
-        <!-- 批量抽签模式操作 -->
-        <div id="panel-batch" hidden>
+        
+        <div id="panel-batch" hidden="">
           <div class="row" style="display:flex; gap:14px; margin-bottom:16px;">
             <div class="field" style="margin:0;">
-              <label data-i18n="dw_count_label">抽取数量</label>
+              <label data-i18n="dw_count_label">Draw Count</label>
               <input type="number" id="batch-count" value="1" min="1" style="padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); color: var(--ink);">
             </div>
             <div class="field" style="margin:0; justify-content:flex-end;">
-              <button type="button" class="btn btn-primary" id="btn-batch-draw" style="margin-top: auto;" data-i18n="dw_draw">立即抽签</button>
+              <button type="button" class="btn btn-primary" id="btn-batch-draw" style="margin-top: auto;" data-i18n="dw_draw">Draw Now</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 右侧：展示面板 -->
+      
       <aside class="card result-panel" id="result-panel">
-        <!-- 转盘视图 -->
+        
         <div id="view-wheel">
           <div class="wheel-container">
             <div class="wheel-pointer"></div>
             <div class="wheel-canvas-wrap">
               <canvas id="wheel-canvas"></canvas>
             </div>
-            <div class="wheel-center-btn" id="wheel-center" data-i18n="dw_center">抽</div>
+            <div class="wheel-center-btn" id="wheel-center" data-i18n="dw_center">Go</div>
           </div>
-          <div class="result-display" id="result-text" data-i18n="dw_wait">等待抽奖...</div>
+          <div class="result-display" id="result-text" data-i18n="dw_wait">Waiting to spin...</div>
         </div>
 
-        <!-- 批量抽签结果视图 -->
-        <div id="view-batch" hidden>
-          <h2 data-i18n="dw_result_title">抽签结果</h2>
+        
+        <div id="view-batch" hidden="">
+          <h2 data-i18n="dw_result_title">Draw Result</h2>
           <div class="batch-list" id="batch-list">
-            <div class="empty-state" data-i18n="dw_empty">请在左侧设置选项并点击抽签</div>
+            <div class="empty-state" data-i18n="dw_empty">Set options on the left and click draw</div>
           </div>
         </div>
       </aside>
     </div>
 
     <div class="disclaimer">
-      <p><strong data-i18n="dw_disclaimer_prefix">免责声明：</strong><span data-i18n="dw_disclaimer_body">本工具使用加密级随机数（<code>crypto.getRandomValues</code>）生成结果，最大程度保证公平公正。所有数据仅在本地处理，不会上传服务器。如浏览器不支持加密 API，将自动降级到 <code>Math.random</code>。</span></p>
+      <p><strong data-i18n="dw_disclaimer_prefix">Disclaimer: </strong><span data-i18n="dw_disclaimer_body">This tool uses cryptographically secure randomness (crypto.getRandomValues) to generate results for maximum fairness. All data is processed locally and never uploaded. If the browser does not support the crypto API, it automatically falls back to Math.random.</span></p>
     </div>
 
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="dw_related">相关工具</h2>
+      <h2 id="related-title" data-i18n="dw_related">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="https://www.toolion.cn/collabnote/">
-          <span class="related-name" data-i18n="dw_rel1_name">实时协作备忘录</span>
-          <span class="related-desc" data-i18n="dw_rel1_desc">多人同时编辑，无需登录即可使用</span>
+        <a class="related-item" href="https://www.toolion.cn/en/collabnote/">
+          <span class="related-name" data-i18n="dw_rel1_name">Real-time Collaborative Notepad</span>
+          <span class="related-desc" data-i18n="dw_rel1_desc">Multi-user editing, no login required</span>
         </a>
-        <a class="related-item" href="../../tools/team-random-group/">
-          <span class="related-name" data-i18n="dw_rel2_name">团队随机分组器</span>
-          <span class="related-desc" data-i18n="dw_rel2_desc">人名粘贴、一键随机打乱分组</span>
+        <a class="related-item" href="../team-random-group/">
+          <span class="related-name" data-i18n="dw_rel2_name">Team Random Group Generator</span>
+          <span class="related-desc" data-i18n="dw_rel2_desc">Paste names, one-click random grouping</span>
         </a>
       </div>
     </section>
@@ -711,6 +725,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

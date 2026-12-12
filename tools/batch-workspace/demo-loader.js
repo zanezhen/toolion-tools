@@ -1,11 +1,11 @@
 /* ============================================================
- * Toolion 示例模式加载器（新建独立文件，被各工具页引用）
+ * Toolion sample-mode loader (standalone file, referenced by tool pages)
  * ------------------------------------------------------------
- * 职责：工具页被示例项目以「打开工具」拉起时（URL 带 ?demo=1&demoData=<json>）
- *   1) 在页面顶部插入「示例模式」横幅；
- *   2) 从同域静态目录拉取预置示例数据，转成 File 交给工具页注册的导入器。
- * 不改动任何工具引擎；示例数据为公开静态资源，不经过业务后端、不上报。
- * 工具页接入：在 init() 末尾执行  window.__toolionDemoImporter = addFiles;
+ * Purpose: when a tool page is launched by a sample project via "Open tool" (URL carries ?demo=1&demoData=<json>)
+ *   1) inject a "Sample mode" banner at the top of the page;
+ *   2) fetch preset sample data from the same-origin static directory, wrap it as a File and hand it to the importer registered by the tool page.
+ * No tool engine is modified; sample data are public static assets, never sent through any backend and never reported.
+ * Tool-page wiring: at the end of init() run  window.__toolionDemoImporter = addFiles;
  * ============================================================ */
 (function () {
   'use strict';
@@ -58,9 +58,9 @@
     banner.setAttribute('role', 'status');
     banner.innerHTML =
       '<span class="demo-banner-icon">📘</span>' +
-      '<span class="demo-banner-text">示例模式：当前使用的是预置示例数据' +
-      '<span class="demo-banner-hint">跑完后可以「转为真实项目」用你自己的数据</span></span>' +
-      '<button type="button" class="demo-banner-close" aria-label="关闭">✕</button>';
+      '<span class="demo-banner-text">Sample mode: you are using preset sample data' +
+      '<span class="demo-banner-hint">When you are done, use "Convert to real project" to work with your own data</span></span>' +
+      '<button type="button" class="demo-banner-close" aria-label="Close">✕</button>';
     if (wrap.firstChild) wrap.insertBefore(banner, wrap.firstChild); else wrap.appendChild(banner);
     banner.querySelector('.demo-banner-close').addEventListener('click', function () {
       banner.remove();
@@ -71,13 +71,13 @@
 
   async function fetchAsFile(url) {
     var res = await fetch(url, { credentials: 'omit' });
-    if (!res.ok) throw new Error(url.split('/').pop() + ' 加载失败(' + res.status + ')');
+    if (!res.ok) throw new Error(url.split('/').pop() + ' failed to load (' + res.status + ')');
     var blob = await res.blob();
     var name = decodeURIComponent(url.split('/').pop().split('?')[0]) || 'demo-data';
     return new File([blob], name, { type: blob.type || '' });
   }
 
-  // 等待工具页注册导入器（最多约 3s）
+  // Wait for the tool page to register its importer (up to ~3s)
   function waitImporter() {
     return new Promise(function (resolve) {
       var tries = 0;
@@ -104,19 +104,19 @@
     try {
       files = await Promise.all(urls.map(fetchAsFile));
     } catch (e) {
-      toast('示例数据加载失败：' + (e && e.message ? e.message : ''), 'error');
+      toast('Failed to load sample data: ' + (e && e.message ? e.message : ''), 'error');
       return;
     }
     var importer = await waitImporter();
     if (typeof importer !== 'function') {
-      toast('示例数据已就绪，但当前页面未注册导入器', 'info');
+      toast('Sample data is ready, but this page has not registered an importer', 'info');
       return;
     }
     try {
       await importer(files, { mode: demoMode || 'single' });
-      toast('已加载示例数据，可以直接开始', 'success');
+      toast('Sample data loaded - you can start now', 'success');
     } catch (e) {
-      toast('示例数据载入失败：' + (e && e.message ? e.message : ''), 'error');
+      toast('Failed to load sample data: ' + (e && e.message ? e.message : ''), 'error');
     }
   }
 

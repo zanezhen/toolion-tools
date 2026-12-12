@@ -1,17 +1,24 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="robots" content="index, follow" />
-  <meta name="description" content="免费在线番茄钟：内置任务看板和专注计时器，支持 25/5、30/5、45/10 等多种番茄工作法预设，自动记录每日番茄数与完成任务数，数据保存在本地，无需登录。" />
-  <meta name="keywords" content="番茄钟, 在线番茄钟, 番茄工作法, 任务看板, 专注计时, 时间管理, 待办事项, 每日统计, 免费番茄钟, Pomo Board" />
-  <title>在线番茄钟 - 专注计时 + 任务看板，免费无需登录 | 番茄工作法</title>
-  <meta property="og:title" content="在线番茄钟 - 专注计时 + 任务看板，免费无需登录 | 番茄工作法" />
-  <meta property="og:description" content="内置任务看板和专注计时器，支持 25/5、30/5、45/10 多种番茄工作法预设，自动记录每日番茄数与完成任务数，无需登录。" />
-  <meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Minimal Pomodoro timer + task board. Focus on the present, reject feature redundancy.">
+  
+  
+  
+  
+  
+  
+  
+  
+  <title>Pomodoro Board | Toolion</title>
+  <meta property="og:title" content="Pomodoro Board">
+  <meta property="og:description" content="Minimal Pomodoro timer + task board. Focus on the present, reject feature redundancy.">
+  <meta property="og:type" content="website">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+
+  <script id="pomo-board-seo-jsonld" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Pomodoro Board","url":"https://www.toolion.cn/en/pomo-board/","applicationCategory":"WebApplication","operatingSystem":"All","browserRequirements":"JavaScript Required","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Minimal Pomodoro timer + task board. Focus on the present, reject feature redundancy.","featureList":["Pomodoro focus timer","Task board / to-do list","25/5, 30/5, 45/10 preset options","Focus and break mode switching","Daily pomodoro count","Completed task count","Data stored locally in your browser","Free to use","No login required"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.toolion.cn/en/"},{"@type":"ListItem","position":2,"name":"Pomodoro + Task Board","item":"https://www.toolion.cn/en/pomo-board/"}]},{"@type":"HowTo","name":"How to Focus with the Pomodoro Timer","totalTime":"PT1M","step":[{"@type":"HowToStep","name":"Add today's tasks","text":"In the \"Today's Tasks\" input box on the left, type the task you want to complete, then press Enter or click the \"+\" button to add it to your task list."},{"@type":"HowToStep","name":"Choose a focus duration","text":"Below the timer on the right, choose a Pomodoro preset: 25/5 means 25 minutes of focus plus 5 minutes of rest, while 30/5 and 45/10 suit situations that call for longer stretches of deep work."},{"@type":"HowToStep","name":"Start focusing","text":"Click \"Start Focus\" to begin the timer; the circular progress bar and countdown show the remaining time in real time. During a focus session, try not to switch to other apps to avoid interruptions."},{"@type":"HowToStep","name":"Finish the pomodoro and rest","text":"When the focus countdown ends, the page automatically logs one Pomodoro and prompts you to switch to \"Break\" mode for a short 5–10 minute rest; when you're done, check off the corresponding task, and the number of completed tasks is counted in the day's statistics."}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the Pomodoro Technique?","acceptedAnswer":{"@type":"Answer","text":"The Pomodoro Technique is a time-management method: split work into 25-minute focus blocks (one \"pomodoro\") with 5-minute breaks in between, and take a longer break after every 4 pomodoros. It reduces interruptions and improves focus in a single block, suiting writing, coding, studying and other tasks that need sustained attention."}},{"@type":"Question","name":"Which duration should I choose: 25, 30 or 45 minutes?","acceptedAnswer":{"@type":"Answer","text":"The classic Pomodoro Technique uses 25 minutes of focus + 5 minutes of break. For deeper thinking (e.g. coding, writing docs), choose 30/5 or 45/10; for fragmented tasks or when just starting out, begin with 25/5 to build a rhythm first."}},{"@type":"Question","name":"Will tasks and pomodoro counts be lost after closing the page?","acceptedAnswer":{"@type":"Answer","text":"Not immediately. The task list and today's pomodoro and completed counts are saved locally in your browser and remain after closing or refreshing; but clearing browser data, using incognito mode or switching devices resets them, so avoid relying on it for long-term records."}},{"@type":"Question","name":"Do I need to register or pay to use the Pomodoro timer?","acceptedAnswer":{"@type":"Answer","text":"No registration or payment is required. Open the page and add tasks and start focusing directly; the login / register entries in the nav are the site's general account system and are unrelated to the Pomodoro feature."}},{"@type":"Question","name":"Can I use it on mobile? Will the timer stop when switched to the background?","acceptedAnswer":{"@type":"Answer","text":"Yes, the page is responsive and works in a mobile browser. Based on browser timers, timing may pause or drift when you switch apps or lock the screen, so keep the page in the foreground while focusing, or put your phone aside and use it only as a timer."}}]}]}</script>
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -104,7 +111,13 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/pomo-board').catch(function () { });
+    }
+  </script>
+
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -348,87 +361,87 @@
 </head>
 
 <body>
-  <!-- ================= 导航栏 ================= -->
+  
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="pomo_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="pomo_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="pomo_title">番茄钟 + 任务看板</div>
-        <div class="nav-subtitle" data-i18n="pomo_navsub">专注计时 · 任务管理 · 每日统计</div>
+        <div class="nav-title" data-i18n="pomo_title">Pomodoro + Task Board</div>
+        <div class="nav-subtitle" data-i18n="pomo_navsub">Focus timer · task management · daily stats</div>
       </div>
       <div class="nav-actions">
-        <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="pomo_themeToggle">
+        <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="pomo_themeToggle">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-            <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-            <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-            <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-            <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+            <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+            <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+            <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+            <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+            <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
           </svg>
-          <span id="theme-label" data-i18n-dark="pomo_themeDark" data-i18n-light="pomo_themeLight">暗色</span>
+          <span id="theme-label" data-i18n-dark="pomo_themeDark" data-i18n-light="pomo_themeLight">Dark</span>
         </button>
       </div>
     </div>
   </nav>
 
-  <!-- ================= 主体内容 ================= -->
+  
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="pomo_h1">在线番茄钟 + 任务看板：专注计时、任务管理与每日统计，免费无需登录</h1>
-      <p class="sub" data-i18n="pomo_head_sub">使用番茄工作法专注工作：左侧添加今日任务，右侧启动 25/5、30/5 或 45/10 的专注计时器，自动记录每日番茄数与已完成任务数，数据保存在浏览器本地。</p>
+      <h1 data-i18n="pomo_h1">Online Pomodoro + Task Board: focus timing, task management and daily stats, free with no login</h1>
+      <p class="sub" data-i18n="pomo_head_sub">Focus with the Pomodoro Technique: add today's tasks on the left, start a 25/5, 30/5 or 45/10 focus timer on the right, and automatically track daily pomodoros and completed tasks. Data is stored locally in your browser.</p>
     </header>
 
     <div class="layout">
-      <!-- 左侧：任务看板 -->
+      
       <section class="card input-panel" aria-labelledby="tasks-title">
         <div class="panel-header">
-          <h2 class="panel-title" id="tasks-title" data-i18n="pomo_tasks_title">今日任务</h2>
+          <h2 class="panel-title" id="tasks-title" data-i18n="pomo_tasks_title">Today's Tasks</h2>
           <div class="task-stats">
             <span class="stat-item is-pomodoro">
               <span class="stat-value" id="pomodoro-count">0</span>
-              <span data-i18n="pomo_stat_pomodoro">番茄</span>
+              <span data-i18n="pomo_stat_pomodoro">Pomodoros</span>
             </span>
             <span class="stat-sep">·</span>
             <span class="stat-item">
               <span class="stat-value" id="completed-count">0</span>
-              <span data-i18n="pomo_stat_completed">已完成</span>
+              <span data-i18n="pomo_stat_completed">Done</span>
             </span>
           </div>
         </div>
 
         <div class="task-input-row">
-          <input type="text" id="task-input" class="task-input" placeholder="添加一个任务，回车确认" data-i18n-placeholder="pomo_task_ph" autocomplete="off" maxlength="200" />
-          <button class="btn-primary" id="add-btn" title="添加任务" data-i18n-title="pomo_add_title">
+          <input type="text" id="task-input" class="task-input" placeholder="Add a task, press Enter to confirm" data-i18n-placeholder="pomo_task_ph" autocomplete="off" maxlength="200">
+          <button class="btn-primary" id="add-btn" title="Add task" data-i18n-title="pomo_add_title">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
           </button>
         </div>
 
         <div class="task-list" id="task-list">
-          <!-- 动态渲染任务列表 -->
+          
         </div>
       </section>
 
-      <!-- 右侧：番茄钟计时器 -->
+      
       <aside class="card result-panel" aria-labelledby="timer-title">
-        <h2 id="timer-title" style="position:absolute;left:-9999px" data-i18n="pomo_timer_title">专注计时器</h2>
+        <h2 id="timer-title" style="position:absolute;left:-9999px" data-i18n="pomo_timer_title">Focus Timer</h2>
 
         <div class="timer-mode-tabs" role="tablist">
-          <button type="button" class="mode-tab active" data-mode="focus" role="tab" data-i18n="pomo_mode_focus">专注</button>
-          <button type="button" class="mode-tab" data-mode="break" role="tab" data-i18n="pomo_mode_break">休息</button>
+          <button type="button" class="mode-tab active" data-mode="focus" role="tab" data-i18n="pomo_mode_focus">Focus</button>
+          <button type="button" class="mode-tab" data-mode="break" role="tab" data-i18n="pomo_mode_break">Break</button>
         </div>
 
         <div class="timer-circle is-idle" id="timer-circle">
           <svg class="timer-ring" viewBox="0 0 200 200" aria-hidden="true">
-            <circle class="ring-track" cx="100" cy="100" r="88" />
-            <circle class="ring-progress" id="ring-progress" cx="100" cy="100" r="88" />
+            <circle class="ring-track" cx="100" cy="100" r="88"></circle>
+            <circle class="ring-progress" id="ring-progress" cx="100" cy="100" r="88"></circle>
           </svg>
           <div class="timer-content">
             <div class="timer-time" id="timer-time">25:00</div>
-            <div class="timer-status" id="timer-status" data-i18n="pomo_status_focus">专注中</div>
+            <div class="timer-status" id="timer-status" data-i18n="pomo_status_focus">Focusing</div>
           </div>
         </div>
 
@@ -439,69 +452,69 @@
         </div>
 
         <div class="timer-actions">
-          <button type="button" class="btn-timer" id="timer-btn" data-i18n="pomo_btn_start">开始专注</button>
-          <button type="button" class="btn-timer-secondary" id="reset-btn" data-i18n="pomo_btn_reset">重置</button>
+          <button type="button" class="btn-timer" id="timer-btn" data-i18n="pomo_btn_start">Start Focus</button>
+          <button type="button" class="btn-timer-secondary" id="reset-btn" data-i18n="pomo_btn_reset">Reset</button>
         </div>
       </aside>
     </div>
 
     <!-- ================= HowTo ================= -->
     <section class="card howto-section" aria-labelledby="howto-title">
-      <h2 id="howto-title" data-i18n="pomo_howto_title">如何使用番茄钟专注工作</h2>
+      <h2 id="howto-title" data-i18n="pomo_howto_title">How to Focus with the Pomodoro Timer</h2>
       <ol class="howto-steps">
-        <li><strong data-i18n="pomo_howto1_strong">添加今日任务</strong><span data-i18n="pomo_howto1_text">：在左侧「今日任务」输入框输入要完成的任务，按回车或点击「+」按钮加入任务列表。</span></li>
-        <li><strong data-i18n="pomo_howto2_strong">选择专注时长</strong><span data-i18n="pomo_howto2_text">：在右侧计时器下方选择番茄工作法预设：25/5 为 25 分钟专注 + 5 分钟休息，30/5 与 45/10 适合需要更长深度工作的场景。</span></li>
-        <li><strong data-i18n="pomo_howto3_strong">开始专注</strong><span data-i18n="pomo_howto3_text">：点击「开始专注」开始计时，圆环进度条与倒计时会实时显示剩余时间。专注期间尽量不切换到其他应用，避免被打断。</span></li>
-        <li><strong data-i18n="pomo_howto4_strong">完成番茄并休息</strong><span data-i18n="pomo_howto4_text">：专注倒计时结束后，页面会自动记录一个番茄数，并提示你切换到「休息」模式进行 5–10 分钟的短暂休息；完成后勾选对应任务，完成数会计入当日统计。</span></li>
+        <li><strong data-i18n="pomo_howto1_strong">Add today's tasks</strong><span data-i18n="pomo_howto1_text">: Enter the tasks to finish in the "Today's Tasks" input on the left, then press Enter or click the "+" button to add them to the list.</span></li>
+        <li><strong data-i18n="pomo_howto2_strong">Choose a focus duration</strong><span data-i18n="pomo_howto2_text">: Choose a Pomodoro preset below the timer on the right: 25/5 is 25 minutes of focus + 5 minutes of break, while 30/5 and 45/10 suit longer deep-work sessions.</span></li>
+        <li><strong data-i18n="pomo_howto3_strong">Start focusing</strong><span data-i18n="pomo_howto3_text">: Click "Start Focus" to begin; the ring progress bar and countdown show the remaining time in real time. Try not to switch to other apps while focusing to avoid interruptions.</span></li>
+        <li><strong data-i18n="pomo_howto4_strong">Finish the pomodoro and rest</strong><span data-i18n="pomo_howto4_text">: When the focus countdown ends, the page records one pomodoro and prompts you to switch to "Break" mode for a 5–10 minute rest; then check off the task and it counts toward the daily total.</span></li>
       </ol>
     </section>
 
     <!-- ================= FAQ ================= -->
     <section class="card faq-section" aria-labelledby="faq-title">
-      <h2 id="faq-title" data-i18n="pomo_faq_title">常见问题</h2>
+      <h2 id="faq-title" data-i18n="pomo_faq_title">FAQ</h2>
       <ul class="faq-list">
         <li class="faq-item">
-          <p class="faq-q" data-i18n="pomo_faq_q1">番茄工作法是什么？</p>
-          <p class="faq-a" data-i18n="pomo_faq_a1">番茄工作法（Pomodoro Technique）是一种时间管理方法：把工作拆成 25 分钟的专注时段（一个「番茄」），中间穿插 5 分钟的短暂休息，每完成 4 个番茄再休息更久。这种方式能减少打断、提升单块时间的专注度，适合写作、编程、学习等需要持续投入的任务。</p>
+          <p class="faq-q" data-i18n="pomo_faq_q1">What is the Pomodoro Technique?</p>
+          <p class="faq-a" data-i18n="pomo_faq_a1">The Pomodoro Technique is a time-management method: split work into 25-minute focus blocks (one "pomodoro") with 5-minute breaks in between, and take a longer break after every 4 pomodoros. It reduces interruptions and improves focus in a single block, suiting writing, coding, studying and other tasks that need sustained attention.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="pomo_faq_q2">番茄钟时长选哪个？25 分钟、30 分钟还是 45 分钟？</p>
-          <p class="faq-a" data-i18n="pomo_faq_a2">经典番茄工作法使用 25 分钟专注 + 5 分钟休息。如果任务需要更深度的思考（如写代码、写文档），可以选择 30/5 或 45/10；如果任务较碎或刚开始尝试番茄工作法，建议从 25/5 起步，先养成节奏。</p>
+          <p class="faq-q" data-i18n="pomo_faq_q2">Which duration should I choose: 25, 30 or 45 minutes?</p>
+          <p class="faq-a" data-i18n="pomo_faq_a2">The classic Pomodoro Technique uses 25 minutes of focus + 5 minutes of break. For deeper thinking (e.g. coding, writing docs), choose 30/5 or 45/10; for fragmented tasks or when just starting out, begin with 25/5 to build a rhythm first.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="pomo_faq_q3">关闭页面后任务和番茄数会丢失吗？</p>
-          <p class="faq-a" data-i18n="pomo_faq_a3">不会立即丢失。任务列表和当天的番茄数、已完成数会保存在你的浏览器本地，关闭页面或刷新后再次打开仍会保留；但清除浏览器数据、使用无痕窗口或更换设备后会重置，建议不要依赖它做长期记录。</p>
+          <p class="faq-q" data-i18n="pomo_faq_q3">Will tasks and pomodoro counts be lost after closing the page?</p>
+          <p class="faq-a" data-i18n="pomo_faq_a3">Not immediately. The task list and today's pomodoro and completed counts are saved locally in your browser and remain after closing or refreshing; but clearing browser data, using incognito mode or switching devices resets them, so avoid relying on it for long-term records.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="pomo_faq_q4">使用番茄钟需要注册或付费吗？</p>
-          <p class="faq-a" data-i18n="pomo_faq_a4">不需要注册也不需要付费。打开页面即可直接添加任务并开始专注，导航栏的登录 / 注册是本站通用账号系统，与番茄钟功能无关。</p>
+          <p class="faq-q" data-i18n="pomo_faq_q4">Do I need to register or pay to use the Pomodoro timer?</p>
+          <p class="faq-a" data-i18n="pomo_faq_a4">No registration or payment is required. Open the page and add tasks and start focusing directly; the login / register entries in the nav are the site's general account system and are unrelated to the Pomodoro feature.</p>
         </li>
         <li class="faq-item">
-          <p class="faq-q" data-i18n="pomo_faq_q5">手机上能使用吗？番茄钟会不会被切到后台停止？</p>
-          <p class="faq-a" data-i18n="pomo_faq_a5">可以，页面按响应式设计，手机浏览器打开即可使用。基于浏览器计时器，切到其他应用或锁屏时计时可能暂停或出现时间偏差，建议在专注期间保持页面在前台，或者把手机放在一边只作为计时使用。</p>
+          <p class="faq-q" data-i18n="pomo_faq_q5">Can I use it on mobile? Will the timer stop when switched to the background?</p>
+          <p class="faq-a" data-i18n="pomo_faq_a5">Yes, the page is responsive and works in a mobile browser. Based on browser timers, timing may pause or drift when you switch apps or lock the screen, so keep the page in the foreground while focusing, or put your phone aside and use it only as a timer.</p>
         </li>
       </ul>
     </section>
 
-    <!-- ================= 相关工具 ================= -->
+    
     <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" style="margin: 0 0 14px; font-size: 1.1rem;" data-i18n="pomo_related_title">相关工具</h2>
+      <h2 id="related-title" style="margin: 0 0 14px; font-size: 1.1rem;" data-i18n="pomo_related_title">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/cron-expression/">
-          <span class="related-name" data-i18n="pomo_rel1_name">Cron 表达式可视化生成器</span>
-          <span class="related-desc" data-i18n="pomo_rel1_desc">可视化生成与解析 Cron 表达式，适合定时任务配置</span>
+        <a class="related-item" href="../cron-expression/">
+          <span class="related-name" data-i18n="pomo_rel1_name">Cron Expression Visual Generator</span>
+          <span class="related-desc" data-i18n="pomo_rel1_desc">Visually generate and parse Cron expressions for scheduled tasks</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/rss/">
-          <span class="related-name" data-i18n="pomo_rel2_name">在线 RSS 阅读器</span>
-          <span class="related-desc" data-i18n="pomo_rel2_desc">聚合阅读订阅源，学习与信息获取时减少分心</span>
+        <a class="related-item" href="https://www.toolion.cn/en/rss/">
+          <span class="related-name" data-i18n="pomo_rel2_name">Online RSS Reader</span>
+          <span class="related-desc" data-i18n="pomo_rel2_desc">Aggregate feeds to reduce distractions while learning</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/tempmail/">
-          <span class="related-name" data-i18n="pomo_rel3_name">临时邮箱</span>
-          <span class="related-desc" data-i18n="pomo_rel3_desc">一键生成一次性邮箱，注册试用时减少骚扰</span>
+        <a class="related-item" href="https://www.toolion.cn/en/tempmail/">
+          <span class="related-name" data-i18n="pomo_rel3_name">Disposable Email</span>
+          <span class="related-desc" data-i18n="pomo_rel3_desc">One-click disposable email to reduce spam when signing up</span>
         </a>
-        <a class="related-item" href="https://www.toolion.cn/shortlink/">
-          <span class="related-name" data-i18n="pomo_rel4_name">短链接生成</span>
-          <span class="related-desc" data-i18n="pomo_rel4_desc">把长链接缩短后分享给同事或团队</span>
+        <a class="related-item" href="https://www.toolion.cn/en/shortlink/">
+          <span class="related-name" data-i18n="pomo_rel4_name">Short Link Generator</span>
+          <span class="related-desc" data-i18n="pomo_rel4_desc">Shorten long links to share with colleagues or your team</span>
         </a>
       </div>
     </section>
@@ -509,12 +522,12 @@
 
   <noscript>
     <div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;color:#14213d;">
-      <h2 style="font-size:1.1rem;margin:0 0 8px;" data-i18n="pomo_noscript_title">需要启用 JavaScript</h2>
-      <p data-i18n="pomo_noscript_body">番茄钟 + 任务看板的计时、任务管理与每日统计依赖 JavaScript，需要启用后才能使用。启用后，左侧可添加今日任务，右侧可启动 25/5、30/5 或 45/10 的专注计时器，数据保存在浏览器本地。</p>
+      <h2 style="font-size:1.1rem;margin:0 0 8px;" data-i18n="pomo_noscript_title">JavaScript Required</h2>
+      <p data-i18n="pomo_noscript_body">The timing, task management and daily stats of Pomodoro + Task Board require JavaScript. Once enabled, you can add today's tasks on the left and start a 25/5, 30/5 or 45/10 focus timer on the right; data is stored locally in your browser.</p>
     </div>
   </noscript>
 
-  <!-- 引入您的核心逻辑 -->
+  
   <script src="./app.js"></script>
   
   <script>
@@ -544,5 +557,62 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

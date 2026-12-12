@@ -1,19 +1,25 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="robots" content="index, follow" />
-  <meta name="description" content="电商主图批量处理工作台：自然语言下规则，本地确定性批量执行。统一裁成 1:1、白底留白、压缩到指定大小、转 JPG/WebP、加水印、按 SKU 命名并打包 ZIP，图片全程不上传。适用于多平台主图统一尺寸白底处理和批量加水印改名。" />
-  <meta name="keywords" content="电商主图,批量处理,主图,白底图,图片压缩,批量水印,SKU命名,淘宝主图,拼多多主图,抖音主图,图片不上传,本地处理,Batch Image Studio" />
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Describe rules in natural language, then run them deterministically and locally: crop to 1:1, white background with padding, compress to a target size, convert to JPG/WebP, add watermarks, name by SKU and export ZIP+CSV. Images never leave your device.">
+  
+  
+  
+  
+  
+  
+  
+  
   <link rel="stylesheet" href="../../assets/scene-module.css">
-  <title>电商主图批量处理工作台 - 你给指令，本地批量把图处理对 | Batch Image Studio - 主图尺寸 / 白底批量处理</title>
-  <meta property="og:title" content="电商主图批量处理工作台 - Batch Image Studio" />
-  <meta property="og:description" content="自然语言下规则，本地确定性批量执行：裁 1:1、白底留白、压到指定大小、加水印、按 SKU 命名、打包 ZIP。图片不上传。" />
-  <meta property="og:type" content="website" />
-<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
+  <title>Batch Image Studio | Toolion</title>
+  <meta property="og:title" content="Batch Image Studio">
+  <meta property="og:description" content="Describe rules in natural language, then run them deterministically and locally: crop to 1:1, white background with padding, compress to a target size, convert to JPG/WebP, add watermarks, name by SKU and export ZIP+CSV. Images never leave your device.">
+  <meta property="og:type" content="website">
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
   <script src="../../assets/i18n.js"></script>
   <script>
     (function () {
@@ -36,7 +42,7 @@
         bis_nl_ph: '用一句话描述需求，例如：全部裁成 1:1，白底留白，压到 500KB 以内，右下角加文字水印\'XX店铺\'，导出 JPG，按 SKU_序号命名。',
         bis_parse: '✨ 解析为规则', bis_parse_hint: '解析结果会显示为下方可编辑的规则卡片，不会静默执行。',
         bis_preset_hint: '平台预设（可编辑）：',
-        bis_preset_taobao: '淘宝 800×800', bis_preset_jd: '京东 800×800', bis_preset_douyin: '抖音 1080×1080', bis_preset_amazon: 'Amazon 1:1 白底',
+        bis_preset_taobao: 'Amazon 800×800', bis_preset_jd: 'Walmart 800×800', bis_preset_douyin: 'TikTok Shop 1080×1080', bis_preset_amazon: 'Amazon 1:1 白底',
         bis_resize: '尺寸 / 裁切', bis_mode: '模式',
         bis_mode_cover: 'cover（铺满裁切）', bis_mode_contain: 'contain（完整留白）', bis_mode_fill: 'fill（拉伸铺满）', bis_mode_none: 'none（保持原尺寸，仅压缩/转换）',
         bis_w: '宽 (px)', bis_h: '高 (px)',
@@ -74,7 +80,7 @@
         bis_faq_q7: '主图尺寸有统一标准吗？',
         bis_faq_a7: '各平台入口图常见要求是 1:1（≥600px、白底），但不同平台略有差异。用自然语言写「裁成 1:1、白底留白、压到 500KB 以内」，工具会解析成可编辑规则后本地逐张执行。',
         bis_related: '相关工具',
-        bis_rel1_name: '批量文案生成与多平台适配', bis_rel1_desc: '本地模板批量生成淘宝/抖音/小红书等文案',
+        bis_rel1_name: '批量文案生成与多平台适配', bis_rel1_desc: '本地模板批量生成Amazon/TikTok Shop/Etsy等文案',
         bis_rel2_name: '电商 SKU 批量清洗与多平台映射', bis_rel2_desc: '自然语言定义清洗规则，本地确定性处理大表格',
         bis_rel3_name: '电商利润批量测算工作台', bis_rel3_desc: '本地算清每个 SKU 的真实利润，支持情景模拟与反推售价',
         bis_rel4_name: '多平台财务账单自动对账', bis_rel4_desc: '平台账单与 ERP 流水本地零上传对账，导出多 Sheet 底稿',
@@ -166,7 +172,7 @@
         bis_nl_ph: 'Describe your needs in one sentence, e.g.: crop all to 1:1, white background with padding, compress to under 500KB, add a text watermark \'XX Shop\' in the bottom-right corner, export JPG, name by SKU_index.',
         bis_parse: '✨ Parse to rules', bis_parse_hint: 'The parse result appears as editable rule cards below; nothing runs silently.',
         bis_preset_hint: 'Platform presets (editable):',
-        bis_preset_taobao: 'Taobao 800×800', bis_preset_jd: 'JD 800×800', bis_preset_douyin: 'Douyin 1080×1080', bis_preset_amazon: 'Amazon 1:1 white',
+        bis_preset_taobao: 'Amazon 800×800', bis_preset_jd: 'JD 800×800', bis_preset_douyin: 'TikTok Shop 1080×1080', bis_preset_amazon: 'Amazon 1:1 white',
         bis_resize: 'Size / Crop', bis_mode: 'Mode',
         bis_mode_cover: 'cover (fill & crop)', bis_mode_contain: 'contain (fit with padding)', bis_mode_fill: 'fill (stretch)', bis_mode_none: 'none (keep original size, compress/convert only)',
         bis_w: 'Width (px)', bis_h: 'Height (px)',
@@ -204,7 +210,7 @@
         bis_faq_q7: 'Is there a standard main-image size?',
         bis_faq_a7: 'Most platforms require 1:1 (≥600px, white background) for entry images, with slight differences. Write "crop to 1:1, white background with padding, compress to under 500KB" in natural language, and the tool parses it into editable rules and runs them locally image by image.',
         bis_related: 'Related Tools',
-        bis_rel1_name: 'Batch Copywriting Generator & Multi-platform Adaptation', bis_rel1_desc: 'Generate copy for Taobao/Douyin/Xiaohongshu in bulk from local templates',
+        bis_rel1_name: 'Batch Copywriting Generator & Multi-platform Adaptation', bis_rel1_desc: 'Generate copy for Amazon/TikTok Shop/Etsy in bulk from local templates',
         bis_rel2_name: 'E-commerce SKU Batch Cleaning & Multi-platform Mapping', bis_rel2_desc: 'Define cleaning rules in natural language, process large sheets deterministically locally',
         bis_rel3_name: 'E-commerce Profit Batch Calculator', bis_rel3_desc: "Compute each SKU's true profit locally, with scenario simulation and reverse pricing",
         bis_rel4_name: 'Multi-platform Financial Bill Auto-reconciliation', bis_rel4_desc: 'Reconcile platform bills with ERP records locally with zero upload, export multi-sheet worksheets',
@@ -280,9 +286,15 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<!-- 解码 / 打包依赖 -->
-  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/batch-image-studio').catch(function () {});
+    }
+  </script>
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer=""></script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -641,148 +653,145 @@
 
 </head>
 <body>
-  <!-- ===================== 导航栏 ===================== -->
+  
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bis_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="bis_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="bis_title">电商主图批量处理工作台</div>
-        <div class="nav-subtitle" data-i18n="bis_navsub">Batch Image Studio · 你给指令，本地批量把图处理对</div>
+        <div class="nav-title" data-i18n="bis_title">Batch Image Studio</div>
+        <div class="nav-subtitle" data-i18n="bis_navsub">Batch Image Studio · Tell it what you want, it processes images in bulk locally</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bis_themeToggle">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
-        <span id="theme-label" data-i18n-dark="bis_themeDark" data-i18n-light="bis_themeLight">暗色</span>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="bis_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path></svg>
+        <span id="theme-label" data-i18n-dark="bis_themeDark" data-i18n-light="bis_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="bis_h1">电商主图批量处理工作台：你给指令，它用确定规则批量把图处理对</h1>
-      <p class="sub" data-i18n="bis_sub">
-        上新 50 个 SKU、每个 3 张图，要统一裁成 1:1、白底留白、压到 500KB 以内、右下角加店铺水印、按「SKU_序号」命名并打包下载？
-        在这里用一句中文描述需求，系统会把它解析成可编辑的结构化规则，再由本地确定性引擎逐张执行，结果可预览、可复核、可重跑。
-      </p>
+      <h1 data-i18n="bis_h1">Batch Image Studio: tell it what you want, and it processes images in bulk with deterministic rules</h1>
+      <p class="sub" data-i18n="bis_sub">50 new SKUs, 3 images each — all cropped to 1:1, white background with padding, compressed to under 500KB, a store watermark in the bottom-right corner, named by "SKU_index" and packaged for download? Describe your needs in one sentence here, and the system parses it into editable structured rules, then a local deterministic engine runs them image by image — results are previewable, reviewable, and re-runnable.</p>
       <span class="privacy-pill">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span data-i18n="bis_privacy">图片不上传 · 全部在浏览器本地处理</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <span data-i18n="bis_privacy">Images never uploaded · all processed locally in your browser</span>
       </span>
     </header>
     <section class="card scene-module" aria-labelledby="scene-module-title">
-      <h2 class="scene-title" id="scene-module-title"><span data-i18n="bis_scene_title">🎯 典型场景</span></h2>
-      <p class="scene-sub" data-i18n="bis_scene_sub">搜这些问题的人，通常就是在这个场景里用它的。</p>
-      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🖼️</span><span data-i18n="bis_scene1_t">多平台主图统一尺寸</span></div><p class="scene-card-d" data-i18n="bis_scene1_d">批量裁 1:1、白底留白、压到 500KB 以内，一次处理一批。</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">💧</span><span data-i18n="bis_scene2_t">批量加水印 / 改名</span></div><p class="scene-card-d" data-i18n="bis_scene2_d">右下角加店铺水印，按「SKU_序号」命名并打包 ZIP 导出。</p></div></div>
-      <div class="scene-users"><span data-i18n="bis_scene_users">典型用户：</span><span class="scene-chip" data-i18n="bis_chip1">电商运营</span><span class="scene-chip" data-i18n="bis_chip2">美工</span></div>
-      <div class="scene-ctas"><a class="scene-cta primary" href="../../tools/batch-image-studio/" data-i18n="bis_cta1">试试主图处理 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/ecommerce-new-product/" data-i18n="bis_cta2">了解完整上新流程 →</a></div>
+      <h2 class="scene-title" id="scene-module-title"><span data-i18n="bis_scene_title">🎯 Typical Scenarios</span></h2>
+      <p class="scene-sub" data-i18n="bis_scene_sub">People searching for these questions are usually using it in this scenario.</p>
+      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🖼️</span><span data-i18n="bis_scene1_t">Unified sizing for multi-platform main images</span></div><p class="scene-card-d" data-i18n="bis_scene1_d">Batch crop to 1:1, white background with padding, compress to under 500KB — process a batch at once.</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">💧</span><span data-i18n="bis_scene2_t">Batch watermark / rename</span></div><p class="scene-card-d" data-i18n="bis_scene2_d">Add a store watermark in the bottom-right corner, name by "SKU_index" and export as a ZIP package.</p></div></div>
+      <div class="scene-users"><span data-i18n="bis_scene_users">Typical users:</span><span class="scene-chip" data-i18n="bis_chip1">E-commerce operators</span><span class="scene-chip" data-i18n="bis_chip2">Designers</span></div>
+      <div class="scene-ctas"><a class="scene-cta primary" href="../batch-image-studio/" data-i18n="bis_cta1">Try image processing →</a><a class="scene-cta ghost" href="https://www.toolion.cn/en/solutions/ecommerce-new-product/" data-i18n="bis_cta2">See the full new-product workflow →</a></div>
     </section>
 
 
     <div class="layout">
-      <!-- ================= 左：导入 / 规则 / 预览质检 ================= -->
+      
       <main class="main-panel">
 
-        <!-- 1. 批量导入 -->
+        
         <section class="card">
           <div class="card-head">
-            <div class="card-title"><span class="step">1</span> <span data-i18n="bis_import">批量导入</span> <span class="count" id="asset-count">0 张</span></div>
+            <div class="card-title"><span class="step">1</span> <span data-i18n="bis_import">Batch Import</span> <span class="count" id="asset-count">0 files</span></div>
             <div class="head-actions">
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-folder" hidden data-i18n="bis_import_folder">导入文件夹</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden data-i18n="bis_clear">清空</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-folder" hidden="" data-i18n="bis_import_folder">Import folder</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden="" data-i18n="bis_clear">Clear</button>
             </div>
           </div>
 
-          <div class="upload-zone" id="upload-zone" role="button" tabindex="0" data-i18n-aria="bis_upload_aria" aria-label="选择或拖拽图片到这里上传">
+          <div class="upload-zone" id="upload-zone" role="button" tabindex="0" data-i18n-aria="bis_upload_aria" aria-label="Select or drag images here to upload">
             <div class="uz-icon">🖼️</div>
-            <div class="uz-hint" data-i18n="bis_upload_hint">拖拽图片到这里，或点击选择文件</div>
-            <div class="uz-sub" data-i18n="bis_upload_sub">支持 JPG / PNG / WebP / HEIC · 单张 ≤20MB · 单批建议 ≤200 张 · 本地处理不上传</div>
-            <input type="file" id="file-input" accept="image/*,.heic,.heif,.webp" multiple hidden tabindex="-1">
-            <input type="file" id="folder-input" webkitdirectory directory multiple hidden tabindex="-1">
+            <div class="uz-hint" data-i18n="bis_upload_hint">Drag images here, or click to select files</div>
+            <div class="uz-sub" data-i18n="bis_upload_sub">Supports JPG / PNG / WebP / HEIC · up to 20MB each · up to 200 per batch recommended · processed locally, never uploaded</div>
+            <input type="file" id="file-input" accept="image/*,.heic,.heif,.webp" multiple="" hidden="" tabindex="-1">
+            <input type="file" id="folder-input" webkitdirectory="" directory="" multiple="" hidden="" tabindex="-1">
           </div>
 
           <div class="asset-grid" id="asset-list"></div>
-          <div class="empty-tip" id="empty-tip" data-i18n="bis_empty">还没有图片，先上传一批商品图吧</div>
+          <div class="empty-tip" id="empty-tip" data-i18n="bis_empty">No images yet — upload a batch of product images first</div>
         </section>
 
-        <!-- 2. 规则 -->
+        
         <section class="card">
           <div class="card-head">
-            <div class="card-title"><span class="step">2</span> <span data-i18n="bis_rules">处理规则</span></div>
+            <div class="card-title"><span class="step">2</span> <span data-i18n="bis_rules">Processing Rules</span></div>
             <div class="head-actions">
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rule" data-i18n="bis_copy_rule">复制规则 JSON</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-import-rule" data-i18n="bis_import_rule">导入规则</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rule" data-i18n="bis_copy_rule">Copy rule JSON</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-import-rule" data-i18n="bis_import_rule">Import rule</button>
             </div>
           </div>
 
-          <!-- 自然语言入口 -->
+          
           <div class="nl-box">
-            <textarea class="nl-input" id="nl-input" placeholder="用一句话描述需求，例如：全部裁成 1:1，白底留白，压到 500KB 以内，右下角加文字水印'XX店铺'，导出 JPG，按 SKU_序号命名。" data-i18n-placeholder="bis_nl_ph"></textarea>
+            <textarea class="nl-input" id="nl-input" placeholder="Describe your needs in one sentence, e.g.: crop all to 1:1, white background with padding, compress to under 500KB, add a text watermark 'XX Shop' in the bottom-right corner, export JPG, name by SKU_index." data-i18n-placeholder="bis_nl_ph"></textarea>
             <div class="nl-actions">
-              <button type="button" class="btn btn-primary btn-sm" id="btn-parse" data-i18n="bis_parse">✨ 解析为规则</button>
-              <span class="nl-hint" data-i18n="bis_parse_hint">解析结果会显示为下方可编辑的规则卡片，不会静默执行。</span>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-parse" data-i18n="bis_parse">✨ Parse to rules</button>
+              <span class="nl-hint" data-i18n="bis_parse_hint">The parse result appears as editable rule cards below; nothing runs silently.</span>
             </div>
             <div id="nl-warnings" class="warn-list"></div>
           </div>
 
-          <!-- 平台预设 -->
+          
           <div style="margin-top:16px;">
-            <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bis_preset_hint">平台预设（可编辑）：</div>
+            <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bis_preset_hint">Platform presets (editable):</div>
             <div class="preset-row" id="preset-row">
-              <button type="button" class="preset-chip" data-preset="taobao" data-i18n="bis_preset_taobao">淘宝 800×800</button>
-              <button type="button" class="preset-chip" data-preset="jd" data-i18n="bis_preset_jd">京东 800×800</button>
-              <button type="button" class="preset-chip" data-preset="douyin" data-i18n="bis_preset_douyin">抖音 1080×1080</button>
-              <button type="button" class="preset-chip" data-preset="amazon" data-i18n="bis_preset_amazon">Amazon 1:1 白底</button>
+              <button type="button" class="preset-chip" data-preset="taobao" data-i18n="bis_preset_taobao">Amazon 800×800</button>
+              <button type="button" class="preset-chip" data-preset="jd" data-i18n="bis_preset_jd">JD 800×800</button>
+              <button type="button" class="preset-chip" data-preset="douyin" data-i18n="bis_preset_douyin">TikTok Shop 1080×1080</button>
+              <button type="button" class="preset-chip" data-preset="amazon" data-i18n="bis_preset_amazon">Amazon 1:1 white</button>
             </div>
           </div>
 
-          <!-- 规则卡片 -->
+          
           <div class="rule-grid" style="margin-top:16px;" id="rule-grid">
             <div class="rule-card" id="rc-resize">
-              <h4 data-i18n="bis_resize">尺寸 / 裁切</h4>
+              <h4 data-i18n="bis_resize">Size / Crop</h4>
               <div class="rule-row">
                 <div class="rule-field">
-                  <label for="r-mode" data-i18n="bis_mode">模式</label>
+                  <label for="r-mode" data-i18n="bis_mode">Mode</label>
                   <select class="form-select" id="r-mode">
-                    <option value="cover" data-i18n="bis_mode_cover">cover（铺满裁切）</option>
-                    <option value="contain" data-i18n="bis_mode_contain">contain（完整留白）</option>
-                    <option value="fill" data-i18n="bis_mode_fill">fill（拉伸铺满）</option>
-                    <option value="none" data-i18n="bis_mode_none">none（保持原尺寸，仅压缩/转换）</option>
+                    <option value="cover" data-i18n="bis_mode_cover">cover (fill &amp; crop)</option>
+                    <option value="contain" data-i18n="bis_mode_contain">contain (fit with padding)</option>
+                    <option value="fill" data-i18n="bis_mode_fill">fill (stretch)</option>
+                    <option value="none" data-i18n="bis_mode_none">none (keep original size, compress/convert only)</option>
                   </select>
                 </div>
               </div>
               <div class="rule-row">
-                <div class="rule-field"><label for="r-w" data-i18n="bis_w">宽 (px)</label><input type="number" class="form-input" id="r-w" min="16" max="6324" step="1" value="800" inputmode="numeric"></div>
-                <div class="rule-field"><label for="r-h" data-i18n="bis_h">高 (px)</label><input type="number" class="form-input" id="r-h" min="16" max="6324" step="1" value="800" inputmode="numeric"></div>
+                <div class="rule-field"><label for="r-w" data-i18n="bis_w">Width (px)</label><input type="number" class="form-input" id="r-w" min="16" max="6324" step="1" value="800" inputmode="numeric"></div>
+                <div class="rule-field"><label for="r-h" data-i18n="bis_h">Height (px)</label><input type="number" class="form-input" id="r-h" min="16" max="6324" step="1" value="800" inputmode="numeric"></div>
               </div>
             </div>
 
             <div class="rule-card" id="rc-bg">
-              <h4 data-i18n="bis_bg">背景 / 留白</h4>
+              <h4 data-i18n="bis_bg">Background / Padding</h4>
               <div class="rule-row">
                 <div class="rule-field">
-                  <label for="r-bg-type" data-i18n="bis_bg_label">背景</label>
+                  <label for="r-bg-type" data-i18n="bis_bg_label">Background</label>
                   <select class="form-select" id="r-bg-type">
-                    <option value="white" data-i18n="bis_bg_white">白底</option>
-                    <option value="transparent" data-i18n="bis_bg_transparent">透明</option>
-                    <option value="color" data-i18n="bis_bg_color">自定义色</option>
+                    <option value="white" data-i18n="bis_bg_white">White</option>
+                    <option value="transparent" data-i18n="bis_bg_transparent">Transparent</option>
+                    <option value="color" data-i18n="bis_bg_color">Custom color</option>
                   </select>
                 </div>
-                <div class="rule-field" id="r-bg-color-wrap" hidden><label for="r-bg-color" data-i18n="bis_color">颜色</label><input type="color" class="form-input" id="r-bg-color" value="#ffffff"></div>
+                <div class="rule-field" id="r-bg-color-wrap" hidden=""><label for="r-bg-color" data-i18n="bis_color">Color</label><input type="color" class="form-input" id="r-bg-color" value="#ffffff"></div>
               </div>
               <div class="rule-row">
                 <div class="rule-field">
-                  <label for="r-padding"><span data-i18n="bis_padding">留白边距</span><span id="val-padding">5%</span></label>
+                  <label for="r-padding"><span data-i18n="bis_padding">Padding</span><span id="val-padding">5%</span></label>
                   <input type="range" id="r-padding" min="0" max="40" step="1" value="5">
                 </div>
               </div>
             </div>
 
             <div class="rule-card" id="rc-compress">
-              <h4 data-i18n="bis_compress">压缩 / 格式</h4>
+              <h4 data-i18n="bis_compress">Compress / Format</h4>
               <div class="rule-row">
-                <div class="rule-field"><label for="r-target" data-i18n="bis_target">目标大小 (KB)</label><input type="number" class="form-input" id="r-target" min="0" max="20000" step="1" value="500" inputmode="numeric"></div>
+                <div class="rule-field"><label for="r-target" data-i18n="bis_target">Target size (KB)</label><input type="number" class="form-input" id="r-target" min="0" max="20000" step="1" value="500" inputmode="numeric"></div>
                 <div class="rule-field">
-                  <label for="r-format" data-i18n="bis_format">输出格式</label>
+                  <label for="r-format" data-i18n="bis_format">Output format</label>
                   <select class="form-select" id="r-format">
                     <option value="jpeg">JPG</option>
                     <option value="png">PNG</option>
@@ -791,214 +800,214 @@
                 </div>
               </div>
               <div class="rule-row">
-                <div class="rule-field"><label for="r-qmin" data-i18n="bis_qmin">质量下限</label><input type="number" class="form-input" id="r-qmin" min="10" max="100" step="1" value="60" inputmode="numeric"></div>
-                <div class="rule-field"><label for="r-qmax" data-i18n="bis_qmax">质量上限</label><input type="number" class="form-input" id="r-qmax" min="10" max="100" step="1" value="92" inputmode="numeric"></div>
+                <div class="rule-field"><label for="r-qmin" data-i18n="bis_qmin">Min quality</label><input type="number" class="form-input" id="r-qmin" min="10" max="100" step="1" value="60" inputmode="numeric"></div>
+                <div class="rule-field"><label for="r-qmax" data-i18n="bis_qmax">Max quality</label><input type="number" class="form-input" id="r-qmax" min="10" max="100" step="1" value="92" inputmode="numeric"></div>
               </div>
               <div class="rule-row">
                 <div class="rule-field">
-                  <label for="r-priority" data-i18n="bis_priority">压缩优先</label>
+                  <label for="r-priority" data-i18n="bis_priority">Compression priority</label>
                   <select class="form-select" id="r-priority">
-                    <option value="quality" data-i18n="bis_priority_quality">质量优先（达标即停）</option>
-                    <option value="size" data-i18n="bis_priority_size">体积优先（二分找最小）</option>
+                    <option value="quality" data-i18n="bis_priority_quality">Quality first (stop when met)</option>
+                    <option value="size" data-i18n="bis_priority_size">Size first (binary search smallest)</option>
                   </select>
                 </div>
               </div>
             </div>
 
             <div class="rule-card" id="rc-wm">
-              <h4 data-i18n="bis_wm">水印</h4>
+              <h4 data-i18n="bis_wm">Watermark</h4>
               <div class="rule-row">
                 <div class="rule-field">
-                  <label for="r-wm-type" data-i18n="bis_wm_type">类型</label>
+                  <label for="r-wm-type" data-i18n="bis_wm_type">Type</label>
                   <select class="form-select" id="r-wm-type">
-                    <option value="none" data-i18n="bis_wm_none">无</option>
-                    <option value="text" data-i18n="bis_wm_text">文字</option>
-                    <option value="image" data-i18n="bis_wm_image">图片</option>
+                    <option value="none" data-i18n="bis_wm_none">None</option>
+                    <option value="text" data-i18n="bis_wm_text">Text</option>
+                    <option value="image" data-i18n="bis_wm_image">Image</option>
                   </select>
                 </div>
                 <div class="rule-field">
-                  <label for="r-wm-pos" data-i18n="bis_wm_pos">位置</label>
+                  <label for="r-wm-pos" data-i18n="bis_wm_pos">Position</label>
                   <select class="form-select" id="r-wm-pos">
-                    <option value="top-left" data-i18n="bis_pos_top_left">左上</option>
-                    <option value="top-center" data-i18n="bis_pos_top_center">上中</option>
-                    <option value="top-right" data-i18n="bis_pos_top_right">右上</option>
-                    <option value="middle-left" data-i18n="bis_pos_middle_left">左中</option>
-                    <option value="center" data-i18n="bis_pos_center">居中</option>
-                    <option value="middle-right" data-i18n="bis_pos_middle_right">右中</option>
-                    <option value="bottom-left" data-i18n="bis_pos_bottom_left">左下</option>
-                    <option value="bottom-center" data-i18n="bis_pos_bottom_center">下中</option>
-                    <option value="bottom-right" selected data-i18n="bis_pos_bottom_right">右下</option>
+                    <option value="top-left" data-i18n="bis_pos_top_left">Top-left</option>
+                    <option value="top-center" data-i18n="bis_pos_top_center">Top-center</option>
+                    <option value="top-right" data-i18n="bis_pos_top_right">Top-right</option>
+                    <option value="middle-left" data-i18n="bis_pos_middle_left">Middle-left</option>
+                    <option value="center" data-i18n="bis_pos_center">Center</option>
+                    <option value="middle-right" data-i18n="bis_pos_middle_right">Middle-right</option>
+                    <option value="bottom-left" data-i18n="bis_pos_bottom_left">Bottom-left</option>
+                    <option value="bottom-center" data-i18n="bis_pos_bottom_center">Bottom-center</option>
+                    <option value="bottom-right" selected="" data-i18n="bis_pos_bottom_right">Bottom-right</option>
                   </select>
                 </div>
               </div>
               <div class="rule-row" id="r-wm-text-wrap">
-                <div class="rule-field"><label for="r-wm-text" data-i18n="bis_wm_text_label">文字内容</label><input type="text" class="form-input" id="r-wm-text" maxlength="40" placeholder="例如 XX店铺" data-i18n-placeholder="bis_wm_text_ph"></div>
-                <div class="rule-field" style="flex:0 0 84px;"><label for="r-wm-color" data-i18n="bis_color">颜色</label><input type="color" class="form-input" id="r-wm-color" value="#333333"></div>
+                <div class="rule-field"><label for="r-wm-text" data-i18n="bis_wm_text_label">Text content</label><input type="text" class="form-input" id="r-wm-text" maxlength="40" placeholder="e.g. XX Shop" data-i18n-placeholder="bis_wm_text_ph"></div>
+                <div class="rule-field" style="flex:0 0 84px;"><label for="r-wm-color" data-i18n="bis_color">Color</label><input type="color" class="form-input" id="r-wm-color" value="#333333"></div>
               </div>
-              <div class="rule-row" id="r-wm-img-wrap" hidden>
-                <div class="rule-field"><label for="r-wm-img" data-i18n="bis_wm_img_label">水印图片 (PNG)</label><input type="file" id="r-wm-img" accept="image/png,image/webp" class="form-input" style="padding:4px;"></div>
-              </div>
-              <div class="rule-row">
-                <div class="rule-field"><label for="r-wm-opacity"><span data-i18n="bis_opacity">不透明度</span><span id="val-opacity">60%</span></label><input type="range" id="r-wm-opacity" min="5" max="100" step="1" value="60"></div>
+              <div class="rule-row" id="r-wm-img-wrap" hidden="">
+                <div class="rule-field"><label for="r-wm-img" data-i18n="bis_wm_img_label">Watermark image (PNG)</label><input type="file" id="r-wm-img" accept="image/png,image/webp" class="form-input" style="padding:4px;"></div>
               </div>
               <div class="rule-row">
-                <div class="rule-field"><label for="r-wm-margin"><span data-i18n="bis_margin">边距</span><span id="val-margin">3%</span></label><input type="range" id="r-wm-margin" min="0" max="20" step="1" value="3"></div>
-                <div class="rule-field"><label for="r-wm-scale"><span id="r-wm-scale-label" data-i18n="bis_scale_label">字号比例</span><span id="val-scale">6%</span></label><input type="range" id="r-wm-scale" min="2" max="60" step="1" value="6"></div>
+                <div class="rule-field"><label for="r-wm-opacity"><span data-i18n="bis_opacity">Opacity</span><span id="val-opacity">60%</span></label><input type="range" id="r-wm-opacity" min="5" max="100" step="1" value="60"></div>
+              </div>
+              <div class="rule-row">
+                <div class="rule-field"><label for="r-wm-margin"><span data-i18n="bis_margin">Margin</span><span id="val-margin">3%</span></label><input type="range" id="r-wm-margin" min="0" max="20" step="1" value="3"></div>
+                <div class="rule-field"><label for="r-wm-scale"><span id="r-wm-scale-label" data-i18n="bis_scale_label">Font scale</span><span id="val-scale">6%</span></label><input type="range" id="r-wm-scale" min="2" max="60" step="1" value="6"></div>
               </div>
             </div>
 
             <div class="rule-card wide" id="rc-naming">
-              <h4 data-i18n="bis_naming">命名规则</h4>
+              <h4 data-i18n="bis_naming">Naming Rule</h4>
               <div class="rule-row">
                 <div class="rule-field">
-                  <label for="r-naming" data-i18n="bis_naming_label">命名模板（变量：{sku} {index} {width} {height} {date} {name}）</label>
+                  <label for="r-naming" data-i18n="bis_naming_label">Naming template (variables: {sku} {index} {width} {height} {date} {name})</label>
                   <input type="text" class="form-input" id="r-naming" value="{sku}_{index}" placeholder="{sku}_{index}">
                 </div>
                 <div class="rule-field" style="flex:0 0 200px;">
-                  <label for="r-sku-prefix" data-i18n="bis_sku_prefix">SKU 前缀（留空则按文件名自动识别）</label>
-                  <input type="text" class="form-input" id="r-sku-prefix" maxlength="40" placeholder="例如 SKU" data-i18n-placeholder="bis_sku_prefix_ph">
+                  <label for="r-sku-prefix" data-i18n="bis_sku_prefix">SKU prefix (auto-detected from filename if empty)</label>
+                  <input type="text" class="form-input" id="r-sku-prefix" maxlength="40" placeholder="e.g. SKU" data-i18n-placeholder="bis_sku_prefix_ph">
                 </div>
               </div>
             </div>
           </div>
 
-          <div id="rule-explain" class="explain-box" hidden></div>
+          <div id="rule-explain" class="explain-box" hidden=""></div>
         </section>
 
-        <!-- 3. 预览与质检 -->
+        
         <section class="card">
           <div class="card-head">
-            <div class="card-title"><span class="step">3</span> <span data-i18n="bis_preview">预览与质检</span></div>
+            <div class="card-title"><span class="step">3</span> <span data-i18n="bis_preview">Preview &amp; QC</span></div>
             <div class="head-actions">
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-preview" data-i18n="bis_preview_btn">预览前 6 张</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-preview" data-i18n="bis_preview_btn">Preview first 6</button>
             </div>
           </div>
           <div class="compare-grid" id="compare-grid"></div>
-          <div class="empty-tip" id="compare-tip" data-i18n="bis_compare_tip">点击「预览前 6 张」查看原图 / 处理后对比</div>
+          <div class="empty-tip" id="compare-tip" data-i18n="bis_compare_tip">Click "Preview first 6" to compare original vs processed</div>
 
           <div style="margin-top:16px;">
-            <div class="nl-hint" style="margin-bottom:8px;" data-i18n="bis_qc_hint">质检结果：</div>
+            <div class="nl-hint" style="margin-bottom:8px;" data-i18n="bis_qc_hint">QC results:</div>
             <div class="qc-list" id="qc-list"></div>
-            <div class="empty-tip" id="qc-tip" style="padding:8px 0;" data-i18n="bis_qc_tip">执行后这里会显示每张图的尺寸、大小、格式、命名与水印质检</div>
+            <div class="empty-tip" id="qc-tip" style="padding:8px 0;" data-i18n="bis_qc_tip">After running, each image's size, dimensions, format, name and watermark QC appear here</div>
           </div>
         </section>
       </main>
 
-      <!-- ================= 右：执行与导出 ================= -->
+      
       <aside class="result-panel">
         <section class="card">
           <div class="card-head">
-            <div class="card-title" data-i18n="bis_exec">执行与导出</div>
+            <div class="card-title" data-i18n="bis_exec">Run &amp; Export</div>
           </div>
 
           <div class="progress-wrap">
             <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-            <div class="progress-meta"><span id="progress-text" data-i18n="bis_ready">就绪</span><span id="progress-pct">0%</span></div>
+            <div class="progress-meta"><span id="progress-text" data-i18n="bis_ready">Ready</span><span id="progress-pct">0%</span></div>
           </div>
 
-          <div class="stat-row"><span data-i18n="bis_stat_total">素材库</span><b id="stat-total">0 张</b></div>
-          <div class="stat-row"><span data-i18n="bis_stat_done">成功</span><b class="ok" id="stat-done">0 张</b></div>
-          <div class="stat-row"><span data-i18n="bis_stat_fail">失败</span><b class="err" id="stat-fail">0 张</b></div>
+          <div class="stat-row"><span data-i18n="bis_stat_total">Library</span><b id="stat-total">0 files</b></div>
+          <div class="stat-row"><span data-i18n="bis_stat_done">Success</span><b class="ok" id="stat-done">0 files</b></div>
+          <div class="stat-row"><span data-i18n="bis_stat_fail">Failed</span><b class="err" id="stat-fail">0 files</b></div>
 
           <div class="btn-gap"></div>
-          <button type="button" class="btn btn-primary btn-block" id="btn-run" disabled data-i18n="bis_run">🚀 批量执行</button>
+          <button type="button" class="btn btn-primary btn-block" id="btn-run" disabled="" data-i18n="bis_run">🚀 Run batch</button>
           <div class="btn-gap"></div>
-          <button type="button" class="btn btn-secondary btn-block" id="btn-zip" disabled data-i18n="bis_zip">📦 打包下载 ZIP + CSV</button>
+          <button type="button" class="btn btn-secondary btn-block" id="btn-zip" disabled="" data-i18n="bis_zip">📦 Download ZIP + CSV</button>
           <div class="btn-gap"></div>
-          <button type="button" class="btn btn-secondary btn-block" id="btn-retry" disabled data-i18n="bis_retry">🔁 只重跑失败项</button>
-          <button type="button" class="btn btn-ghost btn-block btn-sm" id="btn-rerun" disabled data-i18n="bis_rerun">改规则后全部重跑</button>
+          <button type="button" class="btn btn-secondary btn-block" id="btn-retry" disabled="" data-i18n="bis_retry">🔁 Retry failed only</button>
+          <button type="button" class="btn btn-ghost btn-block btn-sm" id="btn-rerun" disabled="" data-i18n="bis_rerun">Re-run all after rule change</button>
 
           <div class="btn-gap"></div>
-          <div class="nl-hint" style="text-align:center;" data-i18n="bis_readonly">原图只读，所有处理在本机完成，图片不会离开你的设备。</div>
+          <div class="nl-hint" style="text-align:center;" data-i18n="bis_readonly">Originals are read-only; all processing happens on your device and images never leave it.</div>
         </section>
       </aside>
     </div>
 
-    <!-- ================= 使用说明 ================= -->
+    
     <section class="card info-section">
-      <h2 data-i18n="bis_howto">怎么用？三步搞定一批主图</h2>
+      <h2 data-i18n="bis_howto">How to use? Three steps to finish a batch of main images</h2>
       <ol class="steps">
-        <li><strong data-i18n="bis_step1">批量导入</strong><span data-i18n="bis_step1_text">：把一批商品图拖进「批量导入」，或点击选择文件 / 导入文件夹。支持 JPG / PNG / WebP / HEIC，单张 ≤20MB，图片只在本机加载，不会上传。</span></li>
-        <li><strong data-i18n="bis_step2">下规则</strong><span data-i18n="bis_step2_text">：在自然语言框里用一句中文描述需求（也可直接点平台预设），点「解析为规则」。系统会把它变成下方可编辑的规则卡片，有歧义会标黄提示，确认或修改后再执行。</span></li>
-        <li><strong data-i18n="bis_step3">预览、执行、导出</strong><span data-i18n="bis_step3_text">：点「预览前 6 张」看原图 / 处理后对比，再点「批量执行」。完成后点「打包下载 ZIP + CSV」，压缩包里包含所有成功项和一份 CSV 处理报告；失败项可单独重试。</span></li>
+        <li><strong data-i18n="bis_step1">Batch import</strong><span data-i18n="bis_step1_text">: drag a batch of product images into "Batch Import", or click to select files / import a folder. Supports JPG / PNG / WebP / HEIC, up to 20MB each; images load only on your device and are never uploaded.</span></li>
+        <li><strong data-i18n="bis_step2">Set rules</strong><span data-i18n="bis_step2_text">: describe your needs in one sentence in the natural-language box (or click a platform preset), then click "Parse to rules". The system turns it into editable rule cards below; ambiguities are highlighted in yellow — confirm or edit before running.</span></li>
+        <li><strong data-i18n="bis_step3">Preview, run, export</strong><span data-i18n="bis_step3_text">: click "Preview first 6" to compare original vs processed, then "Run batch". When done, click "Download ZIP + CSV" — the archive contains all successful items and a CSV processing report; failed items can be retried individually.</span></li>
       </ol>
     </section>
 
-    <!-- ================= 常见问题 ================= -->
+    
     <section class="card info-section">
-      <h2 data-i18n="bis_faq">常见问题</h2>
+      <h2 data-i18n="bis_faq">FAQ</h2>
       <div class="faq-item">
-        <div class="faq-q" data-i18n="bis_faq_q1">图片会上传到服务器吗？AI 会看到我的图吗？</div>
-        <div class="faq-a" data-i18n="bis_faq_a1">不会。裁切、留白、压缩、格式转换、水印、命名全部在你的浏览器本地用 Canvas 完成，图片从头到尾不离开本机。自然语言解析只处理你输入的文字和图片的尺寸/大小等元信息，默认不上传图片像素。</div>
+        <div class="faq-q" data-i18n="bis_faq_q1">Will images be uploaded to a server? Can AI see my images?</div>
+        <div class="faq-a" data-i18n="bis_faq_a1">No. Cropping, padding, compression, format conversion, watermarking and naming are all done locally in your browser with Canvas; images never leave your device. Natural-language parsing only processes the text you enter and metadata like image dimensions/size — image pixels are not uploaded by default.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" data-i18n="bis_faq_q2">「压到 500KB 以内」是每张还是整包？</div>
-        <div class="faq-a" data-i18n="bis_faq_a2">默认按「每张」处理：引擎会从质量上限往下自动迭代，直到单张体积不超过目标值。如果你想要整包大小，可在规则里把目标理解为单张上限，或分批处理。解析时若出现歧义会标黄提示。</div>
+        <div class="faq-q" data-i18n="bis_faq_q2">Is "compress to under 500KB" per image or for the whole package?</div>
+        <div class="faq-a" data-i18n="bis_faq_a2">By default it is per image: the engine iterates down from the max quality until a single image is under the target. If you want a total package size, interpret the target as a per-image cap in the rules, or process in batches. Ambiguities are highlighted in yellow when parsing.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" data-i18n="bis_faq_q3">为什么同样的输入和规则，结果可复现？</div>
-        <div class="faq-a" data-i18n="bis_faq_a3">所有变换都是确定性的：给定同一张原图 + 同一份规则 JSON，输出尺寸、格式、命名一致。规则可序列化为 JSON，可复制/导入，方便复核与重跑。</div>
+        <div class="faq-q" data-i18n="bis_faq_q3">Why are results reproducible for the same input and rules?</div>
+        <div class="faq-a" data-i18n="bis_faq_a3">All transforms are deterministic: given the same original image + the same rule JSON, output dimensions, format and naming are identical. Rules can be serialized to JSON and copied/imported for review and re-runs.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" data-i18n="bis_faq_q4">HEIC / AVIF 打不开怎么办？</div>
-        <div class="faq-a" data-i18n="bis_faq_a4">HEIC 由 heic2any 在本地解码；AVIF 依赖浏览器原生支持。若某张图解码失败，多半是文件损坏或浏览器不支持，可先用系统「照片」或格式转换工具导出为 JPG 再上传。</div>
+        <div class="faq-q" data-i18n="bis_faq_q4">What if HEIC / AVIF won't open?</div>
+        <div class="faq-a" data-i18n="bis_faq_a4">HEIC is decoded locally by heic2any; AVIF relies on native browser support. If an image fails to decode, the file is likely corrupted or unsupported — export it as JPG with your system's Photos app or a conversion tool first, then upload.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" data-i18n="bis_faq_q5">断网还能用吗？</div>
-        <div class="faq-a" data-i18n="bis_faq_a5">可以。页面加载完成后，所有处理都在本地完成，断网也能继续批量处理与导出。首次联网加载后 Service Worker 会缓存页面壳，之后离线也能打开。</div>
+        <div class="faq-q" data-i18n="bis_faq_q5">Can I use it offline?</div>
+        <div class="faq-a" data-i18n="bis_faq_a5">Yes. Once the page has loaded, all processing happens locally, so you can keep batch-processing and exporting offline. After the first online load, the Service Worker caches the app shell for offline use.</div>
       </div>
       <div class="faq-item">
-        <div class="faq-q" data-i18n="bis_faq_q6">批量处理有数量/内存限制吗？</div>
-        <div class="faq-a" data-i18n="bis_faq_a6">建议单批 ≤200 张、单张 ≤20MB。处理是分批并逐张释放内存的，单张失败不影响整批；若素材过大，页面会提示分批处理。</div>
+        <div class="faq-q" data-i18n="bis_faq_q6">Are there quantity/memory limits for batch processing?</div>
+        <div class="faq-a" data-i18n="bis_faq_a6">We recommend up to 200 images per batch and up to 20MB each. Processing is batched and frees memory per image; a single failure does not affect the whole batch. If assets are too large, the page will prompt you to process in batches.</div>
       </div>
     
-      <div class="faq-item"><div class="faq-q" data-i18n="bis_faq_q7">主图尺寸有统一标准吗？</div><div class="faq-a" data-i18n="bis_faq_a7">各平台入口图常见要求是 1:1（≥600px、白底），但不同平台略有差异。用自然语言写「裁成 1:1、白底留白、压到 500KB 以内」，工具会解析成可编辑规则后本地逐张执行。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bis_faq_q7">Is there a standard main-image size?</div><div class="faq-a" data-i18n="bis_faq_a7">Most platforms require 1:1 (≥600px, white background) for entry images, with slight differences. Write "crop to 1:1, white background with padding, compress to under 500KB" in natural language, and the tool parses it into editable rules and runs them locally image by image.</div></div>
     </section>
 
-    <!-- ================= 相关工具 ================= -->
+    
     <section class="card info-section related-section">
-      <h2 data-i18n="bis_related">相关工具</h2>
+      <h2 data-i18n="bis_related">Related Tools</h2>
       <div class="related-grid">
-        <a href="../../tools/batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bis_rel1_name">批量文案生成与多平台适配</span><span class="related-desc" data-i18n="bis_rel1_desc">本地模板批量生成淘宝/抖音/小红书等文案</span></a>
-        <a href="../../tools/batch-sku-studio/" class="related-item">
-          <span class="related-name" data-i18n="bis_rel2_name">电商 SKU 批量清洗与多平台映射</span>
-          <span class="related-desc" data-i18n="bis_rel2_desc">自然语言定义清洗规则，本地确定性处理大表格</span>
+        <a href="../batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bis_rel1_name">Batch Copywriting Generator &amp; Multi-platform Adaptation</span><span class="related-desc" data-i18n="bis_rel1_desc">Generate copy for Amazon/TikTok Shop/Etsy in bulk from local templates</span></a>
+        <a href="../batch-sku-studio/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel2_name">E-commerce SKU Batch Cleaning &amp; Multi-platform Mapping</span>
+          <span class="related-desc" data-i18n="bis_rel2_desc">Define cleaning rules in natural language, process large sheets deterministically locally</span>
         </a>
-        <a href="../../tools/batch-profit-studio/" class="related-item">
-          <span class="related-name" data-i18n="bis_rel3_name">电商利润批量测算工作台</span>
-          <span class="related-desc" data-i18n="bis_rel3_desc">本地算清每个 SKU 的真实利润，支持情景模拟与反推售价</span>
+        <a href="../batch-profit-studio/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel3_name">E-commerce Profit Batch Calculator</span>
+          <span class="related-desc" data-i18n="bis_rel3_desc">Compute each SKU's true profit locally, with scenario simulation and reverse pricing</span>
         </a>
-        <a href="../../tools/batch-reconciliation-studio/" class="related-item">
-          <span class="related-name" data-i18n="bis_rel4_name">多平台财务账单自动对账</span>
-          <span class="related-desc" data-i18n="bis_rel4_desc">平台账单与 ERP 流水本地零上传对账，导出多 Sheet 底稿</span>
+        <a href="../batch-reconciliation-studio/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel4_name">Multi-platform Financial Bill Auto-reconciliation</span>
+          <span class="related-desc" data-i18n="bis_rel4_desc">Reconcile platform bills with ERP records locally with zero upload, export multi-sheet worksheets</span>
         </a>
-        <a href="../../tools/batch-compliance-studio/" class="related-item">
-          <span class="related-name" data-i18n="bis_rel5_name">电商合规批量预检</span>
-          <span class="related-desc" data-i18n="bis_rel5_desc">禁用词/绝对化用语/医疗功效扫描与类目资质核验</span>
+        <a href="../batch-compliance-studio/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel5_name">E-commerce Compliance Batch Pre-check</span>
+          <span class="related-desc" data-i18n="bis_rel5_desc">Scan for banned/absolute/medical-efficacy wording and verify category qualifications</span>
         </a>
-        <a href="../../tools/imagecraft-pure/" class="related-item">
-          <span class="related-name" data-i18n="bis_rel6_name">批量图片设计工具（纯前端版）</span>
-          <span class="related-desc" data-i18n="bis_rel6_desc">批量水印、压缩、格式转换、滤镜、尺寸模板，本地处理打包下载</span>
+        <a href="../imagecraft-pure/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel6_name">Batch Image Design Tool (pure frontend)</span>
+          <span class="related-desc" data-i18n="bis_rel6_desc">Batch watermark, compress, convert, filter, size templates — process locally and download</span>
         </a>
-        <a href="../../tools/heic-webp-to-jpg/" class="related-item">
-          <span class="related-name" data-i18n="bis_rel7_name">HEIC/WebP 转 JPG</span>
-          <span class="related-desc" data-i18n="bis_rel7_desc">HEIC / WebP 批量转 JPG，本地处理无需上传</span>
+        <a href="../heic-webp-to-jpg/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel7_name">HEIC/WebP to JPG</span>
+          <span class="related-desc" data-i18n="bis_rel7_desc">Batch convert HEIC / WebP to JPG locally, no upload</span>
         </a>
-        <a href="../../tools/imageflow-pure/" class="related-item">
-          <span class="related-name" data-i18n="bis_rel8_name">ImageFlow（纯前端版）</span>
-          <span class="related-desc" data-i18n="bis_rel8_desc">纯前端图像处理，压缩 / 转换 / 尺寸调整</span>
+        <a href="../imageflow-pure/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel8_name">ImageFlow (pure frontend)</span>
+          <span class="related-desc" data-i18n="bis_rel8_desc">Pure frontend image processing: compress / convert / resize</span>
         </a>
-        <a href="../../tools/image-to-pdf/" class="related-item">
-          <span class="related-name" data-i18n="bis_rel9_name">图片批量转 PDF</span>
-          <span class="related-desc" data-i18n="bis_rel9_desc">多张图片合并为一个 PDF，本地完成</span>
+        <a href="../image-to-pdf/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel9_name">Batch Images to PDF</span>
+          <span class="related-desc" data-i18n="bis_rel9_desc">Merge multiple images into one PDF, done locally</span>
         </a>
-        <a href="../../tools/color-picker/" class="related-item">
-          <span class="related-name" data-i18n="bis_rel10_name">颜色选择器 / 调色板</span>
-          <span class="related-desc" data-i18n="bis_rel10_desc">从图片提取主色，生成配色方案</span>
+        <a href="../color-picker/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel10_name">Color Picker / Palette</span>
+          <span class="related-desc" data-i18n="bis_rel10_desc">Extract dominant colors from images and generate palettes</span>
         </a>
-        <a href="../../tools/contrast-checker/" class="related-item">
-          <span class="related-name" data-i18n="bis_rel11_name">对比度检查器</span>
-          <span class="related-desc" data-i18n="bis_rel11_desc">WCAG 无障碍标准对比度检测</span>
+        <a href="../contrast-checker/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel11_name">Contrast Checker</span>
+          <span class="related-desc" data-i18n="bis_rel11_desc">WCAG accessibility contrast checking</span>
         </a>
       </div>
     </section>
@@ -1008,8 +1017,8 @@
 
   <noscript>
     <div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;">
-      <h2 style="font-size:1.1rem;margin:0 0 8px;" data-i18n="bis_noscript_title">需要启用 JavaScript</h2>
-      <p data-i18n="bis_noscript_body">本工具的图片处理依赖浏览器 Canvas API，需要启用 JavaScript 才能使用。启用后，拖入图片即可在本地完成批量处理，图片不会上传服务器。</p>
+      <h2 style="font-size:1.1rem;margin:0 0 8px;" data-i18n="bis_noscript_title">JavaScript required</h2>
+      <p data-i18n="bis_noscript_body">This tool relies on the browser Canvas API and needs JavaScript enabled. Once enabled, drag in images to process them locally in bulk — images are never uploaded.</p>
     </div>
   </noscript>
 
@@ -2217,7 +2226,7 @@
       state.assets.filter(function (a) { return a.status === 'error'; }).forEach(function (a) {
         rows.push([a.name, '', '', '', '', t('bis_failed'), a.error || t('bis_failed_process')]);
       });
-      zip.file('处理报告.csv', '\ufeff' + toCsv(rows));
+      zip.file('processing-report.csv', '\ufeff' + toCsv(rows));
       var ruleJson = JSON.stringify(state.rule, null, 2);
       zip.file('规则.json', ruleJson);
 
@@ -2447,7 +2456,7 @@
   })();
   </script>
 
-  <!-- Service Worker 注册（离线 PWA） -->
+  
   <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', function () {
@@ -2459,5 +2468,63 @@
   <script src="../../assets/footer.js"></script>
   <script src="../batch-workspace/assets/workflow-bridge.js"></script>
   <script src="../batch-workspace/demo-loader.js"></script>
-</body>
-</html>
+
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

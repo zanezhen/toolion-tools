@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
+<!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>日期间隔计算器 | 两个日期之间的天数差</title>
-  <meta name="description"
-    content="输入两个日期，计算它们之间的天数、周数、月数与年数差，支持工作日与自然日切换，适用于工期、假期、合同期限计算。">
-  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <title>Date Interval Calculator | Toolion</title>
+  <meta name="description" content="Enter two dates to calculate the difference in days, weeks, months and years. Supports working days and natural days switching, suitable for work period, holiday and contract period calculation.">
+  
+  
+  
+  
+  
+  
+  
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
 
   <script src="../../assets/theme.js"></script>
   <script src="../../assets/i18n.js"></script>
@@ -158,7 +161,12 @@
       if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
     })();
   </script>
-<style>
+  <script>
+    if (window.AuthApp && window.self === window.top) {
+      AuthApp.apiRequest('POST', '/api/user/recent-apps/date-interval').catch(function () { });
+    }
+  </script>
+  <style>
     :root {
       color-scheme: light;
       --bg: #f4f6fa;
@@ -389,70 +397,70 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="di_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <a href="../../" class="nav-back" title="Back to Home" data-i18n-title="di_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%"></div>
       <div class="nav-brand">
-        <div class="nav-title" data-i18n="di_title">日期间隔计算器</div>
-        <div class="nav-subtitle" data-i18n="di_navsub">天数与周数差 · 工作日/自然日</div>
+        <div class="nav-title" data-i18n="di_title">Date Interval Calculator</div>
+        <div class="nav-subtitle" data-i18n="di_navsub">Day &amp; week diff · workdays/calendar days</div>
       </div>
-      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="di_themeToggle">
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle theme" data-i18n-title="di_themeToggle">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
-          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
-          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
-          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
-          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"></path>
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"></path>
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"></path>
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"></path>
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"></path>
         </svg>
-        <span id="theme-label" data-i18n-dark="di_themeDark" data-i18n-light="di_themeLight">暗色</span>
+        <span id="theme-label" data-i18n-dark="di_themeDark" data-i18n-light="di_themeLight">Dark</span>
       </button>
     </div>
   </nav>
 
   <div class="wrap">
     <header class="page-head">
-      <h1 data-i18n="di_h1">日期间隔计算器</h1>
-      <p class="sub" data-i18n="di_head_sub">输入两个日期，计算它们之间的天数、周数、月数与年数差，支持工作日与自然日切换，适用于工期、假期、合同期限计算。</p>
+      <h1 data-i18n="di_h1">Date Interval Calculator</h1>
+      <p class="sub" data-i18n="di_head_sub">Enter two dates to calculate the difference in days, weeks, months and years, with a workday/calendar-day toggle, suitable for project schedules, leave and contract terms.</p>
     </header>
 
     <div class="layout">
       <section class="card input-panel" aria-labelledby="input-title">
-        <h2 id="input-title" data-i18n="di_input_title">日期信息</h2>
+        <h2 id="input-title" data-i18n="di_input_title">Date Info</h2>
 
-        <div class="segmented" role="radiogroup" aria-label="是否包含结束日" data-i18n-aria="di_endmode_aria">
-          <label><input type="radio" name="endMode" value="include" checked><span data-i18n="di_include_end">包含结束日</span></label>
-          <label><input type="radio" name="endMode" value="exclude"><span data-i18n="di_exclude_end">不包含结束日</span></label>
+        <div class="segmented" role="radiogroup" aria-label="Include end date" data-i18n-aria="di_endmode_aria">
+          <label><input type="radio" name="endMode" value="include" checked=""><span data-i18n="di_include_end">Include end date</span></label>
+          <label><input type="radio" name="endMode" value="exclude"><span data-i18n="di_exclude_end">Exclude end date</span></label>
         </div>
 
         <fieldset>
-          <legend data-i18n="di_range_legend">起止日期</legend>
+          <legend data-i18n="di_range_legend">Start / end date</legend>
           <div class="field-grid">
             <div class="field">
-              <label for="startDate" data-i18n="di_start_date">开始日期</label>
+              <label for="startDate" data-i18n="di_start_date">Start date</label>
               <input type="date" id="startDate" min="1900-01-31" max="2100-12-31">
             </div>
             <div class="field">
-              <label for="endDate" data-i18n="di_end_date">结束日期</label>
+              <label for="endDate" data-i18n="di_end_date">End date</label>
               <input type="date" id="endDate" min="1900-01-31" max="2100-12-31">
             </div>
           </div>
           <div class="field" style="margin-top:12px">
-            <span class="hint" data-i18n="di_range_hint">「包含结束日」时 3 月 1 日 → 3 月 3 日为 3 天；「不包含结束日」时为 2 天。日期顺序颠倒会自动按较早日期起算。</span>
+            <span class="hint" data-i18n="di_range_hint">With "include end date", Mar 1 → Mar 3 is 3 days; with "exclude end date" it is 2 days. Reversed dates are counted from the earlier one automatically.</span>
           </div>
           <div style="margin-top:12px">
-            <button type="button" class="btn btn-inline" id="btnRecent30" data-i18n="di_recent30">最近 30 天</button>
+            <button type="button" class="btn btn-inline" id="btnRecent30" data-i18n="di_recent30">Last 30 days</button>
           </div>
         </fieldset>
 
         <div class="divider"></div>
 
         <fieldset>
-          <legend data-i18n="di_workday_legend">工作日设置</legend>
+          <legend data-i18n="di_workday_legend">Workday settings</legend>
           <div class="field" style="margin-bottom:14px">
-            <label for="excludeDates"><span data-i18n="di_exclude_label">自定义排除日期</span> <span class="hint" data-i18n="di_exclude_hint">（法定节假日等，每行或逗号分隔）</span></label>
+            <label for="excludeDates"><span data-i18n="di_exclude_label">Custom excluded dates</span> <span class="hint" data-i18n="di_exclude_hint">(statutory holidays, etc., one per line or comma-separated)</span></label>
             <textarea id="excludeDates" spellcheck="false" placeholder="2025-10-01, 2025-10-02, 2025-10-03"></textarea>
           </div>
           <div class="field">
-            <label for="extraWorkDates"><span data-i18n="di_extra_label">调休补班日期</span> <span class="hint" data-i18n="di_extra_hint">（周末上班日，每行或逗号分隔）</span></label>
+            <label for="extraWorkDates"><span data-i18n="di_extra_label">Make-up workdays</span> <span class="hint" data-i18n="di_extra_hint">(weekend workdays, one per line or comma-separated)</span></label>
             <textarea id="extraWorkDates" spellcheck="false" placeholder="2025-10-11"></textarea>
           </div>
         </fieldset>
@@ -461,146 +469,146 @@
       </section>
 
       <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
-        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px" data-i18n="di_result_title">计算结果</h2>
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px" data-i18n="di_result_title">Result</h2>
         <div class="result-hero">
-          <div class="label" data-i18n="di_natural_total">自然日总数</div>
-          <div class="value" id="outTotal">—<small data-i18n="di_days">天</small></div>
+          <div class="label" data-i18n="di_natural_total">Total calendar days</div>
+          <div class="value" id="outTotal">—<small data-i18n="di_days">days</small></div>
         </div>
         <ul class="breakdown">
-          <li><span class="k" data-i18n="di_workday">工作日</span><span class="v save" id="outWork">—</span></li>
-          <li><span class="k" data-i18n="di_weekend">休息日（周末）</span><span class="v" id="outWeekend">—</span></li>
-          <li><span class="k" data-i18n="di_holiday">排除的节假日</span><span class="v" id="outHoliday">—</span></li>
-          <li><span class="k" data-i18n="di_extra">调休补班日</span><span class="v" id="outExtra">—</span></li>
-          <li><span class="k" data-i18n="di_weeks_label">周数</span><span class="v" id="outPI">—</span></li>
-          <li><span class="k" data-i18n="di_months_label">月数</span><span class="v" id="outInterest">—</span></li>
-          <li><span class="k" data-i18n="di_years_label">年数</span><span class="v" id="outPayoff">—</span></li>
-          <li><span class="k" data-i18n="di_range">计算区间</span><span class="v" id="outRange">—</span></li>
+          <li><span class="k" data-i18n="di_workday">Workdays</span><span class="v save" id="outWork">—</span></li>
+          <li><span class="k" data-i18n="di_weekend">Rest days (weekend)</span><span class="v" id="outWeekend">—</span></li>
+          <li><span class="k" data-i18n="di_holiday">Excluded holidays</span><span class="v" id="outHoliday">—</span></li>
+          <li><span class="k" data-i18n="di_extra">Make-up workdays</span><span class="v" id="outExtra">—</span></li>
+          <li><span class="k" data-i18n="di_weeks_label">Weeks</span><span class="v" id="outPI">—</span></li>
+          <li><span class="k" data-i18n="di_months_label">Months</span><span class="v" id="outInterest">—</span></li>
+          <li><span class="k" data-i18n="di_years_label">Years</span><span class="v" id="outPayoff">—</span></li>
+          <li><span class="k" data-i18n="di_range">Range</span><span class="v" id="outRange">—</span></li>
         </ul>
       </aside>
     </div>
 
     <section class="card compare" id="compare" aria-labelledby="compare-title">
-      <h2 id="compare-title" data-i18n="di_compare_title">两种计算方式对比</h2>
+      <h2 id="compare-title" data-i18n="di_compare_title">Comparison of the two methods</h2>
       <div class="compare-grid">
         <article class="strategy" id="cardA">
-          <h3><span data-i18n="di_natural">自然日</span> <span class="tag" data-i18n="di_tag_cal">日历天</span></h3>
-          <div class="srow"><span class="k" data-i18n="di_total_days">总天数</span><span class="v" id="aPay">—</span></div>
-          <div class="srow"><span class="k" data-i18n="di_weeks_label">周数</span><span class="v" id="aInterest">—</span></div>
-          <div class="srow"><span class="k" data-i18n="di_months_label">月数</span><span class="v" id="aTime">—</span></div>
+          <h3><span data-i18n="di_natural">Calendar days</span> <span class="tag" data-i18n="di_tag_cal">calendar days</span></h3>
+          <div class="srow"><span class="k" data-i18n="di_total_days">Total days</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="di_weeks_label">Weeks</span><span class="v" id="aInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="di_months_label">Months</span><span class="v" id="aTime">—</span></div>
         </article>
         <article class="strategy" id="cardB">
-          <h3><span data-i18n="di_workday">工作日</span> <span class="tag" data-i18n="di_workday_tag">排除周末与节假日</span></h3>
-          <div class="srow"><span class="k" data-i18n="di_workday">工作日</span><span class="v save" id="bPay">—</span></div>
-          <div class="srow"><span class="k" data-i18n="di_workday_conv">折算工作周</span><span class="v" id="bInterest">—</span></div>
-          <div class="srow"><span class="k" data-i18n="di_ratio">占自然日比例</span><span class="v" id="bTime">—</span></div>
+          <h3><span data-i18n="di_workday">Workdays</span> <span class="tag" data-i18n="di_workday_tag">excludes weekends &amp; holidays</span></h3>
+          <div class="srow"><span class="k" data-i18n="di_workday">Workdays</span><span class="v save" id="bPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="di_workday_conv">Converted work weeks</span><span class="v" id="bInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="di_ratio">Share of calendar days</span><span class="v" id="bTime">—</span></div>
         </article>
       </div>
     </section>
 
     <section class="card chart" aria-labelledby="chart-title">
-      <h2 id="chart-title" data-i18n="di_chart_title">区间天数构成</h2>
+      <h2 id="chart-title" data-i18n="di_chart_title">Day composition</h2>
       <div class="chart-legend">
-        <span><i class="swatch p"></i><span data-i18n="di_chart_work">工作日</span></span>
-        <span><i class="swatch i"></i><span data-i18n="di_chart_rest">休息日（周末与节假日）</span></span>
+        <span><i class="swatch p"></i><span data-i18n="di_chart_work">Workdays</span></span>
+        <span><i class="swatch i"></i><span data-i18n="di_chart_rest">Rest days (weekends &amp; holidays)</span></span>
       </div>
       <figure class="chart-figure">
-        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 240" role="img" aria-label="工作日与休息日占比图" data-i18n-aria="di_chart_aria"></svg>
-        <figcaption id="chartCaption" data-i18n="di_chart_caption">蓝色部分为工作日（含调休补班），橙色部分为周末与自定义排除的节假日。</figcaption>
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 240" role="img" aria-label="Workday vs rest day ratio chart" data-i18n-aria="di_chart_aria"></svg>
+        <figcaption id="chartCaption" data-i18n="di_chart_caption">The blue part is workdays (including make-up workdays); the orange part is weekends and custom excluded holidays.</figcaption>
       </figure>
     </section>
 
     <section class="card amort" aria-labelledby="amort-title">
-      <h2 id="amort-title" data-i18n="di_table_title">逐日期明细</h2>
+      <h2 id="amort-title" data-i18n="di_table_title">Daily breakdown</h2>
       <div class="table-scroll">
         <table id="amortTable">
           <thead>
-            <tr><th data-i18n="di_th_date">日期</th><th data-i18n="di_th_week">星期</th><th data-i18n="di_th_type">类型</th><th data-i18n="di_th_cum">累计工作日</th></tr>
+            <tr><th data-i18n="di_th_date">Date</th><th data-i18n="di_th_week">Weekday</th><th data-i18n="di_th_type">Type</th><th data-i18n="di_th_cum">Cumulative workdays</th></tr>
           </thead>
-          <tbody id="amortBody"><tr class="empty-row"><td colspan="4" data-i18n="di_empty_detail">请输入起止日期后查看明细。</td></tr></tbody>
+          <tbody id="amortBody"><tr class="empty-row"><td colspan="4" data-i18n="di_empty_detail">Enter the start and end dates to see the breakdown.</td></tr></tbody>
         </table>
       </div>
     </section>
 
     <section class="card content" aria-labelledby="content-title">
-      <h2 id="content-title" data-i18n="di_content_title">使用说明</h2>
-      <p><span data-i18n="di_content_1">本工具用于计算两个日期之间的间隔，同时给出 </span><strong data-i18n="di_strong_natural">自然日</strong><span data-i18n="di_content_2"> 与 </span><strong data-i18n="di_strong_work">工作日</strong><span data-i18n="di_content_3"> 两种口径，适用于工期估算、请假天数、合同期限、项目排期等场景。</span></p>
+      <h2 id="content-title" data-i18n="di_content_title">How to use</h2>
+      <p><span data-i18n="di_content_1">This tool calculates the interval between two dates and gives both </span><strong data-i18n="di_strong_natural">calendar days</strong><span data-i18n="di_content_2"> and </span><strong data-i18n="di_strong_work">workdays</strong><span data-i18n="di_content_3">, suitable for estimating project durations, leave days, contract terms and project scheduling.</span></p>
 
-      <h3 data-i18n="di_h3_diff">自然日与工作日的区别</h3>
+      <h3 data-i18n="di_h3_diff">Calendar days vs workdays</h3>
       <ul>
-        <li><strong data-i18n="di_li1_strong">自然日</strong><span data-i18n="di_li1_text">：区间内的全部日历天数，包含周末与法定节假日，通常用于合同期限、质保期、租期计算。</span></li>
-        <li><strong data-i18n="di_li2_strong">工作日</strong><span data-i18n="di_li2_text">：排除周六与周日，并可按需排除自定义节假日，调休补班日可单独加回，通常用于工期、审批时限、服务响应时间计算。</span></li>
+        <li><strong data-i18n="di_li1_strong">Calendar days</strong><span data-i18n="di_li1_text">: all calendar days in the range, including weekends and statutory holidays, usually for contract terms, warranty periods and rental periods.</span></li>
+        <li><strong data-i18n="di_li2_strong">Workdays</strong><span data-i18n="di_li2_text">: excludes Saturdays and Sundays, can optionally exclude custom holidays, and make-up workdays can be added back, usually for project durations, approval deadlines and service response times.</span></li>
       </ul>
 
-      <h3 data-i18n="di_h3_include">包含 / 不包含结束日</h3>
-      <p data-i18n="di_p_include">「包含结束日」表示首尾两天都计入，例如 3 月 1 日到 3 月 3 日为 3 天；「不包含结束日」表示只算到结束日的前一天，结果为 2 天。计算工作日时，该选项同样作用于首尾两天的取舍。</p>
+      <h3 data-i18n="di_h3_include">Include / exclude end date</h3>
+      <p data-i18n="di_p_include">"Include end date" counts both the first and last day, e.g. Mar 1 to Mar 3 is 3 days; "exclude end date" counts only up to the day before the end date, giving 2 days. For workdays, this option also applies to the first and last days.</p>
 
-      <div class="example"><span data-i18n="di_ex_1">示例：</span><b>2025-09-29</b><span data-i18n="di_ex_2"> 至 </span><b>2025-10-09</b><span data-i18n="di_ex_3">（含首尾）共 </span><b>11 个自然日</b><span data-i18n="di_ex_4">；若排除 10 月 1 日至 10 月 8 日假期、并把 10 月 11 日设为补班，工作日为 </span><b>5 天</b><span data-i18n="di_ex_5">。</span></div>
+      <div class="example"><span data-i18n="di_ex_1">Example: </span><b>2025-09-29</b><span data-i18n="di_ex_2"> to </span><b>2025-10-09</b><span data-i18n="di_ex_3"> (inclusive) is </span><b>11 calendar days</b><span data-i18n="di_ex_4">; if Oct 1–8 holidays are excluded and Oct 11 is set as a make-up workday, the workdays are </span><b>5 days</b><span data-i18n="di_ex_5">.</span></div>
 
-      <h3 data-i18n="di_h3_custom">自定义节假日与调休</h3>
+      <h3 data-i18n="di_h3_custom">Custom holidays and make-up work</h3>
       <ul>
-        <li><span data-i18n="di_li3_1">在「自定义排除日期」中填写法定节假日，格式如 </span><strong data-i18n="di_li3_strong">2025-10-01</strong><span data-i18n="di_li3_2">，多个日期用逗号或换行分隔。</span></li>
-        <li data-i18n="di_li4">在「调休补班日期」中填写周末上班的日子，这些日期会计入工作日，优先级高于排除日期。</li>
-        <li data-i18n="di_li5">本工具不内置节假日库，因为每年国务院公布的放假安排不同，请按最新通知手动填写。</li>
+        <li><span data-i18n="di_li3_1">Enter statutory holidays in "Custom excluded dates", format like </span><strong data-i18n="di_li3_strong">2025-10-01</strong><span data-i18n="di_li3_2">, multiple dates separated by commas or new lines.</span></li>
+        <li data-i18n="di_li4">Enter weekend workdays in "Make-up workdays"; these dates count as workdays and take priority over excluded dates.</li>
+        <li data-i18n="di_li5">This tool has no built-in holiday database, because the State Council announces different holiday arrangements each year; please fill in according to the latest notice.</li>
       </ul>
 
-      <h3 data-i18n="di_h3_stat">统计口径说明</h3>
+      <h3 data-i18n="di_h3_stat">Counting rules</h3>
       <ul>
-        <li><strong data-i18n="di_li6_strong">周数</strong><span data-i18n="di_li6_text">：总天数 ÷ 7，向下取整，余数单独显示，例如「4 周 3 天」。</span></li>
-        <li><strong data-i18n="di_li7_strong">月数</strong><span data-i18n="di_li7_text">：按日历月推算，不足一个月按剩余天数显示，例如「2 个月 5 天」。</span></li>
-        <li><strong data-i18n="di_li8_strong">年数</strong><span data-i18n="di_li8_text">：月数 ÷ 12 取整，余数按月显示。</span></li>
+        <li><strong data-i18n="di_li6_strong">Weeks</strong><span data-i18n="di_li6_text">: total days ÷ 7, rounded down, remainder shown separately, e.g. "4 weeks 3 days".</span></li>
+        <li><strong data-i18n="di_li7_strong">Months</strong><span data-i18n="di_li7_text">: estimated by calendar month, less than a month shown as remaining days, e.g. "2 months 5 days".</span></li>
+        <li><strong data-i18n="di_li8_strong">Years</strong><span data-i18n="di_li8_text">: months ÷ 12 rounded, remainder shown in months.</span></li>
       </ul>
     </section>
 
     <section class="card faq" aria-labelledby="faq-title">
-      <h2 id="faq-title" data-i18n="di_faq_title">常见问题</h2>
-      <details open>
-        <summary data-i18n="di_faq_q1">为什么工作日不等于「自然日 × 5 ÷ 7」？</summary>
-        <p data-i18n="di_faq_a1">因为区间首尾通常不是完整的一周，直接用比例会有误差。本工具按天逐个判断星期与自定义日期，结果与日历完全一致。</p>
+      <h2 id="faq-title" data-i18n="di_faq_title">FAQ</h2>
+      <details open="">
+        <summary data-i18n="di_faq_q1">Why is the workday count not "calendar days × 5 ÷ 7"?</summary>
+        <p data-i18n="di_faq_a1">Because the first and last days of the range are usually not a full week, so a direct ratio introduces error. This tool checks the weekday and custom dates day by day, matching the calendar exactly.</p>
       </details>
       <details>
-        <summary data-i18n="di_faq_q2">法定节假日需要自己填写吗？</summary>
-        <p data-i18n="di_faq_a2">是的。每年国务院公布的放假安排不同，且存在调休，工具无法预置准确数据，请按当年通知在「自定义排除日期」和「调休补班日期」中填写。</p>
+        <summary data-i18n="di_faq_q2">Do I need to fill in statutory holidays myself?</summary>
+        <p data-i18n="di_faq_a2">Yes. Holiday arrangements announced by the State Council differ each year and include make-up work, so the tool cannot preset accurate data; please fill in "Custom excluded dates" and "Make-up workdays" per the current year's notice.</p>
       </details>
       <details>
-        <summary data-i18n="di_faq_q3">开始日期晚于结束日期会怎样？</summary>
-        <p data-i18n="di_faq_a3">工具会自动以较早的日期作为起点，结果始终为非负数，「包含结束日」语义作用于较晚的那个日期。</p>
+        <summary data-i18n="di_faq_q3">What if the start date is later than the end date?</summary>
+        <p data-i18n="di_faq_a3">The tool automatically uses the earlier date as the start, so the result is always non-negative, and the "include end date" semantics apply to the later date.</p>
       </details>
       <details>
-        <summary data-i18n="di_faq_q4">支持多大的日期跨度？</summary>
-        <p data-i18n="di_faq_a4">支持 1900-01-31 至 2100-12-31。逐日期明细表最多展示前 500 天，超出部分只参与统计，不在表格中列出。</p>
+        <summary data-i18n="di_faq_q4">What date span is supported?</summary>
+        <p data-i18n="di_faq_a4">Supports 1900-01-31 to 2100-12-31. The daily breakdown table shows at most the first 500 days; the rest still count in the statistics but are not listed.</p>
       </details>
       <details>
-        <summary data-i18n="di_faq_q5">结果能用于法律或合同认定吗？</summary>
-        <p data-i18n="di_faq_a5">不能。本工具仅为辅助计算，节假日与调休以当地政府公布为准，正式场合请以官方文书或法定口径为准。</p>
+        <summary data-i18n="di_faq_q5">Can the result be used for legal or contractual purposes?</summary>
+        <p data-i18n="di_faq_a5">No. This tool is for auxiliary calculation only; holidays and make-up work are subject to local government announcements, and official documents or statutory rules should prevail in formal settings.</p>
       </details>
     </section>
 
     <div class="disclaimer">
-      <p><strong data-i18n="di_disclaimer_prefix">免责声明：</strong><span data-i18n="di_disclaimer_body">本工具仅提供日期计算，计算结果基于用户输入，不构成任何法律或官方证明。工作日计算不包含法定节假日，实际节假日以当地政府公布为准。</span></p>
+      <p><strong data-i18n="di_disclaimer_prefix">Disclaimer: </strong><span data-i18n="di_disclaimer_body">This tool only provides date calculations; results are based on user input and do not constitute any legal or official proof. Workday calculation excludes statutory holidays; actual holidays are subject to local government announcements.</span></p>
     </div>
 
         <section class="card related-tools" aria-labelledby="related-title">
-      <h2 id="related-title" data-i18n="di_related_title">相关工具</h2>
+      <h2 id="related-title" data-i18n="di_related_title">Related Tools</h2>
       <div class="related-grid">
-        <a class="related-item" href="../../tools/age-calculator/">
-          <span class="related-name" data-i18n="di_rel1_name">年龄计算器</span>
-          <span class="related-desc" data-i18n="di_rel1_desc">周岁与虚岁 · 生日倒计时</span>
+        <a class="related-item" href="../age-calculator/">
+          <span class="related-name" data-i18n="di_rel1_name">Age Calculator</span>
+          <span class="related-desc" data-i18n="di_rel1_desc">Real &amp; nominal age · birthday countdown</span>
         </a>
-        <a class="related-item" href="../../tools/countdown/">
-          <span class="related-name" data-i18n="di_rel2_name">倒数日/纪念日</span>
-          <span class="related-desc" data-i18n="di_rel2_desc">倒数与已过天数 · 纪念日管理</span>
+        <a class="related-item" href="../countdown/">
+          <span class="related-name" data-i18n="di_rel2_name">Countdown / Anniversary</span>
+          <span class="related-desc" data-i18n="di_rel2_desc">Countdown &amp; days since · anniversary manager</span>
         </a>
-        <a class="related-item" href="../../tools/week-calculator/">
-          <span class="related-name" data-i18n="di_rel3_name">周数查询</span>
-          <span class="related-desc" data-i18n="di_rel3_desc">年份周数查询 · ISO 8601 标准</span>
+        <a class="related-item" href="../week-calculator/">
+          <span class="related-name" data-i18n="di_rel3_name">Week Number Lookup</span>
+          <span class="related-desc" data-i18n="di_rel3_desc">Week numbers by year · ISO 8601 standard</span>
         </a>
-        <a class="related-item" href="../../tools/world-clock/">
-          <span class="related-name" data-i18n="di_rel4_name">世界时钟</span>
-          <span class="related-desc" data-i18n="di_rel4_desc">World Clock · 多时区实时时间</span>
+        <a class="related-item" href="../world-clock/">
+          <span class="related-name" data-i18n="di_rel4_name">World Clock</span>
+          <span class="related-desc" data-i18n="di_rel4_desc">World Clock · real-time multiple time zones</span>
         </a>
-        <a class="related-item" href="../../tools/sleep-calculator/">
-          <span class="related-name" data-i18n="di_rel5_name">睡眠计算器</span>
-          <span class="related-desc" data-i18n="di_rel5_desc">根据睡眠周期计算最佳就寝与起床时间</span>
+        <a class="related-item" href="../sleep-calculator/">
+          <span class="related-name" data-i18n="di_rel5_name">Sleep Calculator</span>
+          <span class="related-desc" data-i18n="di_rel5_desc">Calculate best bed and wake times from sleep cycles</span>
         </a>
       </div>
     </section>
@@ -951,6 +959,63 @@
     })();
   </script>
   <script src="../../assets/footer.js"></script>
-</body>
 
-</html>
+
+<script>/* en-l10n */
+(function(){
+  try{
+    var MAP={USD:'$',EUR:'\u20ac',GBP:'\u00a3',CAD:'CA$',AUD:'A$',NZD:'NZ$',JPY:'\u00a5',CNY:'\u00a5',INR:'\u20b9',SGD:'S$',HKD:'HK$',CHF:'CHF',BRL:'R$',MXN:'MX$',ZAR:'R',AED:'AED',SEK:'kr',NOK:'kr',DKK:'kr',PLN:'z\u0142',CZK:'K\u010d'};
+    var EUR_R=['DE','FR','ES','IT','NL','BE','AT','PT','FI','GR','IE','SK','SI','LT','LV','EE','LU','CY','MT','HR'];
+    var BRAND=[['\u5de5\u5177\u72ee','Toolion']];
+    function regionOf(){ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; var m=String(l).match(/[-_]([A-Za-z]{2})/); return m?m[1].toUpperCase():''; }
+    function pick(){
+      var q=null; try{ q=(new URLSearchParams(location.search)).get('cur'); }catch(e){}
+      if(q&&MAP[q.toUpperCase()]) return q.toUpperCase();
+      try{ var s=localStorage.getItem('toolion.currency'); if(s&&MAP[s]) return s; }catch(e){}
+      var r=regionOf();
+      if(r==='GB') return 'GBP';
+      if(EUR_R.indexOf(r)>=0) return 'EUR';
+      if(r==='CA') return 'CAD';
+      if(r==='AU') return 'AUD';
+      if(r==='NZ') return 'NZD';
+      if(r==='JP') return 'JPY';
+      if(r==='IN') return 'INR';
+      if(r==='SG') return 'SGD';
+      if(r==='HK') return 'HKD';
+      if(r==='CH') return 'CHF';
+      if(r==='BR') return 'BRL';
+      if(r==='MX') return 'MXN';
+      if(r==='ZA') return 'ZAR';
+      if(r==='AE') return 'AED';
+      if(r==='SE') return 'SEK';
+      if(r==='NO') return 'NOK';
+      if(r==='DK') return 'DKK';
+      if(r==='PL') return 'PLN';
+      if(r==='CZ') return 'CZK';
+      return 'USD';
+    }
+    var code=pick(), sym=MAP[code]||'$';
+    window.ToolionCurrency={ code:code, symbol:sym };
+    document.documentElement.setAttribute('data-currency', code);
+    function fix(node){
+      if(!node) return;
+      if(node.nodeType===3){
+        var v=node.nodeValue; if(!v) return;
+        for(var b=0;b<BRAND.length;b++){ if(v.indexOf(BRAND[b][0])>=0) v=v.split(BRAND[b][0]).join(BRAND[b][1]); }
+        if(sym!=='$' && v.indexOf('$')>=0) v=v.split('$').join(sym);
+        if(v!==node.nodeValue) node.nodeValue=v;
+        return;
+      }
+      if(node.nodeType===1){ var tg=node.tagName; if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA') return; var cs=node.childNodes; for(var i=0;i<cs.length;i++) fix(cs[i]); }
+    }
+    function run(){ try{ if(document.body) fix(document.body); }catch(e){} }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+    try{
+      var mo=new MutationObserver(function(muts){ for(var i=0;i<muts.length;i++){ var m=muts[i]; if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) fix(m.addedNodes[j]); } else if(m.type==='characterData'){ fix(m.target); } } });
+      var start=function(){ try{ mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){} };
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else start();
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+</body></html>

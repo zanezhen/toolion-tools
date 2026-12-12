@@ -323,8 +323,8 @@
     if (!('serviceWorker' in navigator)) return;
 
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/electronic-pet/sw.js', {
-        scope: '/electronic-pet/'
+      navigator.serviceWorker.register('sw.js', {
+        scope: './'
       }).then(function (reg) {
         // 首次安装不算"更新"，只有已有 controller 时 updatefound 才值得提示
         if (!navigator.serviceWorker.controller) return;

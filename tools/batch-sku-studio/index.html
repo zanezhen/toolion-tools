@@ -1995,7 +1995,7 @@
   <script>
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('/batch-sku-studio/sw.js', { scope: '/batch-sku-studio/' }).catch(function () {});
+        navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
       });
     }
   </script>

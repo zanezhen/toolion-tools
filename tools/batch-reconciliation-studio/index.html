@@ -1239,7 +1239,7 @@
         window.addEventListener('load',function(){
           if(!('serviceWorker' in navigator))return;
           if(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'){
-            navigator.serviceWorker.register('/batch-reconciliation-studio/sw.js',{scope:'/batch-reconciliation-studio/'}).catch(function(){});
+            navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});
           }
         });
       }

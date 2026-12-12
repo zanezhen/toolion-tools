@@ -2451,7 +2451,7 @@
   <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/batch-image-studio/sw.js', { scope: '/batch-image-studio/' }).catch(function () {});
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
     });
   }
   </script>

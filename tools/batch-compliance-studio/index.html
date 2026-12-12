@@ -1036,7 +1036,7 @@
       WorkflowBridge.init({ tool: 'compliance-studio' });
       WorkflowBridge.onDataReceived(function(payload){ loadUpstreamCompliance(payload); });
       if('serviceWorker' in navigator && location.protocol==='https:'){
-        window.addEventListener('load',function(){ navigator.serviceWorker.register('/batch-compliance-studio/sw.js',{scope:'/batch-compliance-studio/'}).catch(function(){}); });
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
       }
     }
 

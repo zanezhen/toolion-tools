@@ -1610,7 +1610,7 @@
       window.__toolionDemoImporter = addFiles;
       WorkflowBridge.onDataReceived(function(p){ window.__wbUpstream=p; if(p&&p.rows&&p.rows.length){ if(typeof loadUpstreamProfit==='function') loadUpstreamProfit(p); else toast(t('bps_upstream').replace('{n}',p.rows.length),'info'); } });
       if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
-        window.addEventListener('load',function(){ navigator.serviceWorker.register('/batch-profit-studio/sw.js',{scope:'/batch-profit-studio/'}).catch(function(){}); });
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
       }
     }
 

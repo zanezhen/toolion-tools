@@ -990,7 +990,7 @@
       window.__toolionDemoImporter = addFiles;
       WorkflowBridge.onDataReceived(function(p){ window.__wbUpstream=p; if(p&&p.rows&&p.rows.length) toast(t('bocr_upstream').replace('{n}',p.rows.length),'info'); });
       if('serviceWorker' in navigator && location.protocol==='https:'){
-        window.addEventListener('load',function(){ navigator.serviceWorker.register('/batch-ocr-studio/sw.js',{scope:'/batch-ocr-studio/'}).catch(function(){}); });
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
       }
     }
 

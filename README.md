@@ -19,7 +19,7 @@ Toolion is a collection of small, single-purpose tools: calculators, format conv
 
 ```bash
 # 1. clone
-git clone https://github.com/your-org/toolion-tools.git
+git clone https://github.com/zanezhen/toolion-tools.git
 cd toolion-tools
 
 # 2a. serve with npm (any static server works)
@@ -36,7 +36,7 @@ e.g. <http://localhost:5173/tools/word-count/>.
 
 ## What's inside — 88 tools
 
-### Calculators & Converters (16)
+### Calculators & Converters (17)
 
 | Tool | 中文名 | Path |
 |---|---|---|

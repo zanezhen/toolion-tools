@@ -14,7 +14,7 @@
 ## 本地运行
 
 ```bash
-git clone https://github.com/your-org/toolion-tools.git
+git clone https://github.com/zanezhen/toolion-tools.git
 cd toolion-tools
 npm start                 # http://localhost:5173
 # 或

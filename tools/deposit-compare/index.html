@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>存款“平替”收益对比器 | 存款与理财产品收益对比</title>
+  <meta name="description"
+    content="对比银行存款与理财产品、货币基金等“平替”渠道的预期收益，计算到手利息与实际年化收益率，帮你选出更优的闲钱存放方案。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+<style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      --chart-principal: #0f4c81;
+      --chart-interest: #d97706;
+      --chart-grid: #e2e8f0;
+      
+      --scrollbar-track: #f4f6fa;
+      --scrollbar-thumb: #cbd5e1;
+      --scrollbar-thumb-hover: #94a3b8;
+      --table-head-bg: #f8fafc;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      --chart-principal: #38bdf8;
+      --chart-interest: #fbbf24;
+      --chart-grid: #334155;
+      
+      --scrollbar-track: #0f172a;
+      --scrollbar-thumb: #334155;
+      --scrollbar-thumb-hover: #475569;
+      --table-head-bg: #1e293b;
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+    h3 { font-size: 1rem; margin: 0 0 10px }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 20px }
+
+    .segmented { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc }
+    .segmented label { flex: 1; position: relative; cursor: pointer; font-size: 14px; color: var(--ink-soft); margin: 0 }
+    .segmented input { position: absolute; opacity: 0; width: 0; height: 0 }
+    .segmented span { display: block; text-align: center; padding: 8px 10px; border-radius: 7px; font-weight: 600; transition: background-color .15s, color .15s }
+    .segmented input:checked+span { background: var(--brand-soft); color: var(--brand) }
+
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px }
+    .field { display: flex; flex-direction: column; gap: 6px }
+    .field label { font-size: 13px; color: var(--ink-soft); font-weight: 500 }
+    .field .hint { font-size: 12px; color: var(--ink-mute); font-weight: 400 }
+    .affix { position: relative; display: flex; align-items: center }
+    .affix input { padding-right: 38px }
+    .affix .unit { position: absolute; right: 12px; font-size: 13px; color: var(--ink-mute); pointer-events: none }
+    
+    input[type=number] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 15px;
+      font-variant-numeric: tabular-nums; color: var(--ink); background: #fff; transition: border-color .15s, box-shadow .15s
+    }
+    input[type=number]:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12) }
+    [data-theme="dark"] input[type=number] { background: rgba(255, 255, 255, 0.03); color: var(--ink); }
+    [data-theme="dark"] input[type=number]:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
+
+    fieldset { border: none; padding: 0; margin: 20px 0 0 }
+    legend { font-size: 13px; font-weight: 600; color: var(--brand); padding: 0; margin-bottom: 10px; letter-spacing: .02em; text-transform: uppercase }
+
+    .result-hero { background: linear-gradient(135deg, #0f4c81, #1a6aa8); color: #fff; border-radius: 11px; padding: 18px 20px; margin-bottom: 16px; transition: background 0.3s; }
+    .result-hero.good { background: linear-gradient(135deg, #0a7d5a, #12946d); }
+    .result-hero.neutral { background: linear-gradient(135deg, #475569, #64748b); }
+    .result-hero .label { font-size: 13px; opacity: .85; margin-bottom: 4px }
+    .result-hero .value { font-size: clamp(1.4rem, 4vw, 1.8rem); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height:1.2; }
+    .result-hero .value small { font-size: .5em; font-weight: 500; opacity: .8; margin-left: 4px }
+
+    .breakdown { list-style: none; margin: 0 0 16px; padding: 0; font-size: 14px }
+    .breakdown li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--line) }
+    .breakdown li:last-child { border-bottom: none }
+    .breakdown .k { color: var(--ink-soft) }
+    .breakdown .v { font-variant-numeric: tabular-nums; font-weight: 500 }
+    .breakdown .v.save { color: var(--accent); font-weight: 600; }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px }
+    .stat { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px }
+    .stat .k { font-size: 12px; color: var(--ink-mute) }
+    .stat .v { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px }
+
+    .compare { padding: 22px }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+    .strategy { border: 1px solid var(--line); border-radius: 11px; padding: 16px 16px 14px; background: #fcfdff; transition: all 0.2s; position: relative; }
+    .strategy.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+    .strategy h3 { display: flex; align-items: center; justify-content: space-between; font-size: .98rem; margin-bottom: 12px; }
+    .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--line); color: var(--ink-soft) }
+    .strategy.active .tag { background: var(--accent); color: #fff; }
+    .srow { display: flex; justify-content: space-between; padding: 7px 0; font-size: 14px; border-bottom: 1px dashed var(--line) }
+    .srow:last-child { border-bottom: none }
+    .srow .k { color: var(--ink-soft) }
+    .srow .v { font-variant-numeric: tabular-nums; font-weight: 600 }
+    .srow .v.save { color: var(--accent) }
+
+    .chart { padding: 22px }
+    .chart-legend { display: flex; gap: 18px; margin-bottom: 10px; font-size: 13px; color: var(--ink-soft); flex-wrap: wrap }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 6px }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block }
+    .swatch.p { background: var(--chart-principal) }
+    .swatch.i { background: var(--chart-interest) }
+    .chart-figure { margin: 0 }
+    .chart-svg { width: 100%; height: auto; display: block; overflow: visible }
+    .chart figcaption { font-size: 12px; color: var(--ink-mute); margin-top: 10px; line-height: 1.6 }
+
+    .amort { padding: 22px }
+    .table-scroll { 
+      overflow: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 11px; max-height: 560px;
+      scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+    .table-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .table-scroll::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 4px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+    .table-scroll::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+    .table-scroll::-webkit-scrollbar-corner { background: var(--scrollbar-track); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px }
+    thead th { background: var(--table-head-bg); text-align: right; padding: 10px 12px; font-weight: 600; color: var(--ink-soft); border-bottom: 1px solid var(--line); white-space: nowrap; font-size: 12.5px; position: sticky; top: 0; z-index: 1; }
+    thead th:first-child { text-align: left }
+    tbody td { padding: 9px 12px; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #eef2f7; white-space: nowrap }
+    tbody td:first-child { text-align: left; color: var(--ink-soft) }
+    tbody tr:nth-child(even) { background: #fbfcfe }
+    tbody tr.highlight-row td { background: var(--warn-soft); color: var(--warn); font-weight: 600; border-bottom: 1px solid var(--line) }
+
+    .content { padding: 22px }
+    .content h2 { margin-top: 26px }
+    .content h2:first-of-type { margin-top: 0 }
+    .content p { margin: 0 0 12px; color: var(--ink-soft) }
+    .content ul { margin: 0 0 12px; padding-left: 20px; color: var(--ink-soft); font-size: 14px; }
+    .content li { margin-bottom: 6px; }
+    .content strong { color: var(--ink) }
+    
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: #f8fafc; transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    .site-footer { margin-top: 40px; padding: 24px 20px; border-top: 1px solid var(--line); background: var(--card); color: var(--ink-mute); font-size: 13px; text-align: center }
+    .site-footer a { color: var(--ink); text-decoration: none; margin: 0 6px }
+    .site-footer a:hover { color: var(--brand); text-decoration: underline }
+
+    [data-theme="dark"] .segmented,
+    [data-theme="dark"] .stat,
+    [data-theme="dark"] .strategy,
+    [data-theme="dark"] .related-item,
+    [data-theme="dark"] .disclaimer,
+    [data-theme="dark"] tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    [data-theme="dark"] .strategy.active { background: var(--accent-soft); }
+    [data-theme="dark"] thead th { background: var(--table-head-bg); border-bottom-color: var(--line); }
+    [data-theme="dark"] tbody td { border-bottom-color: rgba(255, 255, 255, .06); }
+
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2 }
+      .input-panel { order: 1 }
+      .compare-grid { grid-template-columns: 1fr }
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (max-width:420px) {
+      .stat-grid { grid-template-columns: 1fr }
+      .field-grid { grid-template-columns: 1fr }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title">存款“平替”收益对比器</div>
+        <div class="nav-subtitle">存款 vs 理财/货币基金 · 收益率对比</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1>存款“平替”收益对比器</h1>
+      <p class="sub">对比银行存款与理财产品、货币基金等“平替”渠道的预期收益，计算到手利息与实际年化收益率，帮你选出更优的闲钱存放方案。</p>
+    </header>
+
+    <div class="layout">
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title">存款与理财信息</h2>
+        <form id="compareForm" novalidate autocomplete="off">
+          <fieldset>
+            <legend>基础参数</legend>
+            <div class="field-grid">
+              <div class="field">
+                <label for="principal">本金金额</label>
+                <div class="affix">
+                  <input id="principal" type="number" min="0" step="10000" value="200000" inputmode="decimal">
+                  <span class="unit">元</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="term">持有期限</label>
+                <div class="affix">
+                  <input id="term" type="number" min="1" max="30" step="1" value="3" inputmode="numeric">
+                  <span class="unit">年</span>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>方案 A：银行存款（单利）</legend>
+            <div class="field-grid">
+              <div class="field">
+                <label for="rateA">年化利率</label>
+                <div class="affix">
+                  <input id="rateA" type="number" min="0" step="0.05" value="2.35" inputmode="decimal">
+                  <span class="unit">%</span>
+                </div>
+                <span class="hint">到期一次性还本付息</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>方案 B：“平替”渠道（复利）</legend>
+            <div class="field-grid">
+              <div class="field">
+                <label for="rateB">预期年化收益率</label>
+                <div class="affix">
+                  <input id="rateB" type="number" min="0" step="0.05" value="3.0" inputmode="decimal">
+                  <span class="unit">%</span>
+                </div>
+                <span class="hint">默认按月复利计算（如理财/货基）</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <p class="form-note" id="formNote" style="margin-top:16px; font-size:12px; color:var(--ink-mute);">
+            * 银行存款按单利计算；理财产品等平替渠道假设按月复利计算，不计入申赎费率。
+          </p>
+        </form>
+      </section>
+
+      <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">计算结果</h2>
+        <div class="result-hero" id="heroBanner">
+          <div class="label" id="heroLabel">推荐方案</div>
+          <div class="value" id="outTotal">—<small>元</small></div>
+        </div>
+        <ul class="breakdown">
+          <li><span class="k">方案 A 总利息</span><span class="v" id="outPI">—</span></li>
+          <li><span class="k">方案 B 总利息</span><span class="v" id="outInterest">—</span></li>
+          <li><span class="k">多赚收益</span><span class="v save" id="outPayoff">—</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <section class="card compare" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">两种存放方案对比</h2>
+      <div class="compare-grid">
+        <article class="strategy" id="cardA">
+          <h3>方案 A：银行存款 <span class="tag" id="tagA">保本保息</span></h3>
+          <div class="srow"><span class="k">到手利息</span><span class="v save" id="aPay">—</span></div>
+          <div class="srow"><span class="k">到手本息</span><span class="v" id="aInterest">—</span></div>
+          <div class="srow"><span class="k">实际年化</span><span class="v" id="aTime">—</span></div>
+        </article>
+        <article class="strategy" id="cardB">
+          <h3>方案 B：“平替”渠道 <span class="tag" id="tagB">不保本息</span></h3>
+          <div class="srow"><span class="k">到手利息</span><span class="v save" id="bPay">—</span></div>
+          <div class="srow"><span class="k">到手本息</span><span class="v" id="bInterest">—</span></div>
+          <div class="srow"><span class="k">实际年化</span><span class="v" id="bTime">—</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="card chart" aria-labelledby="chart-title">
+      <h2 id="chart-title">收益随存期变化（复利 vs 单利）</h2>
+      <div class="chart-legend">
+        <span><i class="swatch p"></i>方案 A 本息（单利）</span>
+        <span><i class="swatch i"></i>方案 B 本息（复利）</span>
+      </div>
+      <figure class="chart-figure">
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="收益随存期变化对比曲线"></svg>
+        <figcaption>随着时间推移，复利的“利滚利”效果会逐渐拉开与单利的差距。</figcaption>
+      </figure>
+    </section>
+
+    <section class="card amort" aria-labelledby="amort-title">
+      <h2 id="amort-title">逐年收益明细</h2>
+      <div class="table-scroll">
+        <table id="amortTable">
+          <thead>
+            <!-- 修复 3：修改表头，更严谨地表达差额 -->
+            <tr><th>持有年限</th><th>方案 A 本息</th><th>方案 B 本息</th><th>差额（B - A）</th></tr>
+          </thead>
+          <tbody id="amortBody"><tr><td colspan="4">—</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card content" aria-labelledby="content-title">
+      <h2 id="content-title">单利与复利的差距在哪里？</h2>
+      <p>银行存款（如整存整取）通常是<strong>单利</strong>：利息到期才结算，不参与后续计息。</p>
+      <p>而理财产品、货币基金（如余额宝）通常是<strong>复利</strong>（按日或按月结息并滚动）：产生的利息会变成本金，继续为你生息。</p>
+      <p>假设本金 20 万元，存款单利 2.35%，理财复利 3.0%，存 3 年：存款利息为 14,100 元；理财利息约为 18,830 元。如果持有 10 年，复利的优势会呈指数级放大。不过，存款受到《存款保险条例》50万以内的本息保障，而理财不保本息，这是大家在选择“平替”时最需要权衡的风险点。</p>
+
+      <h2>计算口径说明</h2>
+      <ul>
+        <li>方案 A（存款）：单利计算。总利息 = 本金 × 年利率 × 年限。</li>
+        <li>方案 B（理财/货基）：按月复利计算。本息 = 本金 × (1 + 年利率/12)^(年限 × 12)。</li>
+        <li>未考虑申购费、赎回费、管理费以及税收等因素。</li>
+      </ul>
+    </section>
+
+    <div class="disclaimer">
+      <p><strong>免责声明：</strong>本工具仅提供数学计算，计算结果基于用户输入，不构成理财建议或产品推荐。理财产品收益不保本、不保收益，实际收益以产品合同及销售机构披露为准。</p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title">相关工具</h2>
+            <div class="related-grid">
+        <a class="related-item" href="../../tools/loan-calculator/">
+          <span class="related-name">房贷计算器</span>
+          <span class="related-desc">PITI 月供、等额本息/等额本金、商业/公积金/组合贷与逐月摊销表</span>
+        </a>
+        <a class="related-item" href="../../tools/prepayment-calculator/">
+          <span class="related-name">提前还款计算器</span>
+          <span class="related-desc">提前还一笔钱，对比缩短年限与减少月供的利息节省</span>
+        </a>
+        <a class="related-item" href="../../tools/loan-compare/">
+          <span class="related-name">贷款方案对比</span>
+          <span class="related-desc">并排比较两家银行或两种利率方案的总成本差异</span>
+        </a>
+        <a class="related-item" href="../../tools/apr-calculator/">
+          <span class="related-name">APR 真实年化计算器</span>
+          <span class="related-desc">输入手续费与评估费，反解贷款的真实年化成本</span>
+        </a>
+        <a class="related-item" href="../../tools/amortization-table/">
+          <span class="related-name">摊销表查询</span>
+          <span class="related-desc">按年份查看任意一笔贷款的剩余本金与已付利息</span>
+        </a>
+        <a class="related-item" href="../../tools/prepayment-strategy/">
+          <span class="related-name">提前还款策略对比器</span>
+          <span class="related-desc">对比多种提前还款策略的利息节省与还清时间</span>
+        </a>
+        <a class="related-item" href="../../tools/lpr-repricing/">
+          <span class="related-name">LPR 重定价模拟器</span>
+          <span class="related-desc">模拟 LPR 基点调整后的贷款月供与总利息变化</span>
+        </a>
+        <a class="related-item" href="../../tools/combo-loan-payoff/">
+          <span class="related-name">组合贷先还哪一笔</span>
+          <span class="related-desc">商贷与公积金贷提前还款优先级模拟</span>
+        </a>
+        <a class="related-item" href="../../tools/irr-calculator/">
+          <span class="related-name">车贷/消费贷真实年化（IRR）反算器</span>
+          <span class="related-desc">输入贷款金额、月供、期数与前期费用，反解贷款的真实年化利率</span>
+        </a>
+        <a class="related-item" href="../../tools/bonus-tax/">
+          <span class="related-name">年终奖“二选一”对比计算器</span>
+          <span class="related-desc">对比单独计税与并入综合所得的个税差异，含跳档预警</span>
+        </a>
+        <a class="related-item" href="../../tools/flexible-employment-social-security/">
+          <span class="related-name">灵活就业社保回本计算器</span>
+          <span class="related-desc">模拟社保缴费后的养老金回收年限</span>
+        </a>
+        <a class="related-item" href="../../tools/pension-account/">
+          <span class="related-name">个人养老金账户节税与收益计算器</span>
+          <span class="related-desc">每年12000元缴纳的节税效果与账户收益</span>
+        </a>
+              <a class="related-item" href="../../tools/bookkeeping/">
+          <span class="related-name">记账（轻量版）</span>
+          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+        </a>
+</div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var fmt = function (n, d) {
+        d = d || 0;
+        if (!isFinite(n)) return '—';
+        return n.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+      };
+      
+      // 修复 2：清空时返回 0，避免回退旧值
+      var getVal = function (id) {
+        var n = parseFloat(document.getElementById(id).value);
+        return isFinite(n) && n >= 0 ? n : 0;
+      };
+      
+      var yuan = function (n, d) {
+        if (!isFinite(n)) return '—';
+        if (n === 0) return '¥0';
+        return '¥' + fmt(n, d == null ? 0 : d);
+      };
+      var fmtShort = function (v) {
+        if (!isFinite(v)) return '—';
+        if (Math.abs(v) >= 10000) {
+          var w = v / 10000;
+          return (Math.abs(w) >= 100 ? w.toFixed(0) : w.toFixed(1)) + ' 万';
+        }
+        return v.toFixed(0);
+      };
+
+      function niceCeil(v) {
+        if (!isFinite(v) || v <= 0) return 1;
+        var exp = Math.floor(Math.log10(v));
+        var base = Math.pow(10, exp);
+        var f = v / base;
+        var nf;
+        if (f <= 1) nf = 1;
+        else if (f <= 2) nf = 2;
+        else if (f <= 2.5) nf = 2.5;
+        else if (f <= 5) nf = 5;
+        else nf = 10;
+        return nf * base;
+      }
+
+      // 修复 1：增加界面重置逻辑
+      function resetOutputs() {
+        document.getElementById('heroBanner').className = 'result-hero neutral';
+        document.getElementById('heroLabel').textContent = '推荐方案';
+        document.getElementById('outTotal').innerHTML = '—<small>元</small>';
+        document.getElementById('outPI').textContent = '—';
+        document.getElementById('outInterest').textContent = '—';
+        document.getElementById('outPayoff').textContent = '—';
+        
+        document.getElementById('cardA').classList.remove('active');
+        document.getElementById('cardB').classList.remove('active');
+        document.getElementById('aPay').textContent = '—';
+        document.getElementById('aInterest').textContent = '—';
+        document.getElementById('aTime').textContent = '—';
+        document.getElementById('bPay').textContent = '—';
+        document.getElementById('bInterest').textContent = '—';
+        document.getElementById('bTime').textContent = '—';
+        
+        document.getElementById('chartSvg').innerHTML = '';
+        document.getElementById('amortBody').innerHTML = '<tr><td colspan="4">—</td></tr>';
+      }
+
+      function drawChart(curveA, curveB, term) {
+        var svg = document.getElementById('chartSvg');
+        if (!svg) return;
+        
+        if (!curveA || !curveB || curveA.length === 0) {
+            svg.innerHTML = '';
+            return;
+        }
+        
+        var W = 760, H = 260;
+        var padL = 74, padR = 24, padT = 34, padB = 54;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+        var yBase = padT + plotH;
+        
+        var maxV = 0;
+        curveA.forEach(function(v) { maxV = Math.max(maxV, v); });
+        curveB.forEach(function(v) { maxV = Math.max(maxV, v); });
+        maxV = niceCeil(maxV * 1.05);
+
+        var out = '';
+        for (var i = 0; i <= 4; i++) {
+          var val = maxV * i / 4;
+          var y = yBase - (val / maxV) * plotH;
+          out += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" style="stroke: var(--chart-grid); stroke-width:1" />';
+          out += '<text x="' + (padL - 10) + '" y="' + (y + 4) + '" text-anchor="end" style="fill: var(--ink-mute); font-size:12px">' + fmtShort(val) + '</text>';
+        }
+
+        var stepX = plotW / term;
+
+        for (var x = 0; x <= term; x++) {
+          var cx = padL + x * stepX;
+          if (term <= 10 || x % Math.ceil(term/10) === 0 || x === term) {
+            out += '<line x1="' + cx + '" y1="' + padT + '" x2="' + cx + '" y2="' + yBase + '" style="stroke: var(--chart-grid); stroke-width:1" />';
+            out += '<text x="' + cx + '" y="' + (yBase + 20) + '" text-anchor="middle" style="fill: var(--ink-mute); font-size:12px">' + x + '年</text>';
+          }
+        }
+
+        // Path A
+        var pathA = '';
+        curveA.forEach(function(v, i) {
+          var px = padL + i * stepX;
+          var py = yBase - (v / maxV) * plotH;
+          if (i === 0) pathA = 'M' + px + ',' + py;
+          else pathA += ' L' + px + ',' + py;
+        });
+        out += '<path d="' + pathA + '" fill="none" style="stroke: var(--chart-principal); stroke-width: 3; stroke-linejoin: round;" />';
+
+        // Path B
+        var pathB = '';
+        curveB.forEach(function(v, i) {
+          var px = padL + i * stepX;
+          var py = yBase - (v / maxV) * plotH;
+          if (i === 0) pathB = 'M' + px + ',' + py;
+          else pathB += ' L' + px + ',' + py;
+        });
+        out += '<path d="' + pathB + '" fill="none" style="stroke: var(--chart-interest); stroke-width: 3; stroke-linejoin: round;" />';
+
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        svg.innerHTML = out;
+      }
+
+      function renderAmort(term, curveA, curveB) {
+        var body = document.getElementById('amortBody');
+        if (!body) return;
+        
+        if (!curveA || !curveB || curveA.length === 0) {
+            body.innerHTML = '<tr><td colspan="4">—</td></tr>';
+            return;
+        }
+        
+        var html = '';
+        
+        for (var i = 1; i <= term; i++) {
+          var valA = curveA[i];
+          var valB = curveB[i];
+          var diff = valB - valA;
+          
+          // 修复 3：根据差额正负调整颜色
+          var diffColor = diff > 0 ? 'var(--accent)' : (diff < 0 ? 'var(--danger)' : 'var(--ink-soft)');
+          
+          html += '<tr><td>第 ' + i + ' 年</td><td>' + 
+            fmt(valA, 0) + '</td><td>' + 
+            fmt(valB, 0) + '</td><td style="color:' + diffColor + '; font-weight:600;">' + 
+            (diff > 0 ? '+' : '') + fmt(diff, 0) + '</td></tr>';
+        }
+        
+        body.innerHTML = html;
+      }
+
+      function calculate() {
+        var form = document.getElementById('compareForm');
+        if (!form) return;
+        
+        var P = getVal('principal');
+        var term = Math.max(1, Math.round(getVal('term')));
+        var rA = getVal('rateA') / 100;
+        var rB = getVal('rateB') / 100;
+
+        // 修复 1：如果本金为 0，彻底重置界面
+        if (P <= 0) {
+          resetOutputs();
+          return;
+        }
+
+        // 1. 计算方案A (单利) 和 方案B (复利)
+        var curveA = [];
+        var curveB = [];
+        for (var i = 0; i <= term; i++) {
+          // 方案A 第i年总本息：P + P * rA * i
+          curveA.push(P + P * rA * i);
+          
+          // 方案B 第i年总本息：P * (1 + rB/12)^(i*12)
+          var valB = P * Math.pow(1 + rB / 12, i * 12);
+          curveB.push(valB);
+        }
+
+        var finalA = curveA[term];
+        var finalB = curveB[term];
+        var interestA = finalA - P;
+        var interestB = finalB - P;
+        
+        var betterPlan = 'A';
+        var maxDiff = 0;
+        if (interestA > interestB) {
+          betterPlan = 'A';
+          maxDiff = interestA - interestB;
+        } else if (interestB > interestA) {
+          betterPlan = 'B';
+          maxDiff = interestB - interestA;
+        } else {
+          betterPlan = 'EQUAL';
+        }
+
+        // 更新右侧概览
+        var heroBanner = document.getElementById('heroBanner');
+        var heroLabel = document.getElementById('heroLabel');
+        var outTotal = document.getElementById('outTotal');
+        
+        heroBanner.className = 'result-hero';
+        if (betterPlan === 'A') {
+          heroBanner.classList.add('good');
+          heroLabel.textContent = '推荐：方案 A（银行存款）';
+          outTotal.innerHTML = '多赚 ' + fmt(maxDiff, 0) + '<small>元</small>';
+          document.getElementById('cardA').classList.add('active');
+          document.getElementById('cardB').classList.remove('active');
+        } else if (betterPlan === 'B') {
+          heroBanner.classList.add('good');
+          heroLabel.textContent = '推荐：方案 B（平替渠道）';
+          outTotal.innerHTML = '多赚 ' + fmt(maxDiff, 0) + '<small>元</small>';
+          document.getElementById('cardB').classList.add('active');
+          document.getElementById('cardA').classList.remove('active');
+        } else {
+          heroBanner.classList.add('neutral');
+          heroLabel.textContent = '两方案收益持平';
+          outTotal.innerHTML = '¥0';
+          document.getElementById('cardA').classList.remove('active');
+          document.getElementById('cardB').classList.remove('active');
+        }
+
+        // 更新汇总列表
+        document.getElementById('outPI').textContent = yuan(interestA);
+        document.getElementById('outInterest').textContent = yuan(interestB);
+        document.getElementById('outPayoff').textContent = maxDiff > 0 ? yuan(maxDiff) : '¥0';
+
+        // 更新对比卡片
+        document.getElementById('aPay').textContent = yuan(interestA);
+        document.getElementById('aInterest').textContent = yuan(finalA);
+        document.getElementById('aTime').textContent = (rA * 100).toFixed(2) + '%';
+        
+        document.getElementById('bPay').textContent = yuan(interestB);
+        document.getElementById('bInterest').textContent = yuan(finalB);
+        var realAnnualB = (Math.pow(finalB / P, 1 / term) - 1) * 100;
+        document.getElementById('bTime').textContent = realAnnualB.toFixed(2) + '% (折算)';
+
+        drawChart(curveA, curveB, term);
+        renderAmort(term, curveA, curveB);
+      }
+
+      var timer = null;
+      function scheduleCalc() {
+        clearTimeout(timer);
+        timer = setTimeout(calculate, 150);
+      }
+
+      var form = document.getElementById('compareForm');
+      if (form) {
+        form.addEventListener('input', scheduleCalc);
+        form.addEventListener('change', scheduleCalc);
+      }
+
+      window.addEventListener('theme:changed', function () {
+        if (document.getElementById('compareForm')) calculate();
+      });
+
+      calculate();
+    })();
+  </script>
+  <script>
+    (function () {
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () { window.ThemeManager.toggleTheme(); });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel) updateThemeLabel(window.ThemeManager.getTheme());
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

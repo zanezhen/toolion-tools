@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="HEIC/WebP 转 JPG - 图片格式在线转换，本地处理无需上传，免费无需登录。" />
+  <meta name="keywords" content="HEIC转JPG, WebP转JPG, 图片格式转换, 图片转换, HEIC to JPG, WebP to JPG" />
+  <title>HEIC/WebP 转 JPG - 在线图片格式转换工具</title>
+  <meta property="og:title" content="HEIC/WebP 转 JPG - 在线图片格式转换工具" />
+  <meta property="og:description" content="HEIC/WebP 图片转 JPG，本地处理无需上传，免费无需登录即可使用。" />
+  <meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        heic_back: '返回主页', heic_title: 'HEIC/WebP 转 JPG', heic_navsub: 'HEIC / WebP to JPG · 全部在浏览器本地完成',
+        heic_themeToggle: '切换主题', heic_themeDark: '暗色', heic_themeLight: '亮色',
+        heic_h1: 'HEIC / WebP 转 JPG：本地转换，图片不上传服务器',
+        heic_sub: '把 iPhone 拍出来的 HEIC 照片、网页上存下来的 WebP 图片，批量转成到处都能打开的 JPG。所有解码和转换都在你的浏览器里完成，图片不会离开你的设备，无需注册即可使用。',
+        heic_assets: '素材库', heic_count: '{n} 张',
+        heic_select_all: '全选', heic_clear: '清空',
+        heic_upload_aria: '选择或拖拽图片到这里上传',
+        heic_upload_hint: '拖拽图片到这里，或点击选择文件',
+        heic_upload_sub: '支持 HEIC / HEIF / WebP / JPG / PNG · 可多选 · 本地处理不上传',
+        heic_empty_tip: '还没有图片，先上传几张吧',
+        heic_settings: '转换设置',
+        heic_output_format: '输出格式',
+        heic_fmt_jpeg: 'JPG（推荐 · 兼容性最好）', heic_fmt_png: 'PNG（保留透明通道）', heic_fmt_webp: 'WebP（体积更小）',
+        heic_quality: 'JPG 质量',
+        heic_bg: '透明区域填充色', heic_bg_hint: 'JPG 不支持透明',
+        heic_maxedge: '最长边限制 (px)', heic_maxedge_hint: '留空 = 原尺寸', heic_maxedge_ph: '例如 1920',
+        heic_suffix: '文件名后缀', heic_suffix_hint: '可留空', heic_suffix_ph: '例如 _converted',
+        heic_preview_export: '预览与导出',
+        heic_preview_tip: '选中一张图片可查看详情',
+        heic_stat_assets: '素材库', heic_stat_selected: '已选中', heic_stat_done: '已转换',
+        heic_btn_one: '⚡ 转换并下载单张', heic_btn_batch: '📦 批量转换并打包 ZIP',
+        heic_howto_title: '怎么把 HEIC / WebP 转成 JPG？',
+        heic_step1_strong: '上传图片',
+        heic_step1_text: '：把 iPhone 导出的 HEIC 照片、或者网页上的 WebP 图片拖进上方「素材库」，也可以点击上传区多选文件。图片只在本机浏览器里加载，不会上传服务器。',
+        heic_step2_strong: '调整转换参数',
+        heic_step2_text: '：默认输出 JPG、质量 90%。需要更小的体积可以调低质量，需要固定尺寸可以填「最长边限制」，需要改文件名可以填后缀。',
+        heic_step3_strong: '导出',
+        heic_step3_text: '：勾选一张后点「转换并下载单张」；或者直接点「批量转换并打包 ZIP」，全部图片会转换后打包成一个压缩包下载到本地。',
+        heic_faq_title: '常见问题',
+        heic_faq_q1: '图片会上传到服务器吗？',
+        heic_faq_a1: '不会。HEIC 解码、格式转换、重新编码全部在你的浏览器里用 Canvas 完成，图片从头到尾都不离开本机，也不经过任何服务器。',
+        heic_faq_q2: '支持哪些格式？',
+        heic_faq_a2: '输入支持 HEIC、HEIF、WebP、JPG、PNG 等常见图片格式；输出支持 JPG、PNG、WebP 三种。HEIC 由 heic2any 在本地解码，WebP 由浏览器原生解码。',
+        heic_faq_q3: '转换后画质会变差吗？',
+        heic_faq_a3: 'JPG 是有损格式，重新编码一定会有轻微损失。默认质量 90% 在肉眼几乎看不出差别的前提下能显著减小体积；如果对画质要求极高，可以把质量调到 100%，或改为输出 PNG（无损，但体积更大）。',
+        heic_faq_q4: '透明背景的图片转 JPG 会怎样？',
+        heic_faq_a4: 'JPG 不支持透明通道，透明区域会被「透明区域填充色」填充，默认是白色。如果需要保留透明，请把输出格式改为 PNG 或 WebP。',
+        heic_faq_q5: '批量转换有数量限制吗？',
+        heic_faq_a5: '没有硬性限制，实际能处理多少取决于浏览器可用内存和单张图片大小。建议单次不超过几十张、单文件不超过 80MB（约 3000 万像素）；超过这个上限会被提前拦截，避免浏览器标签页崩溃。',
+        heic_related: '相关工具',
+        heic_rel1_name: 'ImageCraft（纯前端版）', heic_rel1_desc: '批量水印、压缩、格式转换、滤镜、尺寸模板，本地处理打包下载',
+        heic_rel2_name: '批量图片设计工具', heic_rel2_desc: '批量水印、滤镜、文字叠加、尺寸模板，一键打包下载',
+        heic_rel3_name: 'ImageFlow（纯前端版）', heic_rel3_desc: '纯前端图像处理，无需上传，压缩 / 转换 / 尺寸调整',
+        heic_rel4_name: '图像处理服务', heic_rel4_desc: '自动压缩、格式转换、尺寸调整，支持同步与异步处理',
+        heic_rel5_name: '图片转 PDF', heic_rel5_desc: '将多张图片合并为 PDF 文档，顺序可调',
+        heic_rel6_name: 'PDF 图片转换', heic_rel6_desc: 'PDF 与图片格式相互转换，本地完成',
+        heic_rel7_name: '颜色选择器 / 调色板', heic_rel7_desc: '从图片提取主色，生成配色方案',
+        heic_rel8_name: '对比度检查器', heic_rel8_desc: 'WCAG 无障碍标准对比度检测',
+        heic_rel9_name: '色盲模拟器', heic_rel9_desc: '色觉障碍模拟与无障碍设计辅助',
+        heic_rel10_name: 'CSS 渐变生成器', heic_rel10_desc: '生成 CSS 渐变代码，支持多种渐变类型',
+        heic_rel11_name: 'QR 艺术解码', heic_rel11_desc: '识别二维码 / 条码，支持艺术二维码解析',
+        heic_modal_aria: '图片预览', heic_close: '关闭', heic_preview_alt: '预览大图',
+        heic_noscript_title: '需要启用 JavaScript',
+        heic_noscript_body: '本工具的 HEIC 解码与图片格式转换依赖浏览器的 Canvas API，需要启用 JavaScript 才能使用。启用后，拖入图片即可在本地完成转换，图片不会上传服务器。',
+        heic_ignored: '已忽略 {n} 个不支持的文件',
+        heic_choose_img: '请选择 HEIC / WebP / JPG / PNG 等图片文件',
+        heic_add_success: '成功添加 {n} 张图片', heic_add_fail_n: '，{n} 张解析失败',
+        heic_all_fail: '图片全部解析失败，请确认文件是否损坏',
+        heic_too_large: '单文件超过 80MB，请先压缩后再上传',
+        heic_invalid_size: '图片尺寸无效',
+        heic_decode_fail_browser: '浏览器无法解码该图片',
+        heic_heic_lib_missing: 'HEIC 解码库未加载，请检查网络后刷新页面',
+        heic_heic_timeout: 'HEIC 解码超时',
+        heic_heic_fail: 'HEIC 解码失败',
+        heic_heic_fail_detail: 'HEIC 解码失败：{msg}',
+        heic_heic_fail_confirm: 'HEIC 解码失败，请确认文件完整',
+        heic_decode_fail_format: '浏览器无法解码该格式',
+        heic_pixels_too_large: '图片像素过大（超过 {n}MP），请先缩小尺寸',
+        heic_parse_fail: '解析失败', heic_parsing: '解析中',
+        heic_preview_title: '预览', heic_download_result: '下载转换结果', heic_remove: '移除',
+        heic_multi_tip: '已选中多张图片，不显示预览',
+        heic_select_tip: '选中一张图片可查看详情',
+        heic_this_fail: '这张图片解析失败：{msg}',
+        heic_parsing_short: '解析中…',
+        heic_original: '原图', heic_output: '输出', heic_filename: '文件名', heic_pending: '待转换',
+        heic_select_none: '取消全选',
+        heic_clear_confirm: '确定要清空素材库吗？已转换的结果也会一并清除。',
+        heic_converting: '转换中…', heic_converted: '转换完成，已开始下载', heic_convert_fail: '转换失败',
+        heic_no_convertible: '没有可转换的图片',
+        heic_zip_missing: 'ZIP 打包库未加载，请检查网络后刷新页面',
+        heic_converting_n: '正在转换 {i} / {n}…', heic_zipping: '正在打包 ZIP…',
+        heic_all_convert_fail: '全部转换失败，请检查图片格式或大小',
+        heic_partial: '已转换 {ok} 张，{fail} 张失败',
+        heic_batch_done: '批量转换完成，共 {n} 张',
+        heic_batch_fail: '批量处理失败：{msg}',
+        heic_unknown_err: '未知错误',
+        heic_not_parsed: '图片尚未解析完成',
+        heic_output_too_large: '输出尺寸过大，请设置最长边限制',
+        heic_canvas_fail: '无法创建画布，请更换浏览器重试',
+        heic_export_fail: '导出失败，图片可能过大',
+        heic_fallback: '当前浏览器不支持输出 {req}，已自动输出为 {act}'
+      };
+      var en = {
+        heic_back: 'Back to Home', heic_title: 'HEIC/WebP to JPG', heic_navsub: 'HEIC / WebP to JPG · all done locally in your browser',
+        heic_themeToggle: 'Toggle theme', heic_themeDark: 'Dark', heic_themeLight: 'Light',
+        heic_h1: 'HEIC / WebP to JPG: convert locally, images never leave your device',
+        heic_sub: 'Turn HEIC photos from your iPhone and WebP images saved from the web into JPGs that open anywhere. All decoding and conversion happens in your browser, images never leave your device, and no sign-up is required.',
+        heic_assets: 'Asset Library', heic_count: '{n}',
+        heic_select_all: 'Select All', heic_clear: 'Clear',
+        heic_upload_aria: 'Select or drag images here to upload',
+        heic_upload_hint: 'Drag images here, or click to choose files',
+        heic_upload_sub: 'Supports HEIC / HEIF / WebP / JPG / PNG · multiple allowed · processed locally, no upload',
+        heic_empty_tip: 'No images yet — upload a few to get started',
+        heic_settings: 'Conversion Settings',
+        heic_output_format: 'Output Format',
+        heic_fmt_jpeg: 'JPG (recommended · best compatibility)', heic_fmt_png: 'PNG (keeps transparency)', heic_fmt_webp: 'WebP (smaller size)',
+        heic_quality: 'JPG Quality',
+        heic_bg: 'Transparency fill color', heic_bg_hint: 'JPG does not support transparency',
+        heic_maxedge: 'Max edge (px)', heic_maxedge_hint: 'Leave blank = original size', heic_maxedge_ph: 'e.g. 1920',
+        heic_suffix: 'Filename suffix', heic_suffix_hint: 'optional', heic_suffix_ph: 'e.g. _converted',
+        heic_preview_export: 'Preview & Export',
+        heic_preview_tip: 'Select an image to see details',
+        heic_stat_assets: 'Asset Library', heic_stat_selected: 'Selected', heic_stat_done: 'Converted',
+        heic_btn_one: '⚡ Convert & download one', heic_btn_batch: '📦 Batch convert & ZIP',
+        heic_howto_title: 'How to convert HEIC / WebP to JPG?',
+        heic_step1_strong: 'Upload images',
+        heic_step1_text: ': Drag HEIC photos exported from your iPhone, or WebP images saved from the web, into the “Asset Library” above, or click the upload area to select multiple files. Images load only in your local browser and are never uploaded.',
+        heic_step2_strong: 'Adjust settings',
+        heic_step2_text: ': The default output is JPG at 90% quality. Lower the quality for a smaller size, set “Max edge” for a fixed dimension, or enter a suffix to rename files.',
+        heic_step3_strong: 'Export',
+        heic_step3_text: ': Select one image and click “Convert & download one”, or click “Batch convert & ZIP” to convert all images and download them as a single archive.',
+        heic_faq_title: 'FAQ',
+        heic_faq_q1: 'Are images uploaded to a server?',
+        heic_faq_a1: 'No. HEIC decoding, format conversion and re-encoding are all done in your browser with Canvas; images never leave your machine and never pass through any server.',
+        heic_faq_q2: 'Which formats are supported?',
+        heic_faq_a2: 'Input supports common image formats such as HEIC, HEIF, WebP, JPG and PNG; output supports JPG, PNG and WebP. HEIC is decoded locally by heic2any, and WebP is decoded natively by the browser.',
+        heic_faq_q3: 'Will quality get worse after conversion?',
+        heic_faq_a3: 'JPG is lossy, so re-encoding always causes slight loss. The default 90% quality noticeably reduces size while being nearly indistinguishable to the eye; if you need the highest quality, set quality to 100% or output PNG (lossless, but larger).',
+        heic_faq_q4: 'What happens to transparent images converted to JPG?',
+        heic_faq_a4: 'JPG does not support transparency, so transparent areas are filled with the “Transparency fill color”, which defaults to white. To keep transparency, set the output format to PNG or WebP.',
+        heic_faq_q5: 'Is there a limit on batch conversion?',
+        heic_faq_a5: 'There is no hard limit; the actual count depends on available browser memory and per-image size. We recommend no more than a few dozen images per batch and no more than 80MB per file (about 30 megapixels); anything above this is blocked early to avoid crashing the browser tab.',
+        heic_related: 'Related Tools',
+        heic_rel1_name: 'ImageCraft (Pure Frontend)', heic_rel1_desc: 'Batch watermark, compress, convert, filters, size templates, local ZIP download',
+        heic_rel2_name: 'Batch Image Design Tool', heic_rel2_desc: 'Batch watermark, filters, text overlay, size templates, one-click ZIP download',
+        heic_rel3_name: 'ImageFlow (Pure Frontend)', heic_rel3_desc: 'Pure frontend image processing, no upload, compress / convert / resize',
+        heic_rel4_name: 'Image Processing Service', heic_rel4_desc: 'Auto compress, convert formats, resize, sync and async processing',
+        heic_rel5_name: 'Images to PDF', heic_rel5_desc: 'Merge multiple images into a PDF, order adjustable',
+        heic_rel6_name: 'PDF Image Conversion', heic_rel6_desc: 'Convert between PDF and image formats, locally',
+        heic_rel7_name: 'Color Picker / Palette', heic_rel7_desc: 'Extract dominant colors from an image and generate palettes',
+        heic_rel8_name: 'Contrast Checker', heic_rel8_desc: 'WCAG accessibility contrast checking',
+        heic_rel9_name: 'Color Blindness Simulator', heic_rel9_desc: 'Simulate color vision deficiency for accessible design',
+        heic_rel10_name: 'CSS Gradient Generator', heic_rel10_desc: 'Generate CSS gradient code with multiple gradient types',
+        heic_rel11_name: 'QR Art Decode', heic_rel11_desc: 'Recognize QR/bar codes, supports artistic QR parsing',
+        heic_modal_aria: 'Image preview', heic_close: 'Close', heic_preview_alt: 'Preview',
+        heic_noscript_title: 'JavaScript is required',
+        heic_noscript_body: "This tool's HEIC decoding and image conversion rely on the browser's Canvas API and require JavaScript. Once enabled, drag in images to convert them locally; images are never uploaded.",
+        heic_ignored: 'Ignored {n} unsupported files',
+        heic_choose_img: 'Please choose image files such as HEIC / WebP / JPG / PNG',
+        heic_add_success: 'Added {n} images', heic_add_fail_n: ', {n} failed to parse',
+        heic_all_fail: 'All images failed to parse; please check whether the files are corrupted',
+        heic_too_large: 'A single file exceeds 80MB; please compress it before uploading',
+        heic_invalid_size: 'Invalid image dimensions',
+        heic_decode_fail_browser: 'The browser cannot decode this image',
+        heic_heic_lib_missing: 'The HEIC decoder library is not loaded; please check your network and refresh the page',
+        heic_heic_timeout: 'HEIC decoding timed out',
+        heic_heic_fail: 'HEIC decoding failed',
+        heic_heic_fail_detail: 'HEIC decoding failed: {msg}',
+        heic_heic_fail_confirm: 'HEIC decoding failed; please make sure the file is intact',
+        heic_decode_fail_format: 'The browser cannot decode this format',
+        heic_pixels_too_large: 'The image is too large (over {n}MP); please resize it first',
+        heic_parse_fail: 'Parse failed', heic_parsing: 'Parsing',
+        heic_preview_title: 'Preview', heic_download_result: 'Download result', heic_remove: 'Remove',
+        heic_multi_tip: 'Multiple images selected; preview not shown',
+        heic_select_tip: 'Select an image to see details',
+        heic_this_fail: 'This image failed to parse: {msg}',
+        heic_parsing_short: 'Parsing…',
+        heic_original: 'Original', heic_output: 'Output', heic_filename: 'Filename', heic_pending: 'Pending',
+        heic_select_none: 'Deselect All',
+        heic_clear_confirm: 'Clear the asset library? Converted results will also be removed.',
+        heic_converting: 'Converting…', heic_converted: 'Conversion complete; download started', heic_convert_fail: 'Conversion failed',
+        heic_no_convertible: 'No images to convert',
+        heic_zip_missing: 'The ZIP library is not loaded; please check your network and refresh the page',
+        heic_converting_n: 'Converting {i} / {n}…', heic_zipping: 'Packaging ZIP…',
+        heic_all_convert_fail: 'All conversions failed; please check the image format or size',
+        heic_partial: 'Converted {ok}, {fail} failed',
+        heic_batch_done: 'Batch conversion complete, {n} images',
+        heic_batch_fail: 'Batch processing failed: {msg}',
+        heic_unknown_err: 'Unknown error',
+        heic_not_parsed: 'The image has not finished parsing',
+        heic_output_too_large: 'The output size is too large; please set a max edge',
+        heic_canvas_fail: 'Cannot create a canvas; please try a different browser',
+        heic_export_fail: 'Export failed; the image may be too large',
+        heic_fallback: 'This browser does not support output {req}; it was automatically output as {act}'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<!-- 解码 / 打包依赖 -->
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-elev: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-light: #eff6ff;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.08);
+      --radius: 14px;
+      --ring-focus: rgba(59, 130, 246, 0.15);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-elev: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-light: #eff6ff;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --ring-focus: rgba(59, 130, 246, 0.15);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-elev: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --accent-light: #1e3a8a;
+      --success: #4ade80;
+      --danger: #f87171;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4);
+      --ring-focus: rgba(96, 165, 250, 0.35);
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      line-height: 1.6;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.04) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===================== 导航栏（ImageCraft 风格） ===================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .navbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-back {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      text-decoration: none;
+      cursor: pointer;
+      transition: var(--transition);
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .nav-back:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .nav-icon {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .nav-icon img { width: 20px; height: 20px; border-radius: 4px; }
+
+    .nav-brand {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-toggle-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .theme-toggle-btn svg { width: 15px; height: 15px; }
+
+    /* ===================== 页面容器（居中） ===================== */
+    .wrap {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 40px;
+      position: relative;
+      z-index: 1;
+      flex: 1 1 auto;
+    }
+
+    .page-head { margin-bottom: 22px; }
+
+    .page-head h1 {
+      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+      line-height: 1.3;
+      margin: 0 0 8px;
+      letter-spacing: -.01em;
+      color: var(--text);
+    }
+
+    .page-head .sub {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    /* ===================== 布局 ===================== */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .main-panel { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+    .result-panel { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 80px; min-width: 0; }
+
+    /* ===================== 卡片 ===================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title .count {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .head-actions { display: flex; gap: 6px; }
+
+    /* ===================== 按钮 ===================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-secondary { background: var(--surface-elev); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+
+    /* ===================== 上传区 ===================== */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 26px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--surface-elev);
+      transition: var(--transition);
+      margin-bottom: 18px;
+      touch-action: manipulation;
+    }
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .upload-zone .uz-icon { font-size: 2rem; line-height: 1; margin-bottom: 8px; }
+    .upload-zone .uz-hint { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+    .upload-zone .uz-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 5px; }
+
+    /* ===================== 素材网格 ===================== */
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 10px;
+    }
+
+    .asset-item {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-elev);
+      cursor: pointer;
+      transition: var(--transition);
+      animation: fadeIn .25s ease-out;
+    }
+    .asset-item:hover { border-color: var(--accent); }
+    .asset-item.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .asset-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .asset-badge {
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      color: #fff;
+      background: rgba(2, 6, 23, .62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+    .asset-badge.done { background: var(--success); color: #052e16; }
+
+    .asset-check {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: rgba(2, 6, 23, .45);
+      border: 1.5px solid rgba(255, 255, 255, .85);
+      color: #fff;
+      font-size: 11px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity .15s;
+      pointer-events: none;
+    }
+    .asset-item:hover .asset-check,
+    .asset-item.selected .asset-check { opacity: 1; }
+    .asset-item.selected .asset-check {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .asset-actions {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(2, 6, 23, .45);
+      opacity: 0;
+      transition: opacity .15s;
+    }
+    .asset-item:hover .asset-actions,
+    .asset-item:focus-within .asset-actions { opacity: 1; }
+
+    .asset-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: none;
+      background: rgba(255, 255, 255, .94);
+      color: #0f172a;
+      font-size: 12px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      touch-action: manipulation;
+    }
+    .asset-btn:hover { background: var(--accent); color: #fff; }
+    .asset-btn.danger:hover { background: var(--danger); color: #fff; }
+
+    .asset-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(15, 23, 42, .65);
+      text-align: center;
+      padding: 6px;
+      pointer-events: none; /* 让事件穿透到底下的删除/预览按钮 */
+    }
+    .asset-state.err { background: rgba(127, 29, 29, .78); }
+    .spin {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, .3);
+      border-top-color: #fff;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-tip {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 18px 0 4px;
+    }
+
+    /* ===================== 表单 ===================== */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .form-group:last-child { margin-bottom: 0; }
+
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .form-label .hint { font-weight: 500; font-size: 11.5px; opacity: .8; }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-elev);
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: var(--transition);
+    }
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--ring-focus);
+    }
+    select option { background: var(--surface); color: var(--text); }
+
+    input[type="color"].form-input {
+      padding: 3px;
+      height: 36px;
+      cursor: pointer;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border: none;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    /* ===================== 预览与统计 ===================== */
+    .preview-box {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: var(--surface-elev);
+      min-height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
+    .preview-box .tip {
+      color: var(--text-muted);
+      font-size: 12.5px;
+      text-align: center;
+      padding: 0 8px;
+      line-height: 1.6;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row b { color: var(--text); font-weight: 600; }
+    .stat-row .val-ellipsis {
+      max-width: 62%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .btn-gap { height: 8px; }
+
+    /* ===================== 说明 / FAQ / 相关工具 ===================== */
+    .info-section {
+      margin-top: 20px;
+    }
+
+    .info-section h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text);
+      letter-spacing: -.005em;
+    }
+
+    .steps {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+    .steps li { margin-bottom: 8px; }
+    .steps li:last-child { margin-bottom: 0; }
+    .steps strong { color: var(--text); }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-elev);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .faq-item:last-child { margin-bottom: 0; }
+    .faq-q {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .faq-a {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .related-item {
+      display: block;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-elev);
+      text-decoration: none;
+      color: var(--text);
+      transition: var(--transition);
+      min-width: 0;
+    }
+    .related-item:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .related-name {
+      display: block;
+      font-weight: 600;
+      font-size: 13.5px;
+      margin-bottom: 3px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .related-desc {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* ===================== Toast ===================== */
+    .toast-container {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(360px, calc(100vw - 32px));
+      pointer-events: none;
+    }
+    .toast {
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      box-shadow: var(--shadow-md);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      animation: toastIn .25s ease-out;
+      word-break: break-word;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.info { border-left-color: var(--accent); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* ===================== 大图预览弹窗 ===================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1500;
+      background: rgba(2, 6, 23, .84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-content {
+      position: relative;
+      max-width: 92vw;
+      max-height: 88vh;
+    }
+    .modal-content img {
+      max-width: 92vw;
+      max-height: 80vh;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+      background: #fff;
+    }
+    .modal-close {
+      position: absolute;
+      top: -38px;
+      right: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, .16);
+      color: #fff;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .modal-close:hover { background: rgba(255, 255, 255, .3); }
+
+    /* ===================== 响应式 ===================== */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .result-panel { position: static; }
+      .wrap { padding: 22px 16px 32px; }
+      .card { padding: 16px; }
+    }
+
+    @media (max-width: 767px) {
+      .navbar-inner { padding: 8px 14px; gap: 10px; }
+      .nav-title { font-size: 0.92rem; }
+      .nav-subtitle { font-size: 0.68rem; }
+      .nav-icon { width: 32px; height: 32px; }
+      .theme-toggle-btn { padding: 6px 10px; font-size: 12px; }
+      .theme-toggle-btn span { display: none; }
+
+      .wrap { padding: 18px 14px 28px; }
+      .page-head h1 { font-size: 1.2rem; }
+      .page-head .sub { font-size: 13.5px; }
+
+      .card { padding: 14px; }
+      .asset-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+      .upload-zone { padding: 22px 14px; }
+      .related-grid { grid-template-columns: 1fr; gap: 8px; }
+    }
+
+    /* 触屏设备：操作按钮常驻 */
+    @media (hover: none) {
+      .asset-actions {
+        opacity: 1;
+        background: linear-gradient(to top, rgba(2, 6, 23, .6), transparent 55%);
+        align-items: flex-end;
+        justify-content: flex-end;
+        padding: 5px;
+        gap: 5px;
+      }
+      .asset-btn { width: 24px; height: 24px; font-size: 11px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+      html { scroll-behavior: auto; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===================== 导航栏 ===================== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="heic_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="heic_title">HEIC/WebP 转 JPG</div>
+        <div class="nav-subtitle" data-i18n="heic_navsub">HEIC / WebP to JPG · 全部在浏览器本地完成</div>
+      </div>
+      <a href="https://www.toolion.cn/en/heic-webp-to-jpg/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="heic_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
+        <span id="theme-label" data-i18n-dark="heic_themeDark" data-i18n-light="heic_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================== 页面主体 ===================== -->
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="heic_h1">HEIC / WebP 转 JPG：本地转换，图片不上传服务器</h1>
+      <p class="sub" data-i18n="heic_sub">
+        把 iPhone 拍出来的 HEIC 照片、网页上存下来的 WebP 图片，批量转成到处都能打开的 JPG。
+        所有解码和转换都在你的浏览器里完成，图片不会离开你的设备，无需注册即可使用。
+      </p>
+    </header>
+
+    <div class="layout">
+      <!-- ================= 左：素材库 ================= -->
+      <main class="main-panel">
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title"><span data-i18n="heic_assets">素材库</span> <span class="count" id="asset-count" data-i18n="heic_count">0 张</span></div>
+            <div class="head-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-select-all" hidden data-i18n="heic_select_all">全选</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden data-i18n="heic_clear">清空</button>
+            </div>
+          </div>
+
+          <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="选择或拖拽图片到这里上传" data-i18n-aria="heic_upload_aria">
+            <div class="uz-icon">📥</div>
+            <div class="uz-hint" data-i18n="heic_upload_hint">拖拽图片到这里，或点击选择文件</div>
+            <div class="uz-sub" data-i18n="heic_upload_sub">支持 HEIC / HEIF / WebP / JPG / PNG · 可多选 · 本地处理不上传</div>
+            <input type="file" id="file-input" accept="image/*,.heic,.heif,.webp" multiple hidden tabindex="-1">
+          </div>
+
+          <div class="asset-grid" id="asset-list"></div>
+          <div class="empty-tip" id="empty-tip" data-i18n="heic_empty_tip">还没有图片，先上传几张吧</div>
+        </section>
+      </main>
+
+      <!-- ================= 右：设置 + 导出 ================= -->
+      <aside class="result-panel">
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title" data-i18n="heic_settings">转换设置</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="set-format" data-i18n="heic_output_format">输出格式</label>
+            <select class="form-select" id="set-format">
+              <option value="jpeg" data-i18n="heic_fmt_jpeg">JPG（推荐 · 兼容性最好）</option>
+              <option value="png" data-i18n="heic_fmt_png">PNG（保留透明通道）</option>
+              <option value="webp" data-i18n="heic_fmt_webp">WebP（体积更小）</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="quality-group">
+            <label class="form-label" for="set-quality">
+              <span data-i18n="heic_quality">JPG 质量</span>
+              <span id="val-quality">90%</span>
+            </label>
+            <input type="range" id="set-quality" min="1" max="100" value="90">
+          </div>
+
+          <div class="form-group" id="bg-group">
+            <label class="form-label" for="set-bg">
+              <span data-i18n="heic_bg">透明区域填充色</span>
+              <span class="hint" data-i18n="heic_bg_hint">JPG 不支持透明</span>
+            </label>
+            <input type="color" class="form-input" id="set-bg" value="#ffffff">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="set-maxedge">
+              <span data-i18n="heic_maxedge">最长边限制 (px)</span>
+              <span class="hint" data-i18n="heic_maxedge_hint">留空 = 原尺寸</span>
+            </label>
+            <input type="number" class="form-input" id="set-maxedge" min="16" step="1" placeholder="例如 1920" data-i18n-placeholder="heic_maxedge_ph">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="set-suffix">
+              <span data-i18n="heic_suffix">文件名后缀</span>
+              <span class="hint" data-i18n="heic_suffix_hint">可留空</span>
+            </label>
+            <input type="text" class="form-input" id="set-suffix" maxlength="32" placeholder="例如 _converted" data-i18n-placeholder="heic_suffix_ph">
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title" data-i18n="heic_preview_export">预览与导出</div>
+          </div>
+
+          <div class="preview-box" id="preview-box">
+            <span class="tip" data-i18n="heic_preview_tip">选中一张图片可查看详情</span>
+          </div>
+
+          <div id="preview-meta"></div>
+
+          <div class="stat-row"><span data-i18n="heic_stat_assets">素材库</span><b id="stat-total" data-i18n="heic_count">0 张</b></div>
+          <div class="stat-row"><span data-i18n="heic_stat_selected">已选中</span><b id="stat-selected" data-i18n="heic_count">0 张</b></div>
+          <div class="stat-row"><span data-i18n="heic_stat_done">已转换</span><b id="stat-done" data-i18n="heic_count">0 张</b></div>
+
+          <div class="btn-gap"></div>
+          <button type="button" class="btn btn-primary btn-block" id="btn-one" disabled data-i18n="heic_btn_one">⚡ 转换并下载单张</button>
+          <div class="btn-gap"></div>
+          <button type="button" class="btn btn-secondary btn-block" id="btn-batch" disabled data-i18n="heic_btn_batch">📦 批量转换并打包 ZIP</button>
+        </section>
+      </aside>
+    </div>
+
+    <!-- ================= 使用说明 ================= -->
+    <section class="card info-section">
+      <h2 data-i18n="heic_howto_title">怎么把 HEIC / WebP 转成 JPG？</h2>
+      <ol class="steps">
+        <li><strong data-i18n="heic_step1_strong">上传图片</strong><span data-i18n="heic_step1_text">：把 iPhone 导出的 HEIC 照片、或者网页上的 WebP 图片拖进上方「素材库」，也可以点击上传区多选文件。图片只在本机浏览器里加载，不会上传服务器。</span></li>
+        <li><strong data-i18n="heic_step2_strong">调整转换参数</strong><span data-i18n="heic_step2_text">：默认输出 JPG、质量 90%。需要更小的体积可以调低质量，需要固定尺寸可以填「最长边限制」，需要改文件名可以填后缀。</span></li>
+        <li><strong data-i18n="heic_step3_strong">导出</strong><span data-i18n="heic_step3_text">：勾选一张后点「转换并下载单张」；或者直接点「批量转换并打包 ZIP」，全部图片会转换后打包成一个压缩包下载到本地。</span></li>
+      </ol>
+    </section>
+
+    <!-- ================= 常见问题 ================= -->
+    <section class="card info-section">
+      <h2 data-i18n="heic_faq_title">常见问题</h2>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="heic_faq_q1">图片会上传到服务器吗？</div>
+        <div class="faq-a" data-i18n="heic_faq_a1">不会。HEIC 解码、格式转换、重新编码全部在你的浏览器里用 Canvas 完成，图片从头到尾都不离开本机，也不经过任何服务器。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="heic_faq_q2">支持哪些格式？</div>
+        <div class="faq-a" data-i18n="heic_faq_a2">输入支持 HEIC、HEIF、WebP、JPG、PNG 等常见图片格式；输出支持 JPG、PNG、WebP 三种。HEIC 由 heic2any 在本地解码，WebP 由浏览器原生解码。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="heic_faq_q3">转换后画质会变差吗？</div>
+        <div class="faq-a" data-i18n="heic_faq_a3">JPG 是有损格式，重新编码一定会有轻微损失。默认质量 90% 在肉眼几乎看不出差别的前提下能显著减小体积；如果对画质要求极高，可以把质量调到 100%，或改为输出 PNG（无损，但体积更大）。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="heic_faq_q4">透明背景的图片转 JPG 会怎样？</div>
+        <div class="faq-a" data-i18n="heic_faq_a4">JPG 不支持透明通道，透明区域会被「透明区域填充色」填充，默认是白色。如果需要保留透明，请把输出格式改为 PNG 或 WebP。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="heic_faq_q5">批量转换有数量限制吗？</div>
+        <div class="faq-a" data-i18n="heic_faq_a5">没有硬性限制，实际能处理多少取决于浏览器可用内存和单张图片大小。建议单次不超过几十张、单文件不超过 80MB（约 3000 万像素）；超过这个上限会被提前拦截，避免浏览器标签页崩溃。</div>
+      </div>
+    </section>
+
+    <!-- ================= 相关工具 ================= -->
+    <section class="card info-section related-section">
+      <h2 data-i18n="heic_related">相关工具</h2>
+      <div class="related-grid">
+        <a href="../../tools/imagecraft-pure/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel1_name">ImageCraft（纯前端版）</span>
+          <span class="related-desc" data-i18n="heic_rel1_desc">批量水印、压缩、格式转换、滤镜、尺寸模板，本地处理打包下载</span>
+        </a>
+        <a href="https://www.toolion.cn/imagecraft/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel2_name">批量图片设计工具</span>
+          <span class="related-desc" data-i18n="heic_rel2_desc">批量水印、滤镜、文字叠加、尺寸模板，一键打包下载</span>
+        </a>
+        <a href="../../tools/imageflow-pure/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel3_name">ImageFlow（纯前端版）</span>
+          <span class="related-desc" data-i18n="heic_rel3_desc">纯前端图像处理，无需上传，压缩 / 转换 / 尺寸调整</span>
+        </a>
+        <a href="https://www.toolion.cn/imageflow/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel4_name">图像处理服务</span>
+          <span class="related-desc" data-i18n="heic_rel4_desc">自动压缩、格式转换、尺寸调整，支持同步与异步处理</span>
+        </a>
+        <a href="../../tools/image-to-pdf/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel5_name">图片转 PDF</span>
+          <span class="related-desc" data-i18n="heic_rel5_desc">将多张图片合并为 PDF 文档，顺序可调</span>
+        </a>
+        <a href="../../tools/pdf-img-convert/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel6_name">PDF 图片转换</span>
+          <span class="related-desc" data-i18n="heic_rel6_desc">PDF 与图片格式相互转换，本地完成</span>
+        </a>
+        <a href="../../tools/color-picker/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel7_name">颜色选择器 / 调色板</span>
+          <span class="related-desc" data-i18n="heic_rel7_desc">从图片提取主色，生成配色方案</span>
+        </a>
+        <a href="../../tools/contrast-checker/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel8_name">对比度检查器</span>
+          <span class="related-desc" data-i18n="heic_rel8_desc">WCAG 无障碍标准对比度检测</span>
+        </a>
+        <a href="../../tools/color-blindness-simulator/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel9_name">色盲模拟器</span>
+          <span class="related-desc" data-i18n="heic_rel9_desc">色觉障碍模拟与无障碍设计辅助</span>
+        </a>
+        <a href="../../tools/css-gradient-generator/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel10_name">CSS 渐变生成器</span>
+          <span class="related-desc" data-i18n="heic_rel10_desc">生成 CSS 渐变代码，支持多种渐变类型</span>
+        </a>
+        <a href="../../tools/qr-art-decode/" class="related-item">
+          <span class="related-name" data-i18n="heic_rel11_name">QR 艺术解码</span>
+          <span class="related-desc" data-i18n="heic_rel11_desc">识别二维码 / 条码，支持艺术二维码解析</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= 大图预览弹窗 ================= -->
+  <div class="modal-overlay" id="preview-modal" role="dialog" aria-modal="true" aria-label="图片预览" data-i18n-aria="heic_modal_aria">
+    <div class="modal-content">
+      <button type="button" class="modal-close" id="modal-close" aria-label="关闭" data-i18n-aria="heic_close">✕</button>
+      <img id="modal-img" alt="预览大图" draggable="false">
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <noscript>
+    <div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;">
+      <h2 style="font-size:1.1rem;margin:0 0 8px;" data-i18n="heic_noscript_title">需要启用 JavaScript</h2>
+      <p data-i18n="heic_noscript_body">本工具的 HEIC 解码与图片格式转换依赖浏览器的 Canvas API，需要启用 JavaScript 才能使用。启用后，拖入图片即可在本地完成转换，图片不会上传服务器。</p>
+    </div>
+  </noscript>
+
+  <script src="../../assets/theme.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      /* ==================== 常量 ==================== */
+      var MAX_PIXELS = 32000000;       // 单张最大像素（约 30MP），超过在解码前就拒绝，防止 canvas 爆内存
+      var LOAD_CONCURRENCY = 3;        // 同时解析的图片数
+      var HEIC_TIMEOUT = 60000;        // HEIC 单张解码超时
+      var MIME_TO_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+      var SUPPORTED_EXT = { heic: 1, heif: 1, webp: 1, jpg: 1, jpeg: 1, png: 1, gif: 1, avif: 1, bmp: 1 };
+      var BLOCKED_EXT = { svg: 1, svgz: 1 };
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      /* ==================== 状态 ==================== */
+      var state = {
+        assets: [],
+        selected: new Set(),
+        settings: {
+          format: 'jpeg',
+          quality: 90,
+          background: '#ffffff',
+          maxEdge: '',
+          suffix: ''
+        },
+        busy: false
+      };
+
+      /* ==================== 工具函数 ==================== */
+      function uid() {
+        return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
+      }
+
+      function clamp(n, min, max) {
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function formatSize(bytes) {
+        if (bytes === undefined || bytes === null || isNaN(bytes)) return '—';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str).replace(/[<>&"']/g, function (c) {
+          return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function extOf(name) {
+        var m = /\.([^.\\/]+)$/.exec(name || '');
+        return m ? m[1].toLowerCase() : '';
+      }
+
+      function stripExt(name) {
+        var s = String(name || '');
+        // 只剥掉「看起来是图片扩展名」的后缀，避免把 .hidden 这种无扩展名文件的首段误当扩展名
+        var m = /\.([^.\\/]+)$/.exec(s);
+        if (m && SUPPORTED_EXT[m[1].toLowerCase()]) {
+          return s.slice(0, s.length - m[0].length) || 'image';
+        }
+        return s || 'image';
+      }
+
+      function detectKind(file) {
+        var ext = extOf(file.name);
+        var type = (file.type || '').toLowerCase();
+        if (ext === 'heic' || ext === 'heif' || type === 'image/heic' || type === 'image/heif') return 'heic';
+        if (ext === 'webp' || type === 'image/webp') return 'webp';
+        if (ext === 'jpg' || ext === 'jpeg' || type === 'image/jpeg') return 'jpeg';
+        if (ext === 'png' || type === 'image/png') return 'png';
+        if (ext === 'gif' || type === 'image/gif') return 'gif';
+        if (ext === 'avif' || type === 'image/avif') return 'avif';
+        if (ext === 'bmp' || type === 'image/bmp') return 'bmp';
+        return ext || 'img';
+      }
+
+      function isSupported(file) {
+        var ext = extOf(file.name);
+        var type = (file.type || '').toLowerCase();
+        // 显式排除 SVG（会绕过图像尺寸校验，且行为怪异）
+        if (BLOCKED_EXT[ext]) return false;
+        if (type === 'image/svg+xml') return false;
+        // 按扩展名白名单放行
+        if (SUPPORTED_EXT[ext]) return true;
+        // 兜底：MIME 类型是常见 raster 格式也允许（避免少数字段缺失）
+        return type.indexOf('image/') === 0 && type !== 'image/svg+xml';
+      }
+
+      function uniqueName(used, name) {
+        var m = /^(.*?)(?:\((\d+)\))?(\.[^.]+)?$/.exec(name) || [];
+        var base = m[1] || name || 'image';
+        var startN = m[2] ? parseInt(m[2], 10) + 1 : 2;
+        var ext = m[3] || '';
+        // 若名字已带 (n) 后缀，从 n+1 开始；否则从 (2) 开始
+        var candidate = name;
+        var n = startN;
+        while (used[candidate]) {
+          candidate = base + '(' + n + ')' + ext;
+          n++;
+        }
+        used[candidate] = true;
+        return candidate;
+      }
+
+      /* ---------- Toast ---------- */
+      function toast(msg, type) {
+        var container = $('toast-container');
+        if (!container) return;
+        var el = document.createElement('div');
+        el.className = 'toast ' + (type || 'info');
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(function () {
+          el.style.transition = 'opacity .25s, transform .25s';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(function () { el.remove(); }, 260);
+        }, 3000);
+      }
+
+      /* ---------- 下载 ---------- */
+      function downloadBlob(blob, name) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      }
+
+      /* ---------- 并发控制 ---------- */
+      async function mapLimit(items, limit, fn) {
+        var index = 0;
+        var workers = [];
+        var count = Math.min(limit, items.length);
+        for (var i = 0; i < count; i++) {
+          workers.push((async function () {
+            while (index < items.length) {
+              var current = index++;
+              await fn(items[current], current);
+            }
+          })());
+        }
+        await Promise.all(workers);
+      }
+
+      /* ==================== 图片解码 ==================== */
+      function loadImage(url) {
+        return new Promise(function (resolve, reject) {
+          var img = new Image();
+          img.onload = function () {
+            if (!img.naturalWidth || !img.naturalHeight) {
+              reject(new Error(t('heic_invalid_size')));
+              return;
+            }
+            resolve(img);
+          };
+          img.onerror = function () {
+            reject(new Error(t('heic_decode_fail_browser')));
+          };
+          img.src = url;
+        });
+      }
+
+      function decodeHeic(file) {
+        return new Promise(function (resolve, reject) {
+          if (typeof heic2any !== 'function') {
+            reject(new Error(t('heic_heic_lib_missing')));
+            return;
+          }
+          var settled = false;
+          var timer = setTimeout(function () {
+            if (settled) return;
+            settled = true;
+            reject(new Error(t('heic_heic_timeout')));
+          }, HEIC_TIMEOUT);
+
+          heic2any({
+            blob: file,
+            toType: 'image/png',   // 用无损 PNG 作中间产物，避免 JPG 二次有损
+            multiple: false
+          }).then(function (out) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            var blob = Array.isArray(out) ? out[0] : out;
+            if (!blob || !blob.size) {
+              reject(new Error(t('heic_heic_fail')));
+              return;
+            }
+            resolve(blob);
+          }).catch(function (err) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            reject(new Error((err && err.message) ? t('heic_heic_fail_detail').replace('{msg}', err.message) : t('heic_heic_fail')));
+          });
+        });
+      }
+
+      /**
+       * 解析单个素材：拿到可显示的预览 URL 和已加载的 Image 对象
+       */
+      async function loadAsset(asset) {
+        // 文件大小提前做一次粗筛，避免解码时直接爆内存（30MP 解压后约 120MB）
+        if (asset.file && asset.file.size > 80 * 1024 * 1024) {
+          throw new Error(t('heic_too_large'));
+        }
+
+        var url = null;
+
+        if (asset.kind === 'heic') {
+          try {
+            var decodedBlob = await decodeHeic(asset.file);
+            url = URL.createObjectURL(decodedBlob);
+            asset.decodedBlob = decodedBlob;
+          } catch (err) {
+            // 少数浏览器 / 文件本身其实可以直读，做一次兜底
+            url = URL.createObjectURL(asset.file);
+          }
+        } else {
+          url = URL.createObjectURL(asset.file);
+        }
+
+        var img;
+        try {
+          img = await loadImage(url);
+        } catch (err) {
+          URL.revokeObjectURL(url);
+          if (asset.kind === 'heic') {
+            throw new Error(t('heic_heic_fail_confirm'));
+          }
+          throw new Error(t('heic_decode_fail_format'));
+        }
+
+        var pixels = img.naturalWidth * img.naturalHeight;
+        if (pixels > MAX_PIXELS) {
+          URL.revokeObjectURL(url);
+          var mp = Math.round(MAX_PIXELS / 1000000);
+          throw new Error(t('heic_pixels_too_large').replace('{n}', mp));
+        }
+
+        asset.previewUrl = url;
+        asset.image = img;
+        asset.width = img.naturalWidth;
+        asset.height = img.naturalHeight;
+      }
+
+      /* ==================== 文件上传 ==================== */
+      async function addFiles(fileList) {
+        var files = Array.prototype.slice.call(fileList || []);
+        if (!files.length) return;
+
+        var valid = files.filter(isSupported);
+        var ignored = files.length - valid.length;
+        if (!valid.length) {
+          toast(t('heic_choose_img'), 'error');
+          return;
+        }
+        if (ignored > 0) {
+          toast(t('heic_ignored').replace('{n}', ignored), 'info');
+        }
+
+        var pending = valid.map(function (file) {
+          return {
+            id: uid(),
+            file: file,
+            name: file.name || 'image',
+            kind: detectKind(file),
+            size: file.size || 0,
+            status: 'loading',   // loading | ready | error
+            error: '',
+            previewUrl: '',
+            image: null,
+            width: 0,
+            height: 0,
+            result: null
+          };
+        });
+
+        state.assets = pending.concat(state.assets);
+        renderAssets();
+        updateUI();
+
+        await mapLimit(pending, LOAD_CONCURRENCY, async function (asset) {
+          try {
+            await loadAsset(asset);
+            asset.status = 'ready';
+          } catch (err) {
+            asset.status = 'error';
+            asset.error = (err && err.message) || t('heic_parse_fail');
+          }
+          updateAssetItem(asset);
+          updateUI();
+        });
+
+        var okCount = pending.filter(function (a) { return a.status === 'ready'; }).length;
+        var failCount = pending.length - okCount;
+        if (okCount > 0) {
+          toast(t('heic_add_success').replace('{n}', okCount) + (failCount > 0 ? t('heic_add_fail_n').replace('{n}', failCount) : ''), 'success');
+        } else {
+          toast(t('heic_all_fail'), 'error');
+        }
+      }
+
+      /* ==================== 转换引擎 ==================== */
+      async function convertAsset(asset) {
+        if (!asset || !asset.image) throw new Error(t('heic_not_parsed'));
+
+        var s = state.settings;
+        var w = asset.width;
+        var h = asset.height;
+
+        var maxEdge = parseInt(s.maxEdge, 10);
+        if (isFinite(maxEdge) && maxEdge > 0 && Math.max(w, h) > maxEdge) {
+          var scale = maxEdge / Math.max(w, h);
+          w = Math.max(1, Math.round(w * scale));
+          h = Math.max(1, Math.round(h * scale));
+        }
+
+        if (w * h > MAX_PIXELS) {
+          throw new Error(t('heic_output_too_large'));
+        }
+
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error(t('heic_canvas_fail'));
+
+        // JPG 不支持透明，先铺底色
+        if (s.format === 'jpeg') {
+          ctx.fillStyle = s.background || '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(asset.image, 0, 0, w, h);
+
+        var reqMime = 'image/' + s.format;
+        var quality = s.format === 'png' ? undefined : clamp(parseInt(s.quality, 10) || 90, 1, 100) / 100;
+
+        var blob = await new Promise(function (resolve) {
+          try {
+            canvas.toBlob(resolve, reqMime, quality);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+
+        // 主动释放画布内存
+        canvas.width = 0;
+        canvas.height = 0;
+
+        if (!blob) throw new Error(t('heic_export_fail'));
+
+        // 浏览器不支持请求的 MIME 时会静默回退为 PNG，这里检测并按真实类型修正扩展名，避免扩展名与内容不符
+        var actualMime = blob.type || reqMime;
+        var actualExt = MIME_TO_EXT[actualMime];
+        var outExt;
+        if (!actualExt) {
+          // 类型完全未知，按请求类型兜底
+          outExt = s.format === 'jpeg' ? 'jpg' : s.format;
+        } else if (actualMime === reqMime) {
+          outExt = s.format === 'jpeg' ? 'jpg' : s.format;
+        } else {
+          // 类型回退：告诉用户并改用真实扩展名
+          outExt = actualExt;
+        }
+
+        if (asset.result && asset.result.url) {
+          URL.revokeObjectURL(asset.result.url);
+        }
+
+        var suffix = String(s.suffix || '').trim().replace(/[\\/:*?"<>|]/g, '');
+        var outName = stripExt(asset.name) + suffix + '.' + outExt;
+
+        // 当请求了不支持的格式（如旧 Safari 请求 webp 被回退为 png），记录真实类型
+        var fallbackMsg = '';
+        if (actualMime !== reqMime) {
+          var reqFmt = s.format === 'jpeg' ? 'JPG' : s.format.toUpperCase();
+          var actFmt = actualExt.toUpperCase();
+          fallbackMsg = t('heic_fallback').replace('{req}', reqFmt).replace('{act}', actFmt);
+        }
+
+        asset.result = {
+          blob: blob,
+          url: URL.createObjectURL(blob),
+          name: outName,
+          size: blob.size,
+          width: w,
+          height: h,
+          format: outExt.toUpperCase(),
+          fallbackMsg: fallbackMsg
+        };
+
+        return asset.result;
+      }
+
+      function invalidateResults() {
+        state.assets.forEach(function (a) {
+          if (a.result && a.result.url) URL.revokeObjectURL(a.result.url);
+          a.result = null;
+        });
+        renderAssets();
+        updateUI();
+      }
+
+      /* ==================== 渲染 ==================== */
+
+      /**
+       * 局部更新单个 asset 瓦片：更新状态层与角标，不重建 <img>，避免预览图闪烁/重新解码
+       */
+      function updateAssetItem(asset) {
+        var list = $('asset-list');
+        if (!list) return;
+        var item = list.querySelector('[data-id="' + asset.id + '"]');
+        if (!item) { renderAssets(); return; }
+
+        // 选中态
+        item.classList.toggle('selected', state.selected.has(asset.id));
+
+        // 角标
+        var badge = item.querySelector('.asset-badge');
+        if (badge) {
+          var badgeText = asset.result ? asset.result.format : (asset.kind ? asset.kind.toUpperCase() : 'IMG');
+          badge.textContent = badgeText;
+          badge.className = 'asset-badge' + (asset.result ? ' done' : '');
+        }
+
+        // 操作按钮：根据是否有 preview / result 决定是否保留
+        var actions = item.querySelector('.asset-actions');
+        if (actions) {
+          var previewBtn = actions.querySelector('[data-action="preview"]');
+          if (previewBtn) {
+            if (asset.previewUrl) previewBtn.style.display = '';
+            else previewBtn.style.display = 'none';
+          }
+          var dlBtn = actions.querySelector('[data-action="download"]');
+          if (dlBtn) {
+            if (asset.result) dlBtn.style.display = '';
+            else dlBtn.style.display = 'none';
+          }
+        }
+
+        // 状态覆盖层
+        var stateEl = item.querySelector('.asset-state');
+        if (asset.status === 'loading') {
+          if (!stateEl) {
+            stateEl = document.createElement('div');
+            stateEl.className = 'asset-state';
+            stateEl.innerHTML = '<span class="spin"></span>' + t('heic_parsing');
+            item.appendChild(stateEl);
+          }
+          stateEl.className = 'asset-state';
+          stateEl.innerHTML = '<span class="spin"></span>' + t('heic_parsing');
+        } else if (asset.status === 'error') {
+          if (!stateEl) {
+            stateEl = document.createElement('div');
+            stateEl.className = 'asset-state err';
+            item.appendChild(stateEl);
+          }
+          stateEl.className = 'asset-state err';
+          stateEl.title = asset.error || '';
+          stateEl.textContent = t('heic_parse_fail');
+        } else {
+          if (stateEl) stateEl.remove();
+        }
+      }
+
+      function renderAssets() {
+        var list = $('asset-list');
+        var emptyTip = $('empty-tip');
+
+        if (!state.assets.length) {
+          list.innerHTML = '';
+          emptyTip.style.display = 'block';
+          return;
+        }
+        emptyTip.style.display = 'none';
+
+        list.innerHTML = state.assets.map(function (a) {
+          var selected = state.selected.has(a.id);
+          var badgeText = a.kind ? a.kind.toUpperCase() : 'IMG';
+          var badgeCls = 'asset-badge';
+          if (a.result) {
+            badgeText = a.result.format;
+            badgeCls += ' done';
+          }
+
+          var html = '<div class="asset-item' + (selected ? ' selected' : '') + '" data-id="' + a.id + '"' +
+            ' role="button" tabindex="0" aria-label="' + escapeHtml(a.name) + '" aria-pressed="' + (selected ? 'true' : 'false') + '">';
+
+          if (a.previewUrl) {
+            html += '<img src="' + a.previewUrl + '" alt="' + escapeHtml(a.name) + '" loading="lazy" draggable="false">';
+          }
+
+          html += '<span class="' + badgeCls + '">' + escapeHtml(badgeText) + '</span>';
+          html += '<span class="asset-check">✓</span>';
+
+          html += '<div class="asset-actions">';
+          if (a.previewUrl) {
+            html += '<button type="button" class="asset-btn" data-action="preview" title="' + t('heic_preview_title') + '">👁</button>';
+          }
+          if (a.result) {
+            html += '<button type="button" class="asset-btn" data-action="download" title="' + t('heic_download_result') + '">⬇</button>';
+          }
+          html += '<button type="button" class="asset-btn danger" data-action="delete" title="' + t('heic_remove') + '">🗑</button>';
+          html += '</div>';
+
+          if (a.status === 'loading') {
+            html += '<div class="asset-state"><span class="spin"></span>' + t('heic_parsing') + '</div>';
+          } else if (a.status === 'error') {
+            html += '<div class="asset-state err" title="' + escapeHtml(a.error) + '">' + t('heic_parse_fail') + '</div>';
+          }
+
+          html += '</div>';
+          return html;
+        }).join('');
+      }
+
+      function renderPreview() {
+        var box = $('preview-box');
+        var meta = $('preview-meta');
+        var asset = selectedAsset();
+
+        if (!asset) {
+          box.innerHTML = '<span class="tip">' +
+            (state.selected.size > 1 ? t('heic_multi_tip') : t('heic_select_tip')) +
+            '</span>';
+          meta.innerHTML = '';
+          return;
+        }
+
+        if (asset.status === 'error') {
+          box.innerHTML = '<span class="tip">' + t('heic_this_fail').replace('{msg}', escapeHtml(asset.error)) + '</span>';
+          meta.innerHTML = '';
+          return;
+        }
+
+        if (!asset.previewUrl) {
+          box.innerHTML = '<span class="tip">' + t('heic_parsing_short') + '</span>';
+          meta.innerHTML = '';
+          return;
+        }
+
+        var src = asset.result ? asset.result.url : asset.previewUrl;
+        box.innerHTML = '<img src="' + src + '" alt="' + t('heic_preview_title') + '">';
+
+        var rows = '';
+        rows += '<div class="stat-row"><span>' + t('heic_original') + '</span><b class="val-ellipsis">' +
+          escapeHtml(asset.kind.toUpperCase()) + ' · ' +
+          (asset.width || '—') + ' × ' + (asset.height || '—') + ' · ' +
+          formatSize(asset.size) + '</b></div>';
+
+        if (asset.result) {
+          rows += '<div class="stat-row"><span>' + t('heic_output') + '</span><b class="val-ellipsis">' +
+            escapeHtml(asset.result.format) + ' · ' +
+            asset.result.width + ' × ' + asset.result.height + ' · ' +
+            formatSize(asset.result.size) + '</b></div>';
+          rows += '<div class="stat-row"><span>' + t('heic_filename') + '</span><b class="val-ellipsis" title="' +
+            escapeHtml(asset.result.name) + '">' + escapeHtml(asset.result.name) + '</b></div>';
+        } else {
+          rows += '<div class="stat-row"><span>' + t('heic_output') + '</span><b>' + t('heic_pending') + '</b></div>';
+        }
+        meta.innerHTML = rows;
+      }
+
+      function selectedAsset() {
+        if (state.selected.size !== 1) return null;
+        var id = state.selected.values().next().value;
+        for (var i = 0; i < state.assets.length; i++) {
+          if (state.assets[i].id === id) return state.assets[i];
+        }
+        return null;
+      }
+
+      function updateUI() {
+        var total = state.assets.length;
+        var selected = state.selected.size;
+        var ready = state.assets.filter(function (a) { return a.status === 'ready'; }).length;
+        var done = state.assets.filter(function (a) { return !!a.result; }).length;
+
+        $('asset-count').textContent = t('heic_count').replace('{n}', total);
+        $('stat-total').textContent = t('heic_count').replace('{n}', total);
+        $('stat-selected').textContent = t('heic_count').replace('{n}', selected);
+        $('stat-done').textContent = t('heic_count').replace('{n}', done);
+
+        var one = selectedAsset();
+        $('btn-one').disabled = state.busy || !one || one.status !== 'ready';
+        $('btn-batch').disabled = state.busy || ready === 0;
+
+        var btnAll = $('btn-select-all');
+        var btnClear = $('btn-clear');
+        btnAll.hidden = total === 0;
+        btnClear.hidden = total === 0;
+        btnAll.textContent = (total > 0 && selected === total) ? t('heic_select_none') : t('heic_select_all');
+
+        renderPreview();
+      }
+
+      /* ==================== 素材操作 ==================== */
+      function toggleSelect(id) {
+        if (state.selected.has(id)) {
+          state.selected.delete(id);
+        } else {
+          state.selected.add(id);
+        }
+        renderAssets();
+        updateUI();
+      }
+
+      function removeAsset(id) {
+        var asset = null;
+        state.assets = state.assets.filter(function (a) {
+          if (a.id === id) { asset = a; return false; }
+          return true;
+        });
+        state.selected.delete(id);
+        if (asset) {
+          if (asset.previewUrl) URL.revokeObjectURL(asset.previewUrl);
+          if (asset.result && asset.result.url) URL.revokeObjectURL(asset.result.url);
+        }
+        renderAssets();
+        updateUI();
+      }
+
+      function clearAll() {
+        if (!state.assets.length) return;
+        if (!window.confirm(t('heic_clear_confirm'))) return;
+        state.assets.forEach(function (a) {
+          if (a.previewUrl) URL.revokeObjectURL(a.previewUrl);
+          if (a.result && a.result.url) URL.revokeObjectURL(a.result.url);
+        });
+        state.assets = [];
+        state.selected.clear();
+        renderAssets();
+        updateUI();
+      }
+
+      function toggleSelectAll() {
+        if (!state.assets.length) return;
+        if (state.selected.size === state.assets.length) {
+          state.selected.clear();
+        } else {
+          state.assets.forEach(function (a) { state.selected.add(a.id); });
+        }
+        renderAssets();
+        updateUI();
+      }
+
+      function openPreview(url) {
+        var img = $('modal-img');
+        img.removeAttribute('src');
+        img.src = url;
+        $('preview-modal').classList.add('show');
+        // 焦点交给关闭按钮，便于键盘操作
+        var closeBtn = $('modal-close');
+        if (closeBtn) closeBtn.focus();
+      }
+
+      function closeModal() {
+        $('preview-modal').classList.remove('show');
+        // 用 removeAttribute 替代设空串，避免某些浏览器把 '' 解析成当前页面地址产生一次无效请求
+        var img = $('modal-img');
+        img.removeAttribute('src');
+      }
+
+      /* ---------- asset 瓦片操作分派 ---------- */
+      function handleAssetAction(id, action) {
+        var asset = null;
+        for (var i = 0; i < state.assets.length; i++) {
+          if (state.assets[i].id === id) { asset = state.assets[i]; break; }
+        }
+        if (!asset) return;
+        if (action === 'preview') {
+          if (asset.previewUrl) openPreview(asset.previewUrl);
+        } else if (action === 'download') {
+          downloadAsset(id);
+        } else if (action === 'delete') {
+          removeAsset(id);
+        }
+      }
+
+      /* ==================== 下载 / 批量 ==================== */
+      async function downloadOne() {
+        var asset = selectedAsset();
+        if (!asset || state.busy) return;
+
+        var btn = $('btn-one');
+        var oldText = btn.textContent;
+        state.busy = true;
+        btn.disabled = true;
+        btn.textContent = t('heic_converting');
+
+        try {
+          await convertAsset(asset);
+          if (asset.result && asset.result.fallbackMsg) {
+            toast(asset.result.fallbackMsg, 'info');
+          }
+          downloadBlob(asset.result.blob, asset.result.name);
+          toast(t('heic_converted'), 'success');
+        } catch (err) {
+          toast((err && err.message) || t('heic_convert_fail'), 'error');
+        } finally {
+          state.busy = false;
+          btn.textContent = oldText;
+          renderAssets();
+          updateUI();
+        }
+      }
+
+      async function downloadAsset(id) {
+        var asset = null;
+        for (var i = 0; i < state.assets.length; i++) {
+          if (state.assets[i].id === id) { asset = state.assets[i]; break; }
+        }
+        if (!asset) return;
+        if (state.busy) return; // 防止与批量按钮并发点击
+        state.busy = true;
+        try {
+          if (!asset.result) {
+            try {
+              await convertAsset(asset);
+            } catch (err) {
+              toast((err && err.message) || t('heic_convert_fail'), 'error');
+              return;
+            }
+          }
+          if (asset.result && asset.result.fallbackMsg) {
+            toast(asset.result.fallbackMsg, 'info');
+          }
+          downloadBlob(asset.result.blob, asset.result.name);
+        } finally {
+          state.busy = false;
+          renderAssets();
+          updateUI();
+        }
+      }
+
+      async function convertBatch() {
+        if (state.busy) return;
+
+        var targets = state.selected.size > 0
+          ? state.assets.filter(function (a) { return state.selected.has(a.id); })
+          : state.assets.slice();
+
+        targets = targets.filter(function (a) { return a.status === 'ready'; });
+
+        if (!targets.length) {
+          toast(t('heic_no_convertible'), 'error');
+          return;
+        }
+        if (typeof JSZip === 'undefined') {
+          toast(t('heic_zip_missing'), 'error');
+          return;
+        }
+
+        var btn = $('btn-batch');
+        var oldText = btn.textContent;
+        state.busy = true;
+        btn.disabled = true;
+
+        var failed = [];
+        var success = 0;
+        var batchFallbackMsg = '';
+
+        try {
+          var zip = new JSZip();
+          var folder = zip.folder('converted');
+          var used = Object.create(null);
+
+          for (var i = 0; i < targets.length; i++) {
+            btn.textContent = t('heic_converting_n').replace('{i}', i + 1).replace('{n}', targets.length);
+            var asset = targets[i];
+            try {
+              await convertAsset(asset);
+              var name = uniqueName(used, asset.result.name);
+              folder.file(name, asset.result.blob);
+              success++;
+              if (asset.result && asset.result.fallbackMsg && !batchFallbackMsg) {
+                // 同一种回退消息只提示一次
+                batchFallbackMsg = asset.result.fallbackMsg;
+              }
+            } catch (err) {
+              failed.push(asset.name);
+            }
+            // 让出主线程，避免页面假死
+            await new Promise(function (r) { setTimeout(r, 0); });
+          }
+
+          renderAssets();
+          updateUI();
+
+          if (success === 0) {
+            toast(t('heic_all_convert_fail'), 'error');
+            return;
+          }
+
+          btn.textContent = t('heic_zipping');
+          var content = await zip.generateAsync({
+            type: 'blob',
+            compression: 'STORE'   // 图片已是压缩格式，再 DEFLATE 只是浪费 CPU
+          });
+
+          downloadBlob(content, 'converted-' + Date.now() + '.zip');
+
+          if (batchFallbackMsg) {
+            toast(batchFallbackMsg, 'info');
+          }
+
+          if (failed.length) {
+            toast(t('heic_partial').replace('{ok}', success).replace('{fail}', failed.length), 'info');
+          } else {
+            toast(t('heic_batch_done').replace('{n}', success), 'success');
+          }
+        } catch (err) {
+          console.error(err);
+          toast(t('heic_batch_fail').replace('{msg}', (err && err.message) || t('heic_unknown_err')), 'error');
+        } finally {
+          state.busy = false;
+          btn.textContent = oldText;
+          renderAssets();
+          updateUI();
+        }
+      }
+
+      /* ==================== 设置绑定 ==================== */
+      function syncFormatUI() {
+        var isPng = state.settings.format === 'png';
+        $('quality-group').style.display = isPng ? 'none' : '';
+        $('bg-group').style.display = state.settings.format === 'jpeg' ? '' : 'none';
+      }
+
+      function bindSettings() {
+        $('set-format').addEventListener('change', function () {
+          state.settings.format = this.value;
+          syncFormatUI();
+          invalidateResults();
+        });
+
+        $('set-quality').addEventListener('input', function () {
+          var v = parseInt(this.value, 10) || 90;
+          state.settings.quality = v;
+          $('val-quality').textContent = v + '%';
+        });
+        $('set-quality').addEventListener('change', invalidateResults);
+
+        $('set-bg').addEventListener('input', function () {
+          state.settings.background = this.value;
+        });
+        $('set-bg').addEventListener('change', invalidateResults);
+
+        $('set-maxedge').addEventListener('input', function () {
+          state.settings.maxEdge = this.value;
+        });
+        $('set-maxedge').addEventListener('change', invalidateResults);
+
+        $('set-suffix').addEventListener('input', function () {
+          state.settings.suffix = this.value;
+        });
+        $('set-suffix').addEventListener('change', invalidateResults);
+
+        syncFormatUI();
+      }
+
+      /* ==================== 事件绑定 ==================== */
+      function bindEvents() {
+        var uploadZone = $('upload-zone');
+        var fileInput = $('file-input');
+
+        uploadZone.addEventListener('click', function () {
+          fileInput.click();
+        });
+
+        // 键盘可访问性：Enter / Space 触发文件选择
+        uploadZone.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInput.click();
+          }
+        });
+
+        uploadZone.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          uploadZone.classList.add('dragover');
+        });
+        uploadZone.addEventListener('dragleave', function () {
+          uploadZone.classList.remove('dragover');
+        });
+        uploadZone.addEventListener('drop', function (e) {
+          e.preventDefault();
+          uploadZone.classList.remove('dragover');
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+            addFiles(e.dataTransfer.files);
+          }
+        });
+
+        fileInput.addEventListener('change', function () {
+          if (this.files && this.files.length) addFiles(this.files);
+          this.value = '';
+        });
+
+        // 素材库事件委托
+        $('asset-list').addEventListener('click', function (e) {
+          var item = e.target.closest('.asset-item');
+          if (!item) return;
+          var id = item.getAttribute('data-id');
+          if (!id) return;
+
+          var actionBtn = e.target.closest('[data-action]');
+          if (actionBtn) {
+            e.stopPropagation();
+            handleAssetAction(id, actionBtn.getAttribute('data-action'));
+            return;
+          }
+
+          toggleSelect(id);
+        });
+
+        // 键盘可访问性：回车/空格选中，Delete/Backspace 删除
+        $('asset-list').addEventListener('keydown', function (e) {
+          var item = e.target.closest('.asset-item');
+          if (!item) return;
+          var id = item.getAttribute('data-id');
+          if (!id) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleSelect(id);
+          } else if (e.key === 'Delete' || e.key === 'Backspace') {
+            e.preventDefault();
+            removeAsset(id);
+          }
+        });
+
+        $('btn-select-all').addEventListener('click', toggleSelectAll);
+        $('btn-clear').addEventListener('click', clearAll);
+        $('btn-one').addEventListener('click', downloadOne);
+        $('btn-batch').addEventListener('click', convertBatch);
+
+        // 弹窗
+        $('modal-close').addEventListener('click', closeModal);
+        $('preview-modal').addEventListener('click', function (e) {
+          if (e.target === this) closeModal();
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closeModal();
+        });
+
+        // 页面关闭前释放 ObjectURL
+        window.addEventListener('beforeunload', function () {
+          state.assets.forEach(function (a) {
+            if (a.previewUrl) URL.revokeObjectURL(a.previewUrl);
+            if (a.result && a.result.url) URL.revokeObjectURL(a.result.url);
+          });
+        });
+      }
+
+      /* ==================== 初始化 ==================== */
+      function init() {
+        bindEvents();
+        bindSettings();
+        renderAssets();
+        updateUI();
+
+        // 主题按钮
+        var themeBtn = document.getElementById('theme-toggle-btn');
+        var themeLabel = document.getElementById('theme-label');
+
+        function updateThemeLabel(theme) {
+          if (themeLabel) {
+            themeLabel.textContent = theme === 'light' ? t('heic_themeDark') : t('heic_themeLight');
+          }
+        }
+
+        if (themeBtn && window.ThemeManager) {
+          themeBtn.addEventListener('click', function () {
+            window.ThemeManager.toggleTheme();
+          });
+        }
+
+        window.addEventListener('theme:changed', function (e) {
+          if (e && e.detail) updateThemeLabel(e.detail.theme);
+        });
+
+        if (window.ThemeManager && themeLabel) {
+          updateThemeLabel(window.ThemeManager.getTheme());
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <script src="../../assets/footer.js"></script>
+</body>
+</html>

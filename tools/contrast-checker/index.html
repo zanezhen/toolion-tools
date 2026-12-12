@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>对比度检查器 | WCAG 无障碍标准 · 前景背景色对比度检测</title>
+  <meta name="description"
+    content="对比度检查器：检测前景色与背景色的对比度，判断是否符合 WCAG 2.1 AA/AAA 无障碍标准，支持 HEX/RGB/HSL 输入，本地处理无需上传。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        cc_back: '返回主页', cc_title: '对比度检查器', cc_navsub: 'WCAG 无障碍标准 · 前景背景色对比度检测',
+        cc_themeToggle: '切换主题', cc_themeDark: '暗色', cc_themeLight: '亮色',
+        cc_head_sub: '检测前景色与背景色的对比度，判断是否符合 WCAG 2.1 AA/AAA 无障碍标准，支持 HEX/RGB/HSL 输入。',
+        cc_settings: '颜色设置', cc_fg: '前景色', cc_bg: '背景色', cc_swap: '交换颜色',
+        cc_preview: '预览', cc_preview_h: '大号加粗标题 (18pt+)',
+        cc_preview_p: '这是常规大小的正文内容，用于测试普通文本的可读性。',
+        cc_preview_small: '这是较小字号或辅助文本的展示效果。',
+        cc_result: '检测结果', cc_ratio: '对比度 (Contrast Ratio)',
+        cc_disclaimer_prefix: '免责声明：',
+        cc_disclaimer_body: '对比度计算基于 WCAG 2.1 规范公式，结果仅供参考。设计要求请以实际视觉体验和专业工具（如 Stark、Figma 插件）为准。',
+        cc_related: '相关工具',
+        cc_rel1_name: '图像处理服务', cc_rel1_desc: '自动压缩、格式转换、尺寸调整，支持同步和异步处理模式',
+        cc_rel2_name: 'ImageFlow（纯前端版）', cc_rel2_desc: '纯前端图像处理，无需上传，本地完成',
+        cc_rel3_name: 'ImageCraft 批量图片设计', cc_rel3_desc: '批量水印、滤镜、文字叠加',
+        cc_rel4_name: 'ImageCraft（纯前端版）', cc_rel4_desc: '纯前端批量图片处理，无需上传，本地完成',
+        cc_rel5_name: '颜色选择器/调色板生成器', cc_rel5_desc: '从图片提取主色，生成配色方案',
+        cc_rel6_name: '色盲模拟器', cc_rel6_desc: '色觉障碍模拟与无障碍设计辅助',
+        cc_rel7_name: 'CSS 渐变生成器', cc_rel7_desc: '生成 CSS 渐变代码，支持多种渐变类型',
+        cc_rel8_name: 'QR 艺术解码', cc_rel8_desc: '识别二维码/条码，支持艺术二维码解析',
+        cc_rel9_name: '图片转PDF', cc_rel9_desc: '将多张图片合并为 PDF 文档',
+        cc_rel10_name: 'PDF 图片转换', cc_rel10_desc: 'PDF 与图片格式相互转换',
+        cc_rel11_name: 'JSON 格式化 / 压缩 / 转义', cc_rel11_desc: 'JSON 格式化美化 · 压缩 · 转义',
+        cc_rel12_name: '随机密码/API Key 生成器', cc_rel12_desc: '安全随机字符串生成',
+        cc_err_invalid: '请输入有效的颜色格式 (HEX/RGB/HSL)',
+        cc_crit1_title: '常规文本', cc_crit1_desc: '字号 &lt; 18pt (24px) 或 &lt; 14pt (18.66px) 加粗',
+        cc_crit2_title: '大号文本', cc_crit2_desc: '字号 ≥ 18pt (24px) 或 ≥ 14pt (18.66px) 加粗',
+        cc_crit3_title: 'UI 组件/图形', cc_crit3_desc: '图标、边框等非文本元素'
+      };
+      var en = {
+        cc_back: 'Back to Home', cc_title: 'Contrast Checker', cc_navsub: 'WCAG accessibility · foreground/background contrast checking',
+        cc_themeToggle: 'Toggle theme', cc_themeDark: 'Dark', cc_themeLight: 'Light',
+        cc_head_sub: 'Check the contrast between foreground and background colors and whether it meets WCAG 2.1 AA/AAA accessibility standards; supports HEX/RGB/HSL input.',
+        cc_settings: 'Color Settings', cc_fg: 'Foreground', cc_bg: 'Background', cc_swap: 'Swap colors',
+        cc_preview: 'Preview', cc_preview_h: 'Large bold heading (18pt+)',
+        cc_preview_p: 'This is regular-sized body text, used to test the readability of normal text.',
+        cc_preview_small: 'This shows the appearance of smaller or auxiliary text.',
+        cc_result: 'Results', cc_ratio: 'Contrast Ratio',
+        cc_disclaimer_prefix: 'Disclaimer: ',
+        cc_disclaimer_body: 'The contrast calculation is based on the WCAG 2.1 specification formula and is for reference only. For design requirements, refer to actual visual experience and professional tools (such as Stark or Figma plugins).',
+        cc_related: 'Related Tools',
+        cc_rel1_name: 'Image Processing Service', cc_rel1_desc: 'Auto compress, format conversion, resize, with sync and async modes',
+        cc_rel2_name: 'ImageFlow (Pure Frontend)', cc_rel2_desc: 'Pure frontend image processing, no upload, done locally',
+        cc_rel3_name: 'ImageCraft Batch Image Design', cc_rel3_desc: 'Batch watermark, filters, text overlay',
+        cc_rel4_name: 'ImageCraft (Pure Frontend)', cc_rel4_desc: 'Pure frontend batch image processing, no upload, done locally',
+        cc_rel5_name: 'Color Picker / Palette Generator', cc_rel5_desc: 'Extract dominant colors from images, generate color schemes',
+        cc_rel6_name: 'Color Blindness Simulator', cc_rel6_desc: 'Color vision deficiency simulation and accessibility design aid',
+        cc_rel7_name: 'CSS Gradient Generator', cc_rel7_desc: 'Generate CSS gradient code with multiple gradient types',
+        cc_rel8_name: 'QR Art Decode', cc_rel8_desc: 'Recognize QR/bar codes with artistic QR code parsing',
+        cc_rel9_name: 'Images to PDF', cc_rel9_desc: 'Merge multiple images into a PDF document',
+        cc_rel10_name: 'PDF Image Conversion', cc_rel10_desc: 'Convert between PDF and image formats',
+        cc_rel11_name: 'JSON Format / Compress / Escape', cc_rel11_desc: 'JSON format & beautify · compress · escape',
+        cc_rel12_name: 'Random Password / API Key Generator', cc_rel12_desc: 'Secure random string generation',
+        cc_err_invalid: 'Please enter a valid color format (HEX/RGB/HSL)',
+        cc_crit1_title: 'Normal Text', cc_crit1_desc: 'Font size &lt; 18pt (24px) or &lt; 14pt (18.66px) bold',
+        cc_crit2_title: 'Large Text', cc_crit2_desc: 'Font size ≥ 18pt (24px) or ≥ 14pt (18.66px) bold',
+        cc_crit3_title: 'UI Components / Graphics', cc_crit3_desc: 'Non-text elements such as icons and borders'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s; flex-shrink: 0; }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card); flex-shrink: 0; }
+    .nav-icon img { width: 20px; height: 20px; border-radius: 4px; }
+    .theme-toggle-btn { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 布局 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px; display: flex; flex-direction: column; }
+    .result-panel { padding: 22px; position: sticky; top: 20px; display: flex; flex-direction: column; }
+
+    /* ---------- 输入控件 ---------- */
+    .color-input-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+    .color-item { display: flex; align-items: center; gap: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px; transition: border-color .15s, background-color .15s; }
+    .color-item:focus-within { border-color: var(--brand); }
+    .color-item.invalid { border-color: var(--danger); background: rgba(239, 68, 68, 0.06); }
+    .color-item label { font-size: 14px; font-weight: 600; color: var(--ink-soft); min-width: 60px; }
+    
+    .color-item input[type="color"] {
+      -webkit-appearance: none; appearance: none; width: 32px; height: 32px; padding: 0; border: none; border-radius: 6px; cursor: pointer; background: transparent;
+    }
+    .color-item input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-item input[type="color"]::-webkit-color-swatch { border: 1px solid var(--line); border-radius: 6px; }
+    
+    .color-item input[type="text"] {
+      flex: 1; border: none; background: transparent; outline: none; font-family: 'SF Mono', monospace;
+      font-size: 14px; color: var(--ink); text-transform: uppercase; font-weight: 500; min-width: 0;
+    }
+
+    .swap-btn {
+      display: flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+      border-radius: 50%; background: var(--brand); color: #fff; border: none; cursor: pointer;
+      align-self: center; margin: -6px 0; z-index: 2; transition: transform .2s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .swap-btn:hover { transform: scale(1.1) rotate(180deg); }
+    [data-theme="dark"] .swap-btn { color: #0f172a; }
+
+    /* ---------- 预览区 ---------- */
+    .preview-box {
+      border-radius: 9px; padding: 24px; display: flex; flex-direction: column; gap: 12px;
+      border: 1px solid var(--line); transition: all .15s; min-height: 160px; justify-content: center;
+    }
+    .preview-box h3 { font-size: 24px; font-weight: 700; margin: 0; line-height: 1.2; }
+    .preview-box p { font-size: 16px; margin: 0; line-height: 1.5; }
+    .preview-box .normal-text { font-size: 14px; margin: 0; }
+
+    /* ---------- 结果面板 ---------- */
+    .ratio-display {
+      text-align: center; margin-bottom: 24px; padding: 24px;
+      background: var(--surface-2); border-radius: 12px; border: 1px solid var(--line);
+    }
+    .ratio-label { font-size: 13px; font-weight: 600; color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .ratio-value { font-size: 48px; font-weight: 800; font-family: 'SF Mono', monospace; line-height: 1.2; color: var(--ink); }
+    
+    .wcag-list { display: flex; flex-direction: column; gap: 12px; }
+    .wcag-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+      gap: 12px;
+    }
+    .wcag-item .info { display: flex; flex-direction: column; min-width: 0; }
+    .wcag-item .title { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .wcag-item .desc { font-size: 12px; color: var(--ink-mute); margin-top: 2px; line-height: 1.4; }
+    
+    .badge {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    }
+    .badge.pass { background: var(--accent-soft); color: var(--accent); }
+    .badge.fail { background: var(--danger); color: #fff; }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; padding: 16px; }
+      .input-panel { order: 1; padding: 16px; }
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (max-width: 768px) {
+      .navbar-inner { padding: 10px 14px; gap: 8px; }
+      .nav-subtitle { display: none; }
+      .theme-toggle-btn { flex: 1 1 100%; margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line); justify-content: center; }
+      .wcag-item { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="cc_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="cc_title">对比度检查器</div>
+        <div class="nav-subtitle" data-i18n="cc_navsub">WCAG 无障碍标准 · 前景背景色对比度检测</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="cc_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="cc_themeDark" data-i18n-light="cc_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="cc_title">对比度检查器</h1>
+      <p class="sub" data-i18n="cc_head_sub">检测前景色与背景色的对比度，判断是否符合 WCAG 2.1 AA/AAA 无障碍标准，支持 HEX/RGB/HSL 输入。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧控制与预览 -->
+      <section class="card input-panel">
+        <h2 data-i18n="cc_settings">颜色设置</h2>
+        
+        <div class="color-input-group">
+          <div class="color-item" id="fg-item">
+            <label for="fg-text" data-i18n="cc_fg">前景色</label>
+            <input type="color" id="fg-picker" value="#14213d">
+            <input type="text" id="fg-text" value="#14213d" maxlength="20">
+          </div>
+
+          <button type="button" class="swap-btn" id="btn-swap" title="交换颜色" data-i18n-title="cc_swap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"/>
+            </svg>
+          </button>
+
+          <div class="color-item" id="bg-item">
+            <label for="bg-text" data-i18n="cc_bg">背景色</label>
+            <input type="color" id="bg-picker" value="#ffffff">
+            <input type="text" id="bg-text" value="#ffffff" maxlength="20">
+          </div>
+        </div>
+
+        <h2 style="margin-top: 24px;" data-i18n="cc_preview">预览</h2>
+        <div class="preview-box" id="preview-box">
+          <h3 data-i18n="cc_preview_h">大号加粗标题 (18pt+)</h3>
+          <p data-i18n="cc_preview_p">这是常规大小的正文内容，用于测试普通文本的可读性。</p>
+          <p class="normal-text" data-i18n="cc_preview_small">这是较小字号或辅助文本的展示效果。</p>
+        </div>
+      </section>
+
+      <!-- 右侧结果 -->
+      <aside class="card result-panel">
+        <h2 data-i18n="cc_result">检测结果</h2>
+        <div class="ratio-display">
+          <div class="ratio-label" data-i18n="cc_ratio">对比度 (Contrast Ratio)</div>
+          <div class="ratio-value" id="ratio-value">21.00</div>
+        </div>
+
+        <div class="wcag-list" id="wcag-list">
+          <!-- 动态渲染 -->
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="cc_disclaimer_prefix">免责声明：</strong><span data-i18n="cc_disclaimer_body">对比度计算基于 WCAG 2.1 规范公式，结果仅供参考。设计要求请以实际视觉体验和专业工具（如 Stark、Figma 插件）为准。</span></p>
+    </div>
+
+    <!-- ============ 相关工具 ============ -->
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="cc_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="https://www.toolion.cn/imageflow/">
+          <span class="related-name" data-i18n="cc_rel1_name">图像处理服务</span>
+          <span class="related-desc" data-i18n="cc_rel1_desc">自动压缩、格式转换、尺寸调整，支持同步和异步处理模式</span>
+        </a>
+        <a class="related-item" href="../../tools/imageflow-pure/">
+          <span class="related-name" data-i18n="cc_rel2_name">ImageFlow（纯前端版）</span>
+          <span class="related-desc" data-i18n="cc_rel2_desc">纯前端图像处理，无需上传，本地完成</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/imagecraft/">
+          <span class="related-name" data-i18n="cc_rel3_name">ImageCraft 批量图片设计</span>
+          <span class="related-desc" data-i18n="cc_rel3_desc">批量水印、滤镜、文字叠加</span>
+        </a>
+        <a class="related-item" href="../../tools/imagecraft-pure/">
+          <span class="related-name" data-i18n="cc_rel4_name">ImageCraft（纯前端版）</span>
+          <span class="related-desc" data-i18n="cc_rel4_desc">纯前端批量图片处理，无需上传，本地完成</span>
+        </a>
+        <a class="related-item" href="../../tools/color-picker/">
+          <span class="related-name" data-i18n="cc_rel5_name">颜色选择器/调色板生成器</span>
+          <span class="related-desc" data-i18n="cc_rel5_desc">从图片提取主色，生成配色方案</span>
+        </a>
+        <a class="related-item" href="../../tools/color-blindness-simulator/">
+          <span class="related-name" data-i18n="cc_rel6_name">色盲模拟器</span>
+          <span class="related-desc" data-i18n="cc_rel6_desc">色觉障碍模拟与无障碍设计辅助</span>
+        </a>
+        <a class="related-item" href="../../tools/css-gradient-generator/">
+          <span class="related-name" data-i18n="cc_rel7_name">CSS 渐变生成器</span>
+          <span class="related-desc" data-i18n="cc_rel7_desc">生成 CSS 渐变代码，支持多种渐变类型</span>
+        </a>
+        <a class="related-item" href="../../tools/qr-art-decode/">
+          <span class="related-name" data-i18n="cc_rel8_name">QR 艺术解码</span>
+          <span class="related-desc" data-i18n="cc_rel8_desc">识别二维码/条码，支持艺术二维码解析</span>
+        </a>
+        <a class="related-item" href="../../tools/image-to-pdf/">
+          <span class="related-name" data-i18n="cc_rel9_name">图片转PDF</span>
+          <span class="related-desc" data-i18n="cc_rel9_desc">将多张图片合并为 PDF 文档</span>
+        </a>
+        <a class="related-item" href="../../tools/pdf-img-convert/">
+          <span class="related-name" data-i18n="cc_rel10_name">PDF 图片转换</span>
+          <span class="related-desc" data-i18n="cc_rel10_desc">PDF 与图片格式相互转换</span>
+        </a>
+        <a class="related-item" href="../../tools/json-format/">
+          <span class="related-name" data-i18n="cc_rel11_name">JSON 格式化 / 压缩 / 转义</span>
+          <span class="related-desc" data-i18n="cc_rel11_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        </a>
+        <a class="related-item" href="../../tools/random-generator/">
+          <span class="related-name" data-i18n="cc_rel12_name">随机密码/API Key 生成器</span>
+          <span class="related-desc" data-i18n="cc_rel12_desc">安全随机字符串生成</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      // ================= DOM 元素 =================
+      const fgPicker = document.getElementById('fg-picker');
+      const fgText = document.getElementById('fg-text');
+      const bgPicker = document.getElementById('bg-picker');
+      const bgText = document.getElementById('bg-text');
+      const btnSwap = document.getElementById('btn-swap');
+      const previewBox = document.getElementById('preview-box');
+      const ratioValue = document.getElementById('ratio-value');
+      const wcagList = document.getElementById('wcag-list');
+      const fgItem = document.getElementById('fg-item');
+      const bgItem = document.getElementById('bg-item');
+
+      // ================= 颜色解析与转换工具 =================
+
+      function clamp(n, min, max) {
+        return Math.min(max, Math.max(min, n));
+      }
+
+      // HEX 转 RGB
+      function hexToRgb(hex) {
+        hex = hex.replace(/^#/, '');
+        if (hex.length === 3) {
+          hex = hex.split('').map(c => c + c).join('');
+        }
+        const num = parseInt(hex, 16);
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+      }
+
+      // RGB 转 HEX
+      function rgbToHex(r, g, b) {
+        const toHex = (n) => {
+          const hex = clamp(Math.round(n), 0, 255).toString(16);
+          return hex.length === 1 ? '0' + hex : hex;
+        };
+        return ('#' + toHex(r) + toHex(g) + toHex(b)).toUpperCase();
+      }
+
+      // HSL 转 RGB
+      function hslToRgb(h, s, l) {
+        // 归一化 h 到 [0, 360)，clamp s/l 到 [0, 1]
+        h = ((h % 360) + 360) % 360;
+        s = clamp(s, 0, 1);
+        l = clamp(l, 0, 1);
+        h /= 360;
+
+        let r, g, b;
+        if (s === 0) {
+          r = g = b = l;
+        } else {
+          const hue2rgb = (p, q, t) => {
+            if (t < 0) t += 1;
+            if (t > 1) t -= 1;
+            if (t < 1 / 6) return p + (q - p) * 6 * t;
+            if (t < 1 / 2) return q;
+            if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+            return p;
+          };
+          const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+          const p = 2 * l - q;
+          r = hue2rgb(p, q, h + 1 / 3);
+          g = hue2rgb(p, q, h);
+          b = hue2rgb(p, q, h - 1 / 3);
+        }
+        return {
+          r: clamp(Math.round(r * 255), 0, 255),
+          g: clamp(Math.round(g * 255), 0, 255),
+          b: clamp(Math.round(b * 255), 0, 255)
+        };
+      }
+
+      // 支持 HEX / rgb() / hsl() 解析，返回 null 表示无效
+      function parseColor(str) {
+        if (typeof str !== 'string') return null;
+        str = str.trim().toLowerCase();
+        if (!str) return null;
+
+        // HEX：必须完整匹配 3 位或 6 位
+        if (str.startsWith('#')) {
+          if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(str)) {
+            return hexToRgb(str);
+          }
+          return null;
+        }
+
+        // rgb(r, g, b)：必须完整匹配，且值 clamp 到 0-255
+        if (str.startsWith('rgb')) {
+          const match = str.match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/);
+          if (match) {
+            return {
+              r: clamp(parseInt(match[1], 10), 0, 255),
+              g: clamp(parseInt(match[2], 10), 0, 255),
+              b: clamp(parseInt(match[3], 10), 0, 255)
+            };
+          }
+          return null;
+        }
+
+        // hsl(h, s%, l%)：必须完整匹配，h 归一化，s/l clamp
+        if (str.startsWith('hsl')) {
+          const match = str.match(/^hsl\(\s*(\d+)\s*,\s*(\d+)%\s*,\s*(\d+)%\s*\)$/);
+          if (match) {
+            return hslToRgb(
+              parseInt(match[1], 10),
+              clamp(parseInt(match[2], 10), 0, 100) / 100,
+              clamp(parseInt(match[3], 10), 0, 100) / 100
+            );
+          }
+          return null;
+        }
+
+        return null;
+      }
+
+      // ================= WCAG 计算核心 =================
+
+      // 计算相对亮度（WCAG 2.1 公式）
+      function getLuminance({ r, g, b }) {
+        const a = [r, g, b].map(v => {
+          v = clamp(v, 0, 255) / 255;
+          return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
+      }
+
+      // 计算对比度
+      function getContrastRatio(rgb1, rgb2) {
+        const l1 = getLuminance(rgb1);
+        const l2 = getLuminance(rgb2);
+        const brightest = Math.max(l1, l2);
+        const darkest = Math.min(l1, l2);
+        return (brightest + 0.05) / (darkest + 0.05);
+      }
+
+      // ================= 更新 UI =================
+
+      function updateUI() {
+        const fgStr = fgText.value;
+        const bgStr = bgText.value;
+        const fgRgb = parseColor(fgStr);
+        const bgRgb = parseColor(bgStr);
+
+        // 无效状态标记
+        fgItem.classList.toggle('invalid', !fgRgb);
+        bgItem.classList.toggle('invalid', !bgRgb);
+        fgText.setAttribute('aria-invalid', fgRgb ? 'false' : 'true');
+        bgText.setAttribute('aria-invalid', bgRgb ? 'false' : 'true');
+
+        if (!fgRgb || !bgRgb) {
+          // 修复：无效时重置预览样式，避免保留上一次的有效颜色造成误导
+          previewBox.style.color = '';
+          previewBox.style.backgroundColor = '';
+          ratioValue.textContent = '—';
+          ratioValue.style.color = 'var(--ink)';
+          wcagList.innerHTML = '<div style="text-align:center;color:var(--ink-mute);padding:20px;">' + t('cc_err_invalid') + '</div>';
+          return;
+        }
+
+        // 更新预览（使用原始输入字符串，CSS 能识别 HEX/RGB/HSL）
+        previewBox.style.color = fgStr;
+        previewBox.style.backgroundColor = bgStr;
+
+        // 计算对比度
+        const ratio = getContrastRatio(fgRgb, bgRgb);
+        ratioValue.textContent = ratio.toFixed(2);
+
+        if (ratio >= 7) ratioValue.style.color = 'var(--accent)';
+        else if (ratio >= 4.5) ratioValue.style.color = 'var(--brand)';
+        else if (ratio >= 3) ratioValue.style.color = 'var(--warn)';
+        else ratioValue.style.color = 'var(--danger)';
+
+        renderWCAG(ratio);
+      }
+
+      function renderWCAG(ratio) {
+        const criteria = [
+          {
+            title: t('cc_crit1_title'),
+            // 修复：< 必须转义为 &lt;，否则会被浏览器当成标签
+            desc: t('cc_crit1_desc'),
+            aa: 4.5,
+            aaa: 7
+          },
+          {
+            title: t('cc_crit2_title'),
+            desc: t('cc_crit2_desc'),
+            aa: 3,
+            aaa: 4.5
+          },
+          {
+            title: t('cc_crit3_title'),
+            desc: t('cc_crit3_desc'),
+            aa: 3,
+            aaa: null
+          }
+        ];
+
+        let html = '';
+        criteria.forEach(c => {
+          const passAA = ratio >= c.aa;
+          const passAAA = c.aaa ? ratio >= c.aaa : null;
+
+          html += `
+            <div class="wcag-item">
+              <div class="info">
+                <div class="title">${c.title}</div>
+                <div class="desc">${c.desc}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="badge ${passAA ? 'pass' : 'fail'}">AA ${passAA ? '✓' : '✗'}</span>
+                ${c.aaa ? `<span class="badge ${passAAA ? 'pass' : 'fail'}">AAA ${passAAA ? '✓' : '✗'}</span>` : ''}
+              </div>
+            </div>
+          `;
+        });
+
+        wcagList.innerHTML = html;
+      }
+
+      // ================= 事件绑定 =================
+
+      // 取色器改变
+      fgPicker.addEventListener('input', (e) => {
+        fgText.value = e.target.value.toUpperCase();
+        updateUI();
+      });
+      bgPicker.addEventListener('input', (e) => {
+        bgText.value = e.target.value.toUpperCase();
+        updateUI();
+      });
+
+      // 文本框输入（防抖）
+      let fgTimer, bgTimer;
+
+      fgText.addEventListener('input', () => {
+        clearTimeout(fgTimer);
+        fgTimer = setTimeout(() => {
+          const rgb = parseColor(fgText.value);
+          if (rgb) {
+            fgPicker.value = rgbToHex(rgb.r, rgb.g, rgb.b);
+          }
+          // 修复：无论有效与否都更新 UI，让无效状态也能显示提示
+          updateUI();
+        }, 300);
+      });
+
+      bgText.addEventListener('input', () => {
+        clearTimeout(bgTimer);
+        bgTimer = setTimeout(() => {
+          const rgb = parseColor(bgText.value);
+          if (rgb) {
+            bgPicker.value = rgbToHex(rgb.r, rgb.g, rgb.b);
+          }
+          updateUI();
+        }, 300);
+      });
+
+      // 交换按钮
+      btnSwap.addEventListener('click', () => {
+        const tempText = fgText.value;
+        const tempPicker = fgPicker.value;
+
+        fgText.value = bgText.value;
+        fgPicker.value = bgPicker.value;
+
+        bgText.value = tempText;
+        bgPicker.value = tempPicker;
+
+        updateUI();
+      });
+
+      // ================= 初始化 =================
+      updateUI();
+
+      // 主题切换
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('cc_themeDark') : t('cc_themeLight');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+</html>

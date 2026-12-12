@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="多平台财务账单自动对账工作台：纯本地零上传，把平台账单与 ERP 流水映射成标准字段，按订单号+金额容差交叉匹配，精准标记金额不符、平台单边、ERP 单边，导出多 Sheet 对账底稿。金额整数分运算无浮点误差。适用于月度对账和银行流水与账面凭证核对。" />
+  <meta name="keywords" content="账单对账,财务对账,平台账单,ERP对账,订单匹配,金额容差,单边账,对账底稿,数据不上传,Batch Reconciliation Studio" />
+  <link rel="stylesheet" href="../../assets/scene-module.css">
+  <title>多平台财务账单自动对账工作台 - 本地零上传对账引擎 | Batch Reconciliation Studio - 月度对账 / 银行流水核对</title>
+  <meta property="og:title" content="多平台财务账单自动对账工作台 - Batch Reconciliation Studio" />
+  <meta property="og:description" content="纯本地零上传对账：表头映射、订单号匹配、金额容差比对，标记金额不符/单边账，导出多 Sheet 底稿，金额整数分无浮点误差。" />
+  <meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        brs_back: '返回主页', brs_title: '多平台财务账单自动对账工作台', brs_navsub: 'Batch Reconciliation Studio · 本地零上传对账引擎',
+        brs_themeToggle: '切换主题', brs_themeDark: '暗色', brs_themeLight: '亮色',
+        brs_h1: '多平台财务账单自动对账工作台：本地零上传，精准找出每一笔差异',
+        brs_sub: '把平台结算账单与内部 ERP 流水拖进来，映射成标准字段，按订单号 + 金额容差交叉匹配，自动标记「金额不符」「平台单边」「ERP 单边」，一键导出多 Sheet 对账底稿。金额全程整数「分」运算，无浮点误差；财务数据不离开你的电脑。',
+        brs_privacy: '财务数据不外传 · 不落盘 · 全部本地内存处理',
+        brs_sceneTitle: '🎯 典型场景', brs_sceneSub: '搜这些问题的人，通常就是在这个场景里用它的。',
+        brs_sc1t: '银行流水 vs 账面凭证', brs_sc1d: '列名不一样、日期差一天、金额差几分钱，按日期 + 金额自动匹配，差异自动归因。',
+        brs_sc2t: '税局发票 vs 内部收票', brs_sc2d: '批量比对两张票表，查出缺票、重票与金额不符。',
+        brs_sceneUsers: '典型用户：', brs_chip1: '代账会计', brs_chip2: '小微企业财务',
+        brs_cta1: '试试对账 →', brs_cta2: '了解月度对账 →', brs_cta3: '了解发票核对 →',
+        brs_sec1: '双边导入', brs_left: '平台账单（左）', brs_right: '内部 ERP 流水（右）',
+        brs_uzhintL: '拖入平台账单 / 点击选择', brs_uzhintR: '拖入 ERP 流水 / 点击选择',
+        brs_uzsub: 'CSV / Excel · 可多选合并', brs_hdr: '表头所在行（第 N 行）', brs_notImported: '未导入',
+        brs_sec2: '表头映射（标准字段）', brs_autoMap: '智能映射', brs_mapL: '平台账单 → 标准字段', brs_mapR: 'ERP 流水 → 标准字段',
+        brs_sec3: '对账规则', brs_nl: '✨ 自然语言对账', brs_copyRule: '复制规则 JSON',
+        brs_nlph: '例如：按订单号对一下，金额误差 1 毛以内算平，运费险也要比对。', brs_parse: '解析规则',
+        brs_key: '匹配主键', brs_key_order: '主订单号', brs_key_order_sub: '主订单号 + 子订单号', brs_key_suborder: '子订单号',
+        brs_key_tx: '交易日期 + 交易金额 + 对方户名', brs_key_invoice: '发票号',
+        brs_tol: '金额容差（元）', brs_day: '时间容差（天）', brs_fields: '比对的金额字段',
+        brs_fieldsHint: '勾选「商家实收 / 商品实付 / 退款金额 / 佣金」等字段参与比对；任一字段差额 ≥ 容差即判为「金额不符」。匹配不上的记为单边账。',
+        brs_run: '🚀 执行对账',
+        brs_sec4: '对账结果', brs_expXlsx: '导出底稿 Excel', brs_expZip: 'ZIP（多 Sheet）',
+        brs_kpiTotal: '平台账单行数', brs_kpiTotalSub: '左表数据行', brs_kpiRate: '匹配成功率',
+        brs_kpiDiff: '差异总金额', brs_kpiDiffSub: '金额不符合计（绝对值）', brs_kpiSingle: '单边账合计',
+        brs_drillHint: '点击任意行可下钻查看该订单在平台与 ERP 的原始字段对比。',
+        brs_howto: '怎么用？',
+        brs_howto1: '双边导入', brs_howto1b: '：左「平台账单」、右「ERP 流水」，如账单前几行是汇总，设置「表头所在行」。',
+        brs_howto2: '表头映射', brs_howto2b: '：点「智能映射」自动对齐标准字段，可手动调整；设置主键、金额/时间容差与比对字段。',
+        brs_howto3: '执行与导出', brs_howto3b: '：毫秒级匹配，按差额排序查看差异；导出多 Sheet 底稿（匹配/金额不符/平台单边/ERP 单边/规则摘要）。',
+        brs_faq: '常见问题',
+        brs_faq1q: '财务数据会上传或落盘吗？', brs_faq1a: '不会。解析、映射、匹配、导出全在浏览器内存中完成，不请求后端、不写 IndexedDB。自然语言对账只解析你输入的文字规则。',
+        brs_faq2q: '金额为什么没有浮点误差？', brs_faq2a: '导入时金额统一转「整数分」，比对与差额均为整数运算，显示时才格式化两位小数。',
+        brs_faq3q: '单边账怎么理解？', brs_faq3a: '平台单边＝平台有结算但 ERP 找不到（漏单/错结）；ERP 单边＝ERP 有订单但平台无结算（未发货/跨月未结）。',
+        brs_faq4q: '大文件会卡死吗？', brs_faq4a: '匹配在 Web Worker 中执行，主线程不阻塞；结果用虚拟滚动渲染，几万行也流畅。',
+        brs_faq5q: '断网能用吗？', brs_faq5a: '首次加载后 PWA 缓存页面壳，断网仍可导入、映射、对账与导出。',
+        brs_faq6q: '银行流水和账面凭证的列名不一样，能自动对齐吗？', brs_faq6a: '可以。导入后点「智能映射」把两份表映射成标准字段（日期 / 金额 / 户名），再按订单号 + 金额容差交叉匹配，列名不同也能对上。',
+        brs_related: '相关工具',
+        brs_rel1n: '批量文案生成与多平台适配', brs_rel1d: '本地模板批量生成多平台文案',
+        brs_rel2n: '电商主图批量处理工作台', brs_rel2d: '自然语言下规则，本地批量处理主图',
+        brs_rel3n: '电商合规批量预检', brs_rel3d: '禁用词/绝对化用语/资质核验',
+        brs_rel4n: '电商利润批量测算工作台', brs_rel4d: '本地算清每个 SKU 的真实利润',
+        brs_rel5n: '电商 SKU 批量清洗与映射', brs_rel5d: '清洗表格、单位换算、表头映射',
+        brs_rel6n: '记账（轻量版）', brs_rel6d: '本地收支记账与月度统计',
+        brs_rel7n: '贷款计算器', brs_rel7d: '等额本息/本金月供与利息',
+        brs_modalTitle: '订单下钻', brs_noscriptTitle: '需要启用 JavaScript',
+        brs_noscriptBody: '本工具的对账计算依赖浏览器本地计算，需要启用 JavaScript。数据不会上传服务器。',
+        brs_imported: '已导入', brs_rowsUnit: ' 行', brs_firstImport: '先导入数据', brs_autoMapped: '已智能映射两边表头',
+        brs_notImportedMap: '（不映射）', brs_colsUnit: ' 列',
+        brs_needBoth: '请先导入双边数据', brs_needLeftKey: '请先映射左侧匹配字段（{n}）', brs_needRightKey: '请先映射右侧匹配字段（{n}）',
+        brs_keyFieldDate: '交易日期/交易金额', brs_keyFieldInvoice: '发票号', brs_keyFieldOrder: '订单号',
+        brs_running: '对账中…', brs_runDone: '对账完成：匹配 {m}，金额不符 {d}，平台单边 {l}，ERP 单边 {r}（{ms}ms）',
+        brs_runFail: '对账失败：', brs_matchRows: '匹配 {n} 行', brs_singleUnit: ' 单',
+        brs_tabDiff: '金额不符', brs_tabMatched: '匹配成功', brs_noOrder: '(无订单号)',
+        brs_colOrder: '订单号', brs_colDiff: '差额(元)', brs_colAttr: '归因', brs_colLeft: '平台实收', brs_colRight: 'ERP实收',
+        brs_colNote: '备注', brs_colRightOnly: 'ERP实收', brs_erpNoOrder: 'ERP 无此单', brs_platformNoSettle: '平台无结算',
+        brs_noData: '暂无数据', brs_drillTitle: '订单下钻：', brs_none: '（无）',
+        brs_leftRaw: '平台账单原始字段', brs_rightRaw: 'ERP 流水原始字段', brs_diffYuan: '差额 {n} 元', brs_diffDetail: '金额差异明细',
+        brs_sheetMatched: '匹配成功', brs_sheetDiff: '金额不符', brs_sheetLeft: '平台单边', brs_sheetRight: 'ERP单边', brs_sheetRule: '规则与摘要',
+        brs_ruleSummary: '对账规则与摘要', brs_excelNotLoaded: 'Excel 导出库未加载', brs_zipNotLoaded: '打包库未加载',
+        brs_exportName: '对账底稿-', brs_exported5: '已导出对账底稿（5 个 Sheet）', brs_packed5: '已打包 5 个 Sheet + 规则摘要', brs_packFail: '打包失败：',
+        brs_sideBankL: '银行单边', brs_sideBankR: '账面单边', brs_sideTaxL: '税局单边', brs_sideTaxR: '内部单边',
+        brs_sideEcomL: '平台单边', brs_sideEcomR: 'ERP 单边', brs_attrRate: '汇率/单位差', brs_attrRed: '红冲', brs_attrCross: '跨期',
+        brs_upstreamLoaded: '已载入上游数据（左表）', brs_financeUzhint: '拖入银行流水 / 账面凭证',
+        brs_ruleCopied: '规则 JSON 已复制', brs_parsed: '已解析规则并填入', brs_copyPrompt: '复制：',
+        brs_colNameMismatch: ' 列名/列序与首个文件不同，已按列名对齐合并', brs_colMiss: '（{n}列未找到）', brs_parseFail: ' 解析失败：',
+        brs_noParse: '没有可解析的数据', brs_importedRows: '已导入 {n} 行', brs_multiColNote: '（注意：多文件列名不一致，已按列名对齐）',
+        brs_f_order: '主订单号', brs_f_suborder: '子订单号', brs_f_productId: '商品ID', brs_f_orderTime: '下单时间',
+        brs_f_settleTime: '结算时间', brs_f_paid: '商品实付', brs_f_commission: '平台佣金', brs_f_payFee: '支付手续费',
+        brs_f_freightIncome: '运费收入', brs_f_freightIns: '运费险', brs_f_refund: '退款金额', brs_f_subsidy: '平台补贴',
+        brs_f_netReceived: '商家实收', brs_f_txDate: '交易日期', brs_f_txAmount: '交易金额', brs_f_counterparty: '对方户名',
+        brs_f_summary: '摘要', brs_f_invoiceNo: '发票号', brs_f_taxAmount: '税额', brs_f_seller: '销售方', brs_f_buyer: '购买方'
+      };
+      var en = {
+        brs_back: 'Back to Home', brs_title: 'Multi-Platform Financial Bill Reconciliation Studio', brs_navsub: 'Batch Reconciliation Studio · local zero-upload engine',
+        brs_themeToggle: 'Toggle theme', brs_themeDark: 'Dark', brs_themeLight: 'Light',
+        brs_h1: 'Multi-Platform Financial Bill Reconciliation Studio: local zero-upload, pinpoint every discrepancy',
+        brs_sub: 'Drop in platform settlement bills and internal ERP statements, map them to standard fields, cross-match by order number + amount tolerance, auto-flag \u201camount mismatch\u201d, \u201cplatform-only\u201d and \u201cERP-only\u201d, and export a multi-sheet reconciliation workbook in one click. Amounts are computed as integer cents throughout with no floating-point error; financial data never leaves your computer.',
+        brs_privacy: 'Financial data stays local \u00b7 never written to disk \u00b7 all processed in local memory',
+        brs_sceneTitle: '\ud83c\udfaf Typical Scenarios', brs_sceneSub: 'People searching these questions are usually using it in this scenario.',
+        brs_sc1t: 'Bank Statement vs Book Voucher', brs_sc1d: 'Different column names, a one-day date gap, a few cents off \u2014 auto-match by date + amount with automatic discrepancy attribution.',
+        brs_sc2t: 'Tax Bureau Invoice vs Internal Receipt', brs_sc2d: 'Batch-compare two invoice sheets to find missing, duplicate and mismatched invoices.',
+        brs_sceneUsers: 'Typical users: ', brs_chip1: 'Bookkeepers', brs_chip2: 'Small-business finance',
+        brs_cta1: 'Try Reconciliation \u2192', brs_cta2: 'About Monthly Reconciliation \u2192', brs_cta3: 'About Invoice Verification \u2192',
+        brs_sec1: 'Two-Sided Import', brs_left: 'Platform Bill (left)', brs_right: 'Internal ERP Statement (right)',
+        brs_uzhintL: 'Drop platform bill / click to select', brs_uzhintR: 'Drop ERP statement / click to select',
+        brs_uzsub: 'CSV / Excel \u00b7 multi-select merge', brs_hdr: 'Header row (row N)', brs_notImported: 'Not imported',
+        brs_sec2: 'Header Mapping (standard fields)', brs_autoMap: 'Smart Map', brs_mapL: 'Platform Bill \u2192 Standard Fields', brs_mapR: 'ERP Statement \u2192 Standard Fields',
+        brs_sec3: 'Reconciliation Rules', brs_nl: '\u2728 Natural-Language Reconciliation', brs_copyRule: 'Copy Rule JSON',
+        brs_nlph: 'e.g. Match by order number, treat amounts within 0.1 as equal, and also compare shipping insurance.', brs_parse: 'Parse Rules',
+        brs_key: 'Match Key', brs_key_order: 'Main Order Number', brs_key_order_sub: 'Main + Sub Order Number', brs_key_suborder: 'Sub Order Number',
+        brs_key_tx: 'Transaction Date + Amount + Counterparty', brs_key_invoice: 'Invoice Number',
+        brs_tol: 'Amount Tolerance (yuan)', brs_day: 'Time Tolerance (days)', brs_fields: 'Amount Fields to Compare',
+        brs_fieldsHint: 'Check fields such as \u201cmerchant net received / item actually paid / refund amount / commission\u201d to compare; if any field\u2019s difference \u2265 tolerance it is flagged \u201camount mismatch\u201d. Unmatched rows are recorded as single-sided.',
+        brs_run: '\ud83d\ude80 Run Reconciliation',
+        brs_sec4: 'Reconciliation Results', brs_expXlsx: 'Export Workbook Excel', brs_expZip: 'ZIP (multi-sheet)',
+        brs_kpiTotal: 'Platform Bill Rows', brs_kpiTotalSub: 'Left table data rows', brs_kpiRate: 'Match Rate',
+        brs_kpiDiff: 'Total Discrepancy', brs_kpiDiffSub: 'Count of mismatches (absolute)', brs_kpiSingle: 'Single-Sided Total',
+        brs_drillHint: 'Click any row to drill down and compare the order\u2019s original fields across platform and ERP.',
+        brs_howto: 'How to use?',
+        brs_howto1: 'Two-sided import', brs_howto1b: ': left \u201cplatform bill\u201d, right \u201cERP statement\u201d; if the bill starts with summary rows, set the \u201cheader row\u201d.',
+        brs_howto2: 'Header mapping', brs_howto2b: ': click \u201cSmart Map\u201d to auto-align standard fields, adjust manually; set the key, amount/time tolerances and comparison fields.',
+        brs_howto3: 'Run and export', brs_howto3b: ': millisecond matching, view discrepancies sorted by difference; export a multi-sheet workbook (matched / amount mismatch / platform-only / ERP-only / rule summary).',
+        brs_faq: 'FAQ',
+        brs_faq1q: 'Will financial data be uploaded or written to disk?', brs_faq1a: 'No. Parsing, mapping, matching and export all run in browser memory \u2014 no backend requests, no IndexedDB writes. Natural-language reconciliation only parses the text rules you enter.',
+        brs_faq2q: 'Why is there no floating-point error in amounts?', brs_faq2a: 'On import, amounts are converted to integer cents; comparisons and differences are integer math, formatted to two decimals only for display.',
+        brs_faq3q: 'How to understand single-sided entries?', brs_faq3a: 'Platform-only = platform has a settlement but ERP can\u2019t find it (missing/wrong entry); ERP-only = ERP has an order but no platform settlement (unshipped / unsettled across months).',
+        brs_faq4q: 'Will large files freeze?', brs_faq4a: 'Matching runs in a Web Worker so the main thread is not blocked; results use virtual scrolling, smooth even for tens of thousands of rows.',
+        brs_faq5q: 'Does it work offline?', brs_faq5a: 'After first load, the PWA caches the app shell; you can still import, map, reconcile and export offline.',
+        brs_faq6q: 'Bank statement and book voucher column names differ \u2014 can they auto-align?', brs_faq6a: 'Yes. After import, click \u201cSmart Map\u201d to map both sheets to standard fields (date / amount / account name), then cross-match by order number + amount tolerance \u2014 different column names still line up.',
+        brs_related: 'Related Tools',
+        brs_rel1n: 'Batch Copy Generation & Multi-Platform Adaptation', brs_rel1d: 'Generate multi-platform copy locally from templates',
+        brs_rel2n: 'E-commerce Main Image Batch Studio', brs_rel2d: 'Set rules in natural language, batch-process main images locally',
+        brs_rel3n: 'E-commerce Compliance Batch Pre-check', brs_rel3d: 'Banned words / absolute claims / qualification check',
+        brs_rel4n: 'E-commerce Profit Batch Calculator', brs_rel4d: 'Compute each SKU\u2019s true profit locally',
+        brs_rel5n: 'E-commerce SKU Batch Cleaning & Mapping', brs_rel5d: 'Clean tables, unit conversion, header mapping',
+        brs_rel6n: 'Bookkeeping (lite)', brs_rel6d: 'Local income/expense tracking and monthly stats',
+        brs_rel7n: 'Loan Calculator', brs_rel7d: 'Equal principal & interest / principal monthly payment',
+        brs_modalTitle: 'Order Drill-down', brs_noscriptTitle: 'JavaScript Required',
+        brs_noscriptBody: 'This tool\u2019s reconciliation relies on local browser computation and requires JavaScript. Data is never uploaded.',
+        brs_imported: 'Imported', brs_rowsUnit: ' rows', brs_firstImport: 'Import data first', brs_autoMapped: 'Both headers smart-mapped',
+        brs_notImportedMap: '(do not map)', brs_colsUnit: ' columns',
+        brs_needBoth: 'Please import both sides first', brs_needLeftKey: 'Please map the left match field ({n})', brs_needRightKey: 'Please map the right match field ({n})',
+        brs_keyFieldDate: 'transaction date/amount', brs_keyFieldInvoice: 'invoice number', brs_keyFieldOrder: 'order number',
+        brs_running: 'Reconciling\u2026', brs_runDone: 'Reconciliation done: matched {m}, amount mismatch {d}, platform-only {l}, ERP-only {r} ({ms}ms)',
+        brs_runFail: 'Reconciliation failed: ', brs_matchRows: '{n} rows matched', brs_singleUnit: ' single',
+        brs_tabDiff: 'Amount Mismatch', brs_tabMatched: 'Matched', brs_noOrder: '(no order number)',
+        brs_colOrder: 'Order Number', brs_colDiff: 'Difference (yuan)', brs_colAttr: 'Attribution', brs_colLeft: 'Platform Net', brs_colRight: 'ERP Net',
+        brs_colNote: 'Note', brs_colRightOnly: 'ERP Net', brs_erpNoOrder: 'No such order in ERP', brs_platformNoSettle: 'No platform settlement',
+        brs_noData: 'No data', brs_drillTitle: 'Order drill-down: ', brs_none: '(none)',
+        brs_leftRaw: 'Platform bill original fields', brs_rightRaw: 'ERP statement original fields', brs_diffYuan: 'Difference {n} yuan', brs_diffDetail: 'Amount difference detail',
+        brs_sheetMatched: 'Matched', brs_sheetDiff: 'Amount Mismatch', brs_sheetLeft: 'Platform-only', brs_sheetRight: 'ERP-only', brs_sheetRule: 'Rules & Summary',
+        brs_ruleSummary: 'Reconciliation Rules & Summary', brs_excelNotLoaded: 'Excel export library not loaded', brs_zipNotLoaded: 'Packaging library not loaded',
+        brs_exportName: 'Reconciliation-', brs_exported5: 'Exported workbook (5 sheets)', brs_packed5: 'Packed 5 sheets + rule summary', brs_packFail: 'Packaging failed: ',
+        brs_sideBankL: 'Bank-only', brs_sideBankR: 'Book-only', brs_sideTaxL: 'Tax-only', brs_sideTaxR: 'Internal-only',
+        brs_sideEcomL: 'Platform-only', brs_sideEcomR: 'ERP-only', brs_attrRate: 'FX/unit diff', brs_attrRed: 'red reversal', brs_attrCross: 'cross-period',
+        brs_upstreamLoaded: 'Upstream data loaded (left table)', brs_financeUzhint: 'Drop bank statement / book voucher',
+        brs_ruleCopied: 'Rule JSON copied', brs_parsed: 'Rules parsed and filled in', brs_copyPrompt: 'Copy: ',
+        brs_colNameMismatch: ' column names/order differ from the first file; aligned and merged by column name', brs_colMiss: ' ({n} columns not found)', brs_parseFail: ' parse failed: ',
+        brs_noParse: 'No parsable data', brs_importedRows: 'Imported {n} rows', brs_multiColNote: ' (note: multi-file column names differ; aligned by column name)',
+        brs_f_order: 'Main Order Number', brs_f_suborder: 'Sub Order Number', brs_f_productId: 'Product ID', brs_f_orderTime: 'Order Time',
+        brs_f_settleTime: 'Settlement Time', brs_f_paid: 'Item Actually Paid', brs_f_commission: 'Platform Commission', brs_f_payFee: 'Payment Fee',
+        brs_f_freightIncome: 'Freight Income', brs_f_freightIns: 'Shipping Insurance', brs_f_refund: 'Refund Amount', brs_f_subsidy: 'Platform Subsidy',
+        brs_f_netReceived: 'Merchant Net Received', brs_f_txDate: 'Transaction Date', brs_f_txAmount: 'Transaction Amount', brs_f_counterparty: 'Counterparty',
+        brs_f_summary: 'Summary', brs_f_invoiceNo: 'Invoice Number', brs_f_taxAmount: 'Tax Amount', brs_f_seller: 'Seller', brs_f_buyer: 'Buyer'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+
+  <!-- 样式部分与原文件完全一致，省略 -->
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);--scrollbar-track:transparent;--scrollbar-thumb:#cbd5e1;--scrollbar-thumb-hover:#94a3b8;color-scheme:light;}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--scrollbar-track:transparent;--scrollbar-thumb:#cbd5e1;--scrollbar-thumb-hover:#94a3b8;color-scheme:light;}
+    [data-theme="dark"]{--bg:#0f172a;--surface:#1e293b;--surface-elev:#334155;--text:#f8fafc;--text-muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-hover:#3b82f6;--accent-light:#1e3a8a;--success:#4ade80;--warning:#fbbf24;--danger:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--shadow-md:0 4px 6px -1px rgb(0 0 0/.4);--ring-focus:rgba(96,165,250,.35);--scrollbar-track:transparent;--scrollbar-thumb:#475569;--scrollbar-thumb-hover:#64748b;color-scheme:dark;}
+    html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+    /* 主题化滚动条：暗色主题下不再出现系统默认亮色滚动条（含原生多选列表 select[multiple]） */
+    html{scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track);scrollbar-width:thin;}
+    ::-webkit-scrollbar{width:10px;height:10px;}
+    ::-webkit-scrollbar-track{background:var(--scrollbar-track);}
+    ::-webkit-scrollbar-thumb{background:var(--scrollbar-thumb);border-radius:6px;border:2px solid transparent;background-clip:content-box;}
+    ::-webkit-scrollbar-thumb:hover{background:var(--scrollbar-thumb-hover);background-clip:content-box;}
+    ::-webkit-scrollbar-corner{background:var(--scrollbar-track);}
+    select,textarea,input,button{color-scheme:inherit;}
+    body{min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 10% 20%,rgba(59,130,246,.06) 0%,transparent 40%),radial-gradient(circle at 90% 80%,rgba(139,92,246,.04) 0%,transparent 40%);}
+    .navbar{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+    .navbar-inner{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;}
+    .nav-back{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);text-decoration:none;cursor:pointer;transition:var(--transition);flex-shrink:0;}
+    .nav-back:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .nav-icon{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+    .nav-icon img{width:20px;height:20px;border-radius:4px;}
+    .nav-brand{flex:1;min-width:0;display:flex;flex-direction:column;}
+    .nav-title{font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .nav-subtitle{font-size:.72rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .theme-toggle-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition);background:var(--surface);border:1px solid var(--border);color:var(--text-muted);font-family:inherit;white-space:nowrap;flex-shrink:0;}
+    .theme-toggle-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .theme-toggle-btn svg{width:15px;height:15px;}
+    .wrap{width:100%;max-width:1280px;margin:0 auto;padding:28px 20px 40px;position:relative;z-index:1;flex:1 1 auto;}
+    .page-head{margin-bottom:22px;}
+    .page-head h1{font-size:clamp(1.35rem,2.6vw,1.9rem);line-height:1.3;margin:0 0 8px;letter-spacing:-.01em;}
+    .page-head .sub{margin:0;color:var(--text-muted);font-size:15px;line-height:1.65;}
+    .privacy-pill{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent-light);color:var(--accent);border:1px solid var(--border);}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0;}
+    .card+.card{margin-top:20px;}
+    .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+    .card-title{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+    .card-title .step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;}
+    .card-title .count{font-size:14px;font-weight:500;color:var(--text-muted);}
+    .head-actions{display:flex;gap:6px;flex-wrap:wrap;}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:9px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;border:1px solid transparent;transition:var(--transition);white-space:nowrap;}
+    .btn:disabled{opacity:.45;cursor:not-allowed;}
+    .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .btn-primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);}
+    .btn-secondary{background:var(--surface-elev);color:var(--text);border-color:var(--border);}
+    .btn-secondary:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .btn-ghost{background:transparent;color:var(--text-muted);border-color:transparent;}
+    .btn-ghost:hover:not(:disabled){color:var(--accent);background:var(--accent-light);}
+    .btn-block{width:100%;}
+    .btn-sm{padding:6px 12px;font-size:12.5px;border-radius:8px;}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+    .field>label{font-size:12px;font-weight:600;color:var(--text-muted);display:flex;justify-content:space-between;gap:6px;}
+    .form-input,.form-select{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:var(--transition);}
+    .form-input:focus,.form-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring-focus);background:var(--surface);}
+    select option{background:var(--surface);color:var(--text);}
+    .section-sub{font-size:13px;font-weight:700;color:var(--text);margin:14px 0 8px;display:flex;align-items:center;gap:8px;}
+    .section-sub:first-child{margin-top:0;}
+    .hint{font-size:12px;color:var(--text-muted);}
+    .upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:22px 14px;text-align:center;cursor:pointer;background:var(--surface-elev);transition:var(--transition);touch-action:manipulation;}
+    .upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);background:var(--accent-light);}
+    .upload-zone .uz-icon{font-size:1.8rem;line-height:1;margin-bottom:6px;}
+    .upload-zone .uz-hint{font-weight:700;}
+    .upload-zone .uz-sub{font-size:.76rem;color:var(--text-muted);margin-top:4px;}
+    .map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+    .map-item{display:flex;align-items:center;gap:8px;font-size:12.5px;}
+    .map-item label{flex:0 0 84px;font-weight:600;color:var(--text-muted);}
+    .map-item select{flex:1;}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+    .kpi{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface-elev);}
+    .kpi .k{font-size:12px;color:var(--text-muted);font-weight:600;}
+    .kpi .v{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;}
+    .kpi .v.pos{color:var(--success);} .kpi .v.neg{color:var(--danger);}
+    .kpi .s{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+    .tab{padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition);font-family:inherit;}
+    .tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .tab .n{opacity:.7;font-size:11px;margin-left:4px;}
+    .vt-wrap{border:1px solid var(--border);border-radius:10px;overflow:auto;height:380px;background:var(--surface);}
+    table.vt{border-collapse:collapse;width:max-content;min-width:100%;font-size:12px;}
+    table.vt th,table.vt td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:0 8px;height:28px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis;}
+    table.vt th{position:sticky;top:0;background:var(--surface-elev);font-weight:700;z-index:2;}
+    table.vt td{background:var(--surface);font-variant-numeric:tabular-nums;}
+    table.vt tr.diff td{background:rgba(239,68,68,.1);}
+    table.vt tr.left td{background:rgba(245,158,11,.12);}
+    table.vt tr.right td{background:rgba(59,130,246,.1);}
+    table.vt tr.clickable{cursor:pointer;}
+    table.vt tr.clickable:hover td{background:var(--accent-light);}
+    .neg{color:var(--danger);} .pos{color:var(--success);}
+    .modal-overlay{position:fixed;inset:0;z-index:1500;background:rgba(2,6,23,.8);display:none;align-items:center;justify-content:center;padding:20px;}
+    .modal-overlay.show{display:flex;}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:900px;width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:var(--shadow-md);}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);}
+    .modal-head h3{font-size:15px;font-weight:700;}
+    .modal-close{background:transparent;border:none;font-size:18px;cursor:pointer;color:var(--text-muted);}
+    .modal-body{padding:14px 18px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .modal-col h5{font-size:12px;color:var(--text-muted);margin-bottom:6px;}
+    .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--border);}
+    .kv span:first-child{color:var(--text-muted);}
+    .toast-container{position:fixed;right:16px;bottom:16px;z-index:2000;display:flex;flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px));pointer-events:none;}
+    .toast{padding:10px 16px;border-radius:10px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);box-shadow:var(--shadow-md);font-size:13px;font-weight:500;animation:toastIn .25s ease-out;word-break:break-word;}
+    .toast.success{border-left-color:var(--success);} .toast.error{border-left-color:var(--danger);} .toast.info{border-left-color:var(--accent);}
+    @keyframes toastIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+    .empty-tip{text-align:center;color:var(--text-muted);font-size:13px;padding:16px 0 4px;}
+    .info-section h2{font-size:1.1rem;font-weight:700;margin-bottom:14px;}
+    .steps{margin:0;padding-left:20px;color:var(--text-muted);font-size:14px;line-height:1.75;}
+    .steps li{margin-bottom:8px;} .steps li:last-child{margin-bottom:0;} .steps strong{color:var(--text);}
+    .faq-item{border:1px solid var(--border);border-radius:10px;background:var(--surface-elev);padding:12px 14px;margin-bottom:10px;}
+    .faq-item:last-child{margin-bottom:0;}
+    .faq-q{font-size:13.5px;font-weight:700;margin-bottom:4px;}
+    .faq-a{font-size:13px;color:var(--text-muted);line-height:1.7;}
+    .related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
+    .related-item{display:block;padding:13px 15px;border:1px solid var(--border);border-radius:10px;background:var(--surface-elev);text-decoration:none;color:var(--text);transition:var(--transition);min-width:0;}
+    .related-item:hover{border-color:var(--accent);background:var(--accent-light);}
+    .related-name{display:block;font-weight:600;font-size:13.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .related-desc{display:block;font-size:12px;color:var(--text-muted);line-height:1.55;}
+    @media(max-width:980px){.kpis{grid-template-columns:1fr 1fr;}}
+    @media(max-width:767px){.navbar-inner{padding:8px 14px;gap:10px;}.nav-title{font-size:.92rem;}.nav-subtitle{font-size:.68rem;}.nav-icon{width:32px;height:32px;}.theme-toggle-btn span{display:none;}.wrap{padding:18px 14px 28px;}.page-head h1{font-size:1.2rem;}.page-head .sub{font-size:13.5px;}.card{padding:14px;}.grid2,.kpis{grid-template-columns:1fr;}.related-grid{grid-template-columns:1fr;}.modal-body{grid-template-columns:1fr;}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}html{scroll-behavior:auto;}}
+    /* 滚动条暗色适配 */
+    :root{color-scheme:light dark;}
+    [data-theme="dark"]{color-scheme:dark;}
+    [data-theme="light"]{color-scheme:light;}
+    *{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+    *::-webkit-scrollbar{width:10px;height:10px;}
+    *::-webkit-scrollbar-track{background:transparent;}
+    *::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;border:2px solid var(--surface);}
+    *::-webkit-scrollbar-thumb:hover{background:var(--text-muted);}
+    *::-webkit-scrollbar-corner{background:transparent;}
+      [data-theme="dark"] .tab.active { color: #0f172a; }
+  </style>
+
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="brs_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="brs_title">多平台财务账单自动对账工作台</div>
+        <div class="nav-subtitle" data-i18n="brs_navsub">Batch Reconciliation Studio · 本地零上传对账引擎</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="brs_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
+        <span id="theme-label" data-i18n-dark="brs_themeDark" data-i18n-light="brs_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="brs_h1">多平台财务账单自动对账工作台：本地零上传，精准找出每一笔差异</h1>
+      <p class="sub" data-i18n="brs_sub">把平台结算账单与内部 ERP 流水拖进来，映射成标准字段，按订单号 + 金额容差交叉匹配，自动标记「金额不符」「平台单边」「ERP 单边」，一键导出多 Sheet 对账底稿。金额全程整数「分」运算，无浮点误差；财务数据不离开你的电脑。</p>
+      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span data-i18n="brs_privacy">财务数据不外传 · 不落盘 · 全部本地内存处理</span></span>
+    </header>
+    <section class="card scene-module" aria-labelledby="scene-module-title">
+      <h2 class="scene-title" id="scene-module-title" data-i18n="brs_sceneTitle">🎯 典型场景</h2>
+      <p class="scene-sub" data-i18n="brs_sceneSub">搜这些问题的人，通常就是在这个场景里用它的。</p>
+      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🏦</span><span data-i18n="brs_sc1t">银行流水 vs 账面凭证</span></div><p class="scene-card-d" data-i18n="brs_sc1d">列名不一样、日期差一天、金额差几分钱，按日期 + 金额自动匹配，差异自动归因。</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🧾</span><span data-i18n="brs_sc2t">税局发票 vs 内部收票</span></div><p class="scene-card-d" data-i18n="brs_sc2d">批量比对两张票表，查出缺票、重票与金额不符。</p></div></div>
+      <div class="scene-users"><span data-i18n="brs_sceneUsers">典型用户：</span><span class="scene-chip" data-i18n="brs_chip1">代账会计</span><span class="scene-chip" data-i18n="brs_chip2">小微企业财务</span></div>
+      <div class="scene-ctas"><a class="scene-cta primary" href="../../tools/batch-reconciliation-studio/" data-i18n="brs_cta1">试试对账 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/monthly-reconciliation/" data-i18n="brs_cta2">了解月度对账 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/invoice-check/" data-i18n="brs_cta3">了解发票核对 →</a></div>
+    </section>
+
+
+    <section class="card">
+      <div class="card-head"><div class="card-title"><span class="step">1</span> <span data-i18n="brs_sec1">双边导入</span></div></div>
+      <div class="grid2">
+        <div>
+          <div class="section-sub" data-i18n="brs_left">平台账单（左）</div>
+          <div class="upload-zone" id="zone-left" role="button" tabindex="0">
+            <div class="uz-icon">🧾</div>
+            <div class="uz-hint" data-i18n="brs_uzhintL">拖入平台账单 / 点击选择</div>
+            <div class="uz-sub" data-i18n="brs_uzsub">CSV / Excel · 可多选合并</div>
+            <input type="file" id="file-left" accept=".csv,.xlsx,.xls" multiple hidden>
+          </div>
+          <div class="field" style="margin-top:8px;"><label data-i18n="brs_hdr">表头所在行（第 N 行）</label><input type="number" class="form-input" id="hdr-left" min="1" value="1"></div>
+          <div class="hint" id="meta-left" style="margin-top:6px;" data-i18n="brs_notImported">未导入</div>
+        </div>
+        <div>
+          <div class="section-sub" data-i18n="brs_right">内部 ERP 流水（右）</div>
+          <div class="upload-zone" id="zone-right" role="button" tabindex="0">
+            <div class="uz-icon">🗂️</div>
+            <div class="uz-hint" data-i18n="brs_uzhintR">拖入 ERP 流水 / 点击选择</div>
+            <div class="uz-sub" data-i18n="brs_uzsub">CSV / Excel · 可多选合并</div>
+            <input type="file" id="file-right" accept=".csv,.xlsx,.xls" multiple hidden>
+          </div>
+          <div class="field" style="margin-top:8px;"><label data-i18n="brs_hdr">表头所在行（第 N 行）</label><input type="number" class="form-input" id="hdr-right" min="1" value="1"></div>
+          <div class="hint" id="meta-right" style="margin-top:6px;" data-i18n="brs_notImported">未导入</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">2</span> <span data-i18n="brs_sec2">表头映射（标准字段）</span></div>
+        <div class="head-actions"><button type="button" class="btn btn-secondary btn-sm" id="btn-auto-map" data-i18n="brs_autoMap">智能映射</button></div>
+      </div>
+      <div class="grid2">
+        <div><div class="section-sub" data-i18n="brs_mapL">平台账单 → 标准字段</div><div class="map-grid" id="map-left"></div></div>
+        <div><div class="section-sub" data-i18n="brs_mapR">ERP 流水 → 标准字段</div><div class="map-grid" id="map-right"></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">3</span> <span data-i18n="brs_sec3">对账规则</span></div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-nl" data-i18n="brs_nl">✨ 自然语言对账</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rule" data-i18n="brs_copyRule">复制规则 JSON</button>
+        </div>
+      </div>
+      <div id="nl-box" hidden style="margin-bottom:12px;">
+        <textarea class="nl-input" id="nl-input" style="width:100%;min-height:64px;resize:vertical;padding:12px 14px;border-radius:11px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:14px;font-family:inherit;line-height:1.6;outline:none;" placeholder="例如：按订单号对一下，金额误差 1 毛以内算平，运费险也要比对。" data-i18n-placeholder="brs_nlph"></textarea>
+        <div class="nl-actions" style="margin-top:8px;"><button type="button" class="btn btn-primary btn-sm" id="btn-nl-parse" data-i18n="brs_parse">解析规则</button></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label data-i18n="brs_key">匹配主键</label>
+          <select class="form-select" id="r-key">
+            <option value="order" data-i18n="brs_key_order">主订单号</option>
+            <option value="order_sub" data-i18n="brs_key_order_sub">主订单号 + 子订单号</option>
+            <option value="suborder" data-i18n="brs_key_suborder">子订单号</option>
+            <option value="tx" data-i18n="brs_key_tx">交易日期 + 交易金额 + 对方户名</option>
+            <option value="invoice" data-i18n="brs_key_invoice">发票号</option>
+          </select>
+        </div>
+        <div class="field"><label data-i18n="brs_tol">金额容差（元）</label><input type="text" class="form-input" id="r-tol" value="0.05" inputmode="decimal"></div>
+        <div class="field"><label data-i18n="brs_day">时间容差（天）</label><input type="number" class="form-input" id="r-day" min="0" value="1"></div>
+        <div class="field"><label data-i18n="brs_fields">比对的金额字段</label>
+          <select class="form-select" id="r-fields" multiple size="4" style="height:auto;"></select>
+        </div>
+      </div>
+      <div class="hint" style="margin-top:8px;" data-i18n="brs_fieldsHint">勾选「商家实收 / 商品实付 / 退款金额 / 佣金」等字段参与比对；任一字段差额 ≥ 容差即判为「金额不符」。匹配不上的记为单边账。</div>
+      <div style="margin-top:14px;"><button type="button" class="btn btn-primary" id="btn-run" data-i18n="brs_run">🚀 执行对账</button></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">4</span> <span data-i18n="brs_sec4">对账结果</span></div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled data-i18n="brs_expXlsx">导出底稿 Excel</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled data-i18n="brs_expZip">ZIP（多 Sheet）</button>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="k" data-i18n="brs_kpiTotal">平台账单行数</div><div class="v" id="kpi-total">0</div><div class="s" data-i18n="brs_kpiTotalSub">左表数据行</div></div>
+        <div class="kpi"><div class="k" data-i18n="brs_kpiRate">匹配成功率</div><div class="v" id="kpi-rate">—</div><div class="s" id="kpi-matched"></div></div>
+        <div class="kpi"><div class="k" data-i18n="brs_kpiDiff">差异总金额</div><div class="v neg" id="kpi-diff">—</div><div class="s" data-i18n="brs_kpiDiffSub">金额不符合计（绝对值）</div></div>
+        <div class="kpi"><div class="k" data-i18n="brs_kpiSingle">单边账合计</div><div class="v" id="kpi-single">—</div><div class="s" id="kpi-single-sub"></div></div>
+      </div>
+      <div class="tabs" style="margin-top:14px;" id="tabs"></div>
+      <div class="vt-wrap" id="result-vt"></div>
+      <div class="hint" style="margin-top:8px;" data-i18n="brs_drillHint">点击任意行可下钻查看该订单在平台与 ERP 的原始字段对比。</div>
+    </section>
+
+    <section class="card info-section">
+      <h2 data-i18n="brs_howto">怎么用？</h2>
+      <ol class="steps">
+        <li><strong data-i18n="brs_howto1">双边导入</strong><span data-i18n="brs_howto1b">：左「平台账单」、右「ERP 流水」，如账单前几行是汇总，设置「表头所在行」。</span></li>
+        <li><strong data-i18n="brs_howto2">表头映射</strong><span data-i18n="brs_howto2b">：点「智能映射」自动对齐标准字段，可手动调整；设置主键、金额/时间容差与比对字段。</span></li>
+        <li><strong data-i18n="brs_howto3">执行与导出</strong><span data-i18n="brs_howto3b">：毫秒级匹配，按差额排序查看差异；导出多 Sheet 底稿（匹配/金额不符/平台单边/ERP 单边/规则摘要）。</span></li>
+      </ol>
+    </section>
+
+    <section class="card info-section">
+      <h2 data-i18n="brs_faq">常见问题</h2>
+      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq1q">财务数据会上传或落盘吗？</div><div class="faq-a" data-i18n="brs_faq1a">不会。解析、映射、匹配、导出全在浏览器内存中完成，不请求后端、不写 IndexedDB。自然语言对账只解析你输入的文字规则。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq2q">金额为什么没有浮点误差？</div><div class="faq-a" data-i18n="brs_faq2a">导入时金额统一转「整数分」，比对与差额均为整数运算，显示时才格式化两位小数。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq3q">单边账怎么理解？</div><div class="faq-a" data-i18n="brs_faq3a">平台单边＝平台有结算但 ERP 找不到（漏单/错结）；ERP 单边＝ERP 有订单但平台无结算（未发货/跨月未结）。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq4q">大文件会卡死吗？</div><div class="faq-a" data-i18n="brs_faq4a">匹配在 Web Worker 中执行，主线程不阻塞；结果用虚拟滚动渲染，几万行也流畅。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq5q">断网能用吗？</div><div class="faq-a" data-i18n="brs_faq5a">首次加载后 PWA 缓存页面壳，断网仍可导入、映射、对账与导出。</div></div>
+    
+      <div class="faq-item"><div class="faq-q" data-i18n="brs_faq6q">银行流水和账面凭证的列名不一样，能自动对齐吗？</div><div class="faq-a" data-i18n="brs_faq6a">可以。导入后点「智能映射」把两份表映射成标准字段（日期 / 金额 / 户名），再按订单号 + 金额容差交叉匹配，列名不同也能对上。</div></div>
+    </section>
+
+    <section class="card info-section related-section">
+      <h2 data-i18n="brs_related">相关工具</h2>
+      <div class="related-grid">
+        <a href="../../tools/batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel1n">批量文案生成与多平台适配</span><span class="related-desc" data-i18n="brs_rel1d">本地模板批量生成多平台文案</span></a>
+        <a href="../../tools/batch-image-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel2n">电商主图批量处理工作台</span><span class="related-desc" data-i18n="brs_rel2d">自然语言下规则，本地批量处理主图</span></a>
+        <a href="../../tools/batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel3n">电商合规批量预检</span><span class="related-desc" data-i18n="brs_rel3d">禁用词/绝对化用语/资质核验</span></a>
+        <a href="../../tools/batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel4n">电商利润批量测算工作台</span><span class="related-desc" data-i18n="brs_rel4d">本地算清每个 SKU 的真实利润</span></a>
+        <a href="../../tools/batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="brs_rel5n">电商 SKU 批量清洗与映射</span><span class="related-desc" data-i18n="brs_rel5d">清洗表格、单位换算、表头映射</span></a>
+        <a href="../../tools/bookkeeping/" class="related-item"><span class="related-name" data-i18n="brs_rel6n">记账（轻量版）</span><span class="related-desc" data-i18n="brs_rel6d">本地收支记账与月度统计</span></a>
+        <a href="../../tools/loan-calculator/" class="related-item"><span class="related-name" data-i18n="brs_rel7n">贷款计算器</span><span class="related-desc" data-i18n="brs_rel7d">等额本息/本金月供与利息</span></a>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-overlay" id="modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><h3 id="modal-title" data-i18n="brs_modalTitle">订单下钻</h3><button type="button" class="modal-close" id="modal-close">✕</button></div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="brs_noscriptTitle">需要启用 JavaScript</h2><p data-i18n="brs_noscriptBody">本工具的对账计算依赖浏览器本地计算，需要启用 JavaScript。数据不会上传服务器。</p></div></noscript>
+
+  <script src="../../assets/theme.js"></script>
+  <script>
+  (function(){
+    'use strict';
+    function t(k){return (window.I18n&&window.I18n.t)?window.I18n.t(k):k;}
+    var $=function(id){return document.getElementById(id);};
+
+    /* ============ 标准字段 ============ */
+    var STANDARD=[
+      {key:'order',label:'主订单号',syn:['主订单号','订单号','订单编号','订单代码','交易订单号','orderid','order','tid']},
+      {key:'suborder',label:'子订单号',syn:['子订单号','子订单','订单明细号','子单号','suborder','oid','明细号']},
+      {key:'productId',label:'商品ID',syn:['商品id','商品编号','宝贝id','itemid','商品代码','productid']},
+      {key:'orderTime',label:'下单时间',syn:['下单时间','订单时间','创建时间','付款时间','ordertime','createtime','下单日期']},
+      {key:'settleTime',label:'结算时间',syn:['结算时间','结算日期','settletime','结算时间/日期','settle']},
+      {key:'paid',label:'商品实付',syn:['商品实付','实付金额','实付','订单金额','成交金额','paid','payment','买家实付']},
+      {key:'commission',label:'平台佣金',syn:['平台佣金','佣金','佣金金额','服务费','commission']},
+      {key:'payFee',label:'支付手续费',syn:['支付手续费','手续费','支付费','payfee','paymentfee','交易手续费']},
+      {key:'freightIncome',label:'运费收入',syn:['运费收入','运费','邮费','freight','运费收入(元)']},
+      {key:'freightIns',label:'运费险',syn:['运费险','运费保险','freightins','insurance','运费险(元)']},
+      {key:'refund',label:'退款金额',syn:['退款金额','退款','退款额','refund','退款金额(元)']},
+      {key:'subsidy',label:'平台补贴',syn:['平台补贴','补贴','奖励','subsidy']},
+      {key:'netReceived',label:'商家实收',syn:['商家实收','实收','入账金额','结算金额','应结金额','到账金额','netreceived','实收金额']},
+      {key:'txDate',label:'交易日期',syn:['交易日期','记账日期','交易时间','txdate','date']},
+      {key:'txAmount',label:'交易金额',syn:['交易金额','金额','发生额','txamount','amount']},
+      {key:'counterparty',label:'对方户名',syn:['对方户名','对方账户名称','收款人','counterparty']},
+      {key:'summary',label:'摘要',syn:['摘要','备注','用途','summary','memo']},
+      {key:'invoiceNo',label:'发票号',syn:['发票号','发票号码','invoiceno','invoice']},
+      {key:'taxAmount',label:'税额',syn:['税额','taxamount','tax']},
+      {key:'seller',label:'销售方',syn:['销售方','销方','seller']},
+      {key:'buyer',label:'购买方',syn:['购买方','购方','buyer']}
+    ];
+    var AMOUNT_KEYS=['paid','commission','payFee','freightIncome','freightIns','refund','subsidy','netReceived','txAmount','taxAmount'];
+    var KEY_LABEL={}; STANDARD.forEach(function(f){ KEY_LABEL[f.key]=f.label; });
+    var KEY_LABEL_WK = JSON.stringify(KEY_LABEL); // 序列化后注入 Worker
+
+    var state={
+      left:{raw:[],headers:[],rows:[],map:{},name:''},
+      right:{raw:[],headers:[],rows:[],map:{},name:''},
+      rule:{key:'order',tolCents:5,dayTol:1,fields:['netReceived']},
+      result:null, tab:'diff', currentTable:null, mode:'ecommerce'
+    };
+    function sideLabels(){
+      if(state.mode==='finance') return {left:t('brs_sideBankL'),right:t('brs_sideBankR')};
+      if(state.mode==='invoice') return {left:t('brs_sideTaxL'),right:t('brs_sideTaxR')};
+      return {left:t('brs_sideEcomL'),right:t('brs_sideEcomR')};
+    }
+
+    /* ============ 工具 ============ */
+    function toCents(v){
+      if(v==null)return 0;
+      if(typeof v==='number'){ if(!isFinite(v))return 0; return (v<0?-1:1)*Math.round(Math.abs(v)*100); }
+      var s=String(v).trim().replace(/[,，\s¥$￥元]/g,''); if(s==='')return 0;
+      var neg=false; if(s.charAt(0)==='-'){neg=true;s=s.slice(1);}else if(s.charAt(0)==='+'){s=s.slice(1);}
+      var n=parseFloat(s); if(isNaN(n))return 0;
+      return neg?-Math.round(n*100):Math.round(n*100);
+    }
+    function centsToStr(c){ c=Math.round(c||0); var neg=c<0; c=Math.abs(c); var y=Math.floor(c/100),f=c%100; return (neg?'-':'')+y+'.'+(f<10?'0':'')+f; }
+    function parseDate(v){
+      if(v==null)return null;
+      if(typeof v==='number'&&isFinite(v)&&v>20000&&v<80000){
+        var d=new Date(Date.UTC(1899,11,30)+Math.round(v)*86400000);
+        return d.getTime()-d.getTimezoneOffset()*60000;
+      }
+      var s=String(v).trim(); if(!s) return null;
+      var t=Date.parse(s); if(!isNaN(t))return t;
+      t=Date.parse(s.replace(/\//g,'-')); if(!isNaN(t))return t;
+      t=Date.parse(s.replace(/年|月/g,'-').replace(/日/g,'')); return isNaN(t)?null:t;
+    }
+    function escapeHtml(s){ return String(s==null?'':s).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];}); }
+    function stamp(){ var d=new Date();function p(n){return n<10?'0'+n:''+n;} return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds()); }
+    function toast(m,t){ var c=$('toast-container'); if(!c)return; var el=document.createElement('div'); el.className='toast '+(t||'info'); el.textContent=m; c.appendChild(el); setTimeout(function(){el.style.transition='opacity .25s,transform .25s';el.style.opacity='0';el.style.transform='translateY(8px)';setTimeout(function(){el.remove();},260);},3200); }
+    function downloadBlob(blob,name){ var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url;a.download=name;a.rel='noopener';a.style.display='none'; document.body.appendChild(a);a.click();document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(url);},5000); }
+
+    /* ============ CSV 解析（离线） ============ */
+    function detectDelim(text){ var line=text.slice(0,2000).split(/\r?\n/)[0]||''; var c={',':(line.match(/,/g)||[]).length,'\t':(line.match(/\t/g)||[]).length,';':(line.match(/;/g)||[]).length}; var best=',',max=-1; for(var k in c){if(c[k]>max){max=c[k];best=k;}} return best; }
+    function parseCSV(text){ text=text.replace(/^\uFEFF/,''); var delim=detectDelim(text); var rows=[],row=[],field='',i=0,inQ=false,ch;
+      while(i<text.length){ ch=text[i];
+        if(inQ){ if(ch==='"'){ if(text[i+1]==='"'){field+='"';i+=2;continue;} inQ=false;i++;continue;} field+=ch;i++;continue; }
+        if(ch==='"'){inQ=true;i++;continue;}
+        if(ch===delim){row.push(field);field='';i++;continue;}
+        if(ch==='\r'){i++;continue;}
+        if(ch==='\n'){row.push(field);rows.push(row);row=[];field='';i++;continue;}
+        field+=ch;i++;
+      }
+      if(field.length||row.length){row.push(field);rows.push(row);} return rows;
+    }
+    function csvCell(v){ v=v==null?'':String(v); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+    function isValidUTF8(bytes){
+      var i=0,n=bytes.length;
+      while(i<n){
+        var b=bytes[i];
+        if(b<=0x7F){i++;continue;}
+        var extra;
+        if(b>=0xC2&&b<=0xDF)extra=1;
+        else if(b>=0xE0&&b<=0xEF)extra=2;
+        else if(b>=0xF0&&b<=0xF4)extra=3;
+        else return false;
+        if(i+extra>=n)return false;
+        for(var k=1;k<=extra;k++){ var c=bytes[i+k]; if(c<0x80||c>0xBF)return false; }
+        i+=extra+1;
+      }
+      return true;
+    }
+    async function readTextFromFile(file){
+      var buf=await file.arrayBuffer(); var bytes=new Uint8Array(buf);
+      if(isValidUTF8(bytes)){
+        var t=new TextDecoder('utf-8',{fatal:false}).decode(bytes);
+        if(t.charCodeAt(0)===0xFEFF)t=t.slice(1);
+        return t;
+      }
+      try{return new TextDecoder('gb18030',{fatal:false}).decode(bytes);}catch(e){return new TextDecoder('utf-8').decode(bytes);}
+    }
+
+    /* ============ 导入 ============ */
+    function fmtDate(d){ function p(n){return n<10?'0'+n:''+n;} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); }
+
+    async function addFiles(side,list){
+      var files=Array.prototype.slice.call(list||[]); if(!files.length)return;
+      var allRaw=[]; var baseHeaders=null; var columnMismatch=false;
+      var hdrRow=parseInt($(side==='left'?'hdr-left':'hdr-right').value,10)||1; hdrRow=Math.max(1,hdrRow);
+      for(var f=0;f<files.length;f++){
+        var file=files[f]; var ext=(file.name.split('.').pop()||'').toLowerCase();
+        try{
+          var parsed;
+          if(ext==='csv'||file.type==='text/csv'){
+            parsed=parseCSV(await readTextFromFile(file));
+          } else {
+            if(typeof XLSX==='undefined') throw new Error(t('brs_excelNotLoaded'));
+            var wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true,raw:true});
+            var __sn=wb.SheetNames||[],__acc=[],__baseHdr=null,__hAll=Math.max(0,hdrRow-1);
+            for(var __si=0;__si<__sn.length;__si++){
+              var __arr=XLSX.utils.sheet_to_json(wb.Sheets[__sn[__si]],{header:1,defval:'',raw:true});
+              if(!__arr||!__arr.length) continue;
+              var __hi=Math.min(__hAll,__arr.length-1);
+              var __h=(__arr[__hi]||[]).map(function(x){return String(x==null?'':x).trim();});
+              if(__baseHdr===null){ __baseHdr=__h; __acc=__acc.concat(__arr); continue; }
+              var __same=__baseHdr.length===__h.length && __baseHdr.every(function(x,i){return x===__h[i];});
+              if(__same){ __acc=__acc.concat(__arr.slice(__hi+1)); continue; }
+              var __idx=__h.map(function(x){return __baseHdr.indexOf(x);});
+              var __common=__idx.filter(function(x){return x>=0;}).length;
+              if(__common===0) continue; /* 说明页/无关页 */
+              for(var __r=__hi+1;__r<__arr.length;__r++){
+                var __nr=new Array(__baseHdr.length).fill('');
+                for(var __c=0;__c<__idx.length;__c++){ if(__idx[__c]>=0) __nr[__idx[__c]]=__arr[__r][__c]!=null?__arr[__r][__c]:''; }
+                __acc.push(__nr);
+              }
+            }
+            parsed=__acc;
+            parsed=parsed.map(function(r){ return r.map(function(c){ if(c instanceof Date) return fmtDate(c); return c; }); });
+          }
+          if(!parsed||!parsed.length) continue;
+          var hIdx=Math.min(hdrRow-1,parsed.length-1);
+          var headers=(parsed[hIdx]||[]).map(function(h){return String(h==null?'':h).trim();});
+          if(baseHeaders==null){
+            baseHeaders=headers.slice(); allRaw=allRaw.concat(parsed);
+          } else {
+            var sameHdr=baseHeaders.length===headers.length && baseHeaders.every(function(h,i){return h===headers[i];});
+            if(sameHdr){
+              allRaw=allRaw.concat(parsed.slice(hIdx+1));
+            } else {
+              columnMismatch=true;
+              var idxMap=baseHeaders.map(function(bh){return headers.indexOf(bh);});
+              var miss=0; idxMap.forEach(function(ii){if(ii<0)miss++;});
+              for(var r=hIdx+1;r<parsed.length;r++){
+                var src=parsed[r]; var row=baseHeaders.map(function(_,c){return idxMap[c]>=0?(src[idxMap[c]]==null?'':src[idxMap[c]]):'';});
+                allRaw.push(row);
+              }
+              toast(file.name+t('brs_colNameMismatch')+(miss?t('brs_colMiss').replace('{n}',miss):''),'info');
+            }
+          }
+        }catch(e){ toast(file.name+t('brs_parseFail')+(e&&e.message?e.message:''),'error'); }
+      }
+      if(!allRaw.length){ toast(t('brs_noParse'),'error'); return; }
+      state[side].raw=allRaw; state[side].name=files.map(function(x){return x.name;}).join('，');
+      applyHeader(side);
+      autoMapSide(side);
+      renderSide(side);
+      state.result=null;
+      toast((side==='left'?t('brs_left'):t('brs_right'))+t('brs_imported')+' '+state[side].rows.length+t('brs_rowsUnit')+(columnMismatch?t('brs_multiColNote'):''), columnMismatch?'info':'success');
+    }
+    function isNoiseRow(row){
+      if(!row||!row.length) return true;
+      var allEmpty=row.every(function(c){return c==null||String(c).trim()==='';});
+      if(allEmpty) return true;
+      var first=String(row[0]||'').trim();
+      // 严格匹配，避免误杀数据行（如订单号含"小计"）
+      return /^(合计|总计|小计|本页|本页小计|汇总|total|subtotal|sum)$/i.test(first);
+    }
+    function applyHeader(side){
+      var st=state[side];
+      var n=parseInt($(side==='left'?'hdr-left':'hdr-right').value,10)||1; n=Math.max(1,n);
+      var headerIdx=n-1;
+      var headers=(st.raw[headerIdx]||[]).map(function(h){return String(h==null?'':h).trim();});
+      var rows=[];
+      for(var i=headerIdx+1;i<st.raw.length;i++){ var r=st.raw[i]; if(isNoiseRow(r)) continue; rows.push(r); }
+      var w=headers.length;
+      rows=rows.map(function(r){ var a=r.slice(); while(a.length<w)a.push(''); return a; });
+      st.headers=headers; st.rows=rows;
+      var nm={}; Object.keys(st.map).forEach(function(k){ if(headers.indexOf(st.map[k])>=0) nm[k]=st.map[k]; }); st.map=nm;
+    }
+    function autoMapSide(side){
+      var st=state[side]; var map={}; var used={};
+      STANDARD.forEach(function(f){
+        for(var i=0;i<st.headers.length;i++){
+          var h=st.headers[i]; if(used[h])continue;
+          var hl=h.toLowerCase();
+          if(f.syn.some(function(s){return s.length>=3 && hl===s.toLowerCase();})){ map[f.key]=h; used[h]=true; return; }
+        }
+      });
+      STANDARD.forEach(function(f){
+        if(map[f.key])return;
+        for(var i=0;i<st.headers.length;i++){
+          var h=st.headers[i]; if(used[h])continue;
+          var hl=h.toLowerCase();
+          if(f.syn.some(function(s){return s.length>=2 && hl.indexOf(s.toLowerCase())>=0;})){ map[f.key]=h; used[h]=true; return; }
+        }
+      });
+      st.map=map;
+    }
+    function autoMapAll(){ if(state.left.headers.length) autoMapSide('left'); if(state.right.headers.length) autoMapSide('right'); renderSide('left'); renderSide('right'); toast(t('brs_autoMapped'),'success'); }
+
+    function renderSide(side){
+      var st=state[side];
+      var meta=$(side==='left'?'meta-left':'meta-right');
+      if(!st.rows.length){ meta.textContent=t('brs_notImported'); }
+      else meta.textContent=st.name+' · '+st.rows.length+t('brs_rowsUnit')+' · '+st.headers.length+t('brs_colsUnit');
+      var box=$(side==='left'?'map-left':'map-right');
+      if(!st.headers.length){ box.innerHTML='<div class="hint">'+escapeHtml(t('brs_firstImport'))+'</div>'; return; }
+      box.innerHTML=STANDARD.map(function(f){
+        var opts='<option value="">'+escapeHtml(t('brs_notImportedMap'))+'</option>'+st.headers.map(function(h){return '<option value="'+escapeHtml(h)+'"'+(st.map[f.key]===h?' selected':'')+'>'+escapeHtml(h)+'</option>';}).join('');
+        return '<div class="map-item"><label>'+escapeHtml(t('brs_f_'+f.key))+'</label><select class="form-select" data-side="'+side+'" data-key="'+f.key+'">'+opts+'</select></div>';
+      }).join('');
+      box.querySelectorAll('select').forEach(function(s){ s.addEventListener('change',function(){ state[side].map[s.dataset.key]=s.value; }); });
+    }
+
+    /* ============ 对账引擎（自包含，注入 Worker） ============ */
+    function reconcileEngine(payload){
+      var LABELS = {};
+      try{ LABELS = JSON.parse(payload.labelJson || '{}'); }catch(e){ LABELS = {}; }
+      function labelOf(fk){ return LABELS[fk] || fk; }
+
+    function fmtDate(d){ function p(n){return n<10?'0'+n:''+n;} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); }
+    function toCents(v){
+        if(v==null)return 0;
+        if(typeof v==='number'){ if(!isFinite(v))return 0; return (v<0?-1:1)*Math.round(Math.abs(v)*100); }
+        var s=String(v).trim().replace(/[,，\s¥$￥元]/g,''); if(s==='')return 0;
+        var neg=false; if(s.charAt(0)==='-'){neg=true;s=s.slice(1);}else if(s.charAt(0)==='+'){s=s.slice(1);}
+        var n=parseFloat(s); if(isNaN(n))return 0;
+        return neg?-Math.round(n*100):Math.round(n*100);
+      }
+      function parseDate(v){
+        if(v==null)return null;
+        if(typeof v==='number'&&isFinite(v)&&v>20000&&v<80000){
+          var d=new Date(Date.UTC(1899,11,30)+Math.round(v)*86400000);
+          return d.getTime()-d.getTimezoneOffset()*60000;
+        }
+        var s=String(v).trim(); if(!s) return null;
+        var t=Date.parse(s); if(!isNaN(t))return t;
+        t=Date.parse(s.replace(/\//g,'-')); if(!isNaN(t))return t;
+        t=Date.parse(s.replace(/年|月/g,'-').replace(/日/g,'')); return isNaN(t)?null:t;
+      }
+
+      var L=payload.left, R=payload.right, rule=payload.rule;
+      var lmap=L.map, rmap=R.map, lH=L.headers, rH=R.headers;
+      function lcell(row,key){ var h=lmap[key]; if(!h)return ''; var i=lH.indexOf(h); return i>=0?row[i]:''; }
+      function rcell(row,key){ var h=rmap[key]; if(!h)return ''; var i=rH.indexOf(h); return i>=0?row[i]:''; }
+      function keyOf(side,row){
+        var order=side==='L'?String(lcell(row,'order')||'').trim():String(rcell(row,'order')||'').trim();
+        var sub=side==='L'?String(lcell(row,'suborder')||'').trim():String(rcell(row,'suborder')||'').trim();
+        if(rule.key==='suborder') return sub||order;
+        if(rule.key==='tx'){
+          var td=side==='L'?String(lcell(row,'txDate')||'').trim():String(rcell(row,'txDate')||'').trim();
+          var ta=side==='L'?String(lcell(row,'txAmount')||'').trim():String(rcell(row,'txAmount')||'').trim();
+          var cp=side==='L'?String(lcell(row,'counterparty')||'').trim():String(rcell(row,'counterparty')||'').trim();
+          return [td,ta,cp].join('|');
+        }
+        if(rule.key==='invoice'){
+          return side==='L'?String(lcell(row,'invoiceNo')||'').trim():String(rcell(row,'invoiceNo')||'').trim();
+        }
+        if(rule.key==='order_sub'){
+          if(order&&sub) return order+'|'+sub;
+          return sub||order;
+        }
+        return order;
+      }
+
+      var rRows = R.rows.map(function(r){ return { _row: r.slice(), _used: false }; });
+      var index = {};
+      for(var i=0;i<rRows.length;i++){
+        var k=keyOf('R', rRows[i]._row);
+        if(!k) continue;
+        (index[k]||(index[k]=[])).push(rRows[i]);
+      }
+
+      var matched=[], diff=[], leftOnly=[], rightOnly=[], crossPeriod=[];
+      var leftNoKey=0;
+
+      for(var j=0;j<L.rows.length;j++){
+        var lrow=L.rows[j];
+        var lk=keyOf('L', lrow);
+        if(!lk){ leftNoKey++; leftOnly.push({key:'', left:lrow, right:null, noKey:true}); continue; }
+        var bucket=index[lk]||null;
+        var rObj=null;
+        if(bucket){
+          for(var b=0;b<bucket.length;b++){
+            if(!bucket[b]._used){ rObj=bucket[b]; rObj._used=true; break; }
+          }
+        }
+        if(!rObj){ leftOnly.push({key:lk, left:lrow, right:null}); continue; }
+        var rrow=rObj._row;
+
+        var fields=rule.fields&&rule.fields.length?rule.fields:['netReceived'];
+        var fieldDiffs=[];
+        fields.forEach(function(fk){
+          var lv=toCents(lcell(lrow,fk)), rv=toCents(rcell(rrow,fk));
+          fieldDiffs.push({field:fk, left:lv, right:rv, diff:lv-rv});
+        });
+
+        var over=fieldDiffs.filter(function(x){ return rule.tolCents>0 ? Math.abs(x.diff) >= rule.tolCents : x.diff !== 0; });
+        var primaryDiff=0;
+        over.forEach(function(x){ primaryDiff += x.diff; });
+        if(!over.length){
+          var maxAbs=0; primaryDiff=0;
+          fieldDiffs.forEach(function(x){ if(Math.abs(x.diff)>maxAbs){maxAbs=Math.abs(x.diff);primaryDiff=x.diff;} });
+        }
+
+        var dayTag=false;
+        var dayTol=(rule.dayTol==null)?0:Number(rule.dayTol);
+        if(isNaN(dayTol)) dayTol=0;
+        var lt=parseDate(lcell(lrow,'orderTime'));
+        var rt=parseDate(rcell(rrow,'orderTime'));
+        if(lt==null) lt=parseDate(lcell(lrow,'settleTime'));
+        if(rt==null) rt=parseDate(rcell(rrow,'settleTime'));
+        if(lt==null && rt==null){
+          lt=parseDate(lcell(lrow,'settleTime'));
+          rt=parseDate(rcell(rrow,'orderTime'));
+        }
+        if(lt!=null && rt!=null && Math.abs(lt-rt) > dayTol*86400000) dayTag=true;
+
+        var attr=over.map(function(x){ return labelOf(x.field); });
+        if(primaryDiff!==0 && primaryDiff%100===0 && over.some(function(x){return x.field==='txAmount';})) attr.push('汇率/单位差');
+        if(primaryDiff<0 && over.some(function(x){return x.field==='refund';})) attr.push('红冲');
+        var rec={
+          key:lk, left:lrow, right:rrow, diffs:fieldDiffs,
+          primaryDiff:primaryDiff, dayTag:dayTag,
+          attribution: attr
+        };
+        if(over.length){
+          diff.push(rec);
+        } else {
+          matched.push(rec);
+          if(dayTag) crossPeriod.push(rec);
+        }
+      }
+
+      for(var i3=0;i3<rRows.length;i3++){
+        if(!rRows[i3]._used){
+          var rr=rRows[i3]._row;
+          var rk=keyOf('R',rr);
+          if(!rk) rightOnly.push({key:'', left:null, right:rr, noKey:true});
+          else rightOnly.push({key:rk, left:null, right:rr});
+        }
+      }
+
+      var diffTotal=0; diff.forEach(function(d){ diffTotal+=Math.abs(d.primaryDiff); });
+      var leftSingleAmt=0; leftOnly.forEach(function(x){ if(x.left && !x.noKey) leftSingleAmt+=Math.abs(toCents(lcell(x.left,'netReceived'))); });
+      var rightSingleAmt=0; rightOnly.forEach(function(x){ if(x.right && !x.noKey) rightSingleAmt+=Math.abs(toCents(rcell(x.right,'netReceived'))); });
+      var matchedCount=matched.length+diff.length;
+      var denom=Math.max(L.rows.length, R.rows.length);
+      var matchRate=denom? (matchedCount/denom*100):0;
+
+      return {
+        matched:matched, diff:diff, leftOnly:leftOnly, rightOnly:rightOnly, crossPeriod:crossPeriod,
+        total:L.rows.length, rTotal:R.rows.length, leftNoKey:leftNoKey,
+        diffTotal:diffTotal, leftSingleAmt:leftSingleAmt, rightSingleAmt:rightSingleAmt,
+        matchedCount:matchedCount, matchRate:matchRate,
+        headers:{ left:lH, right:rH }, map:{ left:lmap, right:rmap },
+        rule:{ key:rule.key, tolCents:rule.tolCents, dayTol:rule.dayTol, fields:(rule.fields||[]) }
+      };
+    }
+    var worker=null;
+    function runReconcile(){
+      return new Promise(function(resolve,reject){
+        try{
+          if(!worker){
+            var src='var LABELJSON=null;var reconcileEngine='+reconcileEngine.toString()+
+                    ';self.onmessage=function(e){try{var r=reconcileEngine(e.data);self.postMessage({ok:true,res:r});}catch(err){self.postMessage({ok:false,error:String(err&&err.message||err)});}};';
+            worker=new Worker(URL.createObjectURL(new Blob([src],{type:'application/javascript'})));
+          }
+          var onMsg=function(ev){ worker.removeEventListener('message',onMsg); var d=ev.data; if(d.ok)resolve(d.res); else reject(new Error(d.error)); };
+          worker.addEventListener('message',onMsg);
+          worker.postMessage({ left:state.left, right:state.right, rule:state.rule, labelJson:KEY_LABEL_WK });
+        }catch(e){ reject(e); }
+      });
+    }
+
+    /* ============ 执行 ============ */
+    async function run(){
+      if(!state.left.rows.length||!state.right.rows.length){ toast(t('brs_needBoth'),'error'); return; }
+      function __keyReady(side){
+        var m=side.map||{};
+        if(state.mode==='invoice') return !!(m.invoiceNo||m.txAmount);
+        if(state.mode==='finance') return !!(m.txDate&&m.txAmount);
+        return !!(m.order||m.suborder);
+      }
+      var __kf=state.mode==='finance'?t('brs_keyFieldDate'):(state.mode==='invoice'?t('brs_keyFieldInvoice'):t('brs_keyFieldOrder'));
+      if(!__keyReady(state.left)){ toast(t('brs_needLeftKey').replace('{n}',__kf),'error'); return; }
+      if(!__keyReady(state.right)){ toast(t('brs_needRightKey').replace('{n}',__kf),'error'); return; }
+      var t0=Date.now();
+      $('btn-run').disabled=true; $('btn-run').textContent=t('brs_running');
+      try{
+        // 修复：容差空值兜底
+        var tolRaw = $('r-tol').value.trim();
+        state.rule.tolCents = tolRaw==='' ? 5 : toCents(tolRaw);
+        state.rule.dayTol=parseInt($('r-day').value,10)||0;
+        state.rule.key=$('r-key').value;
+        state.rule.fields=Array.prototype.slice.call($('r-fields').selectedOptions).map(function(o){return o.value;});
+        if(!state.rule.fields.length) state.rule.fields=['netReceived'];
+        var res=await runReconcile();
+        state.result=res; state.tab='diff'; state.currentTable=null;
+        renderResult();
+        state.insights = (window.ReconciliationInsights ? ReconciliationInsights.render(res) : []);
+        toast(t('brs_runDone').replace('{m}',res.matched.length+res.diff.length).replace('{d}',res.diff.length).replace('{l}',res.leftOnly.length).replace('{r}',res.rightOnly.length).replace('{ms}',Date.now()-t0), res.diff.length?'info':'success');
+        // 工作流回传：对账差异表结构化数据
+        var diffRows = (res.diff||[]).map(function(d){
+          return [d.key||'', centsToStr(d.primaryDiff), (d.attribution||[]).join('、')+(d.dayTag?'、'+t('brs_attrCross'):''), colValStr('left',d.left,'netReceived'), colValStr('right',d.right,'netReceived')];
+        });
+        notifyWorkflow({ summary: t('brs_runDone').replace('{m}',res.matched.length+res.diff.length).replace('{d}',res.diff.length).replace('{l}',res.leftOnly.length).replace('{r}',res.rightOnly.length).replace('{ms}',Date.now()-t0), headers: [t('brs_colOrder'),t('brs_colDiff'),t('brs_colAttr'),t('brs_colLeft'),t('brs_colRight')], rows: diffRows, insights: (state.insights || []) });
+      }catch(e){ toast(t('brs_runFail')+(e&&e.message?e.message:''),'error'); }
+      finally{ $('btn-run').disabled=false; $('btn-run').textContent=t('brs_run'); }
+    }
+
+    /* ============ 结果渲染 ============ */
+    function renderResult(){
+      var r=state.result; if(!r)return;
+      var matchedCount=r.matched.length+r.diff.length;
+      var rate=r.total? (matchedCount/r.total*100):0;
+      $('kpi-total').textContent=r.total;
+      $('kpi-rate').textContent=rate.toFixed(1)+'%';
+      $('kpi-matched').textContent=t('brs_matchRows').replace('{n}',matchedCount);
+      $('kpi-diff').textContent='¥'+centsToStr(r.diffTotal);
+      $('kpi-single').textContent=(r.leftOnly.length+r.rightOnly.length)+t('brs_singleUnit');
+      var L=sideLabels();
+      $('kpi-single-sub').textContent=L.left+' ¥'+centsToStr(r.leftSingleAmt)+' / '+L.right+' ¥'+centsToStr(r.rightSingleAmt);
+      var tabs=[
+        {id:'diff',label:t('brs_tabDiff'),n:r.diff.length},
+        {id:'left',label:L.left,n:r.leftOnly.length},
+        {id:'right',label:L.right,n:r.rightOnly.length},
+        {id:'matched',label:t('brs_tabMatched'),n:r.matched.length}
+      ];
+      $('tabs').innerHTML=tabs.map(function(t){return '<button type="button" class="tab'+(state.tab===t.id?' active':'')+'" data-tab="'+t.id+'">'+t.label+'<span class="n">'+t.n+'</span></button>';}).join('');
+      $('tabs').querySelectorAll('.tab').forEach(function(b){ b.addEventListener('click',function(){ state.tab=b.dataset.tab; state.currentTable=null; renderResult(); }); });
+      renderTable();
+      $('btn-export-xlsx').disabled=false; $('btn-export-zip').disabled=false;
+    }
+
+    // 修复：删除 cell() 死代码；colVal 区分空值
+    function colValRaw(side,row,key){
+      var st=state[side]; var h=st.map[key]; if(!h)return null; // 未映射返回 null
+      var i=st.headers.indexOf(h); if(i<0)return null;
+      var v=row[i]; return v==null?'':v;
+    }
+    function colVal(side,row,key){
+      var v=colValRaw(side,row,key); return v==null?'':v;
+    }
+    function colValCents(side,row,key){
+      var v=colValRaw(side,row,key); return v==null?null:toCents(v);
+    }
+    function colValStr(side,row,key){
+      var c=colValCents(side,row,key); return c==null?'':centsToStr(c);
+    }
+
+    function buildTable(){
+      var r=state.result; if(!r)return {headers:[],rows:[]};
+      if(state.tab==='diff'){
+        var rows=r.diff.slice().sort(function(a,b){return Math.abs(b.primaryDiff)-Math.abs(a.primaryDiff);}).map(function(d){
+          return {
+            cells:[
+              d.key || t('brs_noOrder'),
+              centsToStr(d.primaryDiff),
+              (d.attribution||[]).join('、')+(d.dayTag?'、'+t('brs_attrCross'):''),
+              colValStr('left', d.left, 'netReceived'),
+              colValStr('right', d.right, 'netReceived')
+            ],
+            raw:d, kind:'diff'
+          };
+        });
+        return {headers:[t('brs_colOrder'),t('brs_colDiff'),t('brs_colAttr'),t('brs_colLeft'),t('brs_colRight')], rows:rows};
+      }
+      if(state.tab==='left'){
+        var rowsL=r.leftOnly.map(function(x){
+          return {cells:[x.key||t('brs_noOrder'), colValStr('left',x.left,'netReceived'), t('brs_erpNoOrder')], raw:x, kind:'left'};
+        });
+        return {headers:[t('brs_colOrder'),t('brs_colLeft'),t('brs_colNote')], rows:rowsL};
+      }
+      if(state.tab==='right'){
+        var rowsR=r.rightOnly.map(function(x){
+          return {cells:[x.key||t('brs_noOrder'), colValStr('right',x.right,'netReceived'), t('brs_platformNoSettle')], raw:x, kind:'right'};
+        });
+        return {headers:[t('brs_colOrder'),t('brs_colRightOnly'),t('brs_colNote')], rows:rowsR};
+      }
+      var rowsM=r.matched.map(function(d){
+        return {cells:[d.key||t('brs_noOrder'), colValStr('left',d.left,'netReceived'), colValStr('right',d.right,'netReceived')], raw:d, kind:'matched'};
+      });
+      return {headers:[t('brs_colOrder'),t('brs_colLeft'),t('brs_colRight')], rows:rowsM};
+    }
+
+    var vt=null;
+    function renderTable(){
+      // 修复：缓存 buildTable 结果，避免每行都重算
+      var t = state.currentTable || (state.currentTable = buildTable());
+      function renderRow(i){
+        var r=t.rows[i];
+        var cls=r.kind==='diff'?'diff':(r.kind==='left'?'left':(r.kind==='right'?'right':''));
+        return '<tr class="clickable '+cls+'">'+r.cells.map(function(c){return '<td>'+escapeHtml(c)+'</td>';}).join('')+'</tr>';
+      }
+      if(!vt){ vt=createVirtual($('result-vt'), function(){return t.headers;}, function(){return t.rows;}, renderRow, onRowClick); }
+      else vt.update(t.headers, t.rows, renderRow);
+      vt.draw();
+    }
+    function onRowClick(i){
+      var t = state.currentTable || (state.currentTable = buildTable());
+      var r=t.rows[i]; if(!r)return;
+      openDrill(r.raw);
+    }
+    function createVirtual(el,getH,getR,renderRow,onClick){
+      var ROW=28,OVER=6,st=0,raf=0,H=getH,R=getR,RR=renderRow;
+      function draw(){
+        var headers=H(), rows=R(); var h=el.clientHeight||380; var total=rows.length;
+        var start=Math.max(0,Math.floor(st/ROW)-OVER); var end=Math.min(total,start+Math.ceil(h/ROW)+OVER*2);
+        var html='<table class="vt"><thead><tr>'+headers.map(function(x){return '<th>'+escapeHtml(x)+'</th>';}).join('')+'</tr></thead><tbody>';
+        if(start>0) html+='<tr style="height:'+(start*ROW)+'px"><td colspan="'+Math.max(1,headers.length)+'"></td></tr>';
+        for(var i=start;i<end;i++) html+=RR(i);
+        if(end<total) html+='<tr style="height:'+((total-end)*ROW)+'px"><td colspan="'+Math.max(1,headers.length)+'"></td></tr>';
+        html+='</tbody></table>';
+        el.innerHTML=html||'<div style="padding:20px;color:var(--text-muted);text-align:center;">'+escapeHtml(t('brs_noData'))+'</div>';
+        if(onClick){ var trs=el.querySelectorAll('tbody tr.clickable'); for(var k=0;k<trs.length;k++){ (function(idx){ trs[k].addEventListener('click',function(){ onClick(idx); }); })(start+k); } }
+      }
+      el.addEventListener('scroll',function(){ st=el.scrollTop; if(!raf) raf=requestAnimationFrame(function(){raf=0;draw();}); },{passive:true});
+      return { draw:draw, update:function(h,r,rr){H=function(){return h;};R=function(){return r;};RR=rr;st=0;el.scrollTop=0;draw();} };
+    }
+
+    /* ============ 下钻 ============ */
+    function openDrill(raw){
+      if(!raw)return;
+      var left=raw.left, right=raw.right;
+      function kvList(side,row){
+        if(!row) return '<div class="hint">'+escapeHtml(t('brs_none'))+'</div>';
+        var st=state[side];
+        return st.headers.map(function(h,i){ var v=row[i]; return '<div class="kv"><span>'+escapeHtml(h)+'</span><span>'+escapeHtml(v==null?'':v)+'</span></div>'; }).join('');
+      }
+      $('modal-title').textContent=t('brs_drillTitle')+(raw.key||t('brs_noOrder'));
+      var html='<div class="modal-col"><h5>'+escapeHtml(t('brs_leftRaw'))+'</h5>'+kvList('left',left)+'</div><div class="modal-col"><h5>'+escapeHtml(t('brs_rightRaw'))+'</h5>'+kvList('right',right)+'</div>';
+      if(raw.diffs&&raw.diffs.length){
+        var d=raw.diffs.map(function(x){
+          return '<div class="kv"><span>'+escapeHtml(t('brs_f_'+x.field))+'</span><span class="'+(x.diff>=0?'pos':'neg')+'">'+escapeHtml(t('brs_diffYuan').replace('{n}',centsToStr(x.diff)))+'</span></div>';
+        }).join('');
+        html+='<div style="grid-column:1/-1;"><h5 style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">'+escapeHtml(t('brs_diffDetail'))+'</h5>'+d+'</div>';
+      }
+      $('modal-body').innerHTML=html;
+      $('modal').classList.add('show');
+    }
+
+    /* ============ 导出 ============ */
+    function sheetAOA(kind){
+      var r=state.result;
+      if(kind==='matched'){
+        var a=[[t('brs_colOrder'),t('brs_colLeft'),t('brs_colRight')]];
+        r.matched.forEach(function(d){
+          a.push([d.key||'', colValStr('left',d.left,'netReceived'), colValStr('right',d.right,'netReceived')]);
+        });
+        return a;
+      }
+      if(kind==='diff'){
+        var b=[[t('brs_colOrder'),t('brs_colDiff'),t('brs_colAttr'),t('brs_colLeft'),t('brs_colRight')]];
+        r.diff.slice().sort(function(x,y){return Math.abs(y.primaryDiff)-Math.abs(x.primaryDiff);}).forEach(function(d){
+          b.push([
+            d.key||'',
+            centsToStr(d.primaryDiff),
+            (d.attribution||[]).join('、')+(d.dayTag?'、'+t('brs_attrCross'):''),
+            colValStr('left',d.left,'netReceived'),
+            colValStr('right',d.right,'netReceived')
+          ]);
+        });
+        return b;
+      }
+      if(kind==='left'){
+        var c=[[t('brs_colOrder'),t('brs_colLeft'),t('brs_colNote')]];
+        r.leftOnly.forEach(function(x){ c.push([x.key||'', colValStr('left',x.left,'netReceived'), t('brs_erpNoOrder')]); });
+        return c;
+      }
+      return [[t('brs_colOrder'),t('brs_colRightOnly'),t('brs_colNote')]].concat(r.rightOnly.map(function(x){
+        return [x.key||'', colValStr('right',x.right,'netReceived'), t('brs_platformNoSettle')];
+      }));
+    }
+    function ruleSummaryAOA(){
+      var r=state.result;
+      // 修复：导出规则时 fields 用中文标签
+      var fieldsLabels = (r.rule.fields||[]).map(function(k){ return t('brs_f_'+k)||k; });
+      return [[t('brs_ruleSummary')], [JSON.stringify({
+        rule:{
+          key: r.rule.key,
+          keyLabel: {order:t('brs_key_order'),order_sub:t('brs_key_order_sub'),suborder:t('brs_key_suborder')}[r.rule.key] || r.rule.key,
+          tolCents: r.rule.tolCents,
+          tolYuan: centsToStr(r.rule.tolCents),
+          dayTol: r.rule.dayTol,
+          fields: fieldsLabels,
+          fieldsKeys: r.rule.fields
+        },
+        summary:{
+          total:r.total,
+          matched:r.matched.length+r.diff.length,
+          diff:r.diff.length,
+          leftOnly:r.leftOnly.length,
+          rightOnly:r.rightOnly.length,
+          diffTotal: r.diffTotal,
+          diffTotalYuan: centsToStr(r.diffTotal),
+          leftSingleAmt: r.leftSingleAmt,
+          rightSingleAmt: r.rightSingleAmt
+        }
+      }, null, 2)]];
+    }
+    function exportXLSX(){
+      if(!state.result)return;
+      if(typeof XLSX==='undefined'){ toast(t('brs_excelNotLoaded'),'error'); return; }
+      var wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheetAOA('matched')), t('brs_sheetMatched'));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheetAOA('diff')), t('brs_sheetDiff'));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheetAOA('left')), t('brs_sheetLeft'));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheetAOA('right')), t('brs_sheetRight'));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ruleSummaryAOA()), t('brs_sheetRule'));
+      var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+      downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),t('brs_exportName')+stamp()+'.xlsx');
+      toast(t('brs_exported5'),'success');
+    }
+    async function exportZip(){
+      if(!state.result)return;
+      if(typeof JSZip==='undefined'){ toast(t('brs_zipNotLoaded'),'error'); return; }
+      var zip=new JSZip();
+      function csv(aoa){ return '\ufeff'+aoa.map(function(r){return r.map(csvCell).join(',');}).join('\r\n'); }
+      zip.file('1-'+t('brs_sheetMatched')+'.csv', csv(sheetAOA('matched')));
+      zip.file('2-'+t('brs_sheetDiff')+'.csv', csv(sheetAOA('diff')));
+      zip.file('3-'+t('brs_sheetLeft')+'.csv', csv(sheetAOA('left')));
+      zip.file('4-'+t('brs_sheetRight')+'.csv', csv(sheetAOA('right')));
+      zip.file('5-'+t('brs_sheetRule')+'.json', JSON.stringify({
+        rule:{
+          key: state.result.rule.key,
+          tolCents: state.result.rule.tolCents,
+          tolYuan: centsToStr(state.result.rule.tolCents),
+          dayTol: state.result.rule.dayTol,
+          fields: (state.result.rule.fields||[]).map(function(k){ return t('brs_f_'+k)||k; }),
+          fieldsKeys: state.result.rule.fields
+        },
+        summary:{
+          total: state.result.total,
+          matched: state.result.matched.length+state.result.diff.length,
+          diff: state.result.diff.length,
+          leftOnly: state.result.leftOnly.length,
+          rightOnly: state.result.rightOnly.length,
+          diffTotal: state.result.diffTotal
+        }
+      }, null, 2));
+      var blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+      downloadBlob(blob,t('brs_exportName')+stamp()+'.zip');
+      toast(t('brs_packed5'),'success');
+    }
+
+    /* ============ 自然语言 ============ */
+    function parseNL(text){
+      var s=String(text||''); var rule={};
+      // 修复：优先识别主订单号+子订单号
+      if(/子订单|子单/.test(s)) rule.key='order_sub';
+      else if(/主订单|订单号|订单编号/.test(s)) rule.key='order';
+      var tol=/误差\s*(\d+(?:\.\d+)?)\s*(毛|角|分|元)?/.exec(s);
+      if(tol){ var v=parseFloat(tol[1]); var unit=tol[2]||'元'; if(unit==='毛'||unit==='角')v=v/10; else if(unit==='分')v=v/100; rule.tol=v; }
+      var day=/跨\s*(\d+)\s*天|时间容差\s*(\d+)/.exec(s); if(day) rule.dayTol=parseInt(day[1]||day[2],10);
+      if(/运费险/.test(s)){ rule.fields=['netReceived','freightIns']; }
+      return rule;
+    }
+
+    /* ============ 主题 / 绑定 / 初始化 ============ */
+    function initTheme(){ var label=$('theme-label'); function sync(){var th=document.documentElement.getAttribute('data-theme')||'dark'; if(label)label.textContent=t(th==='dark'?'brs_themeLight':'brs_themeDark');} sync(); window.addEventListener('theme:changed',sync); var b=$('theme-toggle-btn'); if(b)b.addEventListener('click',function(){if(window.ThemeManager)window.ThemeManager.toggleTheme();}); }
+    function fillFields(){
+      var sel=$('r-fields');
+      sel.innerHTML=AMOUNT_KEYS.map(function(k){return '<option value="'+k+'">'+KEY_LABEL[k]+'</option>';}).join('');
+      Array.prototype.slice.call(sel.options).forEach(function(o){ if(state.rule.fields.indexOf(o.value)>=0) o.selected=true; });
+    }
+    function bind(){
+      ['left','right'].forEach(function(side){
+        var zone=$(side==='left'?'zone-left':'zone-right'); var fi=$(side==='left'?'file-left':'file-right');
+        zone.addEventListener('click',function(){ fi.click(); });
+        zone.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click();} });
+        ['dragenter','dragover'].forEach(function(ev){ zone.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();zone.classList.add('dragover');}); });
+        ['dragleave','drop'].forEach(function(ev){ zone.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();zone.classList.remove('dragover');}); });
+        zone.addEventListener('drop',function(e){ var dt=e.dataTransfer; if(dt&&dt.files&&dt.files.length) addFiles(side,dt.files); });
+        fi.addEventListener('change',function(){ addFiles(side,fi.files); fi.value=''; });
+        $(side==='left'?'hdr-left':'hdr-right').addEventListener('change',function(){ if(state[side].raw.length){ applyHeader(side); renderSide(side); } });
+      });
+      ['dragover','drop'].forEach(function(ev){ document.addEventListener(ev,function(e){ e.preventDefault(); }); });
+      $('btn-auto-map').addEventListener('click',autoMapAll);
+      $('btn-run').addEventListener('click',run);
+      $('btn-export-xlsx').addEventListener('click',exportXLSX);
+      $('btn-export-zip').addEventListener('click',exportZip);
+      $('btn-copy-rule').addEventListener('click',function(){
+        copyText(JSON.stringify({
+          key:$('r-key').value,
+          tolCents: toCents($('r-tol').value || '0.05'),
+          tolYuan: $('r-tol').value || '0.05',
+          dayTol: parseInt($('r-day').value,10)||0,
+          fields: Array.prototype.slice.call($('r-fields').selectedOptions).map(function(o){return {key:o.value, label:KEY_LABEL[o.value]};})
+        },null,2),t('brs_ruleCopied'));
+      });
+      $('btn-nl').addEventListener('click',function(){ $('nl-box').hidden=!$('nl-box').hidden; if(!$('nl-box').hidden)$('nl-input').focus(); });
+      $('btn-nl-parse').addEventListener('click',function(){
+        var o=parseNL($('nl-input').value);
+        if(o.key) $('r-key').value=o.key;
+        if(o.tol!=null) $('r-tol').value=o.tol;
+        if(o.dayTol!=null) $('r-day').value=o.dayTol;
+        if(o.fields){ Array.prototype.slice.call($('r-fields').options).forEach(function(x){x.selected=o.fields.indexOf(x.value)>=0;}); }
+        toast(t('brs_parsed'),'success');
+      });
+      $('modal-close').addEventListener('click',function(){ $('modal').classList.remove('show'); });
+      $('modal').addEventListener('click',function(e){ if(e.target===$('modal')) $('modal').classList.remove('show'); });
+    }
+    function copyText(txt,m){ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){toast(m,'success');},function(){prompt(t('brs_copyPrompt'),txt);}); else prompt(t('brs_copyPrompt'),txt); }
+
+    function init(){
+      $('r-tol').setAttribute('inputmode','decimal');
+      $('r-day').setAttribute('inputmode','numeric');
+      ['r-tol','r-day'].forEach(function(id){
+        var el=$(id); if(!el)return;
+        el.addEventListener('keydown',function(ev){
+          if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+          var k=ev.key;
+          if(['Backspace','Delete','Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','Enter'].indexOf(k)>=0)return;
+          if(k==='-'||k==='+'||k==='e'||k==='E'){ ev.preventDefault(); return; }
+          if(!/^[0-9.]$/.test(k)) ev.preventDefault();
+        });
+      });
+      initTheme(); fillFields(); bind();
+      var mode=(new URLSearchParams(location.search)).get('mode');
+      if(mode==='finance'||mode==='invoice'){
+        state.mode=mode;
+        state.rule.key=(mode==='invoice')?'invoice':'tx'; state.rule.tolCents=1; state.rule.dayTol=1;
+        state.rule.fields=(mode==='invoice')?['invoiceNo','txAmount']:['txAmount'];
+        if($('r-tol')) $('r-tol').value='0.01';
+        if($('r-key')) $('r-key').value=state.rule.key;
+        fillFields();
+        var uh=document.querySelector('.uz-hint'); if(uh&&mode==='finance') uh.textContent=t('brs_financeUzhint');
+      }
+      WorkflowBridge.init({ tool: 'reconciliation-studio' });
+      window.__toolionDemoImporter = function(files, opts){
+        opts = opts || {};
+        if (opts.mode === 'left-right') {
+          var seq = [];
+          if (files[0]) seq.push(addFiles('left', [files[0]]));
+          if (files[1]) seq.push(addFiles('right', [files[1]]));
+          return Promise.all(seq);
+        }
+        return addFiles('left', files);
+      };
+      WorkflowBridge.onDataReceived(function(p){
+        if(p&&p.headers&&p.rows&&p.rows.length&&!state.left.rows.length){
+          state.left.headers=p.headers; state.left.rows=p.rows; state.left.map={}; autoMapSide('left'); renderSide('left');
+          toast(t('brs_upstreamLoaded'),'success');
+        }
+      });
+      renderSide('left'); renderSide('right');
+      if('serviceWorker' in navigator && location.protocol==='https:'){
+        window.addEventListener('load',function(){
+          if(!('serviceWorker' in navigator))return;
+          if(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'){
+            navigator.serviceWorker.register('/batch-reconciliation-studio/sw.js',{scope:'/batch-reconciliation-studio/'}).catch(function(){});
+          }
+        });
+      }
+    }
+
+    /* ============ 对外 API ============ */
+    window.BatchReconciliationStudio={
+      version:'1.1.1',
+      toCents:toCents,
+      reconcile:function(leftData,rightData,ruleJson){
+        var rule=typeof ruleJson==='string'?JSON.parse(ruleJson):(ruleJson||{});
+        rule.tolCents=rule.tolCents!=null?rule.tolCents:toCents(rule.tol!=null?rule.tol:0.05);
+        rule.dayTol=rule.dayTol||0; rule.key=rule.key||'order';
+        if(!rule.fields||!rule.fields.length) rule.fields=['netReceived'];
+        function norm(d){
+          var out;
+          if(Array.isArray(d)){
+            if(d.length&&Array.isArray(d[0])){
+              out={headers:d[0].map(String), rows:d.slice(1), map:{}};
+            } else {
+              out={headers:d.headers||[],rows:d.rows||[],map:d.map||{}};
+            }
+          } else {
+            out={headers:d.headers||[],rows:d.rows||[],map:d.map||{}};
+          }
+          // 数组入参无 map 时：复用页面同一份 STANDARD 词典自动映射
+          if(!Object.keys(out.map).length && out.headers.length){
+            STANDARD.forEach(function(f){
+              for(var i=0;i<out.headers.length;i++){
+                var h=String(out.headers[i]).trim(); if(out.map[f.key]) break;
+                if(f.syn.some(function(s){ return h===s || h.indexOf(s)>=0; })){ out.map[f.key]=out.headers[i]; }
+              }
+            });
+          }
+          return out;
+        }
+        // 修复：不污染传入数据（reconcileEngine 内部已复制）
+        return reconcileEngine({ left:norm(leftData), right:norm(rightData), rule:rule, labelJson:KEY_LABEL_WK });
+      },
+      _engine:reconcileEngine
+    };
+
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  })();
+  </script>
+
+  <script src="../../assets/footer.js"></script>
+  <script src="../batch-workspace/assets/workflow-bridge.js"></script>
+  <script src="../batch-workspace/demo-loader.js"></script>
+  <script src="insights.js"></script>
+  <script src="share-card-templates.js"></script>
+  <script src="share-card.js"></script>
+  <script src="share-text.js"></script>
+  <script src="share-ui.js"></script>
+</body>
+</html>

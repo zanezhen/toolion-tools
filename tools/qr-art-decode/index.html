@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>二维码美化与批量解码 | 艺术二维码生成器 · 批量识别 · 模糊/遮挡修复</title>
+  <meta name="description"
+    content="二维码美化器 + 解码器二合一：嵌入 Logo、渐变、圆点样式的艺术二维码生成；支持模糊、带遮挡或设计过的二维码批量读取内容，复用现有图像处理能力。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        qad_back: '返回主页', qad_title: '二维码美化与批量解码',
+        qad_navsub: '艺术二维码生成 · Logo/渐变/圆点样式 · 模糊遮挡二维码批量识别',
+        qad_themeToggle: '切换主题', qad_themeDark: '暗色', qad_themeLight: '亮色',
+        qad_head_title: '二维码美化与批量解码',
+        qad_head_sub: '艺术二维码生成器 + 二维码解码器二合一：嵌入 Logo、渐变、圆点样式，美化你的二维码；支持模糊、带遮挡或设计过的二维码批量读取内容。',
+        qad_mode_aria: '功能模式', qad_mode_generate: '✨ 二维码美化', qad_mode_decode: '🔍 批量解码',
+        qad_qr_label: '二维码内容（网址 / 文本）', qad_qr_ph: '输入要生成的链接或文本...',
+        qad_dot: '点样式', qad_corner: '角样式 (四角)', qad_fg1: '前景色 (渐变1)', qad_fg2: '前景色 (渐变2)',
+        qad_bg: '背景色', qad_logo: '中心 Logo（可选）', qad_download: '下载二维码',
+        qad_dz_click: '点击或拖拽多张二维码图片到此处', qad_dz_hint: '支持 JPG, PNG, WebP，在本地识别',
+        qad_result_label: '识别结果', qad_placeholder: '等待上传图片...', qad_preview: '实时预览',
+        qad_disclaimer_prefix: '免责声明：',
+        qad_disclaimer_body: '本工具生成与解码均在本地浏览器完成，内容不会上传到服务器。如遇极其模糊或大面积破损的二维码，解码可能会失败，请尽量提供清晰的图片。',
+        qad_related: '相关工具',
+        qad_rel1_name: '短链接服务', qad_rel1_desc: '长网址转短链，实时点击统计',
+        qad_rel2_name: '链接预览卡片', qad_rel2_desc: '输入网址，自动抓取 Open Graph 信息',
+        qad_rel3_name: '二维码批量生成', qad_rel3_desc: '批量生成带 Logo 的二维码',
+        qad_rel4_name: '图像处理服务', qad_rel4_desc: '自动压缩、格式转换、尺寸调整，支持同步和异步处理模式',
+        qad_rel5_name: 'ImageFlow（纯前端版）', qad_rel5_desc: '纯前端图像处理，无需上传，全部在浏览器本地完成',
+        qad_rel6_name: '批量图片设计工具', qad_rel6_desc: '批量水印、滤镜、文字叠加、尺寸模板，打包下载',
+        qad_rel7_name: 'ImageCraft（纯前端版）', qad_rel7_desc: '纯前端批量图片处理，无需上传，全部在浏览器本地完成',
+        qad_rel8_name: '颜色选择器/调色板生成器', qad_rel8_desc: '从图片提取主色，生成配色方案',
+        qad_rel9_name: '色盲模拟器', qad_rel9_desc: '色觉障碍模拟与无障碍设计辅助',
+        qad_rel10_name: '对比度检查器', qad_rel10_desc: 'WCAG 无障碍标准对比度检测',
+        qad_rel11_name: 'CSS 渐变生成器', qad_rel11_desc: '生成 CSS 渐变代码，支持多种渐变类型',
+        qad_rel12_name: '图片转PDF', qad_rel12_desc: '将多张图片合并为 PDF 文档',
+        qad_rel13_name: 'PDF 图片转换', qad_rel13_desc: 'PDF 与图片格式相互转换',
+        qad_err_lib: '二维码生成库加载失败，请检查网络后刷新页面重试。', qad_err_lib2: '如果使用广告拦截插件，请将本页面加入白名单。',
+        qad_err_content_long: '内容过长或包含特殊字符，无法生成二维码', qad_err_notgen: '二维码尚未生成，请刷新页面',
+        qad_err_download: '下载失败，请重试', qad_err_jsqr: '二维码解码库加载失败，请检查网络后刷新页面重试。',
+        qad_recognizing: '识别中...', qad_reading: '正在读取图像...', qad_success: '识别成功', qad_copy: '复制内容',
+        qad_err_decode: '未能识别出二维码。请确保图片清晰、二维码完整，或尝试放大后重新截图上传。',
+        qad_failed: '识别失败', qad_copied: '已复制!', qad_copy_fail: '复制失败',
+        qad_err_img: '图像处理失败：{msg}', qad_err_imgload: '图片加载失败，请检查文件是否损坏', qad_err_fileread: '文件读取失败'
+      };
+      var en = {
+        qad_back: 'Back to Home', qad_title: 'QR Art & Batch Decode',
+        qad_navsub: 'Art QR generation · Logo/gradient/dot styles · Batch read blurry/occluded QR codes',
+        qad_themeToggle: 'Toggle theme', qad_themeDark: 'Dark', qad_themeLight: 'Light',
+        qad_head_title: 'QR Art & Batch Decode',
+        qad_head_sub: 'An all-in-one art QR generator + QR decoder: embed a logo, gradients and dot styles to beautify your QR code; batch-read content from blurry, occluded or designed QR codes.',
+        qad_mode_aria: 'Function mode', qad_mode_generate: '✨ QR Beautify', qad_mode_decode: '🔍 Batch Decode',
+        qad_qr_label: 'QR content (URL / text)', qad_qr_ph: 'Enter a link or text to generate...',
+        qad_dot: 'Dot style', qad_corner: 'Corner style (four corners)', qad_fg1: 'Foreground (gradient 1)', qad_fg2: 'Foreground (gradient 2)',
+        qad_bg: 'Background', qad_logo: 'Center logo (optional)', qad_download: 'Download QR',
+        qad_dz_click: 'Click or drag multiple QR images here', qad_dz_hint: 'Supports JPG, PNG, WebP; recognized locally',
+        qad_result_label: 'Recognition result', qad_placeholder: 'Waiting for image upload...', qad_preview: 'Live preview',
+        qad_disclaimer_prefix: 'Disclaimer: ',
+        qad_disclaimer_body: 'Both generation and decoding are done locally in your browser, and content is never uploaded to a server. If a QR code is extremely blurry or heavily damaged, decoding may fail; please provide a clear image.',
+        qad_related: 'Related Tools',
+        qad_rel1_name: 'Short Link Service', qad_rel1_desc: 'Turn long URLs into short links with real-time click stats',
+        qad_rel2_name: 'Link Preview Card', qad_rel2_desc: 'Enter a URL to auto-fetch Open Graph info',
+        qad_rel3_name: 'Batch QR Generation', qad_rel3_desc: 'Batch-generate QR codes with a logo',
+        qad_rel4_name: 'Image Processing Service', qad_rel4_desc: 'Auto compress, format conversion, resize; sync and async modes',
+        qad_rel5_name: 'ImageFlow (Pure Frontend)', qad_rel5_desc: 'Pure frontend image processing, no upload, all done locally',
+        qad_rel6_name: 'Batch Image Design Tool', qad_rel6_desc: 'Batch watermark, filters, text overlay, size templates, ZIP download',
+        qad_rel7_name: 'ImageCraft (Pure Frontend)', qad_rel7_desc: 'Pure frontend batch image processing, no upload, all done locally',
+        qad_rel8_name: 'Color Picker / Palette Generator', qad_rel8_desc: 'Extract dominant colors from images and generate palettes',
+        qad_rel9_name: 'Color Blindness Simulator', qad_rel9_desc: 'Simulate color vision deficiency and aid accessible design',
+        qad_rel10_name: 'Contrast Checker', qad_rel10_desc: 'WCAG accessibility contrast checking',
+        qad_rel11_name: 'CSS Gradient Generator', qad_rel11_desc: 'Generate CSS gradient code with multiple gradient types',
+        qad_rel12_name: 'Image to PDF', qad_rel12_desc: 'Merge multiple images into a PDF document',
+        qad_rel13_name: 'PDF Image Conversion', qad_rel13_desc: 'Convert between PDF and image formats',
+        qad_err_lib: 'QR generation library failed to load; please check your network and refresh the page.', qad_err_lib2: 'If you use an ad blocker, please whitelist this page.',
+        qad_err_content_long: 'Content too long or contains special characters; cannot generate QR code', qad_err_notgen: 'QR code not generated yet; please refresh the page',
+        qad_err_download: 'Download failed, please retry', qad_err_jsqr: 'QR decoding library failed to load; please check your network and refresh the page.',
+        qad_recognizing: 'Recognizing...', qad_reading: 'Reading image...', qad_success: 'Success', qad_copy: 'Copy content',
+        qad_err_decode: 'No QR code recognized. Please ensure the image is clear and the QR code is complete, or zoom in and re-screenshot before uploading.',
+        qad_failed: 'Failed', qad_copied: 'Copied!', qad_copy_fail: 'Copy failed',
+        qad_err_img: 'Image processing failed: {msg}', qad_err_imgload: 'Image failed to load; please check whether the file is corrupted', qad_err_fileread: 'Failed to read file'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<!-- 引入依赖库 -->
+  <script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0/lib/qr-code-styling.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    
+    /* 修复 1：全局兜底 hidden，避免被 display: flex 覆盖 */
+    [hidden] { display: none !important; }
+    
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s; flex-shrink: 0; }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card); flex-shrink: 0; }
+    .nav-icon img { width: 20px; height: 20px; border-radius: 4px; }
+    .theme-toggle-btn { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 布局与通用组件 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 20px; display: flex; flex-direction: column; }
+    
+    .segmented { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); margin-bottom: 20px; }
+    .segmented label { flex: 1; position: relative; cursor: pointer; font-size: 14px; color: var(--ink-soft); margin: 0; text-align: center; }
+    .segmented input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .segmented span { display: block; padding: 8px 10px; border-radius: 7px; font-weight: 600; transition: all .15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .segmented input:checked+span { background: var(--brand-soft); color: var(--brand); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; flex: 1; min-width: 0; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--ink-soft); display: flex; justify-content: space-between; }
+    input[type="text"], select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px;
+      font-family: inherit; font-size: 14px; color: var(--ink); background: var(--surface-2);
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--brand); background: var(--card); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12); }
+    select option { background-color: var(--card); color: var(--ink); }
+    
+    input[type="color"] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; background: var(--card); }
+
+    .row { display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 120px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 14px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; width: 100%; }
+    .btn:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover:not(:disabled) { background: #1a6aa8; border-color: #1a6aa8; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #7dd3fc; border-color: #7dd3fc; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ---------- 美化器专属 ---------- */
+    .qr-preview-container {
+      display: flex; align-items: center; justify-content: center; flex: 1; min-height: 300px;
+      background: var(--surface-2); border: 1px dashed var(--line); border-radius: 11px; padding: 20px;
+    }
+    #qr-preview { max-width: 100%; height: auto; display: flex; justify-content: center; }
+    #qr-preview canvas, #qr-preview svg { max-width: 100%; height: auto; border-radius: 8px; }
+    
+    /* ---------- 解码器专属 ---------- */
+    .dropzone {
+      border: 2px dashed var(--line); border-radius: var(--radius); padding: 40px 20px;
+      text-align: center; cursor: pointer; background: var(--surface-2); transition: all .15s; margin-bottom: 20px;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--brand); background: var(--brand-soft); }
+    .dropzone .dz-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .dropzone p { margin: 0; color: var(--ink-soft); font-size: 14px; }
+    
+    .decode-list { display: flex; flex-direction: column; gap: 10px; }
+    .decode-item {
+      display: flex; flex-direction: column; gap: 8px; padding: 14px; background: var(--surface-2);
+      border: 1px solid var(--line); border-radius: 9px;
+    }
+    .decode-header { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .decode-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+    .decode-badge.success { background: var(--accent-soft); color: var(--accent); }
+    .decode-badge.error { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+    
+    .decode-content {
+      font-family: 'SF Mono', monospace; font-size: 13px; color: var(--ink-soft);
+      background: var(--card); border: 1px solid var(--line); padding: 10px; border-radius: 6px;
+      word-break: break-all; white-space: pre-wrap; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+    }
+    .decode-content.error { color: var(--danger); }
+
+    /* ---------- 底部免责声明 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    /* ---------- 相关工具 ---------- */
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; padding: 16px; }
+      .input-panel { order: 1; padding: 16px; }
+      .wrap { padding: 20px 14px 48px }
+    }
+
+    @media (max-width: 768px) {
+      .navbar-inner { padding: 10px 14px; gap: 8px; }
+      .nav-subtitle { display: none; }
+      
+      .theme-toggle-btn {
+        flex: 1 1 100%;
+        margin-top: 6px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--line);
+        justify-content: center;
+      }
+
+      .row { flex-direction: column; gap: 12px; }
+      .col { min-width: 100%; }
+
+      .qr-preview-container { min-height: 240px; padding: 12px; }
+      .dropzone { padding: 24px 16px; }
+      .segmented { flex-direction: column; }
+    }
+    
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="qad_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="qad_title">二维码美化与批量解码</div>
+        <div class="nav-subtitle" data-i18n="qad_navsub">艺术二维码生成 · Logo/渐变/圆点样式 · 模糊遮挡二维码批量识别</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="qad_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="qad_themeDark" data-i18n-light="qad_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="qad_head_title">二维码美化与批量解码</h1>
+      <p class="sub" data-i18n="qad_head_sub">艺术二维码生成器 + 二维码解码器二合一：嵌入 Logo、渐变、圆点样式，美化你的二维码；支持模糊、带遮挡或设计过的二维码批量读取内容。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧：操作面板 -->
+      <section class="card input-panel">
+        <div class="segmented" role="radiogroup" aria-label="功能模式" data-i18n-aria="qad_mode_aria">
+          <label><input type="radio" name="mode" value="generate" checked><span data-i18n="qad_mode_generate">✨ 二维码美化</span></label>
+          <label><input type="radio" name="mode" value="decode"><span data-i18n="qad_mode_decode">🔍 批量解码</span></label>
+        </div>
+
+        <!-- 美化器配置 -->
+        <div id="panel-generate">
+          <div class="field">
+            <label data-i18n="qad_qr_label">二维码内容（网址 / 文本）</label>
+            <input type="text" id="qr-text" value="https://example.com" placeholder="输入要生成的链接或文本..." data-i18n-placeholder="qad_qr_ph">
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <div class="field">
+                <label data-i18n="qad_dot">点样式</label>
+                <select id="qr-dot-type">
+                  <option value="square">方块 (Square)</option>
+                  <option value="dots" selected>圆点 (Dots)</option>
+                  <option value="rounded">圆角 (Rounded)</option>
+                  <option value="extra-rounded">超圆 (Extra Rounded)</option>
+                  <option value="classy">优雅 (Classy)</option>
+                  <option value="classy-rounded">优雅圆角 (Classy Rounded)</option>
+                </select>
+              </div>
+            </div>
+            <div class="col">
+              <div class="field">
+                <label data-i18n="qad_corner">角样式 (四角)</label>
+                <select id="qr-corner-type">
+                  <option value="square">方块 (Square)</option>
+                  <option value="dot" selected>圆点 (Dot)</option>
+                  <option value="extra-rounded">超圆 (Extra Rounded)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <div class="field">
+                <label data-i18n="qad_fg1">前景色 (渐变1)</label>
+                <input type="color" id="qr-color-1" value="#0f4c81">
+              </div>
+            </div>
+            <div class="col">
+              <div class="field">
+                <label data-i18n="qad_fg2">前景色 (渐变2)</label>
+                <input type="color" id="qr-color-2" value="#38bdf8">
+              </div>
+            </div>
+            <div class="col">
+              <div class="field">
+                <label data-i18n="qad_bg">背景色</label>
+                <input type="color" id="qr-bg-color" value="#ffffff">
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label data-i18n="qad_logo">中心 Logo（可选）</label>
+            <input type="file" id="qr-logo" accept="image/*" style="padding: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px;">
+          </div>
+
+          <button type="button" class="btn btn-primary" id="btn-download" style="margin-top: 10px;" data-i18n="qad_download">下载二维码</button>
+        </div>
+
+        <!-- 解码器配置 -->
+        <div id="panel-decode" hidden>
+          <div class="dropzone" id="decode-dropzone">
+            <input type="file" id="decode-file-input" accept="image/*" multiple hidden>
+            <div class="dz-icon">📸</div>
+            <p data-i18n="qad_dz_click">点击或拖拽多张二维码图片到此处</p>
+            <p style="font-size: 12px; margin-top: 6px; color: var(--ink-mute);" data-i18n="qad_dz_hint">支持 JPG, PNG, WebP，在本地识别</p>
+          </div>
+          <div class="field">
+            <label data-i18n="qad_result_label">识别结果</label>
+            <div class="decode-list" id="decode-results">
+              <div id="decode-placeholder" style="text-align: center; color: var(--ink-mute); font-size: 14px; padding: 20px;" data-i18n="qad_placeholder">等待上传图片...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧：预览面板 (仅美化模式可见) -->
+      <aside class="card result-panel" id="result-panel-generate">
+        <h2 data-i18n="qad_preview">实时预览</h2>
+        <div class="qr-preview-container">
+          <div id="qr-preview"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="qad_disclaimer_prefix">免责声明：</strong><span data-i18n="qad_disclaimer_body">本工具生成与解码均在本地浏览器完成，内容不会上传到服务器。如遇极其模糊或大面积破损的二维码，解码可能会失败，请尽量提供清晰的图片。</span></p>
+    </div>
+
+    <!-- ============ 相关工具 ============ -->
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="qad_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="https://www.toolion.cn/shortlink/">
+          <span class="related-name" data-i18n="qad_rel1_name">短链接服务</span>
+          <span class="related-desc" data-i18n="qad_rel1_desc">长网址转短链，实时点击统计</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/linkpreview/">
+          <span class="related-name" data-i18n="qad_rel2_name">链接预览卡片</span>
+          <span class="related-desc" data-i18n="qad_rel2_desc">输入网址，自动抓取 Open Graph 信息</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/qr/">
+          <span class="related-name" data-i18n="qad_rel3_name">二维码批量生成</span>
+          <span class="related-desc" data-i18n="qad_rel3_desc">批量生成带 Logo 的二维码</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/imageflow/">
+          <span class="related-name" data-i18n="qad_rel4_name">图像处理服务</span>
+          <span class="related-desc" data-i18n="qad_rel4_desc">自动压缩、格式转换、尺寸调整，支持同步和异步处理模式</span>
+        </a>
+        <a class="related-item" href="../../tools/imageflow-pure/">
+          <span class="related-name" data-i18n="qad_rel5_name">ImageFlow（纯前端版）</span>
+          <span class="related-desc" data-i18n="qad_rel5_desc">纯前端图像处理，无需上传，全部在浏览器本地完成</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/imagecraft/">
+          <span class="related-name" data-i18n="qad_rel6_name">批量图片设计工具</span>
+          <span class="related-desc" data-i18n="qad_rel6_desc">批量水印、滤镜、文字叠加、尺寸模板，打包下载</span>
+        </a>
+        <a class="related-item" href="../../tools/imagecraft-pure/">
+          <span class="related-name" data-i18n="qad_rel7_name">ImageCraft（纯前端版）</span>
+          <span class="related-desc" data-i18n="qad_rel7_desc">纯前端批量图片处理，无需上传，全部在浏览器本地完成</span>
+        </a>
+        <a class="related-item" href="../../tools/color-picker/">
+          <span class="related-name" data-i18n="qad_rel8_name">颜色选择器/调色板生成器</span>
+          <span class="related-desc" data-i18n="qad_rel8_desc">从图片提取主色，生成配色方案</span>
+        </a>
+        <a class="related-item" href="../../tools/color-blindness-simulator/">
+          <span class="related-name" data-i18n="qad_rel9_name">色盲模拟器</span>
+          <span class="related-desc" data-i18n="qad_rel9_desc">色觉障碍模拟与无障碍设计辅助</span>
+        </a>
+        <a class="related-item" href="../../tools/contrast-checker/">
+          <span class="related-name" data-i18n="qad_rel10_name">对比度检查器</span>
+          <span class="related-desc" data-i18n="qad_rel10_desc">WCAG 无障碍标准对比度检测</span>
+        </a>
+        <a class="related-item" href="../../tools/css-gradient-generator/">
+          <span class="related-name" data-i18n="qad_rel11_name">CSS 渐变生成器</span>
+          <span class="related-desc" data-i18n="qad_rel11_desc">生成 CSS 渐变代码，支持多种渐变类型</span>
+        </a>
+        <a class="related-item" href="../../tools/image-to-pdf/">
+          <span class="related-name" data-i18n="qad_rel12_name">图片转PDF</span>
+          <span class="related-desc" data-i18n="qad_rel12_desc">将多张图片合并为 PDF 文档</span>
+        </a>
+        <a class="related-item" href="../../tools/pdf-img-convert/">
+          <span class="related-name" data-i18n="qad_rel13_name">PDF 图片转换</span>
+          <span class="related-desc" data-i18n="qad_rel13_desc">PDF 与图片格式相互转换</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      // ======================== 0. 通用工具 ========================
+      function showToast(msg, isError) {
+        var el = document.getElementById('global-toast');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'global-toast';
+          el.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);' +
+            'background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:8px;font-size:14px;' +
+            'font-weight:500;opacity:0;pointer-events:none;transition:all .3s;z-index:100;box-shadow:var(--shadow);';
+          document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        if (isError) el.style.background = 'var(--danger)', el.style.color = '#fff';
+        else el.style.background = 'var(--ink)', el.style.color = 'var(--bg)';
+        el.style.opacity = '1';
+        el.style.transform = 'translateX(-50%) translateY(0)';
+        clearTimeout(el._timer);
+        el._timer = setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transform = 'translateX(-50%) translateY(20px)';
+        }, 2000);
+      }
+
+      // ======================== 1. 模式切换 ========================
+      const modeRadios = document.querySelectorAll('input[name="mode"]');
+      const panelGenerate = document.getElementById('panel-generate');
+      const panelDecode = document.getElementById('panel-decode');
+      const resultPanelGenerate = document.getElementById('result-panel-generate');
+
+      modeRadios.forEach(radio => {
+        radio.addEventListener('change', function () {
+          if (this.value === 'generate') {
+            panelGenerate.hidden = false;
+            panelDecode.hidden = true;
+            resultPanelGenerate.hidden = false;
+          } else {
+            panelGenerate.hidden = true;
+            panelDecode.hidden = false;
+            resultPanelGenerate.hidden = true;
+          }
+        });
+      });
+
+      // ======================== 2. 美化器逻辑 ========================
+      const qrText = document.getElementById('qr-text');
+      const qrDotType = document.getElementById('qr-dot-type');
+      const qrCornerType = document.getElementById('qr-corner-type');
+      const qrColor1 = document.getElementById('qr-color-1');
+      const qrColor2 = document.getElementById('qr-color-2');
+      const qrBgColor = document.getElementById('qr-bg-color');
+      const qrLogoInput = document.getElementById('qr-logo');
+      const btnDownload = document.getElementById('btn-download');
+
+      let logoDataUrl = '';
+      let qrCode = null;
+
+      // 修复 2：检测 QRCodeStyling 是否加载成功
+      function initQR() {
+        if (typeof QRCodeStyling === 'undefined') {
+          document.getElementById('qr-preview').innerHTML =
+            '<div style="color:var(--danger);text-align:center;padding:20px;font-size:13px;">' +
+            t('qad_err_lib') + '<br>' +
+            t('qad_err_lib2') +
+            '</div>';
+          return;
+        }
+
+        qrCode = new QRCodeStyling({
+          width: 300,
+          height: 300,
+          data: qrText.value.trim() || 'https://www.toolion.cn',
+          margin: 10,
+          qrOptions: {
+            typeNumber: 0,
+            mode: 'Byte',
+            errorCorrectionLevel: 'Q'
+          },
+          imageOptions: {
+            hideBackgroundDots: true,
+            imageSize: 0.4,
+            margin: 8,
+            crossOrigin: 'anonymous'
+          },
+          dotsOptions: {
+            type: qrDotType.value,
+            gradient: {
+              type: 'linear',
+              rotation: Math.PI / 4,
+              colorStops: [
+                { offset: 0, color: qrColor1.value },
+                { offset: 1, color: qrColor2.value }
+              ]
+            }
+          },
+          backgroundOptions: {
+            color: qrBgColor.value,
+          },
+          cornersSquareOptions: {
+            type: qrCornerType.value,
+            gradient: {
+              type: 'linear',
+              rotation: Math.PI / 4,
+              colorStops: [
+                { offset: 0, color: qrColor1.value },
+                { offset: 1, color: qrColor2.value }
+              ]
+            }
+          },
+          cornersDotOptions: {
+            type: 'dot',
+            color: qrColor1.value
+          }
+        });
+
+        const previewContainer = document.getElementById('qr-preview');
+        previewContainer.innerHTML = '';
+        qrCode.append(previewContainer);
+      }
+
+      // 修复 5：try-catch 兜底，防止超长内容导致抛错
+      function updateQR() {
+        if (!qrCode) return;
+        const text = qrText.value.trim();
+        if (!text) {
+          // 空内容时继续使用默认链接，但提示用户
+          // 不弹窗，避免每次清空都打扰
+        }
+        try {
+          qrCode.update({
+            data: text || 'https://www.toolion.cn',
+            image: logoDataUrl,
+            dotsOptions: {
+              type: qrDotType.value,
+              gradient: {
+                type: 'linear',
+                rotation: Math.PI / 4,
+                colorStops: [
+                  { offset: 0, color: qrColor1.value },
+                  { offset: 1, color: qrColor2.value }
+                ]
+              }
+            },
+            backgroundOptions: {
+              color: qrBgColor.value,
+            },
+            cornersSquareOptions: {
+              type: qrCornerType.value,
+              gradient: {
+                type: 'linear',
+                rotation: Math.PI / 4,
+                colorStops: [
+                  { offset: 0, color: qrColor1.value },
+                  { offset: 1, color: qrColor2.value }
+                ]
+              }
+            },
+            cornersDotOptions: {
+              type: 'dot',
+              color: qrColor1.value
+            }
+          });
+        } catch (e) {
+          console.error('二维码更新失败', e);
+          showToast(t('qad_err_content_long'), true);
+        }
+      }
+
+      qrText.addEventListener('input', updateQR);
+      qrDotType.addEventListener('change', updateQR);
+      qrCornerType.addEventListener('change', updateQR);
+      qrColor1.addEventListener('input', updateQR);
+      qrColor2.addEventListener('input', updateQR);
+      qrBgColor.addEventListener('input', updateQR);
+
+      qrLogoInput.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function (event) {
+            logoDataUrl = event.target.result;
+            updateQR();
+          };
+          reader.readAsDataURL(file);
+        } else {
+          logoDataUrl = '';
+          updateQR();
+        }
+      });
+
+      btnDownload.addEventListener('click', function () {
+        if (!qrCode) {
+          showToast(t('qad_err_notgen'), true);
+          return;
+        }
+        try {
+          qrCode.download({
+            name: 'art-qrcode-' + Date.now(),
+            extension: 'png'
+          });
+        } catch (e) {
+          showToast(t('qad_err_download'), true);
+        }
+      });
+
+      initQR();
+
+      // ======================== 3. 解码器逻辑 ========================
+      const dropzone = document.getElementById('decode-dropzone');
+      const fileInput = document.getElementById('decode-file-input');
+      const resultsContainer = document.getElementById('decode-results');
+
+      dropzone.addEventListener('click', () => fileInput.click());
+
+      // 修复：拖拽状态用计数器，避免子元素触发 dragleave 闪烁
+      let dragCounter = 0;
+      dropzone.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragCounter++;
+        dropzone.classList.add('dragover');
+      });
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+      dropzone.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragCounter--;
+        if (dragCounter <= 0) {
+          dragCounter = 0;
+          dropzone.classList.remove('dragover');
+        }
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragCounter = 0;
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+      });
+      
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) handleFiles(e.target.files);
+        fileInput.value = '';
+      });
+
+      async function handleFiles(files) {
+        // 修复 4：用 id 精准移除初始占位提示
+        const placeholder = document.getElementById('decode-placeholder');
+        if (placeholder) placeholder.remove();
+
+        // 修复 2：检测 jsQR 是否加载
+        if (typeof jsQR === 'undefined') {
+          resultsContainer.innerHTML = '<div style="color:var(--danger);text-align:center;padding:20px;font-size:13px;">' + t('qad_err_jsqr') + '</div>';
+          return;
+        }
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          if (!file.type.startsWith('image/')) continue;
+
+          const itemEl = document.createElement('div');
+          itemEl.className = 'decode-item';
+          itemEl.innerHTML = `
+            <div class="decode-header">
+              <span>${escapeHtml(file.name)}</span>
+              <span class="decode-badge" style="background:var(--surface-3);color:var(--ink-mute);">${t('qad_recognizing')}</span>
+            </div>
+            <div class="decode-content">${t('qad_reading')}</div>
+          `;
+          resultsContainer.appendChild(itemEl);
+
+          const badge = itemEl.querySelector('.decode-badge');
+          const content = itemEl.querySelector('.decode-content');
+
+          try {
+            const result = await decodeImage(file);
+            if (result && result.data) {
+              badge.className = 'decode-badge success';
+              badge.textContent = t('qad_success');
+              content.textContent = '';
+
+              const textSpan = document.createElement('span');
+              textSpan.textContent = result.data;
+              content.appendChild(textSpan);
+
+              const copyBtn = document.createElement('button');
+              copyBtn.className = 'btn';
+              copyBtn.style.cssText = 'padding:4px 8px; font-size:12px; width:auto; margin-top:4px;';
+              copyBtn.textContent = t('qad_copy');
+              copyBtn.onclick = () => copyText(result.data, copyBtn);
+              content.appendChild(copyBtn);
+            } else {
+              throw new Error(t('qad_err_decode'));
+            }
+          } catch (err) {
+            badge.className = 'decode-badge error';
+            badge.textContent = t('qad_failed');
+            content.className = 'decode-content error';
+            content.textContent = err.message || t('qad_failed');
+          }
+        }
+      }
+
+      // 修复 3：复制功能降级，兼容非 HTTPS 环境
+      function copyText(text, btn) {
+        const done = () => {
+          if (btn) {
+            btn.textContent = t('qad_copied');
+            setTimeout(() => btn.textContent = t('qad_copy'), 1500);
+          }
+        };
+        const fail = () => {
+          if (btn) {
+            btn.textContent = t('qad_copy_fail');
+            setTimeout(() => btn.textContent = t('qad_copy'), 1500);
+          }
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done).catch(fail);
+        } else {
+          // 降级方案：创建隐藏 textarea
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            ok ? done() : fail();
+          } catch (e) {
+            fail();
+          }
+        }
+      }
+
+      function escapeHtml(text) {
+        return String(text).replace(/[<>&"']/g, function (c) {
+          return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      // 修复 6：用 attemptBoth 替代手动反转，简化代码
+      function decodeImage(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              
+              let width = img.width;
+              let height = img.height;
+              const maxSize = 1200;
+              
+              if (width > maxSize || height > maxSize) {
+                const ratio = Math.min(maxSize / width, maxSize / height);
+                width = width * ratio;
+                height = height * ratio;
+              }
+              
+              canvas.width = width;
+              canvas.height = height;
+              ctx.drawImage(img, 0, 0, width, height);
+              
+              try {
+                const imageData = ctx.getImageData(0, 0, width, height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                  inversionAttempts: 'attemptBoth',
+                });
+                resolve(code);
+              } catch (e) {
+                reject(new Error(t('qad_err_img').replace('{msg}', e.message)));
+              }
+            };
+            img.onerror = () => reject(new Error(t('qad_err_imgload')));
+            img.src = e.target.result;
+          };
+          reader.onerror = () => reject(new Error(t('qad_err_fileread')));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // ======================== 4. 主题切换 ========================
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('qad_themeLight') : t('qad_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "name": "多平台财务账单自动对账工作台 - Batch Reconciliation Studio",
+  "short_name": "账单对账",
+  "description": "纯本地、零上传的多源账单核对引擎：表头映射、订单号匹配、金额容差比对，标记金额不符/单边账，导出多 Sheet 对账底稿。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#3b82f6",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "../../assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "../../assets/icons/toolion-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../../assets/icons/toolion-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../../assets/icons/toolion-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OCR 文字识别 | 在线图片转文字工具</title>
+  <meta name="description"
+    content="OCR 文字识别工具，上传图片即可识别其中的文字，支持中英文、日文、韩文等多种语言，可编辑、复制与导出识别结果，本地处理无需上传，免费无需登录。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        ocr_back: '返回主页', ocr_title: 'OCR 文字识别', ocr_navsub: '图片转文字 · 本地识别',
+        ocr_themeToggle: '切换主题', ocr_themeDark: '暗色', ocr_themeLight: '亮色',
+        ocr_head_title: 'OCR 文字识别 / PDF 转文字',
+        ocr_head_sub: '上传图片或 PDF 即可识别其中的文字，支持中英文、日文、韩文等多种语言与批量识别，可编辑、复制与导出结果，全部在浏览器本地完成，无需上传。',
+        ocr_upload_title: '上传图片', ocr_upload_aria: '点击、粘贴或拖拽图片/PDF 到此处上传，可一次选择多张',
+        ocr_upload: '点击、粘贴或拖拽图片 / PDF 到此处',
+        ocr_upload_hint: '支持 PNG / JPG / WEBP / BMP / GIF / PDF，可一次选择多张（最多 20 份，单份 ≤ 50 MB；PDF 最多 200 页）',
+        ocr_lang: '识别语言', ocr_lang_chi_sim_eng: '简体中文 + 英文', ocr_lang_eng: '英文', ocr_lang_chi_sim: '简体中文',
+        ocr_lang_chi_tra_eng: '繁体中文 + 英文', ocr_lang_jpn: '日文', ocr_lang_kor: '韩文', ocr_lang_fra: '法语', ocr_lang_deu: '德语', ocr_lang_spa: '西班牙语',
+        ocr_psm: '页面分割模式', ocr_psm_3: '自动（多行混排，默认）', ocr_psm_6: '统一文本块（整块文字）', ocr_psm_4: '单列文本（分栏 / 表格）',
+        ocr_psm_7: '单行文本', ocr_psm_11: '稀疏文本（截图、票据）', ocr_psm_13: '原始行（不做版面分析）',
+        ocr_preprocess: '图像预处理', ocr_pre_none: '无（原图直接识别）', ocr_pre_enhance: '灰度 + 对比度增强（低质量图片）', ocr_pre_binary: '二值化黑白（清晰文档）',
+        ocr_dpi: 'PDF 渲染 DPI', ocr_dpi_150: '150 DPI（更快）', ocr_dpi_200: '200 DPI（平衡）', ocr_dpi_300: '300 DPI（更清晰）',
+        ocr_start: '开始识别', ocr_clear: '清空', ocr_preparing: '准备中...', ocr_cancel: '取消识别',
+        ocr_result_title: '识别结果', ocr_empty_result: '识别完成后，文字将显示在此处，可编辑、复制或导出。',
+        ocr_copy: '复制', ocr_download: '导出 .txt', ocr_result_ph: '识别结果...', ocr_result_aria: '识别结果文本',
+        ocr_note_prefix: '说明：',
+        ocr_note_body: '本工具使用 Tesseract OCR 引擎在浏览器本地完成识别，图片与 PDF 不会上传到服务器，可离线重复识别。PDF 会先在本地按所选 DPI 渲染为图像再送入 OCR，页数越多、DPI 越高越耗时；首次使用某个语言时需下载语言模型（数 MB 至数十 MB），之后会缓存在浏览器中。识别准确度受图片清晰度、文字方向、PDF 内嵌文字层情况与语言设置影响，低质量图片可尝试开启「图像预处理」。若 PDF 本身含可选中文字层，建议优先使用 PDF 转文本工具，准确率更高。',
+        ocr_related: '相关工具',
+        ocr_rel1_name: 'PDF 转图片 / 图片转 PDF', ocr_rel1_desc: 'PDF 页面转图片，或图片合并为 PDF',
+        ocr_rel2_name: 'PDF 加密与页面旋转', ocr_rel2_desc: '给 PDF 加密码保护、批量旋转页面',
+        ocr_rel3_name: '图片批量转 PDF', ocr_rel3_desc: '多张图片合并为一个 PDF 文件',
+        ocr_rel4_name: 'HEIC/WebP 转 JPG', ocr_rel4_desc: 'HEIC、WebP 图片转换为 JPG',
+        ocr_rel5_name: '文档格式转换', ocr_rel5_desc: 'docx / html / md 转 PDF、文本、HTML',
+        ocr_rel6_name: '字数统计', ocr_rel6_desc: '实时统计字符、单词、行数与阅读时间',
+        ocr_rel7_name: '文本 Diff 对比', ocr_rel7_desc: '逐行/逐字对比两段文本的差异',
+        ocr_rel8_name: 'Markdown 编辑器', ocr_rel8_desc: '左侧编写、右侧实时预览，本地保存',
+        ocr_rel9_name: '二维码美化与批量解码', ocr_rel9_desc: '生成艺术二维码，批量识别二维码',
+        ocr_running: '正在识别...', ocr_page: '（第 {i}/{n} 页）', ocr_done: '识别完成', ocr_pages: '{n} 页',
+        ocr_conf: '置信度 {n}%', ocr_chars: '{n} 字', ocr_empty: '未识别到文字', ocr_failed: '识别失败：{msg}',
+        ocr_pending_pdf: '待识别 · {pages} 页 · {size}', ocr_pending: '待识别 · {size}', ocr_pending_only: '待识别',
+        ocr_rej_limit: '{name}（超出 {n} 份上限）', ocr_rej_type: '{name}（不支持的格式，仅支持图片与 PDF）',
+        ocr_rej_pdf_size: '{name}（PDF 超过 {size}）', ocr_rej_img_size: '{name}（图片超过 {size}）',
+        ocr_rej_pages: '{name}（PDF 页数超过 {n} 页）', ocr_rej_parse: '{name}（PDF 解析失败：{msg}）',
+        ocr_remove: '移除 {name}', ocr_corrupt: '文件可能已损坏或加密', ocr_decode_fail: '图片解码失败', ocr_canvas_fail: '无法创建渲染画布',
+        ocr_skipped: '已跳过 {n} 项：{list}{more}', ocr_more: '等', ocr_imgs: '{n} 张图片', ocr_pdfs: '{n} 个 PDF',
+        ocr_added: '已添加 {list}', ocr_charcount: '字符数 {n}', ocr_cancelled: '已取消识别，未生成结果。',
+        ocr_no_text: '未识别到文字，请尝试更换更清晰的图片 / PDF、调整识别语言、DPI 或开启图像预处理。',
+        ocr_recognized: '已识别 {label}（共 {done}/{total} 页）', ocr_empty_items: '{n} 项未识别到文字',
+        ocr_avg_conf: '平均置信度 {n}%', ocr_elapsed: '耗时 {n} 秒', ocr_cancelled_partial: '已取消，以上为已完成部分',
+        ocr_dl_lang: '正在下载语言模型...', ocr_load_engine: '正在加载识别引擎...', ocr_init: '正在初始化...',
+        ocr_err_engine: 'OCR 引擎加载失败，请检查网络后刷新页面', ocr_all_done: '所有文件均已识别完成，可先清空或更换文件',
+        ocr_recognizing: '正在识别 {i}/{n}：{label}', ocr_render_fail: '文件渲染失败', ocr_unknown: '未知错误',
+        ocr_cancelled_short: '已取消', ocr_cancelling: '正在取消...', ocr_cancelling_wait: '正在取消，请稍候...',
+        ocr_no_copy: '暂无可复制内容', ocr_copied: '已复制识别结果', ocr_copy_fail: '复制失败，请手动选择复制',
+        ocr_no_export: '暂无可导出内容', ocr_exported: '已导出文本文件', ocr_err_pdfjs: 'PDF 渲染库加载失败，请检查网络后刷新页面'
+      };
+      var en = {
+        ocr_back: 'Back to Home', ocr_title: 'OCR Text Recognition', ocr_navsub: 'Image to text · Local recognition',
+        ocr_themeToggle: 'Toggle theme', ocr_themeDark: 'Dark', ocr_themeLight: 'Light',
+        ocr_head_title: 'OCR Text Recognition / PDF to Text',
+        ocr_head_sub: 'Upload an image or PDF to recognize the text within, supporting Chinese, English, Japanese, Korean and more with batch recognition; edit, copy and export results, all done locally in your browser with no upload.',
+        ocr_upload_title: 'Upload image', ocr_upload_aria: 'Click, paste or drag an image/PDF here to upload; you can select multiple at once',
+        ocr_upload: 'Click, paste or drag an image / PDF here',
+        ocr_upload_hint: 'Supports PNG / JPG / WEBP / BMP / GIF / PDF; select multiple at once (up to 20 files, ≤ 50 MB each; PDF up to 200 pages)',
+        ocr_lang: 'Recognition language', ocr_lang_chi_sim_eng: 'Simplified Chinese + English', ocr_lang_eng: 'English', ocr_lang_chi_sim: 'Simplified Chinese',
+        ocr_lang_chi_tra_eng: 'Traditional Chinese + English', ocr_lang_jpn: 'Japanese', ocr_lang_kor: 'Korean', ocr_lang_fra: 'French', ocr_lang_deu: 'German', ocr_lang_spa: 'Spanish',
+        ocr_psm: 'Page segmentation mode', ocr_psm_3: 'Automatic (mixed multi-line, default)', ocr_psm_6: 'Uniform text block (whole block)', ocr_psm_4: 'Single column (columns / tables)',
+        ocr_psm_7: 'Single line', ocr_psm_11: 'Sparse text (screenshots, receipts)', ocr_psm_13: 'Raw line (no layout analysis)',
+        ocr_preprocess: 'Image preprocessing', ocr_pre_none: 'None (recognize original image)', ocr_pre_enhance: 'Grayscale + contrast enhancement (low-quality images)', ocr_pre_binary: 'Binarize to black & white (clear documents)',
+        ocr_dpi: 'PDF render DPI', ocr_dpi_150: '150 DPI (faster)', ocr_dpi_200: '200 DPI (balanced)', ocr_dpi_300: '300 DPI (clearer)',
+        ocr_start: 'Start recognition', ocr_clear: 'Clear', ocr_preparing: 'Preparing...', ocr_cancel: 'Cancel recognition',
+        ocr_result_title: 'Recognition result', ocr_empty_result: 'After recognition, the text will appear here; you can edit, copy or export it.',
+        ocr_copy: 'Copy', ocr_download: 'Export .txt', ocr_result_ph: 'Recognition result...', ocr_result_aria: 'Recognition result text',
+        ocr_note_prefix: 'Note: ',
+        ocr_note_body: 'This tool uses the Tesseract OCR engine to recognize text locally in your browser; images and PDFs are never uploaded to a server and can be re-recognized offline. A PDF is first rendered to an image locally at the selected DPI and then sent to OCR; more pages and higher DPI take longer. The first time a language is used, its language model (a few MB to tens of MB) must be downloaded and is then cached in your browser. Recognition accuracy depends on image clarity, text orientation, whether the PDF has an embedded text layer, and the language settings; for low-quality images, try enabling "Image preprocessing". If a PDF already contains a selectable text layer, we recommend using the PDF to Text tool first for higher accuracy.',
+        ocr_related: 'Related Tools',
+        ocr_rel1_name: 'PDF to Image / Image to PDF', ocr_rel1_desc: 'Convert PDF pages to images, or merge images into a PDF',
+        ocr_rel2_name: 'PDF Encrypt & Page Rotate', ocr_rel2_desc: 'Add password protection to PDFs and batch-rotate pages',
+        ocr_rel3_name: 'Batch Images to PDF', ocr_rel3_desc: 'Merge multiple images into a single PDF file',
+        ocr_rel4_name: 'HEIC/WebP to JPG', ocr_rel4_desc: 'Convert HEIC and WebP images to JPG',
+        ocr_rel5_name: 'Document Format Conversion', ocr_rel5_desc: 'Convert docx / html / md to PDF, text, HTML',
+        ocr_rel6_name: 'Word Count', ocr_rel6_desc: 'Real-time character, word, line and reading time statistics',
+        ocr_rel7_name: 'Text Diff', ocr_rel7_desc: 'Compare two texts line by line and character by character',
+        ocr_rel8_name: 'Markdown Editor', ocr_rel8_desc: 'Write on the left, live preview on the right, saved locally',
+        ocr_rel9_name: 'QR Art & Batch Decode', ocr_rel9_desc: 'Generate art QR codes and batch-read QR codes',
+        ocr_running: 'Recognizing...', ocr_page: ' (page {i}/{n})', ocr_done: 'Recognition complete', ocr_pages: '{n} pages',
+        ocr_conf: 'confidence {n}%', ocr_chars: '{n} chars', ocr_empty: 'No text recognized', ocr_failed: 'Recognition failed: {msg}',
+        ocr_pending_pdf: 'Pending · {pages} pages · {size}', ocr_pending: 'Pending · {size}', ocr_pending_only: 'Pending',
+        ocr_rej_limit: '{name} (exceeds the {n}-file limit)', ocr_rej_type: '{name} (unsupported format; only images and PDF are supported)',
+        ocr_rej_pdf_size: '{name} (PDF exceeds {size})', ocr_rej_img_size: '{name} (image exceeds {size})',
+        ocr_rej_pages: '{name} (PDF exceeds {n} pages)', ocr_rej_parse: '{name} (PDF parse failed: {msg})',
+        ocr_remove: 'Remove {name}', ocr_corrupt: 'the file may be corrupted or encrypted', ocr_decode_fail: 'Image decoding failed', ocr_canvas_fail: 'Unable to create rendering canvas',
+        ocr_skipped: 'Skipped {n} items: {list}{more}', ocr_more: ', and more', ocr_imgs: '{n} images', ocr_pdfs: '{n} PDFs',
+        ocr_added: 'Added {list}', ocr_charcount: '{n} chars', ocr_cancelled: 'Recognition cancelled; no result generated.',
+        ocr_no_text: 'No text recognized; try a clearer image / PDF, adjust the recognition language or DPI, or enable image preprocessing.',
+        ocr_recognized: 'Recognized {label} ({done}/{total} pages)', ocr_empty_items: '{n} items with no text',
+        ocr_avg_conf: 'average confidence {n}%', ocr_elapsed: 'took {n} sec', ocr_cancelled_partial: 'cancelled; the above is the completed portion',
+        ocr_dl_lang: 'Downloading language model...', ocr_load_engine: 'Loading recognition engine...', ocr_init: 'Initializing...',
+        ocr_err_engine: 'OCR engine failed to load; please check your network and refresh', ocr_all_done: 'All files have been recognized; you can clear or replace files first',
+        ocr_recognizing: 'Recognizing {i}/{n}: {label}', ocr_render_fail: 'File rendering failed', ocr_unknown: 'Unknown error',
+        ocr_cancelled_short: 'Cancelled', ocr_cancelling: 'Cancelling...', ocr_cancelling_wait: 'Cancelling, please wait...',
+        ocr_no_copy: 'Nothing to copy', ocr_copied: 'Recognition result copied', ocr_copy_fail: 'Copy failed, please copy manually',
+        ocr_no_export: 'Nothing to export', ocr_exported: 'Text file exported', ocr_err_pdfjs: 'PDF rendering library failed to load; please check your network and refresh'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 68px; align-self: start; max-height: calc(100vh - 80px); overflow: auto }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 上传区 ---------- */
+    .upload-zone {
+      border: 2px dashed var(--line); border-radius: var(--radius); padding: 34px 20px;
+      text-align: center; cursor: pointer; background: var(--surface-2); transition: all .15s;
+    }
+    .upload-zone:hover, .upload-zone.dragover { border-color: var(--brand); background: var(--brand-soft) }
+    .upload-zone svg { width: 34px; height: 34px; color: var(--ink-mute); margin-bottom: 8px }
+    .upload-zone p { margin: 0; color: var(--ink-mute); font-size: 14px }
+    .upload-zone .hint { font-size: 12px; margin-top: 4px }
+
+    /* ---------- 选项 ---------- */
+    .field { display: flex; flex-direction: column; gap: 6px; margin-top: 16px }
+    .field label { font-size: 13px; color: var(--ink-soft); font-weight: 500 }
+    .field select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 14px;
+      color: var(--ink); background: var(--card); font-family: inherit; transition: border-color .15s; cursor: pointer;
+    }
+    .field select:focus { outline: none; border-color: var(--brand) }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 14px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; width: 100%; }
+    .btn:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand) }
+    .btn svg { width: 16px; height: 16px }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand) }
+    .btn-primary:hover:not(:disabled) { background: #1a6aa8; border-color: #1a6aa8 }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #7dd3fc; border-color: #7dd3fc; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .progress-actions { display: flex; justify-content: flex-end }
+    .btn-cancel { width: auto; margin-top: 10px; padding: 6px 16px; font-size: 13px; color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+    .btn-cancel:hover:not(:disabled) { background: var(--warn); border-color: var(--warn); color: #fff; }
+    [data-theme="dark"] .btn-cancel:hover:not(:disabled) { color: #0f172a; }
+
+    /* ---------- 进度 ---------- */
+    .progress-wrap { display: none; margin-top: 16px }
+    .progress-text { font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 12px }
+    .progress-bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden }
+    .progress-inner { height: 100%; background: var(--brand); width: 0; transition: width .2s ease }
+
+    /* ---------- 结果区 ---------- */
+    .empty-result { text-align: center; color: var(--ink-mute); padding: 30px 10px; font-size: 14px }
+    .result-toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap }
+    .result-toolbar .btn { width: auto; flex: 1; min-width: 0; padding: 8px 12px; font-size: 13px }
+    .result-text {
+      width: 100%; min-height: 300px; resize: vertical; padding: 12px 14px; border: 1px solid var(--line);
+      border-radius: 10px; background: var(--surface-2); color: var(--ink); font-family: inherit;
+      font-size: 14px; line-height: 1.7; outline: none; transition: border-color .15s, background-color .15s;
+    }
+    .result-text:focus { border-color: var(--brand); background: var(--card) }
+    .result-meta { font-size: 12px; color: var(--ink-mute); margin-top: 8px }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px; margin-top: 26px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- Toast ---------- */
+    .toast { position: fixed; left: 50%; bottom: 36px; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,.2); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 100 }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) }
+
+    /* ---------- 文件列表 ---------- */
+    .file-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow: auto }
+    .file-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2) }
+    .file-item[data-status="running"] { border-color: var(--brand) }
+    .file-thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: var(--card); flex: none }
+    .file-info { flex: 1; min-width: 0 }
+    .file-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+    .file-state { font-size: 12px; color: var(--ink-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+    .file-item[data-status="done"] .file-state { color: var(--accent) }
+    .file-item[data-status="empty"] .file-state { color: var(--warn) }
+    .file-item[data-status="error"] .file-state { color: var(--danger) }
+    .file-remove { flex: none; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); font-size: 16px; line-height: 1; cursor: pointer; transition: all .15s }
+    .file-remove:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); background: var(--warn-soft) }
+    .file-remove:disabled { opacity: .4; cursor: not-allowed }
+    .upload-zone:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px }
+
+    /* ---------- 选项网格与按钮行 ---------- */
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px }
+    .field-grid .field { margin-top: 0 }
+    .field-grid .span-2 { grid-column: 1 / -1 }
+    .btn-row { display: flex; gap: 10px; margin-top: 16px }
+    .btn-row .btn { margin-top: 0 }
+    .btn-row .btn-primary { flex: 1 }
+    .btn-row #btn-clear { width: auto; flex: none; padding-left: 18px; padding-right: 18px }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; max-height: none; }
+      .input-panel { order: 1; }
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="ocr_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="ocr_title">OCR 文字识别</div>
+        <div class="nav-subtitle" data-i18n="ocr_navsub">图片转文字 · 本地识别</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="ocr_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="ocr_themeDark" data-i18n-light="ocr_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="ocr_head_title">OCR 文字识别 / PDF 转文字</h1>
+      <p class="sub" data-i18n="ocr_head_sub">上传图片或 PDF 即可识别其中的文字，支持中英文、日文、韩文等多种语言与批量识别，可编辑、复制与导出结果，全部在浏览器本地完成，无需上传。</p>
+    </header>
+
+    <div class="layout">
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="ocr_upload_title">上传图片</h2>
+
+        <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="点击、粘贴或拖拽图片/PDF 到此处上传，可一次选择多张" data-i18n-aria="ocr_upload_aria">
+          <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/avif,application/pdf,.pdf" multiple hidden>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p data-i18n="ocr_upload">点击、粘贴或拖拽图片 / PDF 到此处</p>
+          <p class="hint" data-i18n="ocr_upload_hint">支持 PNG / JPG / WEBP / BMP / GIF / PDF，可一次选择多张（最多 20 份，单份 ≤ 50 MB；PDF 最多 200 页）</p>
+        </div>
+
+        <ul class="file-list" id="file-list" hidden></ul>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="lang-select" data-i18n="ocr_lang">识别语言</label>
+            <select id="lang-select">
+              <option value="chi_sim+eng" selected data-i18n="ocr_lang_chi_sim_eng">简体中文 + 英文</option>
+              <option value="eng" data-i18n="ocr_lang_eng">英文</option>
+              <option value="chi_sim" data-i18n="ocr_lang_chi_sim">简体中文</option>
+              <option value="chi_tra+eng" data-i18n="ocr_lang_chi_tra_eng">繁体中文 + 英文</option>
+              <option value="jpn" data-i18n="ocr_lang_jpn">日文</option>
+              <option value="kor" data-i18n="ocr_lang_kor">韩文</option>
+              <option value="fra" data-i18n="ocr_lang_fra">法语</option>
+              <option value="deu" data-i18n="ocr_lang_deu">德语</option>
+              <option value="spa" data-i18n="ocr_lang_spa">西班牙语</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="psm-select" data-i18n="ocr_psm">页面分割模式</label>
+            <select id="psm-select">
+              <option value="3" selected data-i18n="ocr_psm_3">自动（多行混排，默认）</option>
+              <option value="6" data-i18n="ocr_psm_6">统一文本块（整块文字）</option>
+              <option value="4" data-i18n="ocr_psm_4">单列文本（分栏 / 表格）</option>
+              <option value="7" data-i18n="ocr_psm_7">单行文本</option>
+              <option value="11" data-i18n="ocr_psm_11">稀疏文本（截图、票据）</option>
+              <option value="13" data-i18n="ocr_psm_13">原始行（不做版面分析）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="preprocess-select" data-i18n="ocr_preprocess">图像预处理</label>
+            <select id="preprocess-select">
+              <option value="none" selected data-i18n="ocr_pre_none">无（原图直接识别）</option>
+              <option value="enhance" data-i18n="ocr_pre_enhance">灰度 + 对比度增强（低质量图片）</option>
+              <option value="binary" data-i18n="ocr_pre_binary">二值化黑白（清晰文档）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dpi-select" data-i18n="ocr_dpi">PDF 渲染 DPI</label>
+            <select id="dpi-select">
+              <option value="150" data-i18n="ocr_dpi_150">150 DPI（更快）</option>
+              <option value="200" selected data-i18n="ocr_dpi_200">200 DPI（平衡）</option>
+              <option value="300" data-i18n="ocr_dpi_300">300 DPI（更清晰）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-ocr" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8h10"/><path d="M7 12h10"/><path d="M7 16h6"/></svg>
+            <span data-i18n="ocr_start">开始识别</span>
+          </button>
+          <button type="button" class="btn" id="btn-clear" disabled data-i18n="ocr_clear">清空</button>
+        </div>
+
+        <div class="progress-wrap" id="progress-wrap">
+          <div class="progress-text">
+            <span id="progress-label" data-i18n="ocr_preparing">准备中...</span>
+            <span id="progress-percent">0%</span>
+          </div>
+          <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-inner" id="progress-inner"></div></div>
+          <div class="progress-actions">
+            <button type="button" class="btn btn-cancel" id="btn-cancel" hidden data-i18n="ocr_cancel">取消识别</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card result-panel" aria-labelledby="result-title">
+        <h2 id="result-title" data-i18n="ocr_result_title">识别结果</h2>
+
+        <div class="empty-result" id="result-empty">
+          <span data-i18n="ocr_empty_result">识别完成后，文字将显示在此处，可编辑、复制或导出。</span>
+        </div>
+
+        <div id="result-data" hidden>
+          <div class="result-toolbar">
+            <button type="button" class="btn" id="btn-copy">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-i18n="ocr_copy">复制</span>
+            </button>
+            <button type="button" class="btn" id="btn-download">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="ocr_download">导出 .txt</span>
+            </button>
+          </div>
+          <textarea class="result-text" id="result-text" placeholder="识别结果..." data-i18n-placeholder="ocr_result_ph" aria-label="识别结果文本" data-i18n-aria="ocr_result_aria" spellcheck="false"></textarea>
+          <div class="result-meta" id="result-meta"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="ocr_note_prefix">说明：</strong><span data-i18n="ocr_note_body">本工具使用 Tesseract OCR 引擎在浏览器本地完成识别，图片与 PDF 不会上传到服务器，可离线重复识别。PDF 会先在本地按所选 DPI 渲染为图像再送入 OCR，页数越多、DPI 越高越耗时；首次使用某个语言时需下载语言模型（数 MB 至数十 MB），之后会缓存在浏览器中。识别准确度受图片清晰度、文字方向、PDF 内嵌文字层情况与语言设置影响，低质量图片可尝试开启「图像预处理」。若 PDF 本身含可选中文字层，建议优先使用 PDF 转文本工具，准确率更高。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="ocr_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/pdf-img-convert/">
+          <span class="related-name" data-i18n="ocr_rel1_name">PDF 转图片 / 图片转 PDF</span>
+          <span class="related-desc" data-i18n="ocr_rel1_desc">PDF 页面转图片，或图片合并为 PDF</span>
+        </a>
+        <a class="related-item" href="../../tools/pdf-encrypt-rotate/">
+          <span class="related-name" data-i18n="ocr_rel2_name">PDF 加密与页面旋转</span>
+          <span class="related-desc" data-i18n="ocr_rel2_desc">给 PDF 加密码保护、批量旋转页面</span>
+        </a>
+        <a class="related-item" href="../../tools/image-to-pdf/">
+          <span class="related-name" data-i18n="ocr_rel3_name">图片批量转 PDF</span>
+          <span class="related-desc" data-i18n="ocr_rel3_desc">多张图片合并为一个 PDF 文件</span>
+        </a>
+        <a class="related-item" href="../../tools/heic-webp-to-jpg/">
+          <span class="related-name" data-i18n="ocr_rel4_name">HEIC/WebP 转 JPG</span>
+          <span class="related-desc" data-i18n="ocr_rel4_desc">HEIC、WebP 图片转换为 JPG</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/docconv/">
+          <span class="related-name" data-i18n="ocr_rel5_name">文档格式转换</span>
+          <span class="related-desc" data-i18n="ocr_rel5_desc">docx / html / md 转 PDF、文本、HTML</span>
+        </a>
+        <a class="related-item" href="../../tools/word-count/">
+          <span class="related-name" data-i18n="ocr_rel6_name">字数统计</span>
+          <span class="related-desc" data-i18n="ocr_rel6_desc">实时统计字符、单词、行数与阅读时间</span>
+        </a>
+        <a class="related-item" href="../../tools/text-diff/">
+          <span class="related-name" data-i18n="ocr_rel7_name">文本 Diff 对比</span>
+          <span class="related-desc" data-i18n="ocr_rel7_desc">逐行/逐字对比两段文本的差异</span>
+        </a>
+        <a class="related-item" href="../../tools/markdown-editor/">
+          <span class="related-name" data-i18n="ocr_rel8_name">Markdown 编辑器</span>
+          <span class="related-desc" data-i18n="ocr_rel8_desc">左侧编写、右侧实时预览，本地保存</span>
+        </a>
+        <a class="related-item" href="../../tools/qr-art-decode/">
+          <span class="related-name" data-i18n="ocr_rel9_name">二维码美化与批量解码</span>
+          <span class="related-desc" data-i18n="ocr_rel9_desc">生成艺术二维码，批量识别二维码</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      var zone = $('upload-zone');
+      var fileInput = $('file-input');
+      var fileListEl = $('file-list');
+      var langSelect = $('lang-select');
+      var psmSelect = $('psm-select');
+      var preprocessSelect = $('preprocess-select');
+      var dpiSelect = $('dpi-select');
+      var btnOcr = $('btn-ocr');
+      var btnClear = $('btn-clear');
+      var btnCancel = $('btn-cancel');
+      var progressWrap = $('progress-wrap');
+      var progressBar = $('progress-bar');
+      var progressInner = $('progress-inner');
+      var progressPercent = $('progress-percent');
+      var progressLabel = $('progress-label');
+      var resultEmpty = $('result-empty');
+      var resultData = $('result-data');
+      var resultText = $('result-text');
+      var resultMeta = $('result-meta');
+      var toast = $('toast');
+
+      /* 引擎与资源路径（锁定版本，避免浮动升级导致行为变化） */
+      var LIB_VERSION = '5.1.1';
+      var WORKER_PATH = 'https://cdn.jsdelivr.net/npm/tesseract.js@' + LIB_VERSION + '/dist/worker.min.js';
+      var CORE_PATH = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@' + LIB_VERSION;
+      var LANG_PATH = 'https://tessdata.projectnaptha.com/4.0.0';
+      var PDFJS_VERSION = '3.11.174';
+      var PDFJS_WORKER_PATH = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VERSION + '/build/pdf.worker.min.js';
+      if (window.pdfjsLib) { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_PATH; }
+
+      var MAX_FILES = 20;
+      var MAX_IMG_BYTES = 25 * 1024 * 1024;
+      var MAX_PDF_BYTES = 100 * 1024 * 1024;
+      var MAX_PDF_PAGES = 200;
+      var MAX_PIXELS = 40 * 1000 * 1000;
+      var MAX_SIDE = 4000;
+      var RASTER_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/bmp', 'image/gif', 'image/avif'];
+
+      var files = [];
+      var seq = 0;
+      var busy = false;
+      var cancelled = false;
+      var worker = null;
+      var workerLang = null;
+      var cancelToken = null;
+      var progressCtx = { base: 0, span: 100 };
+      var toastTimer = null;
+      var metaBase = '';
+
+      /* ---------- 基础工具 ---------- */
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2400);
+      }
+
+      function formatSize(bytes) {
+        if (typeof bytes !== 'number' || !isFinite(bytes) || bytes < 0) return '';
+        if (bytes === 0) return '0 B';
+        var k = 1024;
+        var sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+        var i = Math.floor(Math.log(bytes) / Math.log(k));
+        if (!isFinite(i) || i < 0) i = 0;
+        if (i > sizes.length - 1) i = sizes.length - 1;
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+      }
+
+      function escapeHtml(s) {
+        return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function isRasterImage(file) {
+        if (!file) return false;
+        if (file.type) return RASTER_TYPES.indexOf(file.type) !== -1;
+        return /\.(png|jpe?g|webp|bmp|gif|avif)$/i.test(file.name || '');
+      }
+
+      function isPdfFile(file) {
+        if (!file) return false;
+        if (file.type === 'application/pdf') return true;
+        return /\.pdf$/i.test(file.name || '');
+      }
+
+      function isAccepted(file) { return isRasterImage(file) || isPdfFile(file); }
+
+      /* PDF 文件内联缩略图 SVG（不依赖 object URL，避免泄漏） */
+      var PDF_ICON_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="48" height="48"><rect x="6" y="4" width="52" height="56" rx="4" fill="#e7eefc" stroke="#b5c6e8" stroke-width="1.5"/><path d="M42 4v12h12" fill="none" stroke="#b5c6e8" stroke-width="1.5"/><text x="32" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#4a6fa5">PDF</text></svg>'
+      );
+
+      var pdfDocCache = new Map(); // id -> { pdf, pages }，复用避免多次解析
+
+      async function loadPdfDoc(item) {
+        if (pdfDocCache.has(item.id)) return pdfDocCache.get(item.id);
+        if (typeof window.pdfjsLib === 'undefined') throw new Error(t('ocr_err_pdfjs'));
+        var ab = await item.file.arrayBuffer();
+        if (cancelled) throw makeCancel();
+        var loadingTask = window.pdfjsLib.getDocument({ data: ab, isEvalSupported: false, disableFontFace: false });
+        var pdf = await withCancel(loadingTask.promise);
+        if (cancelled) { try { pdf.destroy(); } catch (e) { } throw makeCancel(); }
+        var entry = { pdf: pdf, pages: pdf.numPages };
+        pdfDocCache.set(item.id, entry);
+        return entry;
+      }
+
+      function destroyPdfDoc(item) {
+        var entry = pdfDocCache.get(item.id);
+        if (entry && entry.pdf) {
+          try { entry.pdf.destroy(); } catch (e) { }
+        }
+        pdfDocCache.delete(item.id);
+      }
+
+      async function renderPdfPageToBlob(item, pageIndex, dpi, mode) {
+        var entry = await loadPdfDoc(item);
+        if (cancelled) throw makeCancel();
+        var page = await entry.pdf.getPage(pageIndex);
+        if (cancelled) throw makeCancel();
+        var scale = dpi / 72;
+        var viewport = page.getViewport({ scale: scale });
+        var cw = Math.max(1, Math.floor(viewport.width));
+        var ch = Math.max(1, Math.floor(viewport.height));
+        var finalScale = scale;
+        var pixels = cw * ch;
+        if (pixels > MAX_PIXELS) {
+          finalScale = Math.sqrt(MAX_PIXELS / pixels) * scale;
+          viewport = page.getViewport({ scale: finalScale });
+          cw = Math.max(1, Math.floor(viewport.width));
+          ch = Math.max(1, Math.floor(viewport.height));
+        }
+        if (Math.max(cw, ch) > MAX_SIDE) {
+          finalScale = (MAX_SIDE / Math.max(cw, ch)) * finalScale;
+          viewport = page.getViewport({ scale: finalScale });
+          cw = Math.max(1, Math.floor(viewport.width));
+          ch = Math.max(1, Math.floor(viewport.height));
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = cw; canvas.height = ch;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error(t('ocr_canvas_fail'));
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cw, ch);
+        var rendTask = page.render({ canvasContext: ctx, viewport: viewport, intent: 'display' });
+        await withCancel(rendTask.promise);
+        if (cancelled) throw makeCancel();
+
+        if (mode !== 'none') {
+          var imgData = ctx.getImageData(0, 0, cw, ch);
+          var px = imgData.data;
+          for (var i = 0; i < px.length; i += 4) {
+            var g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            px[i] = px[i + 1] = px[i + 2] = g;
+          }
+          if (mode === 'binary') {
+            var thr = otsuThreshold(px, cw * ch);
+            for (var j = 0; j < px.length; j += 4) {
+              var v = px[j] >= thr ? 255 : 0;
+              px[j] = px[j + 1] = px[j + 2] = v;
+            }
+          } else if (mode === 'enhance') {
+            stretchContrast(px);
+          }
+          ctx.putImageData(imgData, 0, 0);
+        }
+
+        return await new Promise(function (resolve) {
+          canvas.toBlob(function (b) {
+            if (b) {
+              b._sourcePage = pageIndex;
+              b._sourceId = item.id;
+              resolve(b);
+            } else {
+              // toBlob 失败时退一步：直接返回原始页面 canvas 转 PNG（用 file 作兜底不可能，直接回传 canvas）
+              canvas.toBlob(function (b2) { resolve(b2 || null); }, 'image/png');
+            }
+          }, 'image/png');
+        });
+      }
+
+      function makeCancel() { var err = new Error(t('ocr_cancelled_short')); err.name = 'AbortError'; return err; }
+
+      /* ---------- 文件列表 ---------- */
+      function statusText(item) {
+        switch (item.status) {
+          case 'running':
+            if (item.kind === 'pdf') return t('ocr_running') + (item._curPage ? t('ocr_page').replace('{i}', item._curPage).replace('{n}', item.pages) : '');
+            return t('ocr_running');
+          case 'done':
+            var s = t('ocr_done');
+            if (item.kind === 'pdf') s += ' · ' + t('ocr_pages').replace('{n}', item.pages);
+            if (typeof item.confidence === 'number') s += ' · ' + t('ocr_conf').replace('{n}', item.confidence);
+            if (item.text) s += ' · ' + t('ocr_chars').replace('{n}', item.text.length);
+            return s;
+          case 'empty': return t('ocr_empty');
+          case 'error': return t('ocr_failed').replace('{msg}', item.error || t('ocr_unknown'));
+          case 'pending':
+            if (item.kind === 'pdf') return t('ocr_pending_pdf').replace('{pages}', item.pages).replace('{size}', formatSize(item.file.size));
+            return t('ocr_pending').replace('{size}', formatSize(item.file.size));
+          default: return t('ocr_pending_only');
+        }
+      }
+
+      function renderList() {
+        if (!files.length) {
+          fileListEl.hidden = true;
+          fileListEl.innerHTML = '';
+          updateButtons();
+          return;
+        }
+        fileListEl.hidden = false;
+        var html = '';
+        for (var i = 0; i < files.length; i++) {
+          var it = files[i];
+          var thumb = it.url || PDF_ICON_SVG;
+          html += '<li class="file-item" data-id="' + it.id + '" data-status="' + it.status + '">' +
+            '<img class="file-thumb" src="' + thumb + '" alt="">' +
+            '<div class="file-info">' +
+            '<div class="file-name" title="' + escapeHtml(it.file.name) + '">' + escapeHtml(it.file.name) + '</div>' +
+            '<div class="file-state">' + escapeHtml(statusText(it)) + '</div>' +
+            '</div>' +
+            '<button type="button" class="file-remove" data-remove="' + it.id + '" aria-label="' + t('ocr_remove').replace('{name}', escapeHtml(it.file.name)) + '"' +
+            (busy ? ' disabled' : '') + '>&times;</button>' +
+            '</li>';
+        }
+        fileListEl.innerHTML = html;
+        updateButtons();
+      }
+
+      function updateItemEl(item) {
+        var li = fileListEl.querySelector('[data-id="' + item.id + '"]');
+        if (!li) return;
+        li.setAttribute('data-status', item.status);
+        var st = li.querySelector('.file-state');
+        if (st) st.textContent = statusText(item);
+      }
+
+      function updateButtons() {
+        btnOcr.disabled = busy || !files.length;
+        btnClear.disabled = busy || !files.length;
+        zone.setAttribute('aria-disabled', busy ? 'true' : 'false');
+        langSelect.disabled = busy;
+        psmSelect.disabled = busy;
+        preprocessSelect.disabled = busy;
+        dpiSelect.disabled = busy;
+      }
+
+      /* ---------- 增删文件 ---------- */
+      function addFiles(list) {
+        if (busy || !list || !list.length) return;
+        var arr = Array.prototype.slice.call(list);
+        var accepted = [];
+        var rejected = [];
+        for (var i = 0; i < arr.length; i++) {
+          var f = arr[i];
+          if (files.length + accepted.length >= MAX_FILES) { rejected.push(t('ocr_rej_limit').replace('{name}', f.name).replace('{n}', MAX_FILES)); continue; }
+          if (!isAccepted(f)) { rejected.push(t('ocr_rej_type').replace('{name}', f.name)); continue; }
+          var isPdf = isPdfFile(f);
+          if (isPdf) {
+            if (f.size > MAX_PDF_BYTES) { rejected.push(t('ocr_rej_pdf_size').replace('{name}', f.name).replace('{size}', formatSize(MAX_PDF_BYTES))); continue; }
+          } else {
+            if (f.size > MAX_IMG_BYTES) { rejected.push(t('ocr_rej_img_size').replace('{name}', f.name).replace('{size}', formatSize(MAX_IMG_BYTES))); continue; }
+          }
+          accepted.push({ kind: isPdf ? 'pdf' : 'image', file: f });
+        }
+
+        var toResolve = [];
+        var succeededPdf = 0;
+        var succeededImg = 0;
+        for (var j = 0; j < accepted.length; j++) {
+          var entry = accepted[j];
+          if (entry.kind === 'pdf') {
+            toResolve.push((function (ent) {
+              // 关键修复：pdf.js getDocument 不接受 Blob/File，必须传 ArrayBuffer；
+              // 且 getDocument 会在返回 {promise} 之前同步抛错，必须用 try-catch 包住。
+              return Promise.resolve()
+                .then(function () {
+                  if (typeof window.pdfjsLib === 'undefined') {
+                    throw new Error(t('ocr_err_pdfjs'));
+                  }
+                  return ent.file.arrayBuffer();
+                })
+                .then(function (ab) {
+                  var loadingTask = window.pdfjsLib.getDocument({ data: ab, isEvalSupported: false });
+                  return loadingTask.promise;
+                })
+                .then(function (pdf) {
+                  if (pdf.numPages > MAX_PDF_PAGES) {
+                    rejected.push(t('ocr_rej_pages').replace('{name}', ent.file.name).replace('{n}', MAX_PDF_PAGES));
+                    try { pdf.destroy(); } catch (e) { }
+                    return;
+                  }
+                  seq++;
+                  files.push({
+                    id: seq, kind: 'pdf', file: ent.file,
+                    url: null, pages: pdf.numPages,
+                    status: 'pending', text: '', confidence: null, error: ''
+                  });
+                  pdfDocCache.set(seq, { pdf: pdf, pages: pdf.numPages });
+                  succeededPdf++;
+                }).catch(function (err) {
+                  rejected.push(t('ocr_rej_parse').replace('{name}', ent.file.name).replace('{msg}', (err && err.message) ? err.message : t('ocr_corrupt')));
+                });
+            })(entry));
+          } else {
+            seq++;
+            files.push({
+              id: seq, kind: 'image', file: entry.file,
+              url: URL.createObjectURL(entry.file), pages: 1,
+              status: 'pending', text: '', confidence: null, error: ''
+            });
+            succeededImg++;
+          }
+        }
+
+        Promise.all(toResolve).then(function () {
+          if (files.length) {
+            resetResults();
+            renderList();
+            updateButtons();
+          }
+          if (rejected.length) {
+            showToast(t('ocr_skipped').replace('{n}', rejected.length).replace('{list}', rejected.slice(0, 2).join('、')).replace('{more}', rejected.length > 2 ? t('ocr_more') : ''));
+          } else if (succeededImg || succeededPdf) {
+            var parts = [];
+            if (succeededImg) parts.push(t('ocr_imgs').replace('{n}', succeededImg));
+            if (succeededPdf) parts.push(t('ocr_pdfs').replace('{n}', succeededPdf));
+            showToast(t('ocr_added').replace('{list}', parts.join('、')));
+          }
+        });
+      }
+
+      function removeFile(id) {
+        destroyPdfDoc({ id: id });
+        for (var i = 0; i < files.length; i++) {
+          if (files[i].id === id) {
+            if (files[i].url) { try { URL.revokeObjectURL(files[i].url); } catch (e) { } }
+            files.splice(i, 1);
+            break;
+          }
+        }
+        resetResults();
+        renderList();
+      }
+
+      function clearAll() {
+        if (busy) return;
+        for (var i = 0; i < files.length; i++) {
+          if (files[i].url) { try { URL.revokeObjectURL(files[i].url); } catch (e) { } }
+          destroyPdfDoc(files[i]);
+        }
+        files = [];
+        resetResults();
+        renderList();
+        hideProgress();
+      }
+
+      fileListEl.addEventListener('click', function (e) {
+        if (busy) return;
+        var btn = e.target && e.target.closest ? e.target.closest('[data-remove]') : null;
+        if (!btn) return;
+        var id = parseInt(btn.getAttribute('data-remove'), 10);
+        if (!isNaN(id)) removeFile(id);
+      });
+
+      /* ---------- 上传交互 ---------- */
+      zone.addEventListener('click', function () { if (!busy) fileInput.click(); });
+      zone.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          if (!busy) fileInput.click();
+        }
+      });
+      zone.addEventListener('dragover', function (e) { e.preventDefault(); if (!busy) zone.classList.add('dragover'); });
+      zone.addEventListener('dragenter', function (e) { e.preventDefault(); if (!busy) zone.classList.add('dragover'); });
+      zone.addEventListener('dragleave', function () { zone.classList.remove('dragover'); });
+      zone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        if (busy) return;
+        var dt = e.dataTransfer;
+        if (dt && dt.files && dt.files.length) addFiles(dt.files);
+      });
+      fileInput.addEventListener('change', function (e) {
+        var list = e.target.files;
+        if (list && list.length) addFiles(list);
+        fileInput.value = '';
+      });
+      window.addEventListener('paste', function (e) {
+        if (busy) return;
+        var items = (e.clipboardData && e.clipboardData.items) ? e.clipboardData.items : null;
+        if (!items) return;
+        var picked = [];
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          if (it && it.type && it.type.indexOf('image/') === 0) {
+            var f = it.getAsFile ? it.getAsFile() : null;
+            if (f) picked.push(f);
+          }
+        }
+        if (picked.length) {
+          e.preventDefault();
+          addFiles(picked);
+        }
+      });
+
+      /* ---------- 进度 ---------- */
+      function setProgress(percent, text) {
+        progressWrap.style.display = 'block';
+        var p = Math.max(0, Math.min(100, Math.round(percent)));
+        progressInner.style.width = p + '%';
+        progressPercent.textContent = p + '%';
+        if (progressBar) progressBar.setAttribute('aria-valuenow', String(p));
+        if (text) progressLabel.textContent = text;
+      }
+      function hideProgress() { progressWrap.style.display = 'none'; }
+
+      function setBusy(state) {
+        busy = state;
+        zone.style.pointerEvents = state ? 'none' : '';
+        updateButtons();
+        renderList();
+      }
+
+      /* ---------- 结果面板 ---------- */
+      function resetResults() {
+        resultEmpty.hidden = false;
+        resultEmpty.textContent = t('ocr_empty_result');
+        resultData.hidden = true;
+        resultText.value = '';
+        resultMeta.textContent = '';
+        metaBase = '';
+      }
+
+      function refreshCharCount() {
+        var n = resultText.value.length;
+        resultMeta.textContent = metaBase + (metaBase ? ' · ' : '') + t('ocr_charcount').replace('{n}', n);
+      }
+
+      function renderResults(elapsed, wasCancelled) {
+        var done = files.filter(function (f) { return f.status === 'done'; });
+        var emptyCnt = files.filter(function (f) { return f.status === 'empty'; }).length;
+        var errItems = files.filter(function (f) { return f.status === 'error'; });
+        var totalPages = 0;
+        var donePages = 0;
+        for (var pi = 0; pi < files.length; pi++) totalPages += files[pi].pages || 1;
+        for (var pj = 0; pj < done.length; pj++) donePages += done[pj].pages || 1;
+
+        if (!done.length) {
+          resultData.hidden = true;
+          resultEmpty.hidden = false;
+          if (wasCancelled) resultEmpty.textContent = t('ocr_cancelled');
+          else if (errItems.length) resultEmpty.textContent = t('ocr_failed').replace('{msg}', errItems[0].error || t('ocr_unknown'));
+          else resultEmpty.textContent = t('ocr_no_text');
+          resultText.value = '';
+          resultMeta.textContent = '';
+          metaBase = '';
+          return;
+        }
+
+        var combined;
+        if (files.length === 1) {
+          combined = done[0].text;
+        } else {
+          combined = done.map(function (f) {
+            var header = '【' + f.file.name + '】';
+            if (f.kind === 'pdf' && (f.pages || 1) > 1) header += '（' + f.pages + ' 页）';
+            return header + '\n' + f.text;
+          }).join('\n\n');
+        }
+        resultText.value = combined;
+        resultEmpty.hidden = true;
+        resultData.hidden = false;
+
+        var confs = done.map(function (f) { return f.confidence; })
+          .filter(function (c) { return typeof c === 'number'; });
+        var avg = confs.length ? Math.round(confs.reduce(function (a, b) { return a + b; }, 0) / confs.length) : null;
+
+        var imgCnt = done.filter(function (f) { return f.kind !== 'pdf'; }).length;
+        var pdfCnt = done.filter(function (f) { return f.kind === 'pdf'; }).length;
+        var itemLabel = (imgCnt ? t('ocr_imgs').replace('{n}', imgCnt) : '') + (imgCnt && pdfCnt ? '、' : '') + (pdfCnt ? t('ocr_pdfs').replace('{n}', pdfCnt) : '');
+        var parts = [t('ocr_recognized').replace('{label}', itemLabel).replace('{done}', donePages).replace('{total}', totalPages)];
+        if (emptyCnt) parts.push(t('ocr_empty_items').replace('{n}', emptyCnt));
+        if (avg !== null) parts.push(t('ocr_avg_conf').replace('{n}', avg));
+        if (elapsed) parts.push(t('ocr_elapsed').replace('{n}', elapsed));
+        if (wasCancelled) parts.push(t('ocr_cancelled_partial'));
+        metaBase = parts.join(' · ');
+        refreshCharCount();
+      }
+
+      resultText.addEventListener('input', refreshCharCount);
+
+      /* ---------- 取消机制 ---------- */
+      function newCancelToken() {
+        var fire;
+        var promise = new Promise(function (resolve) { fire = resolve; });
+        return { promise: promise, fire: fire, fired: false };
+      }
+
+      function withCancel(p) {
+        var tok = cancelToken;
+        if (!tok) return p;
+        return Promise.race([p, tok.promise.then(function () {
+          var err = new Error(t('ocr_cancelled_short'));
+          err.name = 'AbortError';
+          throw err;
+        })]);
+      }
+
+      function terminateWorker() {
+        var w = worker;
+        worker = null;
+        workerLang = null;
+        if (w) {
+          try {
+            var r = w.terminate();
+            if (r && typeof r.catch === 'function') r.catch(function () { });
+          } catch (e) { /* ignore */ }
+        }
+      }
+
+      function workerLogger(m) {
+        if (cancelled || !m) return;
+        if (m.status === 'recognizing text') {
+          setProgress(progressCtx.base + (m.progress || 0) * progressCtx.span, t('ocr_running'));
+        } else if (m.status === 'loading language traineddata') {
+          setProgress(progressCtx.base, t('ocr_dl_lang'));
+        } else if (m.status === 'loading tesseract core' || m.status === 'initializing tesseract') {
+          setProgress(progressCtx.base, t('ocr_load_engine'));
+        } else if (m.status === 'initializing api') {
+          setProgress(progressCtx.base, t('ocr_init'));
+        }
+      }
+
+      /* ---------- 创建 / 复用 worker ---------- */
+      function createWorkerWithCancel(lang) {
+        var holder = { w: null };
+        var pending = Tesseract.createWorker(lang, 1, {
+          workerPath: WORKER_PATH,
+          corePath: CORE_PATH,
+          langPath: LANG_PATH,
+          logger: workerLogger,
+          errorHandler: function (e) { console.error('[tesseract]', e); }
+        }).then(function (w) { holder.w = w; return w; });
+        return withCancel(pending).catch(function (err) {
+          if (holder.w) {
+            try { holder.w.terminate(); } catch (e2) { }
+          } else {
+            pending.then(function (w) { try { w.terminate(); } catch (e3) { } }, function () { });
+          }
+          throw err;
+        });
+      }
+
+      async function ensureWorker(lang) {
+        if (worker && workerLang === lang) return worker;
+        if (worker) terminateWorker();
+        var created = await createWorkerWithCancel(lang);
+        worker = created;
+        workerLang = lang;
+        return worker;
+      }
+
+      /* ---------- 图像预处理 ---------- */
+      function decodeViaImg(file) {
+        return new Promise(function (resolve, reject) {
+          var img = new Image();
+          var url = URL.createObjectURL(file);
+          img.onload = function () { try { URL.revokeObjectURL(url); } catch (e) { } resolve(img); };
+          img.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) { } reject(new Error(t('ocr_decode_fail'))); };
+          img.src = url;
+        });
+      }
+
+      function decodeImage(file) {
+        if (typeof createImageBitmap === 'function') {
+          return createImageBitmap(file).catch(function () { return decodeViaImg(file); });
+        }
+        return decodeViaImg(file);
+      }
+
+      function closeBitmap(bmp) {
+        if (bmp && typeof bmp.close === 'function') {
+          try { bmp.close(); } catch (e) { }
+        }
+      }
+
+      function otsuThreshold(px, total) {
+        var hist = new Array(256);
+        for (var i = 0; i < 256; i++) hist[i] = 0;
+        for (var p = 0; p < px.length; p += 4) hist[px[p]]++;
+        var sum = 0;
+        for (var t = 0; t < 256; t++) sum += t * hist[t];
+        var sumB = 0, wB = 0, maxVar = -1, threshold = 128;
+        for (var k = 0; k < 256; k++) {
+          wB += hist[k];
+          if (!wB) continue;
+          var wF = total - wB;
+          if (!wF) break;
+          sumB += k * hist[k];
+          var mB = sumB / wB;
+          var mF = (sum - sumB) / wF;
+          var between = wB * wF * (mB - mF) * (mB - mF);
+          if (between > maxVar) { maxVar = between; threshold = k; }
+        }
+        return threshold;
+      }
+
+      function stretchContrast(px) {
+        var min = 255, max = 0;
+        for (var i = 0; i < px.length; i += 4) {
+          var v = px[i];
+          if (v < min) min = v;
+          if (v > max) max = v;
+        }
+        var range = max - min;
+        if (range < 20) return;
+        for (var j = 0; j < px.length; j += 4) {
+          var nv = Math.round(((px[j] - min) / range) * 255);
+          nv = nv < 0 ? 0 : (nv > 255 ? 255 : nv);
+          px[j] = px[j + 1] = px[j + 2] = nv;
+        }
+      }
+
+      async function prepareImage(file, mode) {
+        var src;
+        try { src = await decodeImage(file); } catch (e) { return file; }
+
+        var w = src.width || src.naturalWidth || 0;
+        var h = src.height || src.naturalHeight || 0;
+        if (!w || !h) { closeBitmap(src); return file; }
+
+        var pixels = w * h;
+        var scale = 1;
+        if (mode !== 'none' && Math.max(w, h) < 1000) {
+          scale = Math.min(2, 1000 / Math.max(w, h));
+        }
+        if (pixels * scale * scale > MAX_PIXELS) scale = Math.sqrt(MAX_PIXELS / pixels);
+        if (Math.max(w, h) * scale > MAX_SIDE) scale = Math.min(scale, MAX_SIDE / Math.max(w, h));
+
+        if (mode === 'none' && scale >= 1) { closeBitmap(src); return file; }
+
+        var cw = Math.max(1, Math.round(w * scale));
+        var ch = Math.max(1, Math.round(h * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        var ctx = null;
+        try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
+        if (!ctx) { closeBitmap(src); return file; }
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(src, 0, 0, cw, ch);
+        closeBitmap(src);
+
+        if (mode !== 'none') {
+          var imgData = ctx.getImageData(0, 0, cw, ch);
+          var px = imgData.data;
+          for (var i = 0; i < px.length; i += 4) {
+            var g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            px[i] = px[i + 1] = px[i + 2] = g;
+          }
+          if (mode === 'binary') {
+            var threshold = otsuThreshold(px, cw * ch);
+            for (var j = 0; j < px.length; j += 4) {
+              var v = px[j] >= threshold ? 255 : 0;
+              px[j] = px[j + 1] = px[j + 2] = v;
+            }
+          } else if (mode === 'enhance') {
+            stretchContrast(px);
+          }
+          ctx.putImageData(imgData, 0, 0);
+        }
+
+        return await new Promise(function (resolve) {
+          canvas.toBlob(function (blob) { resolve(blob || file); }, 'image/png');
+        });
+      }
+
+      /* ---------- 主流程 ---------- */
+      async function runOCR() {
+        if (busy || !files.length) return;
+        if (typeof Tesseract === 'undefined') {
+          showToast(t('ocr_err_engine'));
+          return;
+        }
+        var pendingCount = files.filter(function (f) { return f.status !== 'done'; }).length;
+        if (!pendingCount) {
+          showToast(t('ocr_all_done'));
+          return;
+        }
+
+        cancelled = false;
+        cancelToken = newCancelToken();
+        setBusy(true);
+        btnCancel.hidden = false;
+        btnCancel.disabled = false;
+        btnCancel.textContent = t('ocr_cancel');
+        setProgress(0, t('ocr_preparing'));
+
+        var lang = langSelect.value;
+        var psm = psmSelect.value;
+        var mode = preprocessSelect.value;
+        var dpi = parseInt(dpiSelect.value, 10) || 200;
+
+        // 以"页"为单位计算总进度（图片算 1 页）
+        var totalPages = 0;
+        for (var tp = 0; tp < files.length; tp++) totalPages += files[tp].pages || 1;
+        var started = Date.now();
+        var wasCancelled = false;
+        var donePages = 0;
+
+        try {
+          var wk = await ensureWorker(lang);
+          if (cancelled) throw makeCancel();
+          await withCancel(wk.setParameters({ tessedit_pageseg_mode: String(psm) }));
+          if (cancelled) throw makeCancel();
+
+          for (var i = 0; i < files.length; i++) {
+            if (cancelled) break;
+            var item = files[i];
+            if (item.status === 'done') { donePages += item.pages || 1; continue; }
+
+            item.status = 'running';
+            item.error = '';
+            item._curPage = item.kind === 'pdf' ? 0 : 1;
+            updateItemEl(item);
+
+            var pageTexts = [];
+            var pageConfs = [];
+            var pages = item.kind === 'pdf' ? (item.pages || 1) : 1;
+
+            for (var p = 1; p <= pages; p++) {
+              if (cancelled) break;
+              item._curPage = p;
+              updateItemEl(item);
+
+              var base = (donePages / totalPages) * 100;
+              progressCtx.base = base;
+              progressCtx.span = (1 / totalPages) * 100;
+              var label = item.file.name;
+              if (item.kind === 'pdf' && pages > 1) label += t('ocr_page').replace('{i}', p).replace('{n}', pages);
+              setProgress(base, t('ocr_recognizing').replace('{i}', i + 1).replace('{n}', files.length).replace('{label}', label));
+
+              var prepared;
+              if (item.kind === 'pdf') {
+                // 确保已加载（addFiles 阶段已经加载，这里兜底）
+                var entry = await loadPdfDoc(item);
+                if (cancelled) break;
+                prepared = await renderPdfPageToBlob(item, p, dpi, mode);
+              } else {
+                prepared = await withCancel(prepareImage(item.file, mode));
+              }
+              if (cancelled) break;
+              if (!prepared) throw new Error(t('ocr_render_fail'));
+
+              var res = await withCancel(wk.recognize(prepared));
+              if (cancelled) break;
+
+              var data = (res && res.data) ? res.data : {};
+              var ptxt = (data.text || '').replace(/^\s+/, '').replace(/\s+$/, '');
+              if (ptxt) pageTexts.push(ptxt);
+              if (typeof data.confidence === 'number') pageConfs.push(data.confidence);
+              donePages++;
+            }
+            if (cancelled) break;
+
+            var combined = pageTexts.join('\n\n');
+            item.text = combined;
+            item._curPage = 0;
+            item.confidence = pageConfs.length
+              ? Math.round(pageConfs.reduce(function (a, b) { return a + b; }, 0) / pageConfs.length)
+              : null;
+            item.status = combined ? 'done' : 'empty';
+            // PDF 识别完立即释放，避免占用内存
+            if (item.kind === 'pdf') destroyPdfDoc(item);
+            updateItemEl(item);
+          }
+        } catch (err) {
+          if (cancelled || (err && err.name === 'AbortError')) {
+            wasCancelled = true;
+          } else {
+            console.error(err);
+            var running = files.filter(function (f) { return f.status === 'running'; });
+            for (var k = 0; k < running.length; k++) {
+              running[k].status = 'error';
+              running[k].error = (err && err.message) ? err.message : t('ocr_unknown');
+              running[k]._curPage = 0;
+              updateItemEl(running[k]);
+              if (running[k].kind === 'pdf') destroyPdfDoc(running[k]);
+            }
+            showToast(t('ocr_failed').replace('{msg}', (err && err.message) ? err.message : t('ocr_unknown')));
+            terminateWorker();
+            // 释放所有 PDF 句柄
+            for (var kk = 0; kk < files.length; kk++) destroyPdfDoc(files[kk]);
+            pdfDocCache.clear();
+          }
+        } finally {
+          if (cancelled) wasCancelled = true;
+          if (wasCancelled) {
+            terminateWorker();
+            for (var q = 0; q < files.length; q++) {
+              if (files[q].status === 'running') files[q].status = 'pending';
+              files[q]._curPage = 0;
+              destroyPdfDoc(files[q]);
+            }
+          } else {
+            // 正常完成也要释放 PDF 句柄
+            for (var r = 0; r < files.length; r++) destroyPdfDoc(files[r]);
+            pdfDocCache.clear();
+          }
+          var elapsed = ((Date.now() - started) / 1000).toFixed(1);
+          setProgress(100, wasCancelled ? t('ocr_cancelled_short') : t('ocr_done'));
+          renderResults(elapsed, wasCancelled);
+          hideProgress();
+          cancelToken = null;
+          cancelled = false;
+          setBusy(false);
+          btnCancel.hidden = true;
+        }
+      }
+
+      btnOcr.addEventListener('click', runOCR);
+      btnClear.addEventListener('click', clearAll);
+
+      btnCancel.addEventListener('click', function () {
+        if (!busy) return;
+        cancelled = true;
+        btnCancel.disabled = true;
+        btnCancel.textContent = t('ocr_cancelling');
+        progressLabel.textContent = t('ocr_cancelling_wait');
+        if (cancelToken && !cancelToken.fired) {
+          cancelToken.fired = true;
+          cancelToken.fire();
+        }
+        terminateWorker();
+      });
+
+      /* ---------- 选项变化：重置识别状态 ---------- */
+      function onOptionChange() {
+        if (busy) return;
+        for (var i = 0; i < files.length; i++) {
+          files[i].status = 'pending';
+          files[i].text = '';
+          files[i].confidence = null;
+          files[i].error = '';
+          files[i]._curPage = 0;
+        }
+        renderList();
+        resetResults();
+      }
+      langSelect.addEventListener('change', onOptionChange);
+      psmSelect.addEventListener('change', onOptionChange);
+      preprocessSelect.addEventListener('change', onOptionChange);
+      dpiSelect.addEventListener('change', onOptionChange);
+
+      /* ---------- 复制 / 导出 ---------- */
+      $('btn-copy').addEventListener('click', function () {
+        var text = resultText.value;
+        if (!text) { showToast(t('ocr_no_copy')); return; }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(t('ocr_copied'));
+          }).catch(function () { fallbackCopy(text); });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        showToast(ok ? t('ocr_copied') : t('ocr_copy_fail'));
+      }
+
+      $('btn-download').addEventListener('click', function () {
+        var text = resultText.value;
+        if (!text) { showToast(t('ocr_no_export')); return; }
+        var base = files.length === 1
+          ? files[0].file.name.replace(/\.[^.]+$/, '')
+          : 'ocr-batch';
+        var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = base + '_ocr.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { } }, 1000);
+        showToast(t('ocr_exported'));
+      });
+
+      /* ---------- 主题切换 ---------- */
+      var themeBtn = $('theme-toggle-btn');
+      var themeLabel = $('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('ocr_themeLight') : t('ocr_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+      /* ---------- 页面卸载清理 ---------- */
+      window.addEventListener('pagehide', function () {
+        terminateWorker();
+        for (var i = 0; i < files.length; i++) {
+          if (files[i].url) { try { URL.revokeObjectURL(files[i].url); } catch (e) { } }
+          destroyPdfDoc(files[i]);
+        }
+        pdfDocCache.clear();
+      });
+
+      /* ---------- 初始化 ---------- */
+      renderList();
+      updateButtons();
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

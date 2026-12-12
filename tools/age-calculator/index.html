@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>年龄计算器 | 周岁与虚岁在线计算</title>
+  <meta name="description"
+    content="输入出生日期，计算周岁与虚岁年龄，查看距离下一个生日的天数，支持公历与农历日期输入。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        age_back: '返回主页', age_title: '年龄计算器', age_navsub: '周岁与虚岁 · 生日倒计时',
+        age_themeToggle: '切换主题', age_themeDark: '暗色', age_themeLight: '亮色',
+        age_head_sub: '输入出生日期，计算周岁与虚岁年龄，查看距离下一个生日的天数，支持公历与农历日期输入。',
+        age_birth_title: '出生日期', age_caltype_aria: '日期类型', age_solar: '公历', age_lunar: '农历',
+        age_birth_legend: '出生日期', age_solar_birth_label: '公历出生日期',
+        age_solar_hint: '可精确到日，支持 1900-01-31 至 2100-12-31',
+        age_lunar_year: '农历年', age_lunar_month: '农历月', age_lunar_day: '农历日',
+        age_ref_legend: '参照日期', age_ref_label: '计算基准日',
+        age_ref_hint: '默认今天，可改为任意日期查看当时的年龄', age_today: '使用今天',
+        age_result_title: '计算结果', age_hero_label: '周岁年龄', age_year_unit: '岁',
+        age_pi: '虚岁年龄', age_to_next: '距离下一个生日', age_total_days: '已出生天数',
+        age_solar_birth: '出生日期（公历）', age_lunar_birth: '出生日期（农历）',
+        age_zodiac: '生肖 / 星座', age_next_bday: '下次生日',
+        age_compare_title: '年龄对比', age_zhou: '周岁', age_tag_actual: '实岁',
+        age_age: '年龄', age_last_bday: '上次生日已过', age_next_bday2: '下次生日',
+        age_xu: '虚岁', age_tag_trad: '传统', age_birth_lunar_year: '出生农历年', age_zodiac2: '生肖',
+        age_chart_title: '年龄进度图', age_legend1: '已经度过的时间', age_legend2: '当前年龄位置',
+        age_chart_aria: '年龄进度时间轴',
+        age_chart_caption: '横轴为年龄（0 岁至 100 岁），蓝色进度条表示从出生到参照日期已经度过的时间。',
+        age_milestone_title: '人生里程碑对照表', age_th_age: '年龄', age_th_year: '年份', age_th_date: '日期', age_th_note: '备注',
+        age_empty_milestone: '请输入出生日期后查看里程碑。',
+        age_usage_title: '使用说明',
+        age_usage_p: '本工具支持 公历 与 农历 两种出生日期输入方式，可计算 周岁、虚岁、距离下一个生日的天数 以及 已出生总天数，并可自定义参照日期回看任意时点的年龄。',
+        age_diff_title: '周岁与虚岁的区别',
+        age_diff_zhou: '周岁（实岁）：从出生当天起算，每满一整年增加一岁，是目前国际通行的年龄计算方式，也是户籍、入学、法律文书采用的年龄口径。',
+        age_diff_xu: '虚岁：中国传统计龄方式，出生时即算 1 岁，之后每过一个农历新年（春节）增加 1 岁。因此虚岁通常比周岁大 1～2 岁。',
+        age_example: '示例：某人公历 1990-05-15 出生，参照日为 2024-03-01。此时周岁为 33 岁（2024 年生日未到），虚岁为 35 岁（农历 1990 庚午年 → 2024 甲辰年）。',
+        age_leap_title: '关于闰月与 2 月 29 日',
+        age_leap_p: '农历输入时，若该年存在闰月，月份下拉框中会出现「闰 X 月」选项，可直接选择。公历 2 月 29 日出生的人，在非闰年按 2 月 28 日 计算生日与周岁。',
+        age_steps_title: '使用步骤',
+        age_step1: '第一步：选择「公历」或「农历」输入方式；',
+        age_step2: '第二步：填写出生日期（农历方式需选择年、月、日）；',
+        age_step3: '第三步：如需回看某一天的年龄，修改「计算基准日」，否则保持默认的今天；',
+        age_step4: '结果会自动更新，包含周岁、虚岁、生日倒计时与已出生天数。',
+        age_faq_title: '常见问题',
+        age_faq1_q: '虚岁到底怎么算？为什么比周岁大两岁？',
+        age_faq1_a: '虚岁 = 参照日期所在农历年 − 出生农历年 + 1。因为出生即算 1 岁，且过年就长一岁，所以在春节前出生、又刚过完春节的人，虚岁会比周岁大 2 岁。',
+        age_faq2_q: '农历闰月出生的人，生日怎么算？',
+        age_faq2_a: '本工具在农历输入模式下会列出当年的闰月（如「闰二月」），可精确选择。生日倒计时仍按对应的公历日期计算。',
+        age_faq3_q: '2 月 29 日出生的人，平年怎么过生日？',
+        age_faq3_a: '本工具按常见惯例，在非闰年将生日视为 2 月 28 日，周岁与生日倒计时均以此为准。',
+        age_faq4_q: '计算结果可以作为法律或官方证明吗？',
+        age_faq4_a: '不可以。本工具仅提供日期换算与推算，结果取决于用户输入，不具任何法律效力。涉及户籍、入学、退休等正式场合，请以公安、人社等部门的官方认定为准。',
+        age_faq5_q: '支持哪些年份范围？',
+        age_faq5_a: '公历支持 1900-01-31 至 2100-12-31，农历支持 1900 年至 2100 年。',
+        age_disclaimer_prefix: '免责声明：',
+        age_disclaimer_body: '本工具仅提供日期计算，计算结果基于用户输入，不构成任何法律或官方证明。虚岁计算方式因地区习惯不同可能有差异，请以当地实际惯例为准。',
+        age_related: '相关工具',
+        age_rel1_name: '日期间隔计算器', age_rel1_desc: '两个日期之间的天数差',
+        age_rel2_name: '倒数日/纪念日', age_rel2_desc: '倒数与已过天数 · 纪念日管理',
+        age_rel3_name: '周数查询', age_rel3_desc: '年份周数查询 · ISO 8601 标准',
+        age_rel4_name: '世界时钟', age_rel4_desc: 'World Clock · 多时区实时时间',
+        age_rel5_name: '睡眠计算器', age_rel5_desc: '根据睡眠周期计算最佳就寝与起床时间',
+        age_fmt_date: '{y}年{m}月{d}日', age_days: '{n} 天', age_today_bday: '就是今天 🎂',
+        age_date_week: '{date}（周{week}）',
+        age_wd_0: '日', age_wd_1: '一', age_wd_2: '二', age_wd_3: '三', age_wd_4: '四', age_wd_5: '五', age_wd_6: '六',
+        age_zodiac_full: '{animal}（{ganzhi}年）',
+        age_lunar_full: '{ganzhi}年{leap}{month}{day}',
+        age_sign_1: '水瓶座', age_sign_2: '双鱼座', age_sign_3: '白羊座', age_sign_4: '金牛座', age_sign_5: '双子座', age_sign_6: '巨蟹座',
+        age_sign_7: '狮子座', age_sign_8: '处女座', age_sign_9: '天秤座', age_sign_10: '天蝎座', age_sign_11: '射手座', age_sign_12: '摩羯座',
+        age_year_full: '{y} 年', age_years_val: '{n} 岁',
+        age_chart_birth: '出生：{date}', age_chart_ref: '参照日：{date}',
+        age_ms1: '满周岁', age_ms6: '小学入学年龄', age_ms12: '小学毕业', age_ms18: '成年 · 具有完全民事行为能力',
+        age_ms20: '弱冠之年', age_ms30: '而立之年', age_ms40: '不惑之年', age_ms50: '知天命',
+        age_ms60: '花甲之年', age_ms70: '古稀之年', age_ms80: '耄耋之年', age_ms90: '鲐背之年', age_ms100: '期颐之年',
+        age_done: ' · 已达成',
+        age_year_opt: '{y} 年（{ganzhi}{animal}）',
+        age_mon_1: '正月', age_mon_2: '二月', age_mon_3: '三月', age_mon_4: '四月', age_mon_5: '五月', age_mon_6: '六月',
+        age_mon_7: '七月', age_mon_8: '八月', age_mon_9: '九月', age_mon_10: '十月', age_mon_11: '冬月', age_mon_12: '腊月',
+        age_leap_prefix: '闰',
+        age_day_1: '初一', age_day_2: '初二', age_day_3: '初三', age_day_4: '初四', age_day_5: '初五', age_day_6: '初六', age_day_7: '初七', age_day_8: '初八', age_day_9: '初九', age_day_10: '初十',
+        age_day_11: '十一', age_day_12: '十二', age_day_13: '十三', age_day_14: '十四', age_day_15: '十五', age_day_16: '十六', age_day_17: '十七', age_day_18: '十八', age_day_19: '十九', age_day_20: '二十',
+        age_day_21: '廿一', age_day_22: '廿二', age_day_23: '廿三', age_day_24: '廿四', age_day_25: '廿五', age_day_26: '廿六', age_day_27: '廿七', age_day_28: '廿八', age_day_29: '廿九', age_day_30: '三十',
+        age_err_range: '出生日期超出支持范围（1900-01-31 至 2100-12-31）。',
+        age_err_order: '出生日期不能晚于参照日期，请检查输入。'
+      };
+      var en = {
+        age_back: 'Back to Home', age_title: 'Age Calculator', age_navsub: 'Actual & nominal age · birthday countdown',
+        age_themeToggle: 'Toggle theme', age_themeDark: 'Dark', age_themeLight: 'Light',
+        age_head_sub: 'Enter a birth date to calculate actual and nominal age, see days until the next birthday, with Gregorian or lunar date input.',
+        age_birth_title: 'Birth Date', age_caltype_aria: 'Date type', age_solar: 'Gregorian', age_lunar: 'Lunar',
+        age_birth_legend: 'Birth Date', age_solar_birth_label: 'Gregorian birth date',
+        age_solar_hint: 'Precise to the day, from 1900-01-31 to 2100-12-31',
+        age_lunar_year: 'Lunar year', age_lunar_month: 'Lunar month', age_lunar_day: 'Lunar day',
+        age_ref_legend: 'Reference Date', age_ref_label: 'Reference date',
+        age_ref_hint: 'Defaults to today; change to any date to see the age at that time', age_today: 'Use today',
+        age_result_title: 'Result', age_hero_label: 'Actual age', age_year_unit: 'yr',
+        age_pi: 'Nominal age', age_to_next: 'Days to next birthday', age_total_days: 'Days lived',
+        age_solar_birth: 'Birth date (Gregorian)', age_lunar_birth: 'Birth date (lunar)',
+        age_zodiac: 'Zodiac / Sign', age_next_bday: 'Next birthday',
+        age_compare_title: 'Age Comparison', age_zhou: 'Actual', age_tag_actual: 'real',
+        age_age: 'Age', age_last_bday: 'Since last birthday', age_next_bday2: 'Next birthday',
+        age_xu: 'Nominal', age_tag_trad: 'traditional', age_birth_lunar_year: 'Birth lunar year', age_zodiac2: 'Zodiac',
+        age_chart_title: 'Age Progress', age_legend1: 'Time elapsed', age_legend2: 'Current age position',
+        age_chart_aria: 'Age progress timeline',
+        age_chart_caption: 'The horizontal axis is age (0 to 100); the blue bar shows time elapsed from birth to the reference date.',
+        age_milestone_title: 'Life Milestones', age_th_age: 'Age', age_th_year: 'Year', age_th_date: 'Date', age_th_note: 'Note',
+        age_empty_milestone: 'Enter a birth date to view milestones.',
+        age_usage_title: 'How to Use',
+        age_usage_p: 'This tool supports both Gregorian and lunar birth date input and can calculate actual age, nominal age, days until the next birthday and total days lived, and lets you set a custom reference date to see the age at any point in time.',
+        age_diff_title: 'Actual vs. Nominal Age',
+        age_diff_zhou: 'Actual age (real age): counted from the day of birth, adding one year each full year. It is the internationally common method and the standard used for household registration, schooling and legal documents.',
+        age_diff_xu: 'Nominal age: a traditional Chinese counting method where a person is 1 year old at birth and gains one year at each lunar new year (Spring Festival). Nominal age is therefore usually 1-2 years greater than actual age.',
+        age_example: 'Example: someone born on 1990-05-15 (Gregorian) with a reference date of 2024-03-01. Actual age is 33 (birthday not yet reached in 2024); nominal age is 35 (lunar 1990 Geng-Wu year to 2024 Jia-Chen year).',
+        age_leap_title: 'About Leap Months and Feb 29',
+        age_leap_p: 'For lunar input, if the year has a leap month, a "Leap X month" option appears in the month dropdown and can be selected directly. People born on Feb 29 have their birthday and actual age calculated as Feb 28 in non-leap years.',
+        age_steps_title: 'Steps',
+        age_step1: 'Step 1: choose "Gregorian" or "lunar" input mode;',
+        age_step2: 'Step 2: enter the birth date (lunar mode requires year, month and day);',
+        age_step3: 'Step 3: to see the age on a specific day, change the "Reference date", otherwise keep the default today;',
+        age_step4: 'Results update automatically, including actual age, nominal age, birthday countdown and days lived.',
+        age_faq_title: 'FAQ',
+        age_faq1_q: 'How is nominal age calculated, and why is it two years more than actual age?',
+        age_faq1_a: 'Nominal age = reference lunar year - birth lunar year + 1. Because you are 1 at birth and gain a year at each new year, someone born before the Spring Festival who has just passed it will have a nominal age 2 years greater than actual age.',
+        age_faq2_q: 'How is the birthday calculated for someone born in a lunar leap month?',
+        age_faq2_a: 'In lunar input mode this tool lists the leap month of the year (e.g. "Leap 2nd month") for precise selection. The birthday countdown is still based on the corresponding Gregorian date.',
+        age_faq3_q: 'How do people born on Feb 29 celebrate in common years?',
+        age_faq3_a: 'Following common convention, this tool treats the birthday as Feb 28 in non-leap years, and both actual age and the birthday countdown are based on that.',
+        age_faq4_q: 'Can the result serve as legal or official proof?',
+        age_faq4_a: 'No. This tool only provides date conversion and estimation; results depend on user input and have no legal effect. For official settings such as household registration, schooling or retirement, rely on the official determination of the relevant authorities.',
+        age_faq5_q: 'What year range is supported?',
+        age_faq5_a: 'Gregorian supports 1900-01-31 to 2100-12-31; lunar supports 1900 to 2100.',
+        age_disclaimer_prefix: 'Disclaimer: ',
+        age_disclaimer_body: 'This tool provides date calculation only; results are based on user input and do not constitute any legal or official proof. Nominal age calculation may vary by regional custom; follow local actual convention.',
+        age_related: 'Related Tools',
+        age_rel1_name: 'Date Interval Calculator', age_rel1_desc: 'Days between two dates',
+        age_rel2_name: 'Countdown / Anniversary', age_rel2_desc: 'Countdown & days passed · anniversary management',
+        age_rel3_name: 'Week Number Lookup', age_rel3_desc: 'Yearly week numbers · ISO 8601 standard',
+        age_rel4_name: 'World Clock', age_rel4_desc: 'World Clock · real-time multiple time zones',
+        age_rel5_name: 'Sleep Calculator', age_rel5_desc: 'Compute best bedtime and wake time from sleep cycles',
+        age_fmt_date: '{y}-{m}-{d}', age_days: '{n} days', age_today_bday: 'Today 🎂',
+        age_date_week: '{date} ({week})',
+        age_wd_0: 'Sun', age_wd_1: 'Mon', age_wd_2: 'Tue', age_wd_3: 'Wed', age_wd_4: 'Thu', age_wd_5: 'Fri', age_wd_6: 'Sat',
+        age_zodiac_full: '{animal} ({ganzhi})',
+        age_lunar_full: '{ganzhi} {leap}{month} {day}',
+        age_sign_1: 'Aquarius', age_sign_2: 'Pisces', age_sign_3: 'Aries', age_sign_4: 'Taurus', age_sign_5: 'Gemini', age_sign_6: 'Cancer',
+        age_sign_7: 'Leo', age_sign_8: 'Virgo', age_sign_9: 'Libra', age_sign_10: 'Scorpio', age_sign_11: 'Sagittarius', age_sign_12: 'Capricorn',
+        age_year_full: '{y}', age_years_val: '{n} yrs',
+        age_chart_birth: 'Born: {date}', age_chart_ref: 'Ref: {date}',
+        age_ms1: 'Turned 1', age_ms6: 'Primary school age', age_ms12: 'Primary school graduation', age_ms18: 'Adult · full legal capacity',
+        age_ms20: 'Coming of age', age_ms30: 'Established', age_ms40: 'Undisturbed', age_ms50: 'Know destiny',
+        age_ms60: 'Sexagenary', age_ms70: 'Rare in age', age_ms80: 'Advanced age', age_ms90: 'Very advanced age', age_ms100: 'Centenarian',
+        age_done: ' · done',
+        age_year_opt: '{y} ({ganzhi} {animal})',
+        age_mon_1: 'Month 1', age_mon_2: 'Month 2', age_mon_3: 'Month 3', age_mon_4: 'Month 4', age_mon_5: 'Month 5', age_mon_6: 'Month 6',
+        age_mon_7: 'Month 7', age_mon_8: 'Month 8', age_mon_9: 'Month 9', age_mon_10: 'Month 10', age_mon_11: 'Month 11', age_mon_12: 'Month 12',
+        age_leap_prefix: 'Leap ',
+        age_day_1: 'Day 1', age_day_2: 'Day 2', age_day_3: 'Day 3', age_day_4: 'Day 4', age_day_5: 'Day 5', age_day_6: 'Day 6', age_day_7: 'Day 7', age_day_8: 'Day 8', age_day_9: 'Day 9', age_day_10: 'Day 10',
+        age_day_11: 'Day 11', age_day_12: 'Day 12', age_day_13: 'Day 13', age_day_14: 'Day 14', age_day_15: 'Day 15', age_day_16: 'Day 16', age_day_17: 'Day 17', age_day_18: 'Day 18', age_day_19: 'Day 19', age_day_20: 'Day 20',
+        age_day_21: 'Day 21', age_day_22: 'Day 22', age_day_23: 'Day 23', age_day_24: 'Day 24', age_day_25: 'Day 25', age_day_26: 'Day 26', age_day_27: 'Day 27', age_day_28: 'Day 28', age_day_29: 'Day 29', age_day_30: 'Day 30',
+        age_err_range: 'Birth date out of supported range (1900-01-31 to 2100-12-31).',
+        age_err_order: 'Birth date cannot be later than the reference date; please check the input.'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      --chart-principal: #0f4c81;
+      --chart-interest: #d97706;
+      --chart-grid: #e2e8f0;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      --chart-principal: #38bdf8;
+      --chart-interest: #fbbf24;
+      --chart-grid: #334155;
+    }
+
+    * { box-sizing: border-box }
+    
+    /* 修复 1: 确保 hidden 属性不被 display:grid 覆盖 */
+    [hidden] { display: none !important; }
+    
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+    h3 { font-size: 1rem; margin: 0 0 10px }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 20px }
+
+    .segmented {
+      display: flex; gap: 4px; padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .segmented label { flex: 1; position: relative; cursor: pointer; font-size: 14px; color: var(--ink-soft); margin: 0 }
+    .segmented input { position: absolute; opacity: 0; width: 0; height: 0 }
+    .segmented span { display: block; text-align: center; padding: 8px 10px; border-radius: 7px; font-weight: 600; transition: background-color .15s, color .15s }
+    .segmented input:checked+span { background: var(--brand-soft); color: var(--brand) }
+
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px }
+    .field { display: flex; flex-direction: column; gap: 6px }
+    .field label { font-size: 13px; color: var(--ink-soft); font-weight: 500 }
+    .field .hint { font-size: 12px; color: var(--ink-mute); font-weight: 400 }
+    .affix { position: relative; display: flex; align-items: center }
+    .affix input { padding-right: 38px }
+    .affix .unit { position: absolute; right: 12px; font-size: 13px; color: var(--ink-mute); pointer-events: none }
+    input[type=number] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 15px;
+      font-variant-numeric: tabular-nums; color: var(--ink); background: var(--card); transition: border-color .15s, box-shadow .15s
+    }
+    input[type=number]:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12) }
+    input[type=date] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 15px;
+      font-variant-numeric: tabular-nums; color: var(--ink); background: var(--card); transition: border-color .15s, box-shadow .15s
+    }
+    input[type=date]:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12) }
+    select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 15px;
+      color: var(--ink); background: var(--card); font-family: inherit; transition: border-color .15s, box-shadow .15s
+    }
+    select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12) }
+    fieldset { border: none; padding: 0; margin: 20px 0 0 }
+    legend { font-size: 13px; font-weight: 600; color: var(--brand); padding: 0; margin-bottom: 10px; letter-spacing: .02em; text-transform: uppercase }
+    .divider { height: 1px; background: var(--line); margin: 20px 0 0 }
+    .err { color: #b91c1c; font-size: 13px; margin: 12px 0 0; min-height: 1.2em }
+    [data-theme="dark"] .err { color: #fca5a5 }
+
+    .result-hero { background: linear-gradient(135deg, #0f4c81, #1a6aa8); color: #fff; border-radius: 11px; padding: 18px 20px; margin-bottom: 16px }
+    .result-hero .label { font-size: 13px; opacity: .85; margin-bottom: 4px }
+    .result-hero .value { font-size: clamp(1.7rem, 4vw, 2.15rem); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em }
+    .result-hero .value small { font-size: .5em; font-weight: 500; opacity: .8; margin-left: 4px }
+
+    .breakdown { list-style: none; margin: 0 0 16px; padding: 0; font-size: 14px }
+    .breakdown li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line) }
+    .breakdown li:last-child { border-bottom: none }
+    .breakdown .k { color: var(--ink-soft); flex: 0 0 auto }
+    .breakdown .v { font-variant-numeric: tabular-nums; font-weight: 500; text-align: right }
+    .breakdown .v.save { color: var(--accent) }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px }
+    .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px }
+    .stat .k { font-size: 12px; color: var(--ink-mute) }
+    .stat .v { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px }
+
+    .compare { padding: 22px }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+    .strategy { border: 1px solid var(--line); border-radius: 11px; padding: 16px 16px 14px; background: var(--surface-3) }
+    .strategy h3 { display: flex; align-items: center; gap: 8px; font-size: .98rem }
+    .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand) }
+    .srow { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 14px; border-bottom: 1px dashed var(--line) }
+    .srow:last-child { border-bottom: none }
+    .srow .k { color: var(--ink-soft) }
+    .srow .v { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right }
+    .srow .v.save { color: var(--accent) }
+
+    .chart { padding: 22px }
+    .chart-legend { display: flex; gap: 18px; margin-bottom: 10px; font-size: 13px; color: var(--ink-soft); flex-wrap: wrap }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 6px }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block }
+    .swatch.p { background: var(--chart-principal) }
+    .swatch.i { background: var(--chart-interest) }
+    .chart-figure { margin: 0 }
+    .chart-svg { width: 100%; height: auto; display: block; overflow: visible }
+    .chart figcaption { font-size: 12px; color: var(--ink-mute); margin-top: 10px; line-height: 1.6 }
+
+    .amort { padding: 22px }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 11px }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 520px }
+    thead th { background: var(--surface-2); text-align: right; padding: 10px 12px; font-weight: 600; color: var(--ink-soft); border-bottom: 1px solid var(--line); white-space: nowrap; font-size: 12.5px }
+    thead th:first-child { text-align: left }
+    tbody td { padding: 9px 12px; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line); white-space: nowrap }
+    tbody td:first-child { text-align: left; color: var(--ink-soft) }
+    tbody td:last-child { text-align: left }
+    tbody tr:nth-child(even) { background: var(--surface-3) }
+    tbody tr.done td:first-child { color: var(--accent); font-weight: 600 }
+    .empty-row td { text-align: center !important; color: var(--ink-mute); padding: 18px }
+
+    .btn { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 14px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit }
+    .btn:hover { background: var(--brand-soft); border-color: #c7dcee }
+    .btn-inline { margin-top: 0; padding: 8px 14px; font-size: 13px }
+
+    .content { padding: 22px }
+    .content h2 { margin-top: 26px }
+    .content h2:first-of-type { margin-top: 0 }
+    .content h3 { margin-top: 20px }
+    .content p { margin: 0 0 12px; color: var(--ink-soft) }
+    .content ul { margin: 0 0 12px; padding-left: 20px; color: var(--ink-soft) }
+    .content li { margin-bottom: 6px }
+    .content strong { color: var(--ink) }
+    .example { background: var(--surface-2); border-left: 3px solid var(--brand); border-radius: 0 8px 8px 0; padding: 11px 14px; font-size: 13.5px; color: var(--ink-soft); margin: 0 0 14px }
+    .example b { color: var(--ink); font-variant-numeric: tabular-nums }
+
+    .faq { padding: 22px }
+    details { border-bottom: 1px solid var(--line); padding: 12px 0 }
+    details:last-of-type { border-bottom: none }
+    summary { cursor: pointer; font-weight: 600; font-size: 14.5px; list-style: none; display: flex; justify-content: space-between; gap: 12px }
+    summary::-webkit-details-marker { display: none }
+    summary::after { content: "+"; color: var(--brand); font-weight: 400; font-size: 18px; line-height: 1 }
+    details[open] summary::after { content: "−" }
+    details p { margin: 8px 0 0; color: var(--ink-soft); font-size: 14px }
+
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0 }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    .site-footer { margin-top: 40px; padding: 24px 20px; border-top: 1px solid var(--line); background: var(--card); color: var(--ink-mute); font-size: 13px; text-align: center }
+    .site-footer a { color: var(--ink); text-decoration: none; margin: 0 6px }
+    .site-footer a:hover { color: var(--brand); text-decoration: underline }
+
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2 }
+      .input-panel { order: 1 }
+      .compare-grid { grid-template-columns: 1fr }
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (max-width:420px) {
+      .stat-grid { grid-template-columns: 1fr }
+      .field-grid { grid-template-columns: 1fr }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="age_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="age_title">年龄计算器</div>
+        <div class="nav-subtitle" data-i18n="age_navsub">周岁与虚岁 · 生日倒计时</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="age_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="age_themeDark" data-i18n-light="age_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="age_title">年龄计算器</h1>
+      <p class="sub" data-i18n="age_head_sub">输入出生日期，计算周岁与虚岁年龄，查看距离下一个生日的天数，支持公历与农历日期输入。</p>
+    </header>
+
+    <div class="layout">
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="age_birth_title">出生日期</h2>
+
+        <div class="segmented" role="radiogroup" aria-label="日期类型" data-i18n-aria="age_caltype_aria">
+          <label><input type="radio" name="calType" value="solar" checked><span data-i18n="age_solar">公历</span></label>
+          <label><input type="radio" name="calType" value="lunar"><span data-i18n="age_lunar">农历</span></label>
+        </div>
+
+        <fieldset>
+          <legend data-i18n="age_birth_legend">出生日期</legend>
+
+          <div id="solarBirth" class="field-grid">
+            <div class="field">
+              <label for="birthDate" data-i18n="age_solar_birth_label">公历出生日期</label>
+              <input type="date" id="birthDate" min="1900-01-31" max="2100-12-31" value="1995-06-15">
+              <span class="hint" data-i18n="age_solar_hint">可精确到日，支持 1900-01-31 至 2100-12-31</span>
+            </div>
+          </div>
+
+          <div id="lunarBirth" class="field-grid" hidden>
+            <div class="field">
+              <label for="lunarYear" data-i18n="age_lunar_year">农历年</label>
+              <select id="lunarYear"></select>
+            </div>
+            <div class="field">
+              <label for="lunarMonth" data-i18n="age_lunar_month">农历月</label>
+              <select id="lunarMonth"></select>
+            </div>
+            <div class="field">
+              <label for="lunarDay" data-i18n="age_lunar_day">农历日</label>
+              <select id="lunarDay"></select>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="divider"></div>
+
+        <fieldset>
+          <legend data-i18n="age_ref_legend">参照日期</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="refDate" data-i18n="age_ref_label">计算基准日</label>
+              <input type="date" id="refDate" min="1900-01-31" max="2100-12-31">
+              <span class="hint" data-i18n="age_ref_hint">默认今天，可改为任意日期查看当时的年龄</span>
+            </div>
+            <div class="field" style="justify-content:flex-end">
+              <button type="button" class="btn btn-inline" id="btnToday" data-i18n="age_today">使用今天</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <p class="err" id="errMsg" role="alert"></p>
+      </section>
+
+      <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px" data-i18n="age_result_title">计算结果</h2>
+        <div class="result-hero">
+          <div class="label" data-i18n="age_hero_label">周岁年龄</div>
+          <div class="value" id="outTotal">—<small>岁</small></div>
+        </div>
+        <ul class="breakdown">
+          <li><span class="k" data-i18n="age_pi">虚岁年龄</span><span class="v" id="outPI">—</span></li>
+          <li><span class="k" data-i18n="age_to_next">距离下一个生日</span><span class="v" id="outInterest">—</span></li>
+          <li><span class="k" data-i18n="age_total_days">已出生天数</span><span class="v save" id="outPayoff">—</span></li>
+          <li><span class="k" data-i18n="age_solar_birth">出生日期（公历）</span><span class="v" id="outSolarBirth">—</span></li>
+          <li><span class="k" data-i18n="age_lunar_birth">出生日期（农历）</span><span class="v" id="outLunarBirth">—</span></li>
+          <li><span class="k" data-i18n="age_zodiac">生肖 / 星座</span><span class="v" id="outZodiac">—</span></li>
+          <li><span class="k" data-i18n="age_next_bday">下次生日</span><span class="v" id="outNextBday">—</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <section class="card compare" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title" data-i18n="age_compare_title">年龄对比</h2>
+      <div class="compare-grid">
+        <article class="strategy" id="cardA">
+          <h3><span data-i18n="age_zhou">周岁</span> <span class="tag" data-i18n="age_tag_actual">实岁</span></h3>
+          <div class="srow"><span class="k" data-i18n="age_age">年龄</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="age_last_bday">上次生日已过</span><span class="v" id="aInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="age_next_bday2">下次生日</span><span class="v" id="aTime">—</span></div>
+        </article>
+        <article class="strategy" id="cardB">
+          <h3><span data-i18n="age_xu">虚岁</span> <span class="tag" data-i18n="age_tag_trad">传统</span></h3>
+          <div class="srow"><span class="k" data-i18n="age_age">年龄</span><span class="v" id="bPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="age_birth_lunar_year">出生农历年</span><span class="v" id="bInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="age_zodiac2">生肖</span><span class="v" id="bTime">—</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="card chart" aria-labelledby="chart-title">
+      <h2 id="chart-title" data-i18n="age_chart_title">年龄进度图</h2>
+      <div class="chart-legend">
+        <span><i class="swatch p"></i><span data-i18n="age_legend1">已经度过的时间</span></span>
+        <span><i class="swatch i"></i><span data-i18n="age_legend2">当前年龄位置</span></span>
+      </div>
+      <figure class="chart-figure">
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 240" role="img" aria-label="年龄进度时间轴" data-i18n-aria="age_chart_aria"></svg>
+        <figcaption id="chartCaption" data-i18n="age_chart_caption">横轴为年龄（0 岁至 100 岁），蓝色进度条表示从出生到参照日期已经度过的时间。</figcaption>
+      </figure>
+    </section>
+
+    <section class="card amort" aria-labelledby="amort-title">
+      <h2 id="amort-title" data-i18n="age_milestone_title">人生里程碑对照表</h2>
+      <div class="table-scroll">
+        <table id="amortTable">
+          <thead>
+            <tr><th data-i18n="age_th_age">年龄</th><th data-i18n="age_th_year">年份</th><th data-i18n="age_th_date">日期</th><th data-i18n="age_th_note">备注</th></tr>
+          </thead>
+          <tbody id="amortBody"><tr class="empty-row"><td colspan="4" data-i18n="age_empty_milestone">请输入出生日期后查看里程碑。</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card content" aria-labelledby="content-title">
+      <h2 id="content-title" data-i18n="age_usage_title">使用说明</h2>
+      <p data-i18n="age_usage_p">本工具支持 <strong>公历</strong> 与 <strong>农历</strong> 两种出生日期输入方式，可计算 <strong>周岁</strong>、<strong>虚岁</strong>、<strong>距离下一个生日的天数</strong> 以及 <strong>已出生总天数</strong>，并可自定义参照日期回看任意时点的年龄。</p>
+
+      <h3 data-i18n="age_diff_title">周岁与虚岁的区别</h3>
+      <ul>
+        <li data-i18n="age_diff_zhou"><strong>周岁（实岁）</strong>：从出生当天起算，每满一整年增加一岁，是目前国际通行的年龄计算方式，也是户籍、入学、法律文书采用的年龄口径。</li>
+        <li data-i18n="age_diff_xu"><strong>虚岁</strong>：中国传统计龄方式，出生时即算 1 岁，之后每过一个农历新年（春节）增加 1 岁。因此虚岁通常比周岁大 1～2 岁。</li>
+      </ul>
+      <div class="example" data-i18n="age_example">示例：某人公历 <b>1990-05-15</b> 出生，参照日为 <b>2024-03-01</b>。此时周岁为 <b>33 岁</b>（2024 年生日未到），虚岁为 <b>35 岁</b>（农历 1990 庚午年 → 2024 甲辰年）。</div>
+
+      <h3 data-i18n="age_leap_title">关于闰月与 2 月 29 日</h3>
+      <p data-i18n="age_leap_p">农历输入时，若该年存在闰月，月份下拉框中会出现「闰 X 月」选项，可直接选择。公历 2 月 29 日出生的人，在非闰年按 <strong>2 月 28 日</strong> 计算生日与周岁。</p>
+
+      <h3 data-i18n="age_steps_title">使用步骤</h3>
+      <ul>
+        <li data-i18n="age_step1">第一步：选择「公历」或「农历」输入方式；</li>
+        <li data-i18n="age_step2">第二步：填写出生日期（农历方式需选择年、月、日）；</li>
+        <li data-i18n="age_step3">第三步：如需回看某一天的年龄，修改「计算基准日」，否则保持默认的今天；</li>
+        <li data-i18n="age_step4">结果会自动更新，包含周岁、虚岁、生日倒计时与已出生天数。</li>
+      </ul>
+    </section>
+
+    <section class="card faq" aria-labelledby="faq-title">
+      <h2 id="faq-title" data-i18n="age_faq_title">常见问题</h2>
+      <details open>
+        <summary data-i18n="age_faq1_q">虚岁到底怎么算？为什么比周岁大两岁？</summary>
+        <p data-i18n="age_faq1_a">虚岁 = 参照日期所在农历年 − 出生农历年 + 1。因为出生即算 1 岁，且过年就长一岁，所以在春节前出生、又刚过完春节的人，虚岁会比周岁大 2 岁。</p>
+      </details>
+      <details>
+        <summary data-i18n="age_faq2_q">农历闰月出生的人，生日怎么算？</summary>
+        <p data-i18n="age_faq2_a">本工具在农历输入模式下会列出当年的闰月（如「闰二月」），可精确选择。生日倒计时仍按对应的公历日期计算。</p>
+      </details>
+      <details>
+        <summary data-i18n="age_faq3_q">2 月 29 日出生的人，平年怎么过生日？</summary>
+        <p data-i18n="age_faq3_a">本工具按常见惯例，在非闰年将生日视为 2 月 28 日，周岁与生日倒计时均以此为准。</p>
+      </details>
+      <details>
+        <summary data-i18n="age_faq4_q">计算结果可以作为法律或官方证明吗？</summary>
+        <p data-i18n="age_faq4_a">不可以。本工具仅提供日期换算与推算，结果取决于用户输入，不具任何法律效力。涉及户籍、入学、退休等正式场合，请以公安、人社等部门的官方认定为准。</p>
+      </details>
+      <details>
+        <summary data-i18n="age_faq5_q">支持哪些年份范围？</summary>
+        <p data-i18n="age_faq5_a">公历支持 1900-01-31 至 2100-12-31，农历支持 1900 年至 2100 年。</p>
+      </details>
+    </section>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="age_disclaimer_prefix">免责声明：</strong><span data-i18n="age_disclaimer_body">本工具仅提供日期计算，计算结果基于用户输入，不构成任何法律或官方证明。虚岁计算方式因地区习惯不同可能有差异，请以当地实际惯例为准。</span></p>
+    </div>
+
+        <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="age_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/date-interval/">
+          <span class="related-name" data-i18n="age_rel1_name">日期间隔计算器</span>
+          <span class="related-desc" data-i18n="age_rel1_desc">两个日期之间的天数差</span>
+        </a>
+        <a class="related-item" href="../../tools/countdown/">
+          <span class="related-name" data-i18n="age_rel2_name">倒数日/纪念日</span>
+          <span class="related-desc" data-i18n="age_rel2_desc">倒数与已过天数 · 纪念日管理</span>
+        </a>
+        <a class="related-item" href="../../tools/week-calculator/">
+          <span class="related-name" data-i18n="age_rel3_name">周数查询</span>
+          <span class="related-desc" data-i18n="age_rel3_desc">年份周数查询 · ISO 8601 标准</span>
+        </a>
+        <a class="related-item" href="../../tools/world-clock/">
+          <span class="related-name" data-i18n="age_rel4_name">世界时钟</span>
+          <span class="related-desc" data-i18n="age_rel4_desc">World Clock · 多时区实时时间</span>
+        </a>
+        <a class="related-item" href="../../tools/sleep-calculator/">
+          <span class="related-name" data-i18n="age_rel5_name">睡眠计算器</span>
+          <span class="related-desc" data-i18n="age_rel5_desc">根据睡眠周期计算最佳就寝与起床时间</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+      var IS_EN = /^\/en(\/|$)/.test(location.pathname);
+
+      var DAY_MS = 86400000;
+      var $ = function (id) { return document.getElementById(id); };
+
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function toUTC(d) { return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
+      function diffDays(a, b) { return Math.round((toUTC(b) - toUTC(a)) / DAY_MS); }
+      function fmtNum(n) { return isFinite(n) ? n.toLocaleString(IS_EN ? 'en-US' : 'zh-CN') : '—'; }
+      function fmtDate(d) { return t('age_fmt_date').replace('{y}', d.getFullYear()).replace('{m}', d.getMonth() + 1).replace('{d}', d.getDate()); }
+      function toISO(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+      function isLeapYear(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+      function parseISO(v) {
+        if (!v) return null;
+        var p = String(v).split('-');
+        if (p.length !== 3) return null;
+        var d = new Date(+p[0], +p[1] - 1, +p[2]);
+        return isNaN(d.getTime()) ? null : d;
+      }
+
+      /* ---------- 农历数据 1900-2100 ---------- */
+      var LUNAR_INFO = [
+        0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0, 0x09ad0, 0x055d2,
+        0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x1d255, 0x0b540, 0x0d6a0, 0x0ada2, 0x095b0, 0x14977,
+        0x04970, 0x0a4b0, 0x0b4b5, 0x06a50, 0x06d40, 0x1ab54, 0x02b60, 0x09570, 0x052f2, 0x04970,
+        0x06566, 0x0d4a0, 0x0ea50, 0x06e95, 0x05ad0, 0x02b60, 0x186e3, 0x092e0, 0x1c8d7, 0x0c950,
+        0x0d4a0, 0x1d8a6, 0x0b550, 0x056a0, 0x1a5b4, 0x025d0, 0x092d0, 0x0d2b2, 0x0a950, 0x0b557,
+        0x06ca0, 0x0b550, 0x15355, 0x04da0, 0x0a5b0, 0x14573, 0x052b0, 0x0a9a8, 0x0e950, 0x06aa0,
+        0x0aea6, 0x0ab50, 0x04b60, 0x0aae4, 0x0a570, 0x05260, 0x0f263, 0x0d950, 0x05b57, 0x056a0,
+        0x096d0, 0x04dd5, 0x04ad0, 0x0a4d0, 0x0d4d4, 0x0d250, 0x0d558, 0x0b540, 0x0b6a0, 0x195a6,
+        0x095b0, 0x049b0, 0x0a974, 0x0a4b0, 0x0b27a, 0x06a50, 0x06d40, 0x0af46, 0x0ab60, 0x09570,
+        0x04af5, 0x04970, 0x064b0, 0x074a3, 0x0ea50, 0x06b58, 0x055c0, 0x0ab60, 0x096d5, 0x092e0,
+        0x0c960, 0x0d954, 0x0d4a0, 0x0da50, 0x07552, 0x056a0, 0x0abb7, 0x025d0, 0x092d0, 0x0cab5,
+        0x0a950, 0x0b4a0, 0x0baa4, 0x0ad50, 0x055d9, 0x04ba0, 0x0a5b0, 0x15176, 0x052b0, 0x0a930,
+        0x07954, 0x06aa0, 0x0ad50, 0x05b52, 0x04b60, 0x0a6e6, 0x0a4e0, 0x0d260, 0x0ea65, 0x0d530,
+        0x05aa0, 0x076a3, 0x096d0, 0x04afb, 0x04ad0, 0x0a4d0, 0x1d0b6, 0x0d250, 0x0d520, 0x0dd45,
+        0x0b5a0, 0x056d0, 0x055b2, 0x049b0, 0x0a577, 0x0a4b0, 0x0aa50, 0x1b255, 0x06d20, 0x0ada0,
+        0x14b63, 0x09370, 0x049f8, 0x04970, 0x064b0, 0x168a6, 0x0ea50, 0x06b20, 0x1a6c4, 0x0aae0,
+        0x0a2e0, 0x0d2e3, 0x0c960, 0x0d557, 0x0d4a0, 0x0da50, 0x05d55, 0x056a0, 0x0a6d0, 0x055d4,
+        0x052d0, 0x0a9b8, 0x0a950, 0x0b4a0, 0x0b6a6, 0x0ad50, 0x055a0, 0x0aba4, 0x0a5b0, 0x052b0,
+        0x0b273, 0x06930, 0x07337, 0x06aa0, 0x0ad50, 0x14b55, 0x04b60, 0x0a570, 0x054e4, 0x0d160,
+        0x0e968, 0x0d520, 0x0daa0, 0x16aa6, 0x056d0, 0x04ae0, 0x0a9d4, 0x0a2d0, 0x0d150, 0x0f252,
+        0x0d520
+      ];
+
+      var MONTH_CN = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
+      var GAN = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+      var ZHI = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+      var ANIMALS = ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'];
+      var WEEK_CN = ['日', '一', '二', '三', '四', '五', '六'];
+      var GAN_EN = ['Jia', 'Yi', 'Bing', 'Ding', 'Wu', 'Ji', 'Geng', 'Xin', 'Ren', 'Gui'];
+      var ZHI_EN = ['Zi', 'Chou', 'Yin', 'Mao', 'Chen', 'Si', 'Wu', 'Wei', 'Shen', 'You', 'Xu', 'Hai'];
+      var ANIMALS_EN = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
+
+      function lunarLeapMonth(y) { return LUNAR_INFO[y - 1900] & 0xf; }
+      function lunarLeapDays(y) {
+        if (!lunarLeapMonth(y)) return 0;
+        return (LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29;
+      }
+      function lunarMonthDays(y, m) {
+        return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29;
+      }
+      function lunarYearDays(y) {
+        var sum = 348;
+        for (var i = 0x8000; i > 0x8; i >>= 1) {
+          sum += (LUNAR_INFO[y - 1900] & i) ? 1 : 0;
+        }
+        return sum + lunarLeapDays(y);
+      }
+      function ganzhi(y) {
+        var g = (IS_EN ? GAN_EN : GAN)[(y - 4) % 10];
+        var z = (IS_EN ? ZHI_EN : ZHI)[(y - 4) % 12];
+        return IS_EN ? (g + '-' + z) : (g + z);
+      }
+      function animalOf(y) { return (IS_EN ? ANIMALS_EN : ANIMALS)[(y - 4) % 12]; }
+      function lunarMonthName(m) { return MONTH_CN[m - 1]; }
+      function lunarDayName(d) {
+        var nums = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+        if (d === 10) return '初十';
+        if (d === 20) return '二十';
+        if (d === 30) return '三十';
+        if (d < 11) return '初' + nums[d - 1];
+        if (d < 20) return '十' + nums[d - 11];
+        if (d < 30) return '廿' + nums[d - 21];
+        return '廿' + nums[d - 21];
+      }
+
+      function lunar2solar(y, m, d, isLeap) {
+        var offset = 0, i;
+        for (i = 1900; i < y; i++) offset += lunarYearDays(i);
+        var leap = lunarLeapMonth(y);
+        for (i = 1; i < m; i++) {
+          offset += lunarMonthDays(y, i);
+          if (leap && i === leap) offset += lunarLeapDays(y);
+        }
+        if (isLeap && leap === m) offset += lunarMonthDays(y, m);
+        offset += d - 1;
+        return new Date(1900, 0, 31 + offset);
+      }
+
+      function solar2lunar(y, m, d) {
+        var offset = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(1900, 0, 31)) / DAY_MS);
+        if (offset < 0) return null;
+        var i, temp = 0;
+        for (i = 1900; i < 2101 && offset > 0; i++) {
+          temp = lunarYearDays(i);
+          offset -= temp;
+        }
+        if (offset < 0) { offset += temp; i--; }
+        var ly = i;
+        var leap = lunarLeapMonth(ly);
+        var isLeap = false;
+        for (i = 1; i < 13 && offset > 0; i++) {
+          if (leap > 0 && i === leap + 1 && !isLeap) {
+            --i; isLeap = true; temp = lunarLeapDays(ly);
+          } else {
+            temp = lunarMonthDays(ly, i);
+          }
+          if (isLeap && i === leap + 1) isLeap = false;
+          offset -= temp;
+        }
+        if (offset === 0 && leap > 0 && i === leap + 1) {
+          if (isLeap) { isLeap = false; } else { isLeap = true; --i; }
+        }
+        if (offset < 0) { offset += temp; --i; }
+        return { year: ly, month: i, day: offset + 1, isLeap: isLeap };
+      }
+
+      function lunarDateStr(lu) {
+        if (!lu) return '—';
+        return t('age_lunar_full')
+          .replace('{ganzhi}', ganzhi(lu.year))
+          .replace('{leap}', lu.isLeap ? t('age_leap_prefix') : '')
+          .replace('{month}', t('age_mon_' + lu.month))
+          .replace('{day}', t('age_day_' + lu.day));
+      }
+
+      /* ---------- 星座 ---------- */
+      var SIGN_EDGES = [
+        { m: 1, d: 20, k: 'age_sign_1' }, { m: 2, d: 19, k: 'age_sign_2' }, { m: 3, d: 21, k: 'age_sign_3' },
+        { m: 4, d: 20, k: 'age_sign_4' }, { m: 5, d: 21, k: 'age_sign_5' }, { m: 6, d: 22, k: 'age_sign_6' },
+        { m: 7, d: 23, k: 'age_sign_7' }, { m: 8, d: 23, k: 'age_sign_8' }, { m: 9, d: 23, k: 'age_sign_9' },
+        { m: 10, d: 24, k: 'age_sign_10' }, { m: 11, d: 23, k: 'age_sign_11' }, { m: 12, d: 22, k: 'age_sign_12' }
+      ];
+      function getSign(m, d) {
+        var key = 'age_sign_12';
+        for (var i = 0; i < SIGN_EDGES.length; i++) {
+          var e = SIGN_EDGES[i];
+          if (m > e.m || (m === e.m && d >= e.d)) key = e.k;
+        }
+        return t(key);
+      }
+
+      /* ---------- 日期 / 年龄 ---------- */
+      function birthdayInYear(birth, year) {
+        var m = birth.getMonth(), d = birth.getDate();
+        if (m === 1 && d === 29 && !isLeapYear(year)) d = 28;
+        return new Date(year, m, d);
+      }
+      function calcAge(birth, ref) {
+        var age = ref.getFullYear() - birth.getFullYear();
+        if (ref < birthdayInYear(birth, ref.getFullYear())) age--;
+        return age;
+      }
+      function prevBirthday(birth, ref) {
+        var b = birthdayInYear(birth, ref.getFullYear());
+        if (b > ref) b = birthdayInYear(birth, ref.getFullYear() - 1);
+        return b;
+      }
+      function nextBirthday(birth, ref) {
+        var b = birthdayInYear(birth, ref.getFullYear());
+        if (b < ref) b = birthdayInYear(birth, ref.getFullYear() + 1);
+        return b;
+      }
+
+      /* ---------- DOM 状态 ---------- */
+      function currentType() {
+        var el = document.querySelector('input[name="calType"]:checked');
+        return el ? el.value : 'solar';
+      }
+
+      function resetOutputs() {
+        $('outTotal').innerHTML = '—<small>' + t('age_year_unit') + '</small>';
+        ['outPI', 'outInterest', 'outPayoff', 'outSolarBirth', 'outLunarBirth', 'outZodiac', 'outNextBday',
+          'aPay', 'aInterest', 'aTime', 'bPay', 'bInterest', 'bTime'].forEach(function (id) {
+            $(id).textContent = '—';
+          });
+        $('amortBody').innerHTML = '<tr class="empty-row"><td colspan="4">' + t('age_empty_milestone') + '</td></tr>';
+        $('chartSvg').innerHTML = '';
+      }
+
+      function getBirthData() {
+        if (currentType() === 'solar') {
+          var d = parseISO($('birthDate').value);
+          if (!d) return null;
+          var lu = solar2lunar(d.getFullYear(), d.getMonth() + 1, d.getDate());
+          return { solar: d, lunar: lu };
+        }
+        var y = parseInt($('lunarYear').value, 10);
+        var mv = $('lunarMonth').value;
+        if (!mv) return null;
+        var isLeap = mv.charAt(0) === 'L';
+        var m = isLeap ? parseInt(mv.slice(1), 10) : parseInt(mv, 10);
+        var day = parseInt($('lunarDay').value, 10);
+        if (!y || !m || !day) return null;
+        var solar = lunar2solar(y, m, day, isLeap);
+        return { solar: solar, lunar: { year: y, month: m, day: day, isLeap: isLeap } };
+      }
+
+      /* ---------- 主计算 ---------- */
+      function recalc() {
+        var errEl = $('errMsg');
+        var data = getBirthData();
+
+        if (!data) {
+          resetOutputs();
+          errEl.textContent = '';
+          return;
+        }
+
+        var ref = parseISO($('refDate').value) || new Date();
+        ref = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+
+        var birth = data.solar;
+        birth = new Date(birth.getFullYear(), birth.getMonth(), birth.getDate());
+
+        // 修复 2: 严格校验出生日期边界，防止 lunar2solar/solar2lunar 数组越界计算错误
+        var minDate = new Date(1900, 0, 31);
+        var maxDate = new Date(2100, 11, 31);
+        if (birth < minDate || birth > maxDate) {
+          resetOutputs();
+          errEl.textContent = t('age_err_range');
+          return;
+        }
+
+        if (birth > ref) {
+          resetOutputs();
+          errEl.textContent = t('age_err_order');
+          return;
+        }
+        errEl.textContent = '';
+
+        var age = calcAge(birth, ref);
+
+        var refLunar = solar2lunar(ref.getFullYear(), ref.getMonth() + 1, ref.getDate());
+        var birthLunarYear = data.lunar ? data.lunar.year : (refLunar ? refLunar.year : ref.getFullYear());
+        var refLunarYear = refLunar ? refLunar.year : ref.getFullYear();
+        var xuSui = refLunarYear - birthLunarYear + 1;
+        if (xuSui < 1) xuSui = 1;
+
+        var nextB = nextBirthday(birth, ref);
+        var prevB = prevBirthday(birth, ref);
+        var daysToNext = diffDays(ref, nextB);
+        var daysFromPrev = diffDays(prevB, ref);
+
+        var totalDays = diffDays(birth, ref);
+
+        var animal = animalOf(birthLunarYear);
+        var zodiac = t('age_zodiac_full').replace('{animal}', animal).replace('{ganzhi}', ganzhi(birthLunarYear));
+        var sign = getSign(birth.getMonth() + 1, birth.getDate());
+
+        $('outTotal').innerHTML = age + '<small>' + t('age_year_unit') + '</small>';
+        $('outPI').textContent = t('age_years_val').replace('{n}', xuSui);
+        if (daysToNext === 0) {
+          $('outInterest').textContent = t('age_today_bday');
+        } else {
+          $('outInterest').textContent = t('age_days').replace('{n}', daysToNext);
+        }
+        $('outPayoff').textContent = t('age_days').replace('{n}', fmtNum(totalDays));
+        $('outSolarBirth').textContent = t('age_date_week').replace('{date}', fmtDate(birth)).replace('{week}', t('age_wd_' + birth.getDay()));
+        $('outLunarBirth').textContent = lunarDateStr(data.lunar);
+        $('outZodiac').textContent = animal + ' / ' + sign;
+        $('outNextBday').textContent = t('age_date_week').replace('{date}', fmtDate(nextB)).replace('{week}', t('age_wd_' + nextB.getDay()));
+
+        $('aPay').textContent = t('age_years_val').replace('{n}', age);
+        $('aInterest').textContent = t('age_days').replace('{n}', daysFromPrev);
+        $('aTime').textContent = fmtDate(nextB);
+        $('bPay').textContent = t('age_years_val').replace('{n}', xuSui);
+        $('bInterest').textContent = t('age_year_full').replace('{y}', birthLunarYear);
+        $('bTime').textContent = animal;
+
+        var exactAge = totalDays / 365.2425;
+        renderChart(birth, ref, exactAge);
+        renderMilestones(birth, ref);
+      }
+
+      /* ---------- 图表 ---------- */
+      function renderChart(birth, ref, exactAge) {
+        var svg = $('chartSvg');
+        var x0 = 44, x1 = 716, yBar = 120, barH = 18;
+        var maxAge = Math.max(100, Math.ceil((exactAge + 5) / 10) * 10);
+        var X = function (a) {
+          return x0 + (x1 - x0) * Math.max(0, Math.min(1, a / maxAge));
+        };
+
+        var p = [];
+
+        p.push('<rect x="' + x0 + '" y="' + (yBar - barH / 2) + '" width="' + (x1 - x0) +
+          '" height="' + barH + '" rx="' + (barH / 2) + '" style="fill:var(--chart-grid)"/>');
+
+        var w = X(exactAge) - x0;
+        if (w > 1) {
+          p.push('<rect x="' + x0 + '" y="' + (yBar - barH / 2) + '" width="' + w.toFixed(1) +
+            '" height="' + barH + '" rx="' + (barH / 2) + '" style="fill:var(--chart-principal)"/>');
+        }
+
+        for (var a = 0; a <= maxAge; a += 10) {
+          var x = X(a);
+          p.push('<line x1="' + x.toFixed(1) + '" y1="' + (yBar + barH / 2) + '" x2="' + x.toFixed(1) +
+            '" y2="' + (yBar + barH / 2 + 7) + '" style="stroke:var(--chart-grid)" stroke-width="1.5"/>');
+          p.push('<text x="' + x.toFixed(1) + '" y="' + (yBar + barH / 2 + 26) +
+            '" text-anchor="middle" font-size="12" style="fill:var(--ink-mute)">' + a + '</text>');
+        }
+
+        var cx = X(exactAge);
+        p.push('<circle cx="' + cx.toFixed(1) + '" cy="' + yBar + '" r="7" style="fill:var(--card);stroke:var(--chart-interest)" stroke-width="3"/>');
+        p.push('<text x="' + cx.toFixed(1) + '" y="' + (yBar - 24) +
+          '" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--ink)">' +
+          t('age_years_val').replace('{n}', exactAge.toFixed(1)) + '</text>');
+
+        p.push('<text x="' + x0 + '" y="' + (yBar + barH / 2 + 56) +
+          '" text-anchor="start" font-size="12" style="fill:var(--ink-mute)">' + t('age_chart_birth').replace('{date}', fmtDate(birth)) + '</text>');
+        p.push('<text x="' + x1 + '" y="' + (yBar + barH / 2 + 56) +
+          '" text-anchor="end" font-size="12" style="fill:var(--ink-mute)">' + t('age_chart_ref').replace('{date}', fmtDate(ref)) + '</text>');
+
+        svg.innerHTML = p.join('');
+      }
+
+      /* ---------- 里程碑 ---------- */
+      var MILESTONES = [
+        { age: 1, key: 'age_ms1' },
+        { age: 6, key: 'age_ms6' },
+        { age: 12, key: 'age_ms12' },
+        { age: 18, key: 'age_ms18' },
+        { age: 20, key: 'age_ms20' },
+        { age: 30, key: 'age_ms30' },
+        { age: 40, key: 'age_ms40' },
+        { age: 50, key: 'age_ms50' },
+        { age: 60, key: 'age_ms60' },
+        { age: 70, key: 'age_ms70' },
+        { age: 80, key: 'age_ms80' },
+        { age: 90, key: 'age_ms90' },
+        { age: 100, key: 'age_ms100' }
+      ];
+
+      function renderMilestones(birth, ref) {
+        var rows = [];
+        MILESTONES.forEach(function (ms) {
+          var d = birthdayInYear(birth, birth.getFullYear() + ms.age);
+          var done = d <= ref;
+          rows.push(
+            '<tr' + (done ? ' class="done"' : '') + '>' +
+            '<td>' + t('age_years_val').replace('{n}', ms.age) + '</td>' +
+            '<td>' + d.getFullYear() + '</td>' +
+            '<td>' + fmtDate(d) + '</td>' +
+            '<td>' + t(ms.key) + (done ? t('age_done') : '') + '</td>' +
+            '</tr>'
+          );
+        });
+        $('amortBody').innerHTML = rows.join('');
+      }
+
+      /* ---------- 农历下拉框 ---------- */
+      function buildYearOptions() {
+        var sel = $('lunarYear');
+        var html = [];
+        for (var y = 2100; y >= 1900; y--) {
+          html.push('<option value="' + y + '">' + t('age_year_opt').replace('{y}', y).replace('{ganzhi}', ganzhi(y)).replace('{animal}', animalOf(y)) + '</option>');
+        }
+        sel.innerHTML = html.join('');
+      }
+
+      function buildMonthOptions() {
+        var y = parseInt($('lunarYear').value, 10);
+        var leap = lunarLeapMonth(y);
+        var html = [];
+        for (var m = 1; m <= 12; m++) {
+          html.push('<option value="' + m + '">' + t('age_mon_' + m) + '</option>');
+          if (m === leap) {
+            html.push('<option value="L' + m + '">' + t('age_leap_prefix') + t('age_mon_' + m) + '</option>');
+          }
+        }
+        var sel = $('lunarMonth');
+        sel.innerHTML = html.join('');
+        sel.value = '1';
+      }
+
+      function buildDayOptions() {
+        var y = parseInt($('lunarYear').value, 10);
+        var mv = $('lunarMonth').value || '1';
+        var isLeap = mv.charAt(0) === 'L';
+        var m = isLeap ? parseInt(mv.slice(1), 10) : parseInt(mv, 10);
+        var total = isLeap ? lunarLeapDays(y) : lunarMonthDays(y, m);
+        if (!total) total = 29;
+        var html = [];
+        for (var d = 1; d <= total; d++) {
+          html.push('<option value="' + d + '">' + t('age_day_' + d) + '</option>');
+        }
+        var sel = $('lunarDay');
+        var prev = parseInt(sel.value, 10);
+        sel.innerHTML = html.join('');
+        sel.value = (prev && prev <= total) ? String(prev) : '1';
+      }
+
+      /* ---------- 初始化 ---------- */
+      function init() {
+        $('refDate').value = toISO(new Date());
+
+        buildYearOptions();
+        buildMonthOptions();
+        buildDayOptions();
+
+        // 修复 3: 初始化时，基于默认的公历日期同步一次农历下拉框
+        var initD = parseISO($('birthDate').value);
+        if (initD) {
+          var lu = solar2lunar(initD.getFullYear(), initD.getMonth() + 1, initD.getDate());
+          if (lu) {
+            $('lunarYear').value = lu.year;
+            buildMonthOptions();
+            $('lunarMonth').value = (lu.isLeap ? 'L' : '') + lu.month;
+            buildDayOptions();
+            $('lunarDay').value = lu.day;
+          }
+        }
+
+        document.querySelectorAll('input[name="calType"]').forEach(function (r) {
+          r.addEventListener('change', function () {
+            var isSolar = currentType() === 'solar';
+            
+            // 切换显示区域
+            $('solarBirth').hidden = !isSolar;
+            $('lunarBirth').hidden = isSolar;
+
+            // 修复 4: 增加容错，如果输入框为空或日期不合法，仅切换 UI 不做强行联动，避免报错
+            if (!isSolar) { 
+              // 切换到农历：将公历日期转为农历填回下拉框
+              var d = parseISO($('birthDate').value);
+              if (d) {
+                var lu = solar2lunar(d.getFullYear(), d.getMonth() + 1, d.getDate());
+                if (lu) {
+                  $('lunarYear').value = lu.year;
+                  buildMonthOptions(); // 刷新月份下拉框
+                  $('lunarMonth').value = (lu.isLeap ? 'L' : '') + lu.month;
+                  buildDayOptions(); // 刷新天数下拉框
+                  $('lunarDay').value = lu.day;
+                }
+              }
+            } else { 
+              // 切换到公历：将农历下拉框选中的日期转为公历填回输入框
+              var y = parseInt($('lunarYear').value, 10);
+              var mv = $('lunarMonth').value;
+              var m = mv ? parseInt(mv.replace('L', ''), 10) : 1;
+              var isLeap = mv ? mv.charAt(0) === 'L' : false;
+              var day = parseInt($('lunarDay').value, 10) || 1;
+              if (y && m && day) {
+                var solarDate = lunar2solar(y, m, day, isLeap);
+                $('birthDate').value = toISO(solarDate);
+              }
+            }
+
+            recalc();
+          });
+        });
+
+        $('lunarYear').addEventListener('change', function () {
+          buildMonthOptions();
+          buildDayOptions();
+          recalc();
+        });
+        $('lunarMonth').addEventListener('change', function () {
+          buildDayOptions();
+          recalc();
+        });
+        $('lunarDay').addEventListener('change', recalc);
+
+        $('birthDate').addEventListener('input', recalc);
+        $('birthDate').addEventListener('change', recalc);
+        $('refDate').addEventListener('input', recalc);
+        $('refDate').addEventListener('change', recalc);
+
+        $('btnToday').addEventListener('click', function () {
+          $('refDate').value = toISO(new Date());
+          recalc();
+        });
+
+        recalc();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+      var IS_EN = /^\/en(\/|$)/.test(location.pathname);
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('age_themeLight') : t('age_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="index, follow" />
+  <title>Toolion 电商工作区 - 电商数据不出本机</title>
+  <meta name="description" content="本地项目工作区：把主图处理、OCR、SKU 清洗、文案生成、合规预检、利润测算、对账、脱敏串成一条工作流，数据在本机流转。" />
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+<style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;}
+    [data-theme="dark"]{--bg:#0f172a;--surface:#1e293b;--surface-elev:#334155;--text:#f8fafc;--text-muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-hover:#3b82f6;--accent-light:#1e3a8a;--success:#4ade80;--warning:#fbbf24;--danger:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--shadow-md:0 4px 6px -1px rgb(0 0 0/.4);--ring-focus:rgba(96,165,250,.35);}
+    html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+    html{background:var(--bg);}
+    body{min-height:100vh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;}
+    #site-footer{margin-top:auto;}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 10% 20%,rgba(59,130,246,.06) 0%,transparent 40%),radial-gradient(circle at 90% 80%,rgba(139,92,246,.04) 0%,transparent 40%);}
+    .navbar{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+    .navbar-inner{max-width:1200px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;}
+    .nav-back{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);text-decoration:none;cursor:pointer;transition:var(--transition);flex-shrink:0;}
+    .nav-back:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .nav-icon{width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .nav-icon img{width:100%;height:100%;object-fit:contain;}
+    .nav-brand{flex:1;min-width:0;display:flex;flex-direction:column;}
+    .nav-title{font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .nav-subtitle{font-size:.72rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .nav-switch{font-size:12.5px;font-weight:600;color:var(--accent);text-decoration:none;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);white-space:nowrap;flex-shrink:0;transition:var(--transition);}
+    .nav-switch:hover{background:var(--accent-light);}
+    @media(max-width:767px){.nav-switch span{display:none;}}
+    .theme-toggle-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition);background:var(--surface);border:1px solid var(--border);color:var(--text-muted);font-family:inherit;white-space:nowrap;flex-shrink:0;}
+    .theme-toggle-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .theme-toggle-btn svg{width:15px;height:15px;}
+    .wrap{width:100%;max-width:1200px;margin:0 auto;padding:28px 20px 40px;position:relative;z-index:1;flex:1 1 auto;}
+    .page-head{margin-bottom:22px;}
+    .page-head h1{font-size:clamp(1.35rem,2.6vw,1.9rem);line-height:1.3;margin:0 0 8px;letter-spacing:-.01em;}
+    .page-head .sub{margin:0;color:var(--text-muted);font-size:15px;line-height:1.65;}
+    .privacy-pill{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent-light);color:var(--accent);border:1px solid var(--border);}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0;}
+    .card+.card{margin-top:20px;}
+    .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+    .card-title{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+    .card-title .step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;}
+    .head-actions{display:flex;gap:6px;flex-wrap:wrap;}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:9px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;border:1px solid transparent;transition:var(--transition);white-space:nowrap;}
+    .btn:disabled{opacity:.45;cursor:not-allowed;}
+    .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .btn-primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);}
+    .btn-secondary{background:var(--surface-elev);color:var(--text);border-color:var(--border);}
+    .btn-secondary:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .btn-ghost{background:transparent;color:var(--text-muted);border-color:transparent;}
+    .btn-ghost:hover:not(:disabled){color:var(--accent);background:var(--accent-light);}
+    .btn-sm{padding:6px 12px;font-size:12.5px;border-radius:8px;}
+    .hint{font-size:12px;color:var(--text-muted);}
+    .field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+    .field>label{font-size:12px;font-weight:600;color:var(--text-muted);}
+    .form-input{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:var(--transition);}
+    .form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring-focus);background:var(--surface);}
+    .project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+    .project-card{border:1px solid var(--border);border-radius:12px;background:var(--surface-elev);padding:16px;cursor:pointer;transition:var(--transition);display:flex;flex-direction:column;gap:10px;}
+    .project-card:hover{border-color:var(--accent);background:var(--accent-light);}
+    .project-card h3{font-size:15px;font-weight:700;}
+    .project-card .meta{font-size:12px;color:var(--text-muted);display:flex;justify-content:space-between;gap:8px;}
+    .progress-mini{height:6px;border-radius:999px;background:var(--border);overflow:hidden;}
+    .progress-mini-fill{height:100%;background:var(--accent);border-radius:999px;transition:width .3s;}
+    .empty-tip{text-align:center;color:var(--text-muted);font-size:13px;padding:36px 0 8px;}
+    .step-list{display:flex;flex-direction:column;gap:10px;}
+    .step-item{border:1px solid var(--border);border-radius:12px;background:var(--surface-elev);padding:14px 16px;display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;transition:var(--transition);}
+    .step-item.done{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.05);}
+    .step-item.running{border-color:var(--accent);background:var(--accent-light);}
+    .step-item.error{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.05);}
+    .step-idx{width:32px;height:32px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+    .step-item.done .step-idx{background:var(--success);}
+    .step-item.error .step-idx{background:var(--danger);}
+    .step-body{min-width:0;display:flex;flex-direction:column;gap:3px;}
+    .step-name{font-size:14px;font-weight:700;color:var(--text);}
+    .step-desc{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .step-actions{display:flex;gap:6px;flex-wrap:wrap;}
+    .step-status{font-size:11px;font-weight:700;padding:2px 8px;border-radius:5px;background:var(--surface);border:1px solid var(--border);color:var(--text-muted);}
+    .step-status.done{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.4);color:var(--success);}
+    .step-status.running{background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.4);color:var(--accent);}
+    .step-status.error{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.4);color:var(--danger);}
+    .tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;}
+    .tpl-card{border:1px solid var(--border);border-radius:12px;background:var(--surface-elev);padding:16px;cursor:pointer;transition:var(--transition);display:flex;flex-direction:column;gap:6px;}
+    .tpl-card:hover{border-color:var(--accent);background:var(--accent-light);}
+    .tpl-card h4{font-size:14px;font-weight:700;}
+    .tpl-card p{font-size:12px;color:var(--text-muted);}
+    .modal-overlay{position:fixed;inset:0;z-index:1500;background:rgba(2,6,23,.6);display:none;align-items:center;justify-content:center;padding:20px;}
+    .modal-overlay.show{display:flex;}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:480px;width:100%;padding:20px;box-shadow:var(--shadow-md);}
+    .modal h3{font-size:15px;font-weight:700;margin-bottom:14px;}
+    .modal .btn-row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+    .toast-container{position:fixed;right:16px;bottom:16px;z-index:2000;display:flex;flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px));pointer-events:none;}
+    .toast{padding:10px 16px;border-radius:10px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);box-shadow:var(--shadow-md);font-size:13px;font-weight:500;animation:toastIn .25s ease-out;word-break:break-word;}
+    .toast.success{border-left-color:var(--success);} .toast.error{border-left-color:var(--danger);} .toast.info{border-left-color:var(--accent);}
+    @keyframes toastIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+    @media(max-width:767px){.navbar-inner{padding:8px 14px;gap:10px;}.nav-title{font-size:.92rem;}.nav-subtitle{font-size:.68rem;}.nav-icon{width:32px;height:32px;}.theme-toggle-btn span{display:none;}.wrap{padding:18px 14px 28px;}.page-head h1{font-size:1.2rem;}.page-head .sub{font-size:13.5px;}.card{padding:14px;}.project-grid{grid-template-columns:1fr;}.step-item{grid-template-columns:28px 1fr;}.step-actions{grid-column:1/-1;justify-content:flex-end;}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}html{scroll-behavior:auto;}}
+    :root{color-scheme:light dark;}
+    [data-theme="dark"]{color-scheme:dark;}
+    [data-theme="light"]{color-scheme:light;}
+    *{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+    *::-webkit-scrollbar{width:10px;height:10px;}
+    *::-webkit-scrollbar-track{background:transparent;}
+    *::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;border:2px solid var(--surface);}
+    *::-webkit-scrollbar-thumb:hover{background:var(--text-muted);}
+    *::-webkit-scrollbar-corner{background:transparent;}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bw_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34"/></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="bw_title">Toolion 电商工作区</div>
+        <div class="nav-subtitle" data-i18n="bw_navsub">电商数据不出本机 · 上新对账一键跑完</div>
+      </div>
+      <a href="../../tools/batch-finance-workspace/" class="nav-switch" title="切换到财务工作区"><span data-i18n="bw_switch">切换工作区</span></a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bw_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
+        <span id="theme-label" data-i18n-dark="bw_themeDark" data-i18n-light="bw_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="bw_h1">Toolion 电商工作区：把八个工具串成一条流程</h1>
+      <p class="sub" data-i18n="bw_sub">在一个项目里，按顺序打开工具，每个工具的结果自动传给下一个；不需要下载再上传，不需要来回复制粘贴。数据只在本机流转，不经过服务器。</p>
+      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span data-i18n="bw_privacy">数据不外传 · 只在本机流转</span></span>
+    </header>
+
+    <section class="card" id="view-list">
+      <div class="card-head">
+        <div class="card-title"><span class="step">1</span> <span data-i18n="bw_myProjects">我的项目</span></div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-new-project" data-i18n="bw_newProject">+ 新建项目</button>
+        </div>
+      </div>
+      <div class="project-grid" id="project-grid"></div>
+      <div class="empty-tip" id="project-empty" data-i18n="bw_projEmpty">还没有项目，先新建一个，或从下方模板一键创建。</div>
+    </section>
+
+    <section class="card" id="view-tpls">
+      <div class="card-head">
+        <div class="card-title"><span class="step">2</span> <span data-i18n="bw_tplTitle">工作流模板</span></div>
+      </div>
+      <div class="tpl-grid" id="tpl-grid"></div>
+    </section>
+
+    <section class="card" id="view-detail" hidden>
+      <div class="card-head">
+        <div class="card-title" id="detail-title" data-i18n="bw_detailTitle">项目详情</div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-run-workflow" data-i18n="bw_runWorkflow">▶ 运行工作流</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-add-step" data-i18n="bw_addStep">+ 添加步骤</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-delete-project" data-i18n="bw_delProject">删除项目</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-back" data-i18n="bw_backToList">← 返回列表</button>
+        </div>
+      </div>
+      <div class="hint" id="run-hint" style="margin-bottom:10px;display:none;"></div>
+      <div class="step-list" id="step-list"></div>
+    </section>
+  </div>
+
+  <div class="modal-overlay" id="modal-new">
+    <div class="modal">
+      <h3 data-i18n="bw_newModalTitle">新建项目</h3>
+      <div class="field"><label data-i18n="bw_projName">项目名称</label><input type="text" class="form-input" id="new-name" placeholder="例如：2024年11月上新" data-i18n-placeholder="bw_projNamePh"></div>
+      <div class="field" style="margin-top:10px;"><label data-i18n="bw_fromTpl">从模板创建（可选）</label>
+        <select class="form-input" id="new-tpl"></select>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-new" data-i18n="bw_cancel">取消</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-new" data-i18n="bw_create">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-addstep">
+    <div class="modal">
+      <h3 data-i18n="bw_addStepTitle">添加步骤</h3>
+      <div class="field"><label data-i18n="bw_selectTool">选择工具</label>
+        <select class="form-input" id="addstep-tool"></select>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-addstep" data-i18n="bw_cancel">取消</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-addstep" data-i18n="bw_add">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-preview">
+    <div class="modal" style="max-width:720px;max-height:80vh;display:flex;flex-direction:column;">
+      <h3 id="preview-title" data-i18n="bw_previewTitle">步骤结果</h3>
+      <div id="preview-body" style="flex:1;overflow:auto;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface-elev);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:10px;max-height:50vh;"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-close-preview" data-i18n="bw_close">关闭</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-download-csv" data-i18n="bw_downloadCsv">下载 CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bw_noscriptTitle">需要启用 JavaScript</h2><p data-i18n="bw_noscriptBody">工作区依赖浏览器本地存储，需要启用 JavaScript。</p></div></noscript>
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        bw_back: '返回主页', bw_title: 'Toolion 电商工作区', bw_navsub: '电商数据不出本机 · 上新对账一键跑完',
+        bw_themeToggle: '切换主题', bw_themeDark: '暗色', bw_themeLight: '亮色', bw_switch: '切换工作区',
+        bw_h1: 'Toolion 电商工作区：把八个工具串成一条流程',
+        bw_sub: '在一个项目里，按顺序打开工具，每个工具的结果自动传给下一个；不需要下载再上传，不需要来回复制粘贴。数据只在本机流转，不经过服务器。',
+        bw_privacy: '数据不外传 · 只在本机流转',
+        bw_myProjects: '我的项目', bw_newProject: '+ 新建项目',
+        bw_projEmpty: '还没有项目，先新建一个，或从下方模板一键创建。',
+        bw_tplTitle: '工作流模板', bw_detailTitle: '项目详情',
+        bw_runWorkflow: '▶ 运行工作流', bw_addStep: '+ 添加步骤', bw_delProject: '删除项目', bw_backToList: '← 返回列表',
+        bw_newModalTitle: '新建项目', bw_projName: '项目名称', bw_projNamePh: '例如：2024年11月上新',
+        bw_fromTpl: '从模板创建（可选）', bw_cancel: '取消', bw_create: '创建',
+        bw_addStepTitle: '添加步骤', bw_selectTool: '选择工具', bw_add: '添加',
+        bw_previewTitle: '步骤结果', bw_close: '关闭', bw_downloadCsv: '下载 CSV',
+        bw_noscriptTitle: '需要启用 JavaScript', bw_noscriptBody: '工作区依赖浏览器本地存储，需要启用 JavaScript。',
+        bw_saveFail: '保存失败：', bw_storageFull: '本地存储空间不足，结果未持久化（可导出 CSV 保存）',
+        bw_stepError: '步骤出错：', bw_unknownErr: '未知错误', bw_stepDone: '步骤完成：',
+        bw_converted: '已转为真实项目，可以开始用你自己的数据', bw_demoRemoved: '示例项目已移除',
+        bw_stepAdded: '已添加步骤：', bw_delStepConfirm: '删除该步骤？其后步骤的结果会被清空。',
+        bw_toolUnregistered: '工具未注册', bw_noChannel: '当前浏览器不支持跨页通信，请手动点工具内「完成并回传」',
+        bw_delProjConfirm: '删除项目「{n}」？所有步骤结果将被清除，此操作不可撤销。', bw_projDeleted: '项目已删除',
+        bw_allDone: '所有步骤已完成 ✓', bw_runHint: '工作流运行提示：',
+        bw_runHintBody: '依次打开每个工具，导入所需的初始数据（图片/CSV）；处理完成后结果会自动回传并进入下一步，无需手动操作。',
+        bw_rerunConfirm: '重新运行会清除所有未完成步骤的结果，继续？',
+        bw_openStep1: '正在打开第 1 步：', bw_enterNext: '进入下一步：', bw_wfDone: '🎉 工作流全部完成！',
+        bw_wfDoneBody: '✓ 工作流全部完成', bw_wfDoneHint: '，可在每一步点「查看结果」预览，或「重跑」某一步。',
+        bw_needName: '请填写项目名称', bw_stepsUnit: ' 个步骤 · ', bw_doneUnit: ' 已完成', bw_custom: '自定义',
+        bw_blankTpl: '空白项目', bw_noSteps: '还没有步骤，点右上角「+ 添加步骤」把工具加进来。',
+        bw_statusDone: '已完成', bw_statusRunning: '进行中', bw_statusError: '出错', bw_statusPending: '未开始',
+        bw_openTool: '打开工具', bw_viewResult: '查看结果', bw_rerun: '重跑', bw_delStepTitle: '删除该步骤',
+        bw_noResult: '该步骤暂无结果', bw_previewRows: '共 {n} 行，预览前 {m} 行', bw_unnamed: '未命名项目',
+        bw_upstream: '上游：', bw_upstreamFilled: '已自动填充上游数据（{n} 行）', bw_upstreamSkip: '已有本地导入数据，上游数据未覆盖',
+        bw_imgCount: '共 {n} 张处理后图片',
+        bw_t_image_n: '主图批量处理', bw_t_image_d: '裁切/留白/压缩/水印/命名',
+        bw_t_ocr_n: '图片文字提取', bw_t_ocr_d: '本地 OCR + 结构化字段',
+        bw_t_sku_n: 'SKU 批量清洗', bw_t_sku_d: '清洗表格、单位换算、表头映射',
+        bw_t_copy_n: '批量文案生成', bw_t_copy_d: '本地模板多平台适配',
+        bw_t_compliance_n: '合规批量预检', bw_t_compliance_d: '禁用词/资质核验',
+        bw_t_profit_n: '利润批量测算', bw_t_profit_d: '净利/净利率/盈亏平衡',
+        bw_t_reconciliation_n: '账单自动对账', bw_t_reconciliation_d: '订单号匹配 + 金额容差',
+        bw_t_masking_n: '批量数据脱敏', bw_t_masking_d: '掩码/哈希/假数据',
+        bw_tpl_new_n: '上新流程', bw_tpl_new_d: '主图 → OCR → SKU → 文案 → 合规 → 利润',
+        bw_tpl_monthly_n: '月度结账流程', bw_tpl_monthly_d: 'OCR → 对账 → 脱敏 → 导出',
+        bw_tpl_store_n: '搬店流程', bw_tpl_store_d: 'SKU → 文案 → 合规 → 导出目标平台模板'
+      };
+      var en = {
+        bw_back: 'Back to Home', bw_title: 'Toolion E-commerce Workspace', bw_navsub: 'E-commerce data stays local · launch & reconcile in one run',
+        bw_themeToggle: 'Toggle theme', bw_themeDark: 'Dark', bw_themeLight: 'Light', bw_switch: 'Switch workspace',
+        bw_h1: 'Toolion E-commerce Workspace: chain eight tools into one workflow',
+        bw_sub: 'In one project, open tools in order; each tool\u2019s result is passed to the next \u2014 no download-and-reupload, no copy-pasting back and forth. Data flows only on your machine, never through a server.',
+        bw_privacy: 'Data stays local · flows only on your machine',
+        bw_myProjects: 'My Projects', bw_newProject: '+ New Project',
+        bw_projEmpty: 'No projects yet. Create one, or start instantly from a template below.',
+        bw_tplTitle: 'Workflow Templates', bw_detailTitle: 'Project Details',
+        bw_runWorkflow: '\u25b6 Run Workflow', bw_addStep: '+ Add Step', bw_delProject: 'Delete Project', bw_backToList: '\u2190 Back to List',
+        bw_newModalTitle: 'New Project', bw_projName: 'Project Name', bw_projNamePh: 'e.g. Nov 2024 Launch',
+        bw_fromTpl: 'Create from template (optional)', bw_cancel: 'Cancel', bw_create: 'Create',
+        bw_addStepTitle: 'Add Step', bw_selectTool: 'Select Tool', bw_add: 'Add',
+        bw_previewTitle: 'Step Result', bw_close: 'Close', bw_downloadCsv: 'Download CSV',
+        bw_noscriptTitle: 'JavaScript Required', bw_noscriptBody: 'The workspace relies on browser local storage and requires JavaScript.',
+        bw_saveFail: 'Save failed: ', bw_storageFull: 'Local storage is full; result not persisted (export CSV to keep it)',
+        bw_stepError: 'Step error: ', bw_unknownErr: 'unknown error', bw_stepDone: 'Step done: ',
+        bw_converted: 'Converted to a real project; you can start using your own data', bw_demoRemoved: 'Demo project removed',
+        bw_stepAdded: 'Step added: ', bw_delStepConfirm: 'Delete this step? Results of later steps will be cleared.',
+        bw_toolUnregistered: 'Tool not registered', bw_noChannel: 'This browser does not support cross-tab messaging; please click \u201cFinish & send back\u201d inside the tool',
+        bw_delProjConfirm: 'Delete project \u201c{n}\u201d? All step results will be cleared. This cannot be undone.', bw_projDeleted: 'Project deleted',
+        bw_allDone: 'All steps completed \u2713', bw_runHint: 'Workflow tip: ',
+        bw_runHintBody: 'Open each tool in turn and import the required initial data (images/CSV); when done, results are sent back automatically and move to the next step \u2014 no manual work needed.',
+        bw_rerunConfirm: 'Re-running will clear results of all incomplete steps. Continue?',
+        bw_openStep1: 'Opening step 1: ', bw_enterNext: 'Next step: ', bw_wfDone: '\ud83c\udf89 Workflow fully complete!',
+        bw_wfDoneBody: '\u2713 Workflow fully complete', bw_wfDoneHint: '. Preview any step with \u201cView Result\u201d, or \u201cRerun\u201d a step.',
+        bw_needName: 'Please enter a project name', bw_stepsUnit: ' steps \u00b7 ', bw_doneUnit: ' done', bw_custom: 'Custom',
+        bw_blankTpl: 'Blank project', bw_noSteps: 'No steps yet. Click \u201c+ Add Step\u201d at the top right to add tools.',
+        bw_statusDone: 'Done', bw_statusRunning: 'Running', bw_statusError: 'Error', bw_statusPending: 'Not started',
+        bw_openTool: 'Open Tool', bw_viewResult: 'View Result', bw_rerun: 'Rerun', bw_delStepTitle: 'Delete this step',
+        bw_noResult: 'This step has no result yet', bw_previewRows: 'Total {n} rows, previewing first {m} rows', bw_unnamed: 'Untitled project',
+        bw_upstream: 'Upstream: ', bw_upstreamFilled: 'Upstream data auto-filled ({n} rows)', bw_upstreamSkip: 'Local data already imported; upstream data not applied',
+        bw_imgCount: '{n} processed images',
+        bw_t_image_n: 'Batch Image Processing', bw_t_image_d: 'Crop/pad/compress/watermark/rename',
+        bw_t_ocr_n: 'Image Text Extraction', bw_t_ocr_d: 'Local OCR + structured fields',
+        bw_t_sku_n: 'Batch SKU Cleaning', bw_t_sku_d: 'Clean tables, unit conversion, header mapping',
+        bw_t_copy_n: 'Batch Copy Generation', bw_t_copy_d: 'Local templates, multi-platform adaptation',
+        bw_t_compliance_n: 'Batch Compliance Pre-check', bw_t_compliance_d: 'Banned words / qualification check',
+        bw_t_profit_n: 'Batch Profit Calculation', bw_t_profit_d: 'Net profit / margin / break-even',
+        bw_t_reconciliation_n: 'Automatic Bill Reconciliation', bw_t_reconciliation_d: 'Order-number match + amount tolerance',
+        bw_t_masking_n: 'Batch Data Masking', bw_t_masking_d: 'Mask / hash / fake data',
+        bw_tpl_new_n: 'Launch Workflow', bw_tpl_new_d: 'Image → OCR → SKU → Copy → Compliance → Profit',
+        bw_tpl_monthly_n: 'Monthly Closing Workflow', bw_tpl_monthly_d: 'OCR → Reconcile → Mask → Export',
+        bw_tpl_store_n: 'Store Migration Workflow', bw_tpl_store_d: 'SKU → Copy → Compliance → Export target template'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+  <script>
+  (function(){
+    'use strict';
+    function t(k){return (window.I18n&&window.I18n.t)?window.I18n.t(k):k;}
+    var $=function(id){return document.getElementById(id);};
+
+    /* ============ 工具注册表 ============ */
+    var TOOLS={
+      'image-studio':{name:'主图批量处理',desc:'裁切/留白/压缩/水印/命名',url:'../batch-image-studio/'},
+      'ocr-studio':{name:'图片文字提取',desc:'本地 OCR + 结构化字段',url:'../batch-ocr-studio/'},
+      'sku-studio':{name:'SKU 批量清洗',desc:'清洗表格、单位换算、表头映射',url:'../batch-sku-studio/'},
+      'copy-studio':{name:'批量文案生成',desc:'本地模板多平台适配',url:'../batch-copy-studio/'},
+      'compliance-studio':{name:'合规批量预检',desc:'禁用词/资质核验',url:'../batch-compliance-studio/'},
+      'profit-studio':{name:'利润批量测算',desc:'净利/净利率/盈亏平衡',url:'../batch-profit-studio/'},
+      'reconciliation-studio':{name:'账单自动对账',desc:'订单号匹配 + 金额容差',url:'../batch-reconciliation-studio/'},
+      'data-masking-studio':{name:'批量数据脱敏',desc:'掩码/哈希/假数据',url:'../batch-data-masking-studio/'}
+    };
+
+    /* ============ 工作流模板 ============ */
+    var TEMPLATES={
+      'new-product':{name:'上新流程',desc:'主图 → OCR → SKU → 文案 → 合规 → 利润',steps:['image-studio','ocr-studio','sku-studio','copy-studio','compliance-studio','profit-studio']},
+      'monthly-close':{name:'月度结账流程',desc:'OCR → 对账 → 脱敏 → 导出',steps:['ocr-studio','reconciliation-studio','data-masking-studio']},
+      'store-move':{name:'搬店流程',desc:'SKU → 文案 → 合规 → 导出目标平台模板',steps:['sku-studio','copy-studio','compliance-studio']}
+    };
+
+    /* ============ 存储 ============ */
+    var STORE_KEY='toolion.workspace.v1';
+    var DATA_KEY='toolion.workspace.data.v1';
+    function loadStore(){ try{ var s=localStorage.getItem(STORE_KEY); if(s) return JSON.parse(s); }catch(e){} return {projects:[]}; }
+    function saveStore(s){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(s)); }catch(e){ toast(t('bw_saveFail')+e.message,'error'); } }
+    function loadData(){ try{ var s=localStorage.getItem(DATA_KEY); if(s) return JSON.parse(s); }catch(e){} return {}; }
+    function saveData(d){ try{ localStorage.setItem(DATA_KEY,JSON.stringify(d)); }catch(e){ toast(t('bw_storageFull'),'error'); } }
+    var store=loadStore();
+    var dataStore=loadData();
+    var current=null; // 当前项目 id
+
+    /* ============ 工具函数 ============ */
+    function escapeHtml(s){ return String(s==null?'':s).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];}); }
+    function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
+    function stamp(dt){ var d=dt?new Date(dt):new Date();function p(n){return n<10?'0'+n:''+n;} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+    function toast(m,t){ var c=$('toast-container'); if(!c)return; var el=document.createElement('div'); el.className='toast '+(t||'info'); el.textContent=m; c.appendChild(el); setTimeout(function(){el.style.transition='opacity .25s,transform .25s';el.style.opacity='0';el.style.transform='translateY(8px)';setTimeout(function(){el.remove();},260);},3000); }
+
+    /* ============ 跨标签页通信 ============ */
+    var channel=null;
+    try{ channel=new BroadcastChannel('toolion-workspace'); }catch(e){ channel=null; }
+    if(channel){
+      channel.addEventListener('message',function(ev){
+        var msg=ev.data; if(!msg||!msg.type) return;
+        if(msg.type==='workflow:ready'){
+          markStep(msg.project,msg.step,'running');
+          // 工具页已就绪，主动把上游数据推过去
+          setTimeout(function(){ sendDataToStep(msg.project,msg.step); }, 300);
+        }
+        else if(msg.type==='workflow:result'){
+          var st=store.projects.filter(function(p){return p.id===msg.project;})[0];
+          var cur=st&&st.steps.filter(function(s){return s.id===msg.step;})[0];
+          if(!cur||cur.status!=='running') return; // 忽略非当前/迟到结果
+          saveStepResult(msg.project,msg.step,msg.payload);
+          markStep(msg.project,msg.step,'done');
+          if(current===msg.project){
+            setTimeout(function(){ continueToNext(msg.step); }, 800);
+          }
+        }
+        else if(msg.type==='workflow:error'){
+          markStep(msg.project,msg.step,'error');
+          toast(t('bw_stepError')+(msg.msg||msg.message||t('bw_unknownErr')),'error');
+        }
+        else if(msg.type==='workflow:request'){ sendDataToStep(msg.project,msg.step); }
+      });
+    }
+
+    function saveStepResult(projectId,stepId,result){
+      if(!projectId||!stepId) return;
+      var key=projectId+'|'+stepId;
+      dataStore[key]={result:result,savedAt:Date.now()};
+      saveData(dataStore);
+      toast(t('bw_stepDone')+(result&&result.summary?result.summary:''),'success');
+    }
+    function markStep(projectId,stepId,status){
+      var proj=store.projects.filter(function(p){return p.id===projectId;})[0];
+      if(!proj) return;
+      var step=proj.steps.filter(function(s){return s.id===stepId;})[0];
+      if(!step) return;
+      step.status=status; step.updatedAt=Date.now();
+      saveStore(store);
+      if(current===projectId) renderDetail(proj);
+    }
+    function sendDataToStep(projectId,stepId){
+      var proj=store.projects.filter(function(p){return p.id===projectId;})[0];
+      if(!proj) return;
+      var idx=proj.steps.findIndex(function(s){return s.id===stepId;});
+      if(idx<0) return;
+      // 组装上游所有步骤的结果
+      var payload={project:{id:proj.id,name:proj.name},step:{id:stepId,index:idx},upstream:[]};
+      for(var i=0;i<idx;i++){
+        var s=proj.steps[i];
+        var d=dataStore[proj.id+'|'+s.id];
+        if(d&&d.result) payload.upstream.push({tool:s.tool,result:d.result});
+      }
+      // 顶层直接暴露最近一步的 {headers,rows,summary}，兼容读取顶层字段的工具
+      var last=payload.upstream[payload.upstream.length-1];
+      if(last&&last.result){ payload.headers=last.result.headers||[]; payload.rows=last.result.rows||[]; payload.summary=last.result.summary||''; payload.sourceTool=last.tool; }
+      if(channel) channel.postMessage({type:'workflow:data',project:projectId,step:stepId,payload:payload});
+    }
+
+    /* ============ 渲染 ============ */
+    function renderList(){
+      $('view-list').hidden=false; $('view-tpls').hidden=false; $('view-detail').hidden=true;
+      var grid=$('project-grid');
+      if(!store.projects.length){ grid.innerHTML=''; $('project-empty').hidden=false; }
+      else{
+        $('project-empty').hidden=true;
+        grid.innerHTML=store.projects.slice().sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);}).map(function(p){
+          var done=p.steps.filter(function(s){return s.status==='done';}).length;
+          var pct=p.steps.length?Math.round(done/p.steps.length*100):0;
+          return '<div class="project-card" data-id="'+p.id+'">'+
+            '<h3>'+escapeHtml(p.name)+'</h3>'+
+            '<div class="meta"><span>'+p.steps.length+t('bw_stepsUnit')+done+t('bw_doneUnit')+'</span><span>'+escapeHtml(stamp(p.createdAt).slice(0,10))+'</span></div>'+
+            '<div class="progress-mini"><div class="progress-mini-fill" style="width:'+pct+'%"></div></div>'+
+            '<div class="meta"><span>'+pct+'%</span><span>'+escapeHtml(p.templateName||t('bw_custom'))+'</span></div>'+
+            '</div>';
+        }).join('');
+        grid.querySelectorAll('.project-card').forEach(function(c){
+          c.addEventListener('click',function(){ openDetail(c.dataset.id); });
+        });
+      }
+      // 模板
+      $('tpl-grid').innerHTML=Object.keys(TEMPLATES).map(function(k){
+        var tk=k==='new-product'?'new':(k==='monthly-close'?'monthly':'store');
+        return '<div class="tpl-card" data-tpl="'+k+'"><h4>'+escapeHtml(t('bw_tpl_'+tk+'_n'))+'</h4><p>'+escapeHtml(t('bw_tpl_'+tk+'_d'))+'</p></div>';
+      }).join('');
+      $('tpl-grid').querySelectorAll('.tpl-card').forEach(function(c){
+        c.addEventListener('click',function(){ createFromTemplate(c.dataset.tpl); });
+      });
+      // 新建弹窗里的模板下拉
+      $('new-tpl').innerHTML='<option value="">'+escapeHtml(t('bw_blankTpl'))+'</option>'+Object.keys(TEMPLATES).map(function(k){
+        var tk=k==='new-product'?'new':(k==='monthly-close'?'monthly':'store');
+        return '<option value="'+k+'">'+escapeHtml(t('bw_tpl_'+tk+'_n'))+'</option>';
+      }).join('');
+    }
+
+    function openDetail(projectId){
+      current=projectId;
+      var proj=store.projects.filter(function(p){return p.id===projectId;})[0];
+      if(!proj) return;
+      $('view-list').hidden=true; $('view-tpls').hidden=true; $('view-detail').hidden=false;
+      renderDetail(proj);
+    }
+    function renderDetail(proj){
+      $('detail-title').textContent=proj.name;
+      if(window.ToolionProjectReport){ try{ ToolionProjectReport.render(proj, dataStore, TOOLS); }catch(e){} }
+      var box=$('step-list');
+      if(!proj.steps.length){
+        box.innerHTML='<div class="empty-tip">'+escapeHtml(t('bw_noSteps'))+'</div>';
+        bindDetailActions(proj);
+        return;
+      }
+      box.innerHTML=proj.steps.map(function(s,i){
+        var tool=TOOLS[s.tool]||{name:s.tool,desc:'',url:''};
+        var tkey='bw_t_'+s.tool+'_n', dkey='bw_t_'+s.tool+'_d';
+        var toolName=(window.I18n&&I18n.t)?t(tkey):tool.name;
+        var toolDesc=(window.I18n&&I18n.t)?t(dkey):tool.desc;
+        if(toolName===tkey){ toolName=tool.name; toolDesc=tool.desc; }
+        var statusCls=s.status==='done'?'done':(s.status==='running'?'running':(s.status==='error'?'error':''));
+        var statusLabel=s.status==='done'?t('bw_statusDone'):(s.status==='running'?t('bw_statusRunning'):(s.status==='error'?t('bw_statusError'):t('bw_statusPending')));
+        var resultSummary='';
+        if(s.status==='done'){
+          var d=dataStore[proj.id+'|'+s.id];
+          if(d&&d.result&&d.result.summary) resultSummary='<div class="step-desc">'+escapeHtml(d.result.summary)+'</div>';
+        }
+        return '<div class="step-item '+statusCls+'">'+
+          '<div class="step-idx">'+(i+1)+'</div>'+
+          '<div class="step-body">'+
+            '<div class="step-name">'+escapeHtml(toolName)+'</div>'+
+            '<div class="step-desc">'+escapeHtml(toolDesc)+'</div>'+
+            resultSummary+
+          '</div>'+
+          '<div class="step-actions">'+
+            '<span class="step-status '+statusCls+'">'+statusLabel+'</span>'+
+            '<button type="button" class="btn btn-secondary btn-sm" data-open="'+s.id+'">'+escapeHtml(t('bw_openTool'))+'</button>'+
+            (s.status==='done'?'<button type="button" class="btn btn-ghost btn-sm" data-preview="'+s.id+'">'+escapeHtml(t('bw_viewResult'))+'</button>':'')+
+            (s.status==='done'?'<button type="button" class="btn btn-ghost btn-sm" data-reset="'+s.id+'">'+escapeHtml(t('bw_rerun'))+'</button>':'')+
+            '<button type="button" class="btn btn-ghost btn-sm" data-delstep="'+s.id+'" title="'+escapeHtml(t('bw_delStepTitle'))+'">×</button>'+
+          '</div>'+
+          '</div>';
+      }).join('');
+      bindDetailActions(proj);
+    }
+
+    function bindDetailActions(proj){
+      var box=$('step-list');
+      box.querySelectorAll('[data-open]').forEach(function(b){
+        b.addEventListener('click',function(){ openTool(proj.id,b.dataset.open); });
+      });
+      box.querySelectorAll('[data-reset]').forEach(function(b){
+        b.addEventListener('click',function(){
+          var step=proj.steps.filter(function(s){return s.id===b.dataset.reset;})[0];
+          if(step){ step.status='pending'; step.updatedAt=Date.now(); delete dataStore[proj.id+'|'+step.id]; saveStore(store); saveData(dataStore); renderDetail(proj); }
+        });
+      });
+      box.querySelectorAll('[data-preview]').forEach(function(b){
+        b.addEventListener('click',function(){ previewStep(proj.id,b.dataset.preview); });
+      });
+      box.querySelectorAll('[data-delstep]').forEach(function(b){
+        b.addEventListener('click',function(){
+          if(!confirm(t('bw_delStepConfirm'))) return;
+          var idx=proj.steps.findIndex(function(s){return s.id===b.dataset.delstep;});
+          if(idx<0) return;
+          proj.steps.slice(idx).forEach(function(s){ delete dataStore[proj.id+'|'+s.id]; s.status='pending'; });
+          proj.steps.splice(idx,1);
+          proj.updatedAt=Date.now();
+          saveStore(store); saveData(dataStore); renderDetail(proj);
+        });
+      });
+    }
+
+    var __previewData=null;
+    function previewStep(projectId,stepId){
+      var d=dataStore[projectId+'|'+stepId];
+      if(!d||!d.result){ toast(t('bw_noResult'),'error'); return; }
+      var r=d.result;
+      $('preview-title').textContent = r.summary||t('bw_previewTitle');
+      var body=$('preview-body');
+      if(r.headers && r.rows){
+        __previewData = {headers:r.headers, rows:r.rows};
+        var n = Math.min(r.rows.length, 200);
+        var html = '<div style="margin-bottom:8px;color:var(--text-muted);">'+escapeHtml(t('bw_previewRows').replace('{n}',r.rows.length).replace('{m}',n))+'</div>';
+        html += '<table style="border-collapse:collapse;width:100%;font-size:12px;">';
+        html += '<thead><tr>'+r.headers.map(function(h){return '<th style="border:1px solid var(--border);padding:4px 8px;background:var(--surface);text-align:left;white-space:nowrap;">'+escapeHtml(h)+'</th>';}).join('')+'</tr></thead><tbody>';
+        for(var i=0;i<n;i++){
+          var row=r.rows[i]||[];
+          html += '<tr>'+r.headers.map(function(_,j){return '<td style="border:1px solid var(--border);padding:4px 8px;white-space:pre-wrap;max-width:320px;vertical-align:top;">'+escapeHtml(row[j]==null?'':String(row[j]))+'</td>';}).join('')+'</tr>';
+        }
+        html += '</tbody></table>';
+        body.innerHTML = html;
+        $('btn-download-csv').style.display='';
+      } else if(r.images){
+        __previewData = r;
+        body.innerHTML = '<div>'+escapeHtml(t('bw_imgCount').replace('{n}',r.images.length))+'</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px;">'+
+          r.images.map(function(img){return '<div style="text-align:center;"><div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+escapeHtml(img.name)+'</div><div style="color:var(--text-muted);font-size:11px;">'+(img.width||'?')+'×'+(img.height||'?')+'</div></div>';}).join('')+'</div>';
+        $('btn-download-csv').style.display='none';
+      } else {
+        __previewData = r;
+        body.textContent = JSON.stringify(r, null, 2);
+        $('btn-download-csv').style.display='none';
+      }
+      $('modal-preview').classList.add('show');
+    }
+    function downloadCsv(){
+      if(!__previewData||!__previewData.headers) return;
+      var rows = [__previewData.headers].concat(__previewData.rows||[]);
+      var csv = rows.map(function(r){
+        return r.map(function(v){
+          var s=String(v==null?'':v);
+          if(/[",\n\r]/.test(s)) s='"'+s.replace(/"/g,'""')+'"';
+          return s;
+        }).join(',');
+      }).join('\r\n');
+      var blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'step-result-'+Date.now()+'.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+    }
+
+    function openTool(projectId,stepId){
+      var proj=store.projects.filter(function(p){return p.id===projectId;})[0];
+      var step=proj.steps.filter(function(s){return s.id===stepId;})[0];
+      if(!step) return;
+      var tool=TOOLS[step.tool];
+      if(!tool||!tool.url){ toast(t('bw_toolUnregistered'),'error'); return; }
+      var url=tool.url+'?project='+encodeURIComponent(projectId)+'&step='+encodeURIComponent(stepId)+'&tool='+encodeURIComponent(step.tool)+'&channel=toolion-workspace';
+      if(step.demoData&&step.demoData.length){ url+='&demoData='+encodeURIComponent(JSON.stringify(step.demoData))+'&demoMode='+encodeURIComponent(step.demoMode||'single'); }
+      if(proj.isDemo){ url+='&demo=1'; }
+      window.open(url,'_blank','noopener');
+      if(!channel){ toast(t('bw_noChannel'),'info'); }
+      step.status='running'; step.updatedAt=Date.now(); saveStore(store); renderDetail(proj);
+    }
+
+    /* ============ 项目创建 ============ */
+    function createProject(name,templateKey,toolsOverride,clientName){
+      var tpl=templateKey?TEMPLATES[templateKey]:null;
+      var tools=(toolsOverride&&toolsOverride.length)?toolsOverride:(tpl?tpl.steps:['image-studio','sku-studio','copy-studio','compliance-studio']);
+      var steps=tools.map(function(tool){
+        var o=(typeof tool==='string')?{tool:tool}:tool;
+        return {id:uid(),tool:o.tool,status:'pending',createdAt:Date.now()};
+      });
+      var proj={id:uid(),name:name||t('bw_unnamed'),templateName:tpl?tplName(templateKey):t('bw_custom'),client:clientName||'',steps:steps,createdAt:Date.now(),updatedAt:Date.now()};
+      store.projects.push(proj); saveStore(store);
+      closeNew(); renderList(); openDetail(proj.id);
+      return proj;
+    }
+    function tplName(key){
+      var tk=key==='new-product'?'new':(key==='monthly-close'?'monthly':(key==='store-move'?'store':null));
+      return tk?t('bw_tpl_'+tk+'_n'):(TEMPLATES[key]?TEMPLATES[key].name:key);
+    }
+    function createFromTemplate(key){
+      var tpl=TEMPLATES[key]; if(!tpl) return;
+      openNew();
+      $('new-name').value=tplName(key)+' '+stamp().slice(0,10);
+      $('new-tpl').value=key;
+    }
+
+    /* ============ 示例项目 API（新增能力，不改动既有逻辑） ============ */
+    function createDemoProject(def){
+      if(!def||!def.steps||!def.steps.length) return null;
+      var steps=def.steps.map(function(s){
+        return {id:uid(),tool:s.tool,label:s.label||null,hint:s.hint||'',demoData:s.demoData||null,demoMode:s.demoMode||'single',upstream:s.upstream||null,status:'pending',createdAt:Date.now()};
+      });
+      var proj={id:'demo_'+uid(),isDemo:true,demoType:def.key,name:def.name,templateName:def.templateName,icon:def.icon||'',steps:steps,createdAt:Date.now(),updatedAt:Date.now()};
+      store.projects.push(proj); saveStore(store);
+      closeNew(); renderList(); openDetail(proj.id);
+      return proj;
+    }
+    function convertDemoProject(projectId){
+      var proj=store.projects.filter(function(p){return p.id===projectId;})[0];
+      if(!proj||!proj.isDemo) return;
+      proj.isDemo=false; proj.demoType=null;
+      proj.name=String(proj.name||'').replace(/^示例：/,'');
+      proj.templateName=String(proj.templateName||'').replace(/（示例）$/,'');
+      proj.steps.forEach(function(s){ s.demoData=null; s.demoMode=null; s.hint=''; s.status='pending'; delete dataStore[proj.id+'|'+s.id]; });
+      proj.updatedAt=Date.now();
+      saveStore(store); saveData(dataStore);
+      if(current===projectId) renderDetail(proj);
+      renderList();
+      toast(t('bw_converted'),'success');
+    }
+    function removeDemoProject(projectId){
+      var proj=store.projects.filter(function(p){return p.id===projectId;})[0];
+      if(!proj) return;
+      proj.steps.forEach(function(s){ delete dataStore[proj.id+'|'+s.id]; });
+      store.projects=store.projects.filter(function(p){return p.id!==projectId;});
+      if(current===projectId) current=null;
+      saveData(dataStore); saveStore(store); renderList();
+      toast(t('bw_demoRemoved'),'info');
+    }
+
+    /* ============ 新建弹窗 ============ */
+    function openNew(){ $('new-name').value=''; $('new-tpl').value=''; $('modal-new').classList.add('show'); setTimeout(function(){$('new-name').focus();},50); }
+    function closeNew(){ $('modal-new').classList.remove('show'); }
+
+    function openAddStep(){
+      var sel=$('addstep-tool');
+      sel.innerHTML=Object.keys(TOOLS).map(function(k){var tkey='bw_t_'+k+'_n',dkey='bw_t_'+k+'_d'; var nm=t(tkey),ds=t(dkey); if(nm===tkey){nm=TOOLS[k].name;ds=TOOLS[k].desc;} return '<option value="'+k+'">'+escapeHtml(nm)+' — '+escapeHtml(ds)+'</option>';}).join('');
+      $('modal-addstep').classList.add('show');
+    }
+    function closeAddStep(){ $('modal-addstep').classList.remove('show'); }
+
+    function addStep(toolKey){
+      var proj=store.projects.filter(function(p){return p.id===current;})[0];
+      if(!proj) return;
+      proj.steps.push({id:uid(),tool:toolKey,status:'pending',createdAt:Date.now()});
+      proj.updatedAt=Date.now();
+      saveStore(store); renderDetail(proj);
+      toast(t('bw_stepAdded')+TOOLS[toolKey].name,'success');
+    }
+
+    function deleteProject(){
+      var proj=store.projects.filter(function(p){return p.id===current;})[0];
+      if(!proj) return;
+      if(!confirm(t('bw_delProjConfirm').replace('{n}',proj.name))) return;
+      proj.steps.forEach(function(s){ delete dataStore[proj.id+'|'+s.id]; });
+      store.projects = store.projects.filter(function(p){return p.id!==current;});
+      saveData(dataStore); saveStore(store);
+      current=null; renderList();
+      toast(t('bw_projDeleted'),'info');
+    }
+
+    /* ============ 一键运行工作流 ============ */
+    function runWorkflow(){
+      var proj=store.projects.filter(function(p){return p.id===current;})[0];
+      if(!proj) return;
+      // 找到第一个 pending/error 步骤并打开
+      var next = proj.steps.filter(function(s){return s.status!=='done';})[0];
+      if(!next){ toast(t('bw_allDone'),'success'); return; }
+      // 如果第一步需要初始数据（图片/CSV），提示用户先导入
+      var hint=$('run-hint');
+      hint.style.display='';
+      hint.innerHTML='<strong style="color:var(--accent);">'+escapeHtml(t('bw_runHint'))+'</strong>'+escapeHtml(t('bw_runHintBody'));
+      var hasData=proj.steps.some(function(s){return dataStore[proj.id+'|'+s.id];});
+      if(hasData && !confirm(t('bw_rerunConfirm'))) return;
+      // 重置所有非 done 的步骤
+      proj.steps.forEach(function(s){ if(s.status!=='done'){ s.status='pending'; delete dataStore[proj.id+'|'+s.id];} });
+      saveStore(store); saveData(dataStore); renderDetail(proj);
+      // 打开第一个步骤
+      openTool(proj.id, next.id);
+      toast(t('bw_openStep1')+t('bw_t_'+next.tool+'_n'),'info');
+    }
+
+    function continueToNext(stepId){
+      var proj=store.projects.filter(function(p){return p.id===current;})[0];
+      if(!proj) return;
+      var idx=proj.steps.findIndex(function(s){return s.id===stepId;});
+      if(idx<0) return;
+      var next=proj.steps[idx+1];
+      if(next){
+        openTool(proj.id, next.id);
+        toast(t('bw_enterNext')+t('bw_t_'+next.tool+'_n'),'info');
+      } else {
+        toast(t('bw_wfDone'),'success');
+        var hint=$('run-hint');
+        hint.innerHTML='<strong style="color:var(--success);">'+escapeHtml(t('bw_wfDoneBody'))+'</strong>'+escapeHtml(t('bw_wfDoneHint'));
+      }
+    }
+
+    /* ============ 主题 ============ */
+    function initTheme(){
+      var label=$('theme-label');
+      function sync(){var th=document.documentElement.getAttribute('data-theme')||'dark'; if(label)label.textContent=t(th==='dark'?'bw_themeDark':'bw_themeLight');}
+      sync();
+      document.addEventListener('theme:changed',sync);
+      var b=$('theme-toggle-btn');
+      if(b) b.addEventListener('click',function(){if(window.ThemeManager)window.ThemeManager.toggleTheme();});
+    }
+
+    /* ============ 绑定 ============ */
+    function bind(){
+      document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ document.querySelectorAll('.modal-overlay.show').forEach(function(m){ m.classList.remove('show'); }); } });
+      $('btn-new-project').addEventListener('click',openNew);
+      $('btn-cancel-new').addEventListener('click',closeNew);
+      $('btn-confirm-new').addEventListener('click',function(){
+        var name=$('new-name').value.trim();
+        if(!name){ toast(t('bw_needName'),'error'); return; }
+        createProject(name,$('new-tpl').value||null);
+      });
+      $('btn-back').addEventListener('click',function(){ current=null; renderList(); });
+      $('modal-new').addEventListener('click',function(e){ if(e.target===$('modal-new')) closeNew(); });
+
+      // 新增：运行/添加/删除项目
+      $('btn-run-workflow').addEventListener('click',runWorkflow);
+      $('btn-add-step').addEventListener('click',openAddStep);
+      $('btn-delete-project').addEventListener('click',deleteProject);
+      $('btn-cancel-addstep').addEventListener('click',closeAddStep);
+      $('btn-confirm-addstep').addEventListener('click',function(){
+        var tool=$('addstep-tool').value;
+        if(!tool) return;
+        addStep(tool); closeAddStep();
+      });
+      $('modal-addstep').addEventListener('click',function(e){ if(e.target===$('modal-addstep')) closeAddStep(); });
+
+      // 预览弹窗
+      $('btn-close-preview').addEventListener('click',function(){$('modal-preview').classList.remove('show');});
+      $('modal-preview').addEventListener('click',function(e){ if(e.target===$('modal-preview')) $('modal-preview').classList.remove('show');});
+      $('btn-download-csv').addEventListener('click',downloadCsv);
+    }
+
+    function init(){
+      try{ localStorage.setItem('toolion.workspace.last','ecommerce'); }catch(e){}
+      initTheme(); bind(); renderList();
+      if('serviceWorker' in navigator && location.protocol==='https:'){
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
+      }
+    }
+
+    /* ============ 对外 API ============ */
+    window.ToolionWorkspace={
+      version:'1.0.0',
+      workspace:'ecommerce',
+      workspaceName:'电商工作区',
+      tools:TOOLS, templates:TEMPLATES,
+      getStore:function(){ return store; },
+      getStepData:function(projectId,stepId){ return dataStore[projectId+'|'+stepId]||null; },
+      /* 供自然语言入口调用：plan = {name, templateId, tools, client} */
+      createFromPlan:function(plan){
+        plan=plan||{};
+        return createProject(plan.name, plan.templateId||null, plan.tools||null, plan.client||'');
+      },
+      /* ===== 示例项目 API（新增；供引导层调用，不影响既有能力） ===== */
+      createDemo:function(def){ return createDemoProject(def); },
+      convertDemo:function(id){ return convertDemoProject(id); },
+      removeDemo:function(id){ return removeDemoProject(id); },
+      getCurrent:function(){ return current; }
+    };
+
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  })();
+  </script>
+
+  <script src="nl-parser.js"></script>
+  <script src="nl-ui.js"></script>
+
+  <script src="../../assets/footer.js"></script>
+  <script src="project-report.js"></script>
+  <script src="demo-projects.js"></script>
+  <script src="onboarding.js"></script>
+</body>
+</html>

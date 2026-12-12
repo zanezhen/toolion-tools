@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>睡眠计算器 | 睡眠周期、就寝与起床时间在线计算</title>
+  <meta name="description"
+    content="睡眠计算器：根据睡眠周期计算最佳就寝时间与起床时间，避免在深度睡眠被叫醒，科学安排作息。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #5b4b8a;
+      --brand-soft: #e8e5f2;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark; /* 修复 1：让系统原生的时间选择器、数字输入框适配暗色模式 */
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #a78bfa;
+      --brand-soft: rgba(167, 139, 250, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 40px
+    }
+
+    header.page-head {
+      margin-bottom: 22px
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+      line-height: 1.3;
+      margin: 0 0 8px;
+      letter-spacing: -.01em
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 15px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow)
+    }
+
+    section {
+      margin-top: 26px
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 0 0 14px;
+      letter-spacing: -.005em
+    }
+
+    h3 {
+      font-size: 1rem;
+      margin: 0 0 10px
+    }
+
+    /* ---------- 主布局 ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start
+    }
+
+    .input-panel {
+      padding: 22px
+    }
+
+    .result-panel {
+      padding: 22px;
+      position: sticky;
+      top: 20px
+    }
+
+    /* ---------- 分段选择 ---------- */
+    .segmented {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc
+    }
+
+    .segmented label {
+      flex: 1;
+      position: relative;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin: 0
+    }
+
+    .segmented input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0
+    }
+
+    .segmented span {
+      display: block;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-weight: 600;
+      transition: background-color .15s, color .15s
+    }
+
+    .segmented input:checked+span {
+      background: var(--brand-soft);
+      color: var(--brand)
+    }
+
+    .segmented input:focus-visible+span {
+      box-shadow: 0 0 0 3px rgba(91, 75, 138, .12)
+    }
+
+    .mode-note {
+      font-size: 12px;
+      color: var(--ink-mute);
+      margin-top: 8px;
+      line-height: 1.5
+    }
+
+    /* ---------- 表单 ---------- */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-weight: 500
+    }
+
+    .field .hint {
+      font-size: 12px;
+      color: var(--ink-mute);
+      font-weight: 400
+    }
+
+    .affix {
+      position: relative;
+      display: flex;
+      align-items: center
+    }
+
+    .affix input {
+      padding-right: 38px
+    }
+
+    .affix .unit {
+      position: absolute;
+      right: 12px;
+      font-size: 13px;
+      color: var(--ink-mute);
+      pointer-events: none
+    }
+
+    input[type=number] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: var(--card);
+      transition: border-color .15s, box-shadow .15s
+    }
+
+    input[type=number]:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(91, 75, 138, .12)
+    }
+
+    fieldset {
+      border: none;
+      padding: 0;
+      margin: 20px 0 0
+    }
+
+    legend {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--brand);
+      padding: 0;
+      margin-bottom: 10px;
+      letter-spacing: .02em;
+      text-transform: uppercase
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 20px 0 0
+    }
+
+    /* ---------- 结果面板 ---------- */
+    .result-hero {
+      background: linear-gradient(135deg, #5b4b8a, #7c5fd8);
+      color: #fff;
+      border-radius: 11px;
+      padding: 18px 20px;
+      margin-bottom: 16px
+    }
+
+    .result-hero .label {
+      font-size: 13px;
+      opacity: .85;
+      margin-bottom: 4px
+    }
+
+    .result-hero .value {
+      font-size: clamp(1.7rem, 4vw, 2.15rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.02em
+    }
+
+    .result-hero .value small {
+      font-size: .5em;
+      font-weight: 500;
+      opacity: .8;
+      margin-left: 4px
+    }
+
+    .result-hero .hero-sub {
+      font-size: 12px;
+      opacity: .85;
+      margin-top: 6px
+    }
+
+    .breakdown {
+      list-style: none;
+      margin: 0 0 16px;
+      padding: 0;
+      font-size: 14px
+    }
+
+    .breakdown li {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--line)
+    }
+
+    .breakdown li:last-child {
+      border-bottom: none
+    }
+
+    .breakdown .k {
+      color: var(--ink-soft)
+    }
+
+    .breakdown .v {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px
+    }
+
+    .stat {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px
+    }
+
+    .stat .k {
+      font-size: 12px;
+      color: var(--ink-mute)
+    }
+
+    .stat .v {
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px
+    }
+
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #bfe6d6;
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 14px
+    }
+
+    .cta:hover {
+      background: #d9f0e6
+    }
+
+    .cta .arrow {
+      font-size: 18px;
+      line-height: 1
+    }
+
+    .cta-note {
+      font-size: 11px;
+      color: var(--ink-mute);
+      margin-top: 6px
+    }
+
+    /* ---------- 图表 ---------- */
+    .chart {
+      padding: 22px
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      flex-wrap: wrap
+    }
+
+    .chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block
+    }
+
+    .chart figcaption {
+      font-size: 12px;
+      color: var(--ink-mute);
+      margin-top: 10px;
+      line-height: 1.6
+    }
+
+    /* ---------- 支撑内容 ---------- */
+    .content {
+      padding: 22px
+    }
+
+    .content h2 {
+      margin-top: 26px
+    }
+
+    .content h2:first-of-type {
+      margin-top: 0
+    }
+
+    .content p {
+      margin: 0 0 12px;
+      color: var(--ink-soft)
+    }
+
+    .example {
+      background: #f8fafc;
+      border-left: 3px solid var(--brand);
+      border-radius: 0 8px 8px 0;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      margin: 0 0 14px
+    }
+
+    /* ---------- FAQ ---------- */
+    .faq {
+      padding: 22px
+    }
+
+    details {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0
+    }
+
+    details:last-of-type {
+      border-bottom: none
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14.5px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px
+    }
+
+    summary::after {
+      content: "+";
+      color: var(--brand);
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 1
+    }
+
+    details[open] summary::after {
+      content: "−"
+    }
+
+    details p {
+      margin: 8px 0 0;
+      color: var(--ink-soft);
+      font-size: 14px
+    }
+
+    /* ---------- 免责声明 ---------- */
+    .disclaimer {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 12.5px;
+      color: var(--ink-mute);
+      line-height: 1.6
+    }
+
+    /* ---------- 相关工具 ---------- */
+    .related-tools {
+      padding: 22px
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px
+    }
+
+    .related-item {
+      display: block;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      background: #f8fafc;
+      transition: border-color .15s, background-color .15s
+    }
+
+    .related-item:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft)
+    }
+
+    .related-name {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 2px
+    }
+
+    .related-desc {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-mute)
+    }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--card);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .navbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .nav-back {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink-mute);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .nav-back:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft)
+    }
+
+    .nav-brand {
+      flex: 1;
+      min-width: 0
+    }
+
+    .nav-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .nav-subtitle {
+      font-size: 0.72rem;
+      color: var(--ink-mute);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .nav-icon {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--card)
+    }
+
+    .nav-icon svg {
+      width: 20px;
+      height: 20px;
+      color: var(--ink)
+    }
+
+    .theme-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--ink-mute);
+      transition: all .15s
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft)
+    }
+
+    .theme-toggle-btn svg {
+      width: 15px;
+      height: 15px
+    }
+
+    /* ---------- 页脚 ---------- */
+    .site-footer {
+      margin-top: 40px;
+      padding: 24px 20px;
+      border-top: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink-mute);
+      font-size: 13px;
+      text-align: center
+    }
+
+    .site-footer a {
+      color: var(--ink);
+      text-decoration: none;
+      margin: 0 6px
+    }
+
+    .site-footer a:hover {
+      color: var(--brand);
+      text-decoration: underline
+    }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout {
+        grid-template-columns: 1fr
+      }
+
+      .result-panel {
+        position: static;
+        order: 2
+      }
+
+      .input-panel {
+        order: 1
+      }
+
+      .wrap {
+        padding: 20px 14px 48px
+      }
+    }
+
+    @media (max-width:420px) {
+      .stat-grid {
+        grid-template-columns: 1fr
+      }
+
+      .field-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important
+      }
+    }
+
+    /* ================= 睡眠计算器新增样式 ================= */
+    [hidden] {
+      display: none !important
+    }
+
+    input[type=time] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: 15px;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: var(--card);
+      transition: border-color .15s, box-shadow .15s
+    }
+
+    input[type=time]:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(91, 75, 138, .12)
+    }
+
+    .cand-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .cand {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--bg);
+      font: inherit;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .15s, background-color .15s
+    }
+
+    .cand:hover {
+      border-color: var(--brand)
+    }
+
+    .cand[aria-pressed="true"] {
+      border-color: var(--brand);
+      background: var(--brand-soft)
+    }
+
+    .cand-cycles {
+      font-size: 12.5px;
+      color: var(--ink-mute)
+    }
+
+    .cand-time {
+      font-weight: 700;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.01em
+    }
+
+    .cand-time em {
+      font-style: normal;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-mute);
+      margin-left: 3px
+    }
+
+    .cand-dur {
+      font-size: 12px;
+      color: var(--ink-mute);
+      text-align: right;
+      min-width: 76px
+    }
+
+    .cand-empty {
+      font-size: 13px;
+      color: var(--ink-mute);
+      padding: 10px 0
+    }
+
+    [data-theme="dark"] .segmented,
+    [data-theme="dark"] .stat,
+    [data-theme="dark"] .example,
+    [data-theme="dark"] .disclaimer,
+    [data-theme="dark"] .related-item {
+      background: rgba(255, 255, 255, .04)
+    }
+
+    [data-theme="dark"] input[type=number],
+    [data-theme="dark"] input[type=time] {
+      background: #0f172a
+    }
+
+    [data-theme="dark"] .cta {
+      border-color: rgba(52, 211, 153, .3)
+    }
+
+    [data-theme="dark"] .cta:hover {
+      background: rgba(52, 211, 153, .22)
+    }
+  </style>
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        sleep_back: '返回主页', sleep_title: '睡眠计算器', sleep_navsub: '睡眠周期 · 就寝与起床时间 · 作息建议',
+        sleep_themeToggle: '切换主题', sleep_themeDark: '暗色', sleep_themeLight: '亮色',
+        sleep_h1: '睡眠计算器：睡眠周期、就寝与起床时间在线计算',
+        sleep_sub: '根据 90 分钟睡眠周期，计算最佳就寝时间与起床时间，在轻度睡眠阶段起床，减少睡眠惯性。输入会自动同步到地址栏，可直接复制分享。',
+        sleep_info: '睡眠信息', sleep_mode: '计算方式',
+        sleep_mode_bed: '按就寝时间算起床', sleep_mode_wake: '按起床时间算就寝',
+        sleep_note_bed: '已知今晚就寝时间，推算不同睡眠周期数对应的起床时间。',
+        sleep_note_wake: '已知明天起床时间，倒推今晚合适的就寝时间。',
+        sleep_time: '时间',
+        sleep_bedtime: '就寝时间', sleep_bedtime_hint: '躺上床的时间',
+        sleep_waketime: '起床时间', sleep_waketime_hint: '必须起床的时间',
+        sleep_fallasleep: '入睡所需时间', sleep_min: '分钟', sleep_ge: '个',
+        sleep_cycle: '睡眠周期', sleep_cyclelen: '单个周期时长', sleep_cycles: '推荐周期数',
+        sleep_result: '计算结果',
+        sleep_rec_wake: '推荐起床时间', sleep_rec_bed: '推荐就寝时间', sleep_rec_time: '推荐时间',
+        sleep_dur: '睡眠时长', sleep_stat_cycles: '睡眠周期', sleep_plans: '各周期方案',
+        sleep_click_hint: '点击任一方案，可将其设为推荐周期数。',
+        sleep_usage: '使用说明',
+        sleep_usage_p1: '人的夜间睡眠并不是一条平稳的直线，而是由若干个长度约 90 分钟的“睡眠周期”循环组成。每个周期内会依次经历入睡期、浅睡期、深睡期和快速眼动期（REM）。如果闹钟恰好响在深睡阶段，醒来后往往头昏脑涨、反应迟钝，这就是常说的“睡眠惯性”。',
+        sleep_usage_p2: '这个计算器做的事情很简单：以 90 分钟为一个周期，把你的就寝时间或起床时间前后推算出若干个周期节点，让闹钟落在周期的末尾——通常是浅睡或快速眼动阶段，从而更容易清醒。',
+        sleep_two_ways: '两种使用方式',
+        sleep_way_bed: '按就寝时间算起床：今晚打算 23:00 躺下，想知道几点起床最合适。填入就寝时间、入睡所需时间和周期长度，工具会列出睡满 3～6 个周期分别对应的起床时间。',
+        sleep_way_wake: '按起床时间算就寝：明天早上 7:00 必须起床，想知道今晚几点该睡。填入起床时间后，工具会倒推出每种周期数对应的建议就寝时间。',
+        sleep_example: '示例：就寝 23:00，入睡需要 15 分钟，周期 90 分钟。真正入睡约在 23:15，睡满 5 个周期是 7 小时 30 分，起床时间约为 06:45。若只睡 4 个周期（6 小时），起床时间则是 05:15。',
+        sleep_fallasleep_title: '入睡所需时间怎么填',
+        sleep_fallasleep_p: '从躺到床上到真正睡着，通常需要 10～20 分钟。这个数字因人而异，也受当天状态影响。它会计入“在床时长”，但不算进“睡眠时长”。计算器默认 15 分钟，可以按自己的实际情况调整：躺下 5 分钟就睡着就填 5，经常翻来覆去半小时就填 30。',
+        sleep_cycles_title: '周期数怎么选',
+        sleep_cycles_p: '成年人一晚通常需要 4～6 个完整周期，也就是 6～9 小时。多数人的推荐值是 5 个周期（7.5 小时）。需要注意，周期数只是参考——睡眠质量、入睡速度、夜间是否醒来都会影响实际感受。与其纠结精确到分钟，不如固定作息、保持规律。',
+        sleep_faq_title: '常见问题',
+        sleep_faq1_q: '为什么起床时间要按 90 分钟来算？',
+        sleep_faq1_a: '90 分钟是成年人一个完整睡眠周期的平均长度。在一个周期结束时，人通常处于浅睡或快速眼动阶段，此时被叫醒，清醒度更高、困倦感更轻。不过个体差异很大，有人是 80 分钟，也有人接近 100 分钟，可以在工具里自行调整周期长度。',
+        sleep_faq2_q: '计算结果准确吗？',
+        sleep_faq2_a: '计算假设你躺下后按设定时长入睡，并且整夜连续睡眠、不被打断。现实中入睡时间和夜间觉醒都会让结果产生偏差，所以它更适合作为“规划参考”，而不是精确的闹钟依据。如果条件允许，用智能手环或睡眠 App 记录实际周期会更准。',
+        sleep_faq3_q: '一定要睡满整数个周期吗？',
+        sleep_faq3_a: '不必。整数周期只是让起床时间尽量落在周期末尾的一种简化方法。如果你某天只睡了 5 个半小时，醒来精神也不错，说明身体是适应的。重点在于保持作息规律，而不是每天精确凑够周期数。',
+        sleep_faq4_q: '午睡能用这个计算器吗？',
+        sleep_faq4_a: '可以参考，但午睡不建议睡满多个完整周期。20～30 分钟的小睡能避开深睡阶段，醒来清爽；如果睡到 60 分钟以上，容易进入深睡，被叫醒后反而更困。想用来算午睡，把周期长度改小、周期数设为 1 即可，参考价值有限。',
+        sleep_faq5_q: '为什么算出来的时间会标注“次日”？',
+        sleep_faq5_a: '因为大多数人就寝在晚上、起床在第二天清晨。计算器会在跨过午夜的时间后面标注“次日”，方便区分。如果是凌晨才睡，起床时间可能落在同一天，就不会有这个标注。',
+        sleep_faq6_q: '长期睡不够会怎样？',
+        sleep_faq6_a: '长期睡眠不足与注意力下降、情绪波动、免疫力降低、代谢紊乱等风险相关。如果你经常需要靠计算器把睡眠压缩到 6 小时以下，说明作息可能需要调整。持续存在入睡困难、早醒或白天过度困倦，建议咨询专业医师。',
+        sleep_disclaimer_prefix: '免责声明：',
+        sleep_disclaimer_body: '本工具仅提供基于睡眠周期的参考计算，计算结果基于用户输入，不构成医疗建议或诊断。实际睡眠需求因人而异，如有睡眠障碍或健康顾虑，请咨询专业医师。',
+        sleep_related: '相关工具',
+        sleep_rel1_name: '年龄计算器', sleep_rel1_desc: '周岁与虚岁 · 生日倒计时',
+        sleep_rel2_name: '日期间隔计算器', sleep_rel2_desc: '两个日期之间的天数差',
+        sleep_rel3_name: '倒数日/纪念日', sleep_rel3_desc: '倒数与已过天数 · 纪念日管理',
+        sleep_rel4_name: '周数查询', sleep_rel4_desc: '年份周数查询 · ISO 8601 标准',
+        sleep_rel5_name: '世界时钟', sleep_rel5_desc: 'World Clock · 多时区实时时间',
+        sleep_min_short: '分', sleep_hour: '小时', sleep_next_day: '次日', sleep_prev_day: '前一天',
+        sleep_hero_bed: '睡 {dur} · 约 {time} 入睡 · {cycles} 个周期',
+        sleep_hero_wake: '睡 {dur} · {time} 起床 · {cycles} 个周期',
+        sleep_cycles_x: '{n} 个 × {len} 分', sleep_n_cycles: '{n} 个周期',
+        sleep_fill_first: '请先填写有效的时间。',
+        sleep_err_bed: '请输入有效的就寝时间', sleep_err_wake: '请输入有效的起床时间'
+      };
+      var en = {
+        sleep_back: 'Back to Home', sleep_title: 'Sleep Calculator', sleep_navsub: 'Sleep cycles · bedtime & wake time · routine tips',
+        sleep_themeToggle: 'Toggle theme', sleep_themeDark: 'Dark', sleep_themeLight: 'Light',
+        sleep_h1: 'Sleep Calculator: calculate sleep cycles, bedtime and wake time online',
+        sleep_sub: 'Based on 90-minute sleep cycles, calculate the best bedtime and wake time, wake up in light sleep and reduce sleep inertia. Inputs sync to the address bar automatically and can be copied and shared.',
+        sleep_info: 'Sleep Info', sleep_mode: 'Calculation Mode',
+        sleep_mode_bed: 'Bedtime → wake time', sleep_mode_wake: 'Wake time → bedtime',
+        sleep_note_bed: "Given tonight's bedtime, estimate wake times for different cycle counts.",
+        sleep_note_wake: "Given tomorrow's wake time, work backward to the right bedtime tonight.",
+        sleep_time: 'Time',
+        sleep_bedtime: 'Bedtime', sleep_bedtime_hint: 'time you lie down',
+        sleep_waketime: 'Wake time', sleep_waketime_hint: 'time you must get up',
+        sleep_fallasleep: 'Time to fall asleep', sleep_min: 'min', sleep_ge: '',
+        sleep_cycle: 'Sleep Cycles', sleep_cyclelen: 'Cycle length', sleep_cycles: 'Recommended cycles',
+        sleep_result: 'Calculation Result',
+        sleep_rec_wake: 'Recommended wake time', sleep_rec_bed: 'Recommended bedtime', sleep_rec_time: 'Recommended time',
+        sleep_dur: 'Sleep duration', sleep_stat_cycles: 'Sleep cycles', sleep_plans: 'Cycle options',
+        sleep_click_hint: 'Click any option to set it as the recommended cycle count.',
+        sleep_usage: 'How to use',
+        sleep_usage_p1: 'Nighttime sleep is not a steady straight line, but a loop of several "sleep cycles" about 90 minutes long. Each cycle goes through light sleep, deep sleep and REM (rapid eye movement). If the alarm goes off during deep sleep, you often wake up groggy and slow — the so-called "sleep inertia".',
+        sleep_usage_p2: 'This calculator does one simple thing: using 90 minutes as a cycle, it projects several cycle endpoints forward or backward from your bedtime or wake time, so the alarm lands at the end of a cycle — usually light sleep or REM — making it easier to wake up.',
+        sleep_two_ways: 'Two ways to use',
+        sleep_way_bed: 'Bedtime → wake time: you plan to lie down at 23:00 tonight and want to know the best time to get up. Enter bedtime, time to fall asleep and cycle length, and the tool lists the wake times for 3–6 full cycles.',
+        sleep_way_wake: 'Wake time → bedtime: you must get up at 7:00 tomorrow and want to know when to sleep tonight. Enter the wake time and the tool works backward to the suggested bedtime for each cycle count.',
+        sleep_example: 'Example: bedtime 23:00, 15 minutes to fall asleep, 90-minute cycle. You actually fall asleep around 23:15; 5 full cycles is 7 hours 30 minutes, so wake time is about 06:45. With only 4 cycles (6 hours), wake time would be 05:15.',
+        sleep_fallasleep_title: 'How to fill in time to fall asleep',
+        sleep_fallasleep_p: 'From lying down to actually falling asleep usually takes 10–20 minutes. This varies by person and by how you feel that day. It counts toward "time in bed" but not "sleep duration". The default is 15 minutes; adjust to your situation: fill 5 if you fall asleep in 5 minutes, 30 if you toss and turn for half an hour.',
+        sleep_cycles_title: 'How to choose cycle count',
+        sleep_cycles_p: 'Adults usually need 4–6 complete cycles a night, i.e. 6–9 hours. The common recommendation is 5 cycles (7.5 hours). Note that cycle count is only a reference — sleep quality, how fast you fall asleep and night awakenings all affect how you actually feel. Rather than obsessing over exact minutes, keep a regular routine.',
+        sleep_faq_title: 'FAQ',
+        sleep_faq1_q: 'Why calculate wake time in 90-minute blocks?',
+        sleep_faq1_a: '90 minutes is the average length of a complete sleep cycle in adults. At the end of a cycle, a person is usually in light sleep or REM, so waking up then means higher alertness and less grogginess. But individual differences are large — some are 80 minutes, some close to 100 — and you can adjust the cycle length in the tool.',
+        sleep_faq2_q: 'Is the result accurate?',
+        sleep_faq2_a: 'The calculation assumes you fall asleep after the set time and sleep continuously all night without interruption. In reality, how long it takes to fall asleep and night awakenings both cause deviations, so it is better as a "planning reference" than a precise alarm basis. If possible, recording actual cycles with a smart band or sleep app is more accurate.',
+        sleep_faq3_q: 'Do I have to sleep a whole number of cycles?',
+        sleep_faq3_a: 'No. Whole cycles are just a simplification to make wake time land at the end of a cycle. If you sleep only five and a half hours one day and still feel fine, your body is adapting. The key is a regular routine, not hitting an exact cycle count every day.',
+        sleep_faq4_q: 'Can I use this calculator for naps?',
+        sleep_faq4_a: 'You can, but naps are not advised to fill multiple complete cycles. A 20–30 minute nap avoids deep sleep and leaves you refreshed; sleeping over 60 minutes tends to enter deep sleep, and waking up then makes you more tired. For a nap, shorten the cycle length and set cycles to 1; the reference value is limited.',
+        sleep_faq5_q: 'Why is the result marked "next day"?',
+        sleep_faq5_a: 'Because most people go to bed at night and wake up early the next morning. The calculator marks times that cross midnight with "next day" for clarity. If you sleep in the early morning, the wake time may fall on the same day and there is no such mark.',
+        sleep_faq6_q: 'What happens with long-term sleep deprivation?',
+        sleep_faq6_a: 'Long-term sleep deficiency is linked to reduced attention, mood swings, lower immunity and metabolic disorders. If you often need the calculator to compress sleep below 6 hours, your routine may need adjusting. Persistent difficulty falling asleep, early waking or excessive daytime sleepiness warrants seeing a doctor.',
+        sleep_disclaimer_prefix: 'Disclaimer: ',
+        sleep_disclaimer_body: 'This tool provides reference calculations based on sleep cycles only; results are based on user input and do not constitute medical advice or diagnosis. Actual sleep needs vary; if you have sleep disorders or health concerns, please consult a professional physician.',
+        sleep_related: 'Related Tools',
+        sleep_rel1_name: 'Age Calculator', sleep_rel1_desc: 'Real & nominal age · birthday countdown',
+        sleep_rel2_name: 'Date Interval Calculator', sleep_rel2_desc: 'Days between two dates',
+        sleep_rel3_name: 'Countdown / Anniversary', sleep_rel3_desc: 'Countdown & elapsed days · anniversary management',
+        sleep_rel4_name: 'Week Number Lookup', sleep_rel4_desc: 'Year week number lookup · ISO 8601 standard',
+        sleep_rel5_name: 'World Clock', sleep_rel5_desc: 'World Clock · multi-timezone live time',
+        sleep_min_short: 'min', sleep_hour: 'h', sleep_next_day: 'next day', sleep_prev_day: 'previous day',
+        sleep_hero_bed: 'Sleep {dur} · fall asleep ~{time} · {cycles} cycles',
+        sleep_hero_wake: 'Sleep {dur} · wake {time} · {cycles} cycles',
+        sleep_cycles_x: '{n} × {len} min', sleep_n_cycles: '{n} cycles',
+        sleep_fill_first: 'Please enter a valid time first.',
+        sleep_err_bed: 'Please enter a valid bedtime', sleep_err_wake: 'Please enter a valid wake time'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="sleep_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="sleep_title">睡眠计算器</div>
+        <div class="nav-subtitle" data-i18n="sleep_navsub">睡眠周期 · 就寝与起床时间 · 作息建议</div>
+      </div>
+      <a href="https://www.toolion.cn/en/sleep-calculator/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="sleep_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path
+            d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path
+            d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path
+            d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="sleep_themeDark" data-i18n-light="sleep_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="page-head">
+      <h1 data-i18n="sleep_h1">睡眠计算器：睡眠周期、就寝与起床时间在线计算</h1>
+      <p class="sub" data-i18n="sleep_sub">根据 90 分钟睡眠周期，计算最佳就寝时间与起床时间，在轻度睡眠阶段起床，减少睡眠惯性。输入会自动同步到地址栏，可直接复制分享。</p>
+    </header>
+
+    <div class="layout">
+
+      <!-- ============ 输入面板 ============ -->
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="sleep_info">睡眠信息</h2>
+
+        <div class="field">
+          <label id="mode-label" data-i18n="sleep_mode">计算方式</label>
+          <div class="segmented" role="radiogroup" aria-labelledby="mode-label">
+            <label>
+              <input type="radio" name="sleep-mode" value="bedtime" checked>
+              <span data-i18n="sleep_mode_bed">按就寝时间算起床</span>
+            </label>
+            <label>
+              <input type="radio" name="sleep-mode" value="wake">
+              <span data-i18n="sleep_mode_wake">按起床时间算就寝</span>
+            </label>
+          </div>
+          <p class="mode-note" id="modeNote" data-i18n="sleep_note_bed">已知今晚就寝时间，推算不同睡眠周期数对应的起床时间。</p>
+        </div>
+
+        <fieldset>
+          <legend data-i18n="sleep_time">时间</legend>
+          <div class="field-grid">
+            <div class="field" id="fieldBedtime">
+              <label for="inBedtime"><span data-i18n="sleep_bedtime">就寝时间</span> <span class="hint" data-i18n="sleep_bedtime_hint">躺上床的时间</span></label>
+              <input type="time" id="inBedtime" value="23:00">
+            </div>
+            <div class="field" id="fieldWaketime" hidden>
+              <label for="inWaketime"><span data-i18n="sleep_waketime">起床时间</span> <span class="hint" data-i18n="sleep_waketime_hint">必须起床的时间</span></label>
+              <input type="time" id="inWaketime" value="07:00">
+            </div>
+            <div class="field">
+              <label for="inFallAsleep" data-i18n="sleep_fallasleep">入睡所需时间</label>
+              <div class="affix">
+                <input type="number" id="inFallAsleep" min="0" max="120" step="5" value="15" inputmode="numeric">
+                <span class="unit" data-i18n="sleep_min">分钟</span>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="sleep_cycle">睡眠周期</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="inCycleLen" data-i18n="sleep_cyclelen">单个周期时长</label>
+              <div class="affix">
+                <input type="number" id="inCycleLen" min="40" max="180" step="5" value="90" inputmode="numeric">
+                <span class="unit" data-i18n="sleep_min">分钟</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="inCycles" data-i18n="sleep_cycles">推荐周期数</label>
+              <div class="affix">
+                <input type="number" id="inCycles" min="2" max="8" step="1" value="5" inputmode="numeric">
+                <span class="unit" data-i18n="sleep_ge">个</span>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- ============ 结果面板 ============ -->
+      <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px" data-i18n="sleep_result">计算结果</h2>
+
+        <div class="result-hero">
+          <div class="label" id="outTotalLabel" data-i18n="sleep_rec_wake">推荐起床时间</div>
+          <div class="value" id="outTotal">—</div>
+          <div class="hero-sub" id="outHeroSub"></div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="k" data-i18n="sleep_dur">睡眠时长</div>
+            <div class="v" id="outDur">—</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="sleep_stat_cycles">睡眠周期</div>
+            <div class="v" id="outCycles">—</div>
+          </div>
+        </div>
+
+        <h3 data-i18n="sleep_plans">各周期方案</h3>
+        <ul class="cand-list" id="outList"></ul>
+        <p class="mode-note" style="margin-top:10px" data-i18n="sleep_click_hint">点击任一方案，可将其设为推荐周期数。</p>
+      </aside>
+
+    </div>
+
+    <!-- ============ 支撑内容 ============ -->
+    <section class="card content" aria-labelledby="content-title">
+      <h2 id="content-title" data-i18n="sleep_usage">使用说明</h2>
+
+      <p data-i18n="sleep_usage_p1">人的夜间睡眠并不是一条平稳的直线，而是由若干个长度约 90 分钟的“睡眠周期”循环组成。每个周期内会依次经历入睡期、浅睡期、深睡期和快速眼动期（REM）。如果闹钟恰好响在深睡阶段，醒来后往往头昏脑涨、反应迟钝，这就是常说的“睡眠惯性”。</p>
+
+      <p data-i18n="sleep_usage_p2">这个计算器做的事情很简单：以 90 分钟为一个周期，把你的就寝时间或起床时间前后推算出若干个周期节点，让闹钟落在周期的末尾——通常是浅睡或快速眼动阶段，从而更容易清醒。</p>
+
+      <h2 data-i18n="sleep_two_ways">两种使用方式</h2>
+      <p><strong data-i18n="sleep_way_bed">按就寝时间算起床：今晚打算 23:00 躺下，想知道几点起床最合适。填入就寝时间、入睡所需时间和周期长度，工具会列出睡满 3～6 个周期分别对应的起床时间。</strong></p>
+      <p><strong data-i18n="sleep_way_wake">按起床时间算就寝：明天早上 7:00 必须起床，想知道今晚几点该睡。填入起床时间后，工具会倒推出每种周期数对应的建议就寝时间。</strong></p>
+
+      <div class="example">
+        <strong data-i18n="sleep_example">示例：就寝 23:00，入睡需要 15 分钟，周期 90 分钟。真正入睡约在 23:15，睡满 5 个周期是 7 小时 30 分，起床时间约为 06:45。若只睡 4 个周期（6 小时），起床时间则是 05:15。</strong>
+      </div>
+
+      <h2 data-i18n="sleep_fallasleep_title">入睡所需时间怎么填</h2>
+      <p data-i18n="sleep_fallasleep_p">从躺到床上到真正睡着，通常需要 10～20 分钟。这个数字因人而异，也受当天状态影响。它会计入“在床时长”，但不算进“睡眠时长”。计算器默认 15 分钟，可以按自己的实际情况调整：躺下 5 分钟就睡着就填 5，经常翻来覆去半小时就填 30。</p>
+
+      <h2 data-i18n="sleep_cycles_title">周期数怎么选</h2>
+      <p data-i18n="sleep_cycles_p">成年人一晚通常需要 4～6 个完整周期，也就是 6～9 小时。多数人的推荐值是 5 个周期（7.5 小时）。需要注意，周期数只是参考——睡眠质量、入睡速度、夜间是否醒来都会影响实际感受。与其纠结精确到分钟，不如固定作息、保持规律。</p>
+
+      <h2 data-i18n="sleep_faq_title">常见问题</h2>
+
+      <details>
+        <summary data-i18n="sleep_faq1_q">为什么起床时间要按 90 分钟来算？</summary>
+        <p data-i18n="sleep_faq1_a">90 分钟是成年人一个完整睡眠周期的平均长度。在一个周期结束时，人通常处于浅睡或快速眼动阶段，此时被叫醒，清醒度更高、困倦感更轻。不过个体差异很大，有人是 80 分钟，也有人接近 100 分钟，可以在工具里自行调整周期长度。</p>
+      </details>
+
+      <details>
+        <summary data-i18n="sleep_faq2_q">计算结果准确吗？</summary>
+        <p data-i18n="sleep_faq2_a">计算假设你躺下后按设定时长入睡，并且整夜连续睡眠、不被打断。现实中入睡时间和夜间觉醒都会让结果产生偏差，所以它更适合作为“规划参考”，而不是精确的闹钟依据。如果条件允许，用智能手环或睡眠 App 记录实际周期会更准。</p>
+      </details>
+
+      <details>
+        <summary data-i18n="sleep_faq3_q">一定要睡满整数个周期吗？</summary>
+        <p data-i18n="sleep_faq3_a">不必。整数周期只是让起床时间尽量落在周期末尾的一种简化方法。如果你某天只睡了 5 个半小时，醒来精神也不错，说明身体是适应的。重点在于保持作息规律，而不是每天精确凑够周期数。</p>
+      </details>
+
+      <details>
+        <summary data-i18n="sleep_faq4_q">午睡能用这个计算器吗？</summary>
+        <p data-i18n="sleep_faq4_a">可以参考，但午睡不建议睡满多个完整周期。20～30 分钟的小睡能避开深睡阶段，醒来清爽；如果睡到 60 分钟以上，容易进入深睡，被叫醒后反而更困。想用来算午睡，把周期长度改小、周期数设为 1 即可，参考价值有限。</p>
+      </details>
+
+      <details>
+        <summary data-i18n="sleep_faq5_q">为什么算出来的时间会标注“次日”？</summary>
+        <p data-i18n="sleep_faq5_a">因为大多数人就寝在晚上、起床在第二天清晨。计算器会在跨过午夜的时间后面标注“次日”，方便区分。如果是凌晨才睡，起床时间可能落在同一天，就不会有这个标注。</p>
+      </details>
+
+      <details>
+        <summary data-i18n="sleep_faq6_q">长期睡不够会怎样？</summary>
+        <p data-i18n="sleep_faq6_a">长期睡眠不足与注意力下降、情绪波动、免疫力降低、代谢紊乱等风险相关。如果你经常需要靠计算器把睡眠压缩到 6 小时以下，说明作息可能需要调整。持续存在入睡困难、早醒或白天过度困倦，建议咨询专业医师。</p>
+      </details>
+    </section>
+
+    <div class="disclaimer">
+      <p>
+        <strong data-i18n="sleep_disclaimer_prefix">免责声明：</strong><span data-i18n="sleep_disclaimer_body">本工具仅提供基于睡眠周期的参考计算，计算结果基于用户输入，不构成医疗建议或诊断。实际睡眠需求因人而异，如有睡眠障碍或健康顾虑，请咨询专业医师。</span>
+      </p>
+    </div>
+
+    <!-- ============ 相关工具 ============ -->
+        <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="sleep_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/age-calculator/">
+          <span class="related-name" data-i18n="sleep_rel1_name">年龄计算器</span>
+          <span class="related-desc" data-i18n="sleep_rel1_desc">周岁与虚岁 · 生日倒计时</span>
+        </a>
+        <a class="related-item" href="../../tools/date-interval/">
+          <span class="related-name" data-i18n="sleep_rel2_name">日期间隔计算器</span>
+          <span class="related-desc" data-i18n="sleep_rel2_desc">两个日期之间的天数差</span>
+        </a>
+        <a class="related-item" href="../../tools/countdown/">
+          <span class="related-name" data-i18n="sleep_rel3_name">倒数日/纪念日</span>
+          <span class="related-desc" data-i18n="sleep_rel3_desc">倒数与已过天数 · 纪念日管理</span>
+        </a>
+        <a class="related-item" href="../../tools/week-calculator/">
+          <span class="related-name" data-i18n="sleep_rel4_name">周数查询</span>
+          <span class="related-desc" data-i18n="sleep_rel4_desc">年份周数查询 · ISO 8601 标准</span>
+        </a>
+        <a class="related-item" href="../../tools/world-clock/">
+          <span class="related-name" data-i18n="sleep_rel5_name">世界时钟</span>
+          <span class="related-desc" data-i18n="sleep_rel5_desc">World Clock · 多时区实时时间</span>
+        </a>
+      </div>
+    </section>
+
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= 工具函数 ================= */
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+      function $(id) { return document.getElementById(id); }
+
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+      function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+      function num(v, fallback) {
+        var n = parseFloat(v);
+        return isFinite(n) && n >= 0 ? n : (fallback || 0);
+      }
+
+      // "HH:MM" -> 当天第几分钟
+      function parseTime(str) {
+        if (!str) return null;
+        var m = /^(\d{1,2}):(\d{2})$/.exec(str);
+        if (!m) return null;
+        var h = parseInt(m[1], 10);
+        var mi = parseInt(m[2], 10);
+        if (!isFinite(h) || !isFinite(mi) || h > 23 || mi > 59) return null;
+        return h * 60 + mi;
+      }
+
+      // 分钟数 -> "HH:MM"（自动回绕 24 小时）
+      function fmtClock(mins) {
+        var m = ((Math.round(mins) % 1440) + 1440) % 1440;
+        return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60);
+      }
+
+      // 分钟数 -> "7 小时 30 分"
+      function fmtDur(mins) {
+        mins = Math.round(mins);
+        var h = Math.floor(mins / 60);
+        var m = mins % 60;
+        if (h <= 0) return m + ' ' + t('sleep_min');
+        if (m === 0) return h + ' ' + t('sleep_hour');
+        return h + ' ' + t('sleep_hour') + ' ' + m + ' ' + t('sleep_min_short');
+      }
+
+      // 分钟数 -> 带“次日/前一天”标记的 HTML 片段
+      function fmtClockHTML(mins) {
+        var off = Math.floor(mins / 1440);
+        var s = fmtClock(mins);
+        if (off > 0) s += '<em>' + t('sleep_next_day') + '</em>';
+        else if (off < 0) s += '<em>' + t('sleep_prev_day') + '</em>';
+        return s;
+      }
+
+      /* ================= 状态 ================= */
+      var state = {
+        mode: 'bedtime',   // bedtime：按就寝算起床 | wake：按起床算就寝
+        bedtime: '23:00',
+        waketime: '07:00',
+        fallAsleep: 15,    // 入睡所需分钟
+        cycleLen: 90,      // 单个周期分钟
+        cycles: 5          // 推荐周期数
+      };
+
+      var CANDIDATE_CYCLES = [3, 4, 5, 6];
+
+      /* ================= URL 同步 ================= */
+      function readFromURL() {
+        var p;
+        try {
+          p = new URLSearchParams(location.search);
+        } catch (e) {
+          return;
+        }
+
+        var mode = p.get('mode');
+        if (mode === 'bedtime' || mode === 'wake') state.mode = mode;
+
+        var bt = p.get('bt');
+        if (bt && parseTime(bt) !== null) state.bedtime = bt;
+
+        var wt = p.get('wt');
+        if (wt && parseTime(wt) !== null) state.waketime = wt;
+
+        var fa = parseInt(p.get('fa'), 10);
+        if (isFinite(fa) && fa >= 0 && fa <= 120) state.fallAsleep = fa;
+
+        var cl = parseInt(p.get('cl'), 10);
+        if (isFinite(cl) && cl >= 40 && cl <= 180) state.cycleLen = cl;
+
+        var rc = parseInt(p.get('rc'), 10);
+        if (isFinite(rc) && rc >= 2 && rc <= 8) state.cycles = rc;
+      }
+
+      function writeToURL() {
+        if (!window.history || !history.replaceState) return;
+        try {
+          var p = new URLSearchParams();
+          p.set('mode', state.mode);
+          p.set('bt', state.bedtime);
+          p.set('wt', state.waketime);
+          p.set('fa', String(state.fallAsleep));
+          p.set('cl', String(state.cycleLen));
+          p.set('rc', String(state.cycles));
+          history.replaceState(null, '', location.pathname + '?' + p.toString() + location.hash);
+        } catch (e) { /* 忽略 */ }
+      }
+
+      /* ================= DOM 读写 ================= */
+      function applyStateToDOM() {
+        var radios = document.querySelectorAll('input[name="sleep-mode"]');
+        for (var i = 0; i < radios.length; i++) {
+          radios[i].checked = radios[i].value === state.mode;
+        }
+        $('inBedtime').value = state.bedtime;
+        $('inWaketime').value = state.waketime;
+        $('inFallAsleep').value = state.fallAsleep;
+        $('inCycleLen').value = state.cycleLen;
+        $('inCycles').value = state.cycles;
+        updateModeUI();
+      }
+
+      function syncStateFromDOM() {
+        var checked = document.querySelector('input[name="sleep-mode"]:checked');
+        if (checked) state.mode = checked.value;
+
+        if ($('inBedtime').value) state.bedtime = $('inBedtime').value;
+        if ($('inWaketime').value) state.waketime = $('inWaketime').value;
+
+        state.fallAsleep = clamp(Math.round(num($('inFallAsleep').value, state.fallAsleep)), 0, 120);
+        state.cycleLen = clamp(Math.round(num($('inCycleLen').value, state.cycleLen)), 40, 180);
+        state.cycles = clamp(Math.round(num($('inCycles').value, state.cycles)), 2, 8);
+      }
+
+      function updateModeUI() {
+        var isBed = state.mode === 'bedtime';
+        $('fieldBedtime').hidden = !isBed;
+        $('fieldWaketime').hidden = isBed;
+        $('modeNote').textContent = isBed
+          ? t('sleep_note_bed')
+          : t('sleep_note_wake');
+      }
+
+      /* ================= 核心计算 ================= */
+      function compute() {
+        var fallAsleep = state.fallAsleep;
+        var cycleLen = state.cycleLen;
+        var rec = state.cycles;
+
+        // 候选周期数：默认 3~6，若推荐值不在其中则补充进去
+        var list = CANDIDATE_CYCLES.slice();
+        if (list.indexOf(rec) === -1) {
+          list.push(rec);
+          list.sort(function (a, b) { return a - b; });
+        }
+
+        var rows = [];
+        var i, n;
+
+        if (state.mode === 'bedtime') {
+          var bed = parseTime(state.bedtime);
+          if (bed === null) return { error: t('sleep_err_bed') };
+
+          // 躺下 -> 真正入睡
+          var sleepStart = bed + fallAsleep;
+
+          for (i = 0; i < list.length; i++) {
+            n = list[i];
+            rows.push({
+              n: n,
+              mins: sleepStart + n * cycleLen,  // 起床时刻
+              dur: n * cycleLen                 // 纯睡眠时长
+            });
+          }
+
+          return {
+            mode: 'bedtime',
+            rows: rows,
+            rec: rec,
+            fallAsleep: fallAsleep,
+            bedMins: bed,
+            sleepStart: sleepStart
+          };
+        }
+
+        // mode === 'wake'
+        var wake = parseTime(state.waketime);
+        if (wake === null) return { error: t('sleep_err_wake') };
+
+        for (i = 0; i < list.length; i++) {
+          n = list[i];
+          rows.push({
+            n: n,
+            mins: wake - n * cycleLen - fallAsleep, // 就寝时刻
+            dur: n * cycleLen
+          });
+        }
+
+        return {
+          mode: 'wake',
+          rows: rows,
+          rec: rec,
+          fallAsleep: fallAsleep,
+          wakeMins: wake
+        };
+      }
+
+      /* ================= 渲染 ================= */
+      function render(res) {
+        if (res.error) {
+          $('outTotalLabel').textContent = t('sleep_rec_time');
+          $('outTotal').textContent = '—';
+          $('outHeroSub').textContent = res.error;
+          $('outDur').textContent = '—';
+          $('outCycles').textContent = '—';
+          $('outList').innerHTML = '<li class="cand-empty">' + t('sleep_fill_first') + '</li>';
+          return;
+        }
+
+        // 找到推荐项
+        var main = null;
+        for (var i = 0; i < res.rows.length; i++) {
+          if (res.rows[i].n === res.rec) { main = res.rows[i]; break; }
+        }
+        if (!main) main = res.rows[res.rows.length - 1];
+
+        if (res.mode === 'bedtime') {
+          $('outTotalLabel').textContent = t('sleep_rec_wake');
+          $('outTotal').textContent = fmtClock(main.mins);
+          $('outHeroSub').textContent =
+            t('sleep_hero_bed').replace('{dur}', fmtDur(main.dur)).replace('{time}', fmtClock(res.sleepStart)).replace('{cycles}', res.rec);
+        } else {
+          $('outTotalLabel').textContent = t('sleep_rec_bed');
+          $('outTotal').textContent = fmtClock(main.mins);
+          $('outHeroSub').textContent =
+            t('sleep_hero_wake').replace('{dur}', fmtDur(main.dur)).replace('{time}', fmtClock(res.wakeMins)).replace('{cycles}', res.rec);
+        }
+
+        $('outDur').textContent = fmtDur(main.dur);
+        $('outCycles').textContent = t('sleep_cycles_x').replace('{n}', res.rec).replace('{len}', state.cycleLen);
+
+        // 各周期方案列表
+        var html = '';
+        for (var j = 0; j < res.rows.length; j++) {
+          var r = res.rows[j];
+          var isRec = r.n === res.rec;
+          html += '<li>' +
+            '<button type="button" class="cand" data-cycles="' + r.n + '" aria-pressed="' + (isRec ? 'true' : 'false') + '">' +
+            '<span class="cand-cycles">' + t('sleep_n_cycles').replace('{n}', r.n) + '</span>' +
+            '<span class="cand-time">' + fmtClockHTML(r.mins) + '</span>' +
+            '<span class="cand-dur">' + fmtDur(r.dur) + '</span>' +
+            '</button></li>';
+        }
+        $('outList').innerHTML = html;
+      }
+
+      /* ================= 主流程 ================= */
+      function recalc() {
+        var res = compute();
+        render(res);
+        writeToURL();
+      }
+
+      var timer = null;
+      function onInput() {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          syncStateFromDOM();
+          updateModeUI();
+          recalc();
+        }, 160);
+      }
+
+      function bindEvents() {
+        var radios = document.querySelectorAll('input[name="sleep-mode"]');
+        for (var i = 0; i < radios.length; i++) {
+          radios[i].addEventListener('change', onInput);
+        }
+
+        var ids = ['inBedtime', 'inWaketime', 'inFallAsleep', 'inCycleLen', 'inCycles'];
+        for (var j = 0; j < ids.length; j++) {
+          var el = $(ids[j]);
+          if (!el) continue;
+          el.addEventListener('input', onInput);
+          el.addEventListener('change', onInput);
+        }
+
+        // 修复 2：点击候选方案 -> 设为推荐周期数
+        $('outList').addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('.cand') : null;
+          if (!btn) return;
+          var n = parseInt(btn.getAttribute('data-cycles'), 10);
+          if (!isFinite(n) || n === state.cycles) return; // 如果没变，不触发重绘
+          
+          $('inCycles').value = n;
+          onInput(); // 通过触发 input 的防抖函数去更新，避免瞬间重新整个重绘 innerHTML 造成闪烁
+        });
+      }
+
+      /* ================= 初始化 ================= */
+      readFromURL();
+      applyStateToDOM();
+      bindEvents();
+      recalc();
+
+    })();
+  </script>
+  <script>
+    (function () {
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+
+      function updateThemeLabel(theme) {
+        if (themeLabel) {
+          themeLabel.textContent = theme === 'light' ? t('sleep_themeDark') : t('sleep_themeLight');
+        }
+      }
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          window.ThemeManager.toggleTheme();
+        });
+      }
+
+      window.addEventListener('theme:changed', function (e) {
+        updateThemeLabel(e.detail.theme);
+      });
+
+      if (themeLabel) {
+        updateThemeLabel(window.ThemeManager.getTheme());
+      }
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

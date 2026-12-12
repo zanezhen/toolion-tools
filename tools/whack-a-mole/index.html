@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="index, follow" />
+<meta name="description" content="打地鼠 - 经典反应游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
+<meta name="keywords" content="打地鼠, 反应游戏, 益智游戏, 经典游戏, 在线游戏, Whack-a-Mole" />
+<title data-i18n="gmoleTitle">打地鼠 - 经典反应游戏</title>
+<meta property="og:title" content="打地鼠 - 经典反应游戏" />
+<meta property="og:description" content="打地鼠 - 经典反应游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
+<meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+<script src="../../assets/i18n.js"></script>
+<script src="../../assets/theme.js"></script>
+<script src="../../assets/sfx.js"></script>
+<style>
+  /* ============ Toolion 设计变量 ============ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg: #f4f6fa;
+    --card: #fff;
+    --ink: #14213d;
+    --ink-soft: #4a5568;
+    --ink-mute: #718096;
+    --line: #e2e8f0;
+    --line-soft: #eef2f7;
+    --brand: #0f4c81;
+    --brand-soft: #e8f1f9;
+    --accent: #0a7d5a;
+    --accent-soft: #e6f5ef;
+    --accent-border: #bfe6d6;
+    --warn: #b45309;
+    --warn-soft: #fef3e2;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    --surface-soft: #f8fafc;
+    --input-bg: #fff;
+    --btn-bg: #fff;
+    --btn-hover-border: #c7dcee;
+    --focus-ring: rgba(15, 76, 129, .12);
+    --backdrop: rgba(15, 23, 42, 0.5);
+
+    /* 打地鼠专用 */
+    --field-bg: var(--surface-soft);
+    --hole-dark: #e8edf3;
+    --hole-rim: #cbd5e1;
+    --mole-shadow: rgba(16, 24, 40, 0.18);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --ink: #f8fafc;
+    --ink-soft: #cbd5e1;
+    --ink-mute: #94a3b8;
+    --line: #334155;
+    --line-soft: #26303b;
+    --brand: #38bdf8;
+    --brand-soft: rgba(56, 189, 248, 0.15);
+    --accent: #34d399;
+    --accent-soft: rgba(52, 211, 153, 0.15);
+    --accent-border: #1e5c47;
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.15);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.15);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    --surface-soft: #1a222b;
+    --input-bg: #0f172a;
+    --btn-bg: #182029;
+    --btn-hover-border: #2f4a63;
+    --focus-ring: rgba(56, 189, 248, 0.25);
+    --backdrop: rgba(0, 0, 0, 0.65);
+
+    --field-bg: var(--surface-soft);
+    --hole-dark: #26303b;
+    --hole-rim: #334155;
+    --mole-shadow: rgba(0, 0, 0, 0.4);
+  }
+
+  /* ============ 基础 ============ */
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-mute); }
+
+  /* ============ 顶部导航栏 ============ */
+  .app-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding:  10px max(16px, calc((100% - 1160px) / 2 + 20px));
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    flex: 0 0 auto;
+    min-height: 54px;
+    z-index: 50;
+    position: sticky;
+    top: 0;
+  }
+
+  .nav-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-mute);
+    text-decoration: none;
+    transition: border-color .15s, color .15s, background-color .15s;
+    flex: 0 0 auto;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .nav-back:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+
+  .nav-icon {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--brand-soft);
+    color: var(--brand);
+    flex: 0 0 auto;
+    font-size: 16px;
+  }
+
+  .nav-brand {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .nav-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-subtitle {
+    font-size: 0.7rem;
+    color: var(--ink-mute);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background-color .15s;
+    flex: 0 0 auto;
+    line-height: 1;
+  }
+  .btn-icon:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .btn-icon:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .btn-icon .icon-svg { width: 15px; height: 15px; }
+
+  .btn-icon.sfx-btn[aria-pressed="true"] {
+    color: var(--brand);
+    border-color: var(--accent-border);
+    background: var(--brand-soft);
+  }
+
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: border-color .15s, color .15s, background-color .15s;
+  }
+  .btn-pill:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .btn-pill:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .btn-pill .icon-svg { width: 13px; height: 13px; }
+
+  /* ============ 主内容 ============ */
+  .app-body {
+    flex: 1 0 auto;
+    display: flex;
+    justify-content: center;
+    padding: 20px 16px;
+    padding-bottom: calc(20px + 72px);
+    background: var(--bg);
+  }
+
+  .content-wrap {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ============ 状态卡 ============ */
+  .game-status-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    flex: 0 0 auto;
+  }
+
+  .difficulty-row {
+    display: flex;
+    gap: 6px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface-soft);
+  }
+  .difficulty-btn {
+    flex: 1;
+    padding: 7px 12px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-mute);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+    min-height: 32px;
+  }
+  .difficulty-btn:hover {
+    background: var(--card);
+    color: var(--ink-soft);
+  }
+  .difficulty-btn.active {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .difficulty-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  .score-row {
+    display: flex;
+    gap: 8px;
+  }
+  .score-card {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 8px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    text-align: center;
+  }
+  .score-label {
+    font-size: 11px;
+    color: var(--ink-mute);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .score-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+  #score    { color: var(--brand); }
+  #timeLeft { color: var(--warn); }
+  #best     { color: var(--brand); }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color .15s, background-color .15s, color .15s, opacity .15s;
+    min-height: 40px;
+    flex: 1;
+  }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .btn-primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { opacity: 0.8; }
+  .btn-secondary {
+    background: var(--btn-bg);
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+  .btn-secondary:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+
+  /* ============ 场地 ============ */
+  .field-wrap {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mole-field {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px;
+    box-shadow: var(--shadow);
+    width: 100%;
+  }
+
+  .hole {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 50% 50% 18% 18%;
+    background: radial-gradient(ellipse at 50% 30%,
+      var(--hole-dark) 55%,
+      var(--hole-rim) 56%,
+      var(--hole-rim) 72%,
+      transparent 73%);
+    overflow: hidden;
+    cursor: pointer;
+    transition: filter .15s;
+  }
+  .hole:hover { filter: brightness(1.06); }
+  .hole:active { filter: brightness(0.96); }
+
+  .mole {
+    position: absolute;
+    left: 50%;
+    bottom: 4%;
+    width: 74%;
+    height: 74%;
+    margin-left: -37%;
+    transform: translateY(105%);
+    transition: transform 0.14s ease-out;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6em;
+    line-height: 1;
+    filter: drop-shadow(0 3px 4px var(--mole-shadow));
+    pointer-events: none;
+  }
+
+  .mole.up { transform: translateY(0); }
+
+  .mole.hit { animation: moleBonk 0.28s ease; }
+
+  @keyframes moleBonk {
+    0%   { transform: translateY(0) scale(1); }
+    40%  { transform: translateY(-14%) scale(1.18) rotate(-8deg); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  .mole.miss { animation: moleShake 0.3s ease; }
+
+  @keyframes moleShake {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    25%      { transform: translateY(0) translateX(-5px); }
+    75%      { transform: translateY(0) translateX(5px); }
+  }
+
+  /* ============ 操作提示 ============ */
+  .game-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-mute);
+    line-height: 1.6;
+    padding: 4px 8px;
+  }
+
+  /* ============ 帮助面板 ============ */
+  .help-panel {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 16px;
+  }
+  .help-panel.show { display: flex; }
+
+  .help-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+    max-width: 420px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .help-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .help-card h3 .help-emoji { font-size: 18px; }
+
+  .help-card ul { list-style: none; margin: 0 0 18px; padding: 0; }
+  .help-card li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .help-card li:last-child { margin-bottom: 0; }
+  .help-card li .help-dot {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .help-card li b { color: var(--ink); font-weight: 600; }
+
+  .help-close {
+    width: 100%;
+    padding: 9px 16px;
+    min-height: 40px;
+    border: 1px solid var(--brand);
+    border-radius: 9px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .help-close:hover { opacity: 0.9; }
+
+  /* ============ 结束遮罩 ============ */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    backdrop-filter: blur(2px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 150;
+    padding: 16px;
+  }
+  .overlay.show { display: flex; }
+
+  .overlay-inner {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 24px 24px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .overlay h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .overlay p {
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .overlay .controls { display: block; }
+  .overlay .btn { width: 100%; }
+
+  /* ============ 移动端 ============ */
+  @media (max-width: 768px) {
+    .app-header { padding: 8px 12px; gap: 6px; min-height: 52px; }
+    .nav-icon { display: none; }
+    .nav-subtitle { display: none; }
+    .nav-title { font-size: 0.9rem; }
+    .header-actions { gap: 4px; margin-left: auto; }
+
+    .btn-pill .btn-label { display: none; }
+    .btn-pill {
+      width: 34px;
+      min-width: 34px;
+      padding: 0;
+      gap: 0;
+    }
+    .btn-pill .icon-svg { width: 15px; height: 15px; }
+
+    .app-body {
+      padding: 12px;
+      padding-bottom: calc(12px + 72px);
+    }
+    .content-wrap { gap: 12px; }
+
+    .game-status-card { padding: 12px; gap: 10px; }
+    .score-row { gap: 6px; }
+    .score-card { padding: 8px 6px; }
+    .score-value { font-size: 17px; }
+    .score-label { font-size: 10.5px; letter-spacing: 0; }
+    .controls .btn { min-height: 42px; font-size: 13px; padding: 9px 10px; }
+    .difficulty-btn { padding: 6px 10px; font-size: 12px; min-height: 30px; }
+
+    .mole-field { gap: 8px; padding: 10px; }
+    .mole { font-size: 2.2em; }
+
+    .help-card {
+      padding: 18px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      align-self: flex-end;
+      max-height: 90vh;
+      max-width: 100%;
+    }
+    .help-panel, .overlay { align-items: flex-end; padding: 0; }
+    .overlay-inner {
+      border-radius: var(--radius) var(--radius) 0 0;
+      max-width: 100%;
+      padding: 24px 20px 28px;
+    }
+
+    .help-card h3 { font-size: 15px; margin-bottom: 14px; }
+    .help-card li { font-size: 12.5px; margin-bottom: 10px; }
+    .help-close { min-height: 44px; }
+  }
+
+  @media (max-width: 480px) {
+    .score-value { font-size: 15px; }
+    .score-label { font-size: 10px; }
+    .score-card { padding: 7px 4px; }
+    .game-hint { font-size: 11px; }
+    .mole { font-size: 2em; }
+  }
+
+  @media (max-width: 380px) {
+    .nav-title { font-size: 0.85rem; }
+    .btn-icon { width: 32px; height: 32px; }
+    .btn-pill { width: 32px; min-width: 32px; }
+    .score-value { font-size: 14px; }
+    .score-label { font-size: 9.5px; }
+    .difficulty-btn { font-size: 11.5px; padding: 5px 8px; }
+    .mole-field { gap: 6px; padding: 8px; }
+    .mole { font-size: 1.8em; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+<style id="related-tools-style">
+.related-section{margin-top:8px}
+.related-section h2{font-size:1.05rem;font-weight:700;color:var(--ink,#14213d);margin:0 0 12px}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.related-item{display:block;padding:12px 14px;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:var(--card,#fff);text-decoration:none;color:var(--ink,#14213d);transition:border-color .15s,background-color .15s;min-width:0;box-shadow:var(--shadow,0 1px 2px rgba(16,24,40,.04))}
+.related-item:hover{border-color:var(--brand,#0f4c81);background:var(--brand-soft,#e8f1f9)}
+.related-name{display:block;font-weight:600;font-size:13.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink,#14213d)}
+.related-desc{display:block;font-size:12px;color:var(--ink-mute,#718096);line-height:1.55}
+@media(max-width:767px){.related-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<header class="app-header">
+  <a class="nav-back" href="../../index.html" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+  <div class="nav-icon">🔨</div>
+  <div class="nav-brand">
+    <div class="nav-title" data-i18n="gmoleName">打地鼠</div>
+    <div class="nav-subtitle" data-i18n="gmoleSubtitle">地鼠会随机钻出来，快速点击它得分</div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn-icon sfx-btn" data-sfx-toggle title="开启音效" data-i18n-title="gsfxOn" aria-label="Toggle sound">🔇</button>
+    <button type="button" id="help-btn" class="btn-icon" data-i18n-title="gmoleHelp" title="游戏帮助" aria-label="Help">?</button>
+    <button type="button" id="theme-toggle-btn" class="btn-pill" data-i18n-title="gmoleThemeToggle" title="切换主题">
+      <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/>
+        <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/>
+        <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/>
+        <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/>
+        <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/>
+      </svg>
+      <span class="btn-label" id="theme-label" data-i18n="gmoleThemeDark">暗色</span>
+    </button>
+    <button type="button" id="lang-switch-btn" class="btn-pill" title="Switch language">
+      <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      <span class="btn-label" id="lang-label" data-i18n="langSwitch">EN</span>
+    </button>
+  </div>
+</header>
+
+<!-- 主内容 -->
+<main class="app-body">
+  <div class="content-wrap">
+
+    <div class="game-status-card">
+      <div class="difficulty-row">
+        <button type="button" class="difficulty-btn active" data-level="easy" data-i18n="gmoleEasy">简单</button>
+        <button type="button" class="difficulty-btn" data-level="medium" data-i18n="gmoleMedium">中等</button>
+        <button type="button" class="difficulty-btn" data-level="hard" data-i18n="gmoleHard">困难</button>
+      </div>
+      <div class="score-row">
+        <div class="score-card">
+          <div class="score-label" data-i18n="gmoleScore">得分</div>
+          <div class="score-value" id="score">0</div>
+        </div>
+        <div class="score-card">
+          <div class="score-label" data-i18n="gmoleTime">剩余</div>
+          <div class="score-value" id="timeLeft">30</div>
+        </div>
+        <div class="score-card">
+          <div class="score-label" data-i18n="gmoleBest">最高分</div>
+          <div class="score-value" id="best">-</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn btn-secondary" id="pause-btn" data-i18n="gmoleStart" onclick="game.togglePause()">开始</button>
+        <button type="button" class="btn btn-primary" data-i18n="gmoleNewGame" onclick="game.newGame()">重新开始</button>
+      </div>
+    </div>
+
+    <div class="field-wrap" id="fieldWrap">
+      <div class="mole-field" id="field"></div>
+    </div>
+
+    <p class="game-hint" data-i18n="gmoleHint">点击冒头的地鼠得分，30 秒内尽量抓住更多</p>
+
+  <section class="related-section" aria-labelledby="related-title">
+  <h2 id="related-title">相关应用</h2>
+  <div class="related-grid"></div>
+</section>
+  </div>
+</main>
+
+<!-- 帮助面板 -->
+<div class="help-panel" id="help-panel">
+  <div class="help-card">
+    <h3><span class="help-emoji">🔨</span><span data-i18n="gmoleHelpTitle">游戏帮助</span></h3>
+    <ul>
+      <li><span class="help-dot">1</span><span data-i18n="gmoleHelpRule1">地鼠会从洞里随机钻出来，<b>快速点击</b>冒头的地鼠即可得分，每只 10 分。</span></li>
+      <li><span class="help-dot">2</span><span data-i18n="gmoleHelpRule2">点到空地会<b>扣 3 分</b>，所以要看得准再点。</span></li>
+      <li><span class="help-dot">3</span><span data-i18n="gmoleHelpRule3">游戏限时 <b>30 秒</b>，时间到结算，得分越高越好，最高分本地保存。</span></li>
+      <li><span class="help-dot">4</span><span data-i18n="gmoleHelpRule4">上方可切换 <b>简单 / 中等 / 困难</b>，难度越高地鼠钻得越快、停留越短。</span></li>
+    </ul>
+    <button type="button" class="help-close" id="help-close" data-i18n="gmoleHelpClose">知道了</button>
+  </div>
+</div>
+
+<!-- 结束遮罩 -->
+<div class="overlay" id="overlay">
+  <div class="overlay-inner">
+    <h2 id="overlayTitle" data-i18n="gmoleGameOver">时间到！</h2>
+    <p id="overlayMsg"></p>
+    <div class="controls">
+      <button type="button" class="btn btn-primary" data-i18n="gmolePlayAgain" onclick="game.newGame()">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+  var ROWS = 3, COLS = 3;
+  var GAME_TIME = 30;
+  var LEVELS = {
+    easy:   { minDelay: 620, maxDelay: 1050, upTime: 900,  maxUp: 1 },
+    medium: { minDelay: 420, maxDelay: 800,  upTime: 700,  maxUp: 1 },
+    hard:   { minDelay: 260, maxDelay: 520,  upTime: 500,  maxUp: 2 }
+  };
+
+  var fieldEl, fieldWrapEl, scoreEl, timeEl, bestEl, overlay, overlayTitle, overlayMsg, pauseBtn;
+
+  var holes = [];        // { el, moleEl, up }
+  var score = 0;
+  var bestScore = 0;
+  var timeLeft = GAME_TIME;
+  var state = 'ready';   // ready | playing | paused | over
+  var spawnTimers = [];
+  var tickTimer = null;
+  var currentLevel = 'easy';
+
+  function byId(id) { return window.document.getElementById(id); }
+
+  function initDom() {
+    fieldEl = byId('field');
+    fieldWrapEl = byId('fieldWrap');
+    scoreEl = byId('score');
+    timeEl = byId('timeLeft');
+    bestEl = byId('best');
+    overlay = byId('overlay');
+    overlayTitle = byId('overlayTitle');
+    overlayMsg = byId('overlayMsg');
+    pauseBtn = byId('pause-btn');
+  }
+
+  function loadBest(level) {
+    try {
+      var stored = localStorage.getItem('mole_best_' + level);
+      return stored !== null ? (parseInt(stored, 10) || 0) : 0;
+    } catch (e) { return 0; }
+  }
+
+  function saveBest(level) {
+    try { localStorage.setItem('mole_best_' + level, String(bestScore)); } catch (e) {}
+  }
+
+  function buildField() {
+    fieldEl.innerHTML = '';
+    holes = [];
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var holeEl = window.document.createElement('div');
+        holeEl.className = 'hole';
+        var moleEl = window.document.createElement('div');
+        moleEl.className = 'mole';
+        moleEl.textContent = '🐹';
+        holeEl.appendChild(moleEl);
+        var st = { el: holeEl, moleEl: moleEl, up: false };
+        holes.push(st);
+        (function(stObj) {
+          // 修复：使用 pointerdown 代替 click，消除移动端 300ms 延迟
+          stObj.el.addEventListener('pointerdown', function(e) {
+            e.preventDefault(); // 阻止移动端双击缩放和文本选中
+            onHit(stObj); 
+          });
+        })(st);
+        fieldEl.appendChild(holeEl);
+      }
+    }
+  }
+
+  function clearTimers() {
+    for (var i = 0; i < spawnTimers.length; i++) clearTimeout(spawnTimers[i]);
+    spawnTimers = [];
+  }
+
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function popUp() {
+    if (state !== 'playing') return;
+    var cfg = LEVELS[currentLevel];
+    var count = Math.min(cfg.maxUp, holes.length);
+    var idxs = [];
+    for (var i = 0; i < holes.length; i++) idxs.push(i);
+    shuffleArray(idxs);
+
+    var n = 0;
+    for (var k = 0; k < idxs.length && n < count; k++) {
+      var h = holes[idxs[k]];
+      if (h.up) continue;
+      h.up = true;
+      h.moleEl.classList.add('up');
+      n++;
+      (function(hole) {
+        spawnTimers.push(setTimeout(function() { hideHole(hole); }, cfg.upTime));
+      })(h);
+    }
+    scheduleNext();
+  }
+
+  function hideHole(hole) {
+    hole.up = false;
+    hole.moleEl.classList.remove('up');
+  }
+
+  function scheduleNext() {
+    if (state !== 'playing') return;
+    var cfg = LEVELS[currentLevel];
+    var delay = randomInt(cfg.minDelay, cfg.maxDelay);
+    spawnTimers.push(setTimeout(popUp, delay));
+  }
+
+  function shuffleArray(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function onHit(hole) {
+    if (state !== 'playing') return;
+    var mole = hole.moleEl;
+    if (hole.up) {
+      hole.up = false;
+      mole.classList.remove('up');
+      mole.classList.add('hit');
+      setTimeout(function() { mole.classList.remove('hit'); }, 300);
+      score += 10;
+      if (window.SFX) window.SFX.play('hit');
+      scoreEl.textContent = String(score);
+      if (score > bestScore) {
+        bestScore = score;
+        bestEl.textContent = String(bestScore);
+        saveBest(currentLevel);
+      }
+    } else {
+      mole.classList.add('miss');
+      setTimeout(function() { mole.classList.remove('miss'); }, 320);
+      score = Math.max(0, score - 3);
+      scoreEl.textContent = String(score);
+    }
+  }
+
+  function newGame(levelName) {
+    if (levelName) currentLevel = levelName;
+    score = 0;
+    timeLeft = GAME_TIME;
+    state = 'ready';
+    clearTimers();
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+    scoreEl.textContent = '0';
+    timeEl.textContent = String(GAME_TIME);
+    bestScore = loadBest(currentLevel);
+    bestEl.textContent = bestScore ? String(bestScore) : '-';
+    pauseBtn.textContent = t('gmoleStart');
+    if (overlay) overlay.classList.remove('show');
+    buildField();
+  }
+
+  // 提取倒计时逻辑，方便暂停恢复
+  function tick() {
+    timeLeft--;
+    timeEl.textContent = String(Math.max(0, timeLeft));
+    if (timeLeft <= 0) {
+      clearInterval(tickTimer);
+      endGame();
+    }
+  }
+
+  function start() {
+    if (state === 'over') { newGame(currentLevel); }
+    state = 'playing';
+    pauseBtn.textContent = t('gmolePause');
+    timeLeft = GAME_TIME;
+    timeEl.textContent = String(GAME_TIME);
+    if (tickTimer) clearInterval(tickTimer);
+    tickTimer = setInterval(tick, 1000);
+    scheduleNext();
+  }
+
+  function togglePause() {
+    if (state === 'over') { newGame(currentLevel); return; }
+    if (state === 'ready') { start(); return; }
+    
+    if (state === 'playing') {
+      state = 'paused';
+      clearTimers();
+      // 修复：暂停时必须停止倒计时
+      if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+      // 修复：把出洞的地鼠强制按回洞里，防止恢复后卡住
+      for (var i = 0; i < holes.length; i++) hideHole(holes[i]);
+      pauseBtn.textContent = t('gmoleResume');
+    } else {
+      state = 'playing';
+      pauseBtn.textContent = t('gmolePause');
+      // 修复：恢复倒计时
+      if (tickTimer) clearInterval(tickTimer);
+      tickTimer = setInterval(tick, 1000);
+      scheduleNext();
+    }
+  }
+
+  function endGame() {
+    if (window.SFX) window.SFX.play('lose');
+    state = 'over';
+    clearTimers();
+    if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+    for (var i = 0; i < holes.length; i++) hideHole(holes[i]);
+    pauseBtn.textContent = t('gmoleStart');
+    if (window.ToolionTrack) window.ToolionTrack.action('mole_game_over');
+    overlayTitle.textContent = t('gmoleGameOver');
+    overlayMsg.textContent = t('gmoleOverMsg')
+      .replace('{{score}}', String(score))
+      .replace('{{time}}', String(GAME_TIME));
+    overlay.classList.add('show');
+  }
+
+  function syncPauseLabel() {
+    pauseBtn.textContent = state === 'playing'
+      ? t('gmolePause')
+      : (state === 'paused' ? t('gmoleResume') : t('gmoleStart'));
+  }
+
+  function bindUi() {
+    var themeBtn = byId('theme-toggle-btn');
+    var themeLabel = byId('theme-label');
+    function updateThemeLabel() {
+      if (themeLabel && window.ThemeManager) {
+        themeLabel.textContent = window.ThemeManager.getTheme() === 'light' ? t('gmoleThemeDark') : t('gmoleThemeLight');
+      }
+    }
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function() {
+        if (window.ThemeManager) { window.ThemeManager.toggleTheme(); updateThemeLabel(); }
+      });
+    }
+    if (window.ThemeManager) {
+      window.addEventListener('theme:changed', updateThemeLabel);
+      updateThemeLabel();
+    }
+
+    var langBtn = byId('lang-switch-btn');
+    if (langBtn && window.I18n) {
+      langBtn.addEventListener('click', function() {
+        window.I18n.toggleLang();
+        window.I18n.applyTranslations();
+        updateThemeLabel();
+        syncPauseLabel();
+      });
+    }
+
+    var diffBtns = window.document.querySelectorAll('.difficulty-btn');
+    for (var i = 0; i < diffBtns.length; i++) {
+      (function(btn) {
+        btn.addEventListener('click', function() {
+          for (var j = 0; j < diffBtns.length; j++) diffBtns[j].classList.remove('active');
+          btn.classList.add('active');
+          newGame(btn.getAttribute('data-level'));
+        });
+      })(diffBtns[i]);
+    }
+
+    var helpBtn = byId('help-btn');
+    var helpPanel = byId('help-panel');
+    var helpClose = byId('help-close');
+    function showHelp() { if (helpPanel) helpPanel.classList.add('show'); }
+    function hideHelp() { if (helpPanel) helpPanel.classList.remove('show'); }
+    if (helpBtn) helpBtn.addEventListener('click', showHelp);
+    if (helpClose) helpClose.addEventListener('click', hideHelp);
+    if (helpPanel) {
+      helpPanel.addEventListener('click', function(e) {
+        if (e.target === helpPanel) hideHelp();
+      });
+    }
+    window.document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && helpPanel && helpPanel.classList.contains('show')) hideHelp();
+    });
+  }
+
+  window.game = {
+    newGame: function(level) { newGame(level || currentLevel); },
+    togglePause: togglePause,
+    showHelp: function() {
+      var p = byId('help-panel');
+      if (p) p.classList.add('show');
+    }
+  };
+
+  initDom();
+  bindUi();
+  newGame(currentLevel);
+})();
+</script>
+
+<script src="../../assets/footer.js"></script>
+</body>
+</html>

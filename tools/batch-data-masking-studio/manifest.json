@@ -1,0 +1,14 @@
+{
+  "name": "批量数据脱敏工作台 - Batch Data Masking Studio",
+  "short_name": "数据脱敏",
+  "description": "纯本地批量数据脱敏：自动识别手机号/身份证/地址/姓名/银行卡/邮箱，支持掩码/哈希/替换/假数据，预览对比并导出脱敏表+规则 JSON+报告，数据不上传。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#3b82f6",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "../../assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

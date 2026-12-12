@@ -1,0 +1,2463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="电商主图批量处理工作台：自然语言下规则，本地确定性批量执行。统一裁成 1:1、白底留白、压缩到指定大小、转 JPG/WebP、加水印、按 SKU 命名并打包 ZIP，图片全程不上传。适用于多平台主图统一尺寸白底处理和批量加水印改名。" />
+  <meta name="keywords" content="电商主图,批量处理,主图,白底图,图片压缩,批量水印,SKU命名,淘宝主图,拼多多主图,抖音主图,图片不上传,本地处理,Batch Image Studio" />
+  <link rel="stylesheet" href="../../assets/scene-module.css">
+  <title>电商主图批量处理工作台 - 你给指令，本地批量把图处理对 | Batch Image Studio - 主图尺寸 / 白底批量处理</title>
+  <meta property="og:title" content="电商主图批量处理工作台 - Batch Image Studio" />
+  <meta property="og:description" content="自然语言下规则，本地确定性批量执行：裁 1:1、白底留白、压到指定大小、加水印、按 SKU 命名、打包 ZIP。图片不上传。" />
+  <meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        bis_back: '返回主页', bis_title: '电商主图批量处理工作台', bis_navsub: 'Batch Image Studio · 你给指令，本地批量把图处理对',
+        bis_themeToggle: '切换主题', bis_themeDark: '暗色', bis_themeLight: '亮色',
+        bis_h1: '电商主图批量处理工作台：你给指令，它用确定规则批量把图处理对',
+        bis_sub: '上新 50 个 SKU、每个 3 张图，要统一裁成 1:1、白底留白、压到 500KB 以内、右下角加店铺水印、按「SKU_序号」命名并打包下载？在这里用一句中文描述需求，系统会把它解析成可编辑的结构化规则，再由本地确定性引擎逐张执行，结果可预览、可复核、可重跑。',
+        bis_privacy: '图片不上传 · 全部在浏览器本地处理',
+        bis_scene_title: '🎯 典型场景', bis_scene_sub: '搜这些问题的人，通常就是在这个场景里用它的。',
+        bis_scene1_t: '多平台主图统一尺寸', bis_scene1_d: '批量裁 1:1、白底留白、压到 500KB 以内，一次处理一批。',
+        bis_scene2_t: '批量加水印 / 改名', bis_scene2_d: '右下角加店铺水印，按「SKU_序号」命名并打包 ZIP 导出。',
+        bis_scene_users: '典型用户：', bis_chip1: '电商运营', bis_chip2: '美工',
+        bis_cta1: '试试主图处理 →', bis_cta2: '了解完整上新流程 →',
+        bis_import: '批量导入', bis_import_folder: '导入文件夹', bis_clear: '清空', bis_upload_aria: '选择或拖拽图片到这里上传',
+        bis_upload_hint: '拖拽图片到这里，或点击选择文件',
+        bis_upload_sub: '支持 JPG / PNG / WebP / HEIC · 单张 ≤20MB · 单批建议 ≤200 张 · 本地处理不上传',
+        bis_empty: '还没有图片，先上传一批商品图吧',
+        bis_rules: '处理规则', bis_copy_rule: '复制规则 JSON', bis_import_rule: '导入规则',
+        bis_nl_ph: '用一句话描述需求，例如：全部裁成 1:1，白底留白，压到 500KB 以内，右下角加文字水印\'XX店铺\'，导出 JPG，按 SKU_序号命名。',
+        bis_parse: '✨ 解析为规则', bis_parse_hint: '解析结果会显示为下方可编辑的规则卡片，不会静默执行。',
+        bis_preset_hint: '平台预设（可编辑）：',
+        bis_preset_taobao: '淘宝 800×800', bis_preset_jd: '京东 800×800', bis_preset_douyin: '抖音 1080×1080', bis_preset_amazon: 'Amazon 1:1 白底',
+        bis_resize: '尺寸 / 裁切', bis_mode: '模式',
+        bis_mode_cover: 'cover（铺满裁切）', bis_mode_contain: 'contain（完整留白）', bis_mode_fill: 'fill（拉伸铺满）', bis_mode_none: 'none（保持原尺寸，仅压缩/转换）',
+        bis_w: '宽 (px)', bis_h: '高 (px)',
+        bis_bg: '背景 / 留白', bis_bg_label: '背景', bis_bg_white: '白底', bis_bg_transparent: '透明', bis_bg_color: '自定义色', bis_color: '颜色', bis_padding: '留白边距',
+        bis_compress: '压缩 / 格式', bis_target: '目标大小 (KB)', bis_format: '输出格式', bis_qmin: '质量下限', bis_qmax: '质量上限', bis_priority: '压缩优先',
+        bis_priority_quality: '质量优先（达标即停）', bis_priority_size: '体积优先（二分找最小）',
+        bis_wm: '水印', bis_wm_type: '类型', bis_wm_none: '无', bis_wm_text: '文字', bis_wm_image: '图片', bis_wm_pos: '位置',
+        bis_pos_top_left: '左上', bis_pos_top_center: '上中', bis_pos_top_right: '右上', bis_pos_middle_left: '左中', bis_pos_center: '居中', bis_pos_middle_right: '右中', bis_pos_bottom_left: '左下', bis_pos_bottom_center: '下中', bis_pos_bottom_right: '右下',
+        bis_wm_text_label: '文字内容', bis_wm_text_ph: '例如 XX店铺', bis_wm_img_label: '水印图片 (PNG)', bis_opacity: '不透明度', bis_margin: '边距',
+        bis_scale_label: '字号比例', bis_scale_label_img: '宽度比例',
+        bis_naming: '命名规则', bis_naming_label: '命名模板（变量：{sku} {index} {width} {height} {date} {name}）',
+        bis_sku_prefix: 'SKU 前缀（留空则按文件名自动识别）', bis_sku_prefix_ph: '例如 SKU',
+        bis_preview: '预览与质检', bis_preview_btn: '预览前 6 张', bis_compare_tip: '点击「预览前 6 张」查看原图 / 处理后对比',
+        bis_qc_hint: '质检结果：', bis_qc_tip: '执行后这里会显示每张图的尺寸、大小、格式、命名与水印质检',
+        bis_exec: '执行与导出', bis_ready: '就绪', bis_stat_total: '素材库', bis_stat_done: '成功', bis_stat_fail: '失败',
+        bis_run: '🚀 批量执行', bis_zip: '📦 打包下载 ZIP + CSV', bis_retry: '🔁 只重跑失败项', bis_rerun: '改规则后全部重跑',
+        bis_readonly: '原图只读，所有处理在本机完成，图片不会离开你的设备。',
+        bis_howto: '怎么用？三步搞定一批主图',
+        bis_step1: '批量导入', bis_step1_text: '：把一批商品图拖进「批量导入」，或点击选择文件 / 导入文件夹。支持 JPG / PNG / WebP / HEIC，单张 ≤20MB，图片只在本机加载，不会上传。',
+        bis_step2: '下规则', bis_step2_text: '：在自然语言框里用一句中文描述需求（也可直接点平台预设），点「解析为规则」。系统会把它变成下方可编辑的规则卡片，有歧义会标黄提示，确认或修改后再执行。',
+        bis_step3: '预览、执行、导出', bis_step3_text: '：点「预览前 6 张」看原图 / 处理后对比，再点「批量执行」。完成后点「打包下载 ZIP + CSV」，压缩包里包含所有成功项和一份 CSV 处理报告；失败项可单独重试。',
+        bis_faq: '常见问题',
+        bis_faq_q1: '图片会上传到服务器吗？AI 会看到我的图吗？',
+        bis_faq_a1: '不会。裁切、留白、压缩、格式转换、水印、命名全部在你的浏览器本地用 Canvas 完成，图片从头到尾不离开本机。自然语言解析只处理你输入的文字和图片的尺寸/大小等元信息，默认不上传图片像素。',
+        bis_faq_q2: '「压到 500KB 以内」是每张还是整包？',
+        bis_faq_a2: '默认按「每张」处理：引擎会从质量上限往下自动迭代，直到单张体积不超过目标值。如果你想要整包大小，可在规则里把目标理解为单张上限，或分批处理。解析时若出现歧义会标黄提示。',
+        bis_faq_q3: '为什么同样的输入和规则，结果可复现？',
+        bis_faq_a3: '所有变换都是确定性的：给定同一张原图 + 同一份规则 JSON，输出尺寸、格式、命名一致。规则可序列化为 JSON，可复制/导入，方便复核与重跑。',
+        bis_faq_q4: 'HEIC / AVIF 打不开怎么办？',
+        bis_faq_a4: 'HEIC 由 heic2any 在本地解码；AVIF 依赖浏览器原生支持。若某张图解码失败，多半是文件损坏或浏览器不支持，可先用系统「照片」或格式转换工具导出为 JPG 再上传。',
+        bis_faq_q5: '断网还能用吗？',
+        bis_faq_a5: '可以。页面加载完成后，所有处理都在本地完成，断网也能继续批量处理与导出。首次联网加载后 Service Worker 会缓存页面壳，之后离线也能打开。',
+        bis_faq_q6: '批量处理有数量/内存限制吗？',
+        bis_faq_a6: '建议单批 ≤200 张、单张 ≤20MB。处理是分批并逐张释放内存的，单张失败不影响整批；若素材过大，页面会提示分批处理。',
+        bis_faq_q7: '主图尺寸有统一标准吗？',
+        bis_faq_a7: '各平台入口图常见要求是 1:1（≥600px、白底），但不同平台略有差异。用自然语言写「裁成 1:1、白底留白、压到 500KB 以内」，工具会解析成可编辑规则后本地逐张执行。',
+        bis_related: '相关工具',
+        bis_rel1_name: '批量文案生成与多平台适配', bis_rel1_desc: '本地模板批量生成淘宝/抖音/小红书等文案',
+        bis_rel2_name: '电商 SKU 批量清洗与多平台映射', bis_rel2_desc: '自然语言定义清洗规则，本地确定性处理大表格',
+        bis_rel3_name: '电商利润批量测算工作台', bis_rel3_desc: '本地算清每个 SKU 的真实利润，支持情景模拟与反推售价',
+        bis_rel4_name: '多平台财务账单自动对账', bis_rel4_desc: '平台账单与 ERP 流水本地零上传对账，导出多 Sheet 底稿',
+        bis_rel5_name: '电商合规批量预检', bis_rel5_desc: '禁用词/绝对化用语/医疗功效扫描与类目资质核验',
+        bis_rel6_name: '批量图片设计工具（纯前端版）', bis_rel6_desc: '批量水印、压缩、格式转换、滤镜、尺寸模板，本地处理打包下载',
+        bis_rel7_name: 'HEIC/WebP 转 JPG', bis_rel7_desc: 'HEIC / WebP 批量转 JPG，本地处理无需上传',
+        bis_rel8_name: 'ImageFlow（纯前端版）', bis_rel8_desc: '纯前端图像处理，压缩 / 转换 / 尺寸调整',
+        bis_rel9_name: '图片批量转 PDF', bis_rel9_desc: '多张图片合并为一个 PDF，本地完成',
+        bis_rel10_name: '颜色选择器 / 调色板', bis_rel10_desc: '从图片提取主色，生成配色方案',
+        bis_rel11_name: '对比度检查器', bis_rel11_desc: 'WCAG 无障碍标准对比度检测',
+        bis_noscript_title: '需要启用 JavaScript',
+        bis_noscript_body: '本工具的图片处理依赖浏览器 Canvas API，需要启用 JavaScript 才能使用。启用后，拖入图片即可在本地完成批量处理，图片不会上传服务器。',
+        bis_processing_upload: '处理中，请稍候再上传', bis_err_no_image: '请选择 JPG / PNG / WebP / HEIC 等图片文件',
+        bis_ignored: '已忽略 {n} 个不支持的文件', bis_added_ok: '成功添加 {n} 张图片', bis_added_fail: '，{n} 张解析失败',
+        bis_all_failed: '图片全部解析失败，请确认文件是否损坏', bis_err_file_large: '单文件超过 20MB，请先压缩后再上传',
+        bis_err_avif: 'AVIF 兼容性较差，请先转 JPG 再上传（{msg}）', bis_err_heic: 'HEIC 解码失败，可先用系统「照片」导出为 JPG 再上传（{msg}）',
+        bis_err_pixels: '图片像素过大（超过 {n}MP），请先缩小', bis_remove: '移除', bis_processing: '处理中', bis_failed: '失败',
+        bis_stale: '需重跑', bis_done: '完成', bis_processing_op: '处理中，请稍候再操作',
+        bis_dirty: '规则已修改，可改规则后全部重跑', bis_rule_explain_prefix: '规则解释：',
+        bis_preset_applied: '已应用平台预设：{name}（当前水印设置保留不变）',
+        bis_err_empty_input: '请输入一句需求描述', bis_note_square: '识别到 1:1 正方形',
+        bis_warn_not_square: '你说的是 1:1 正方形，但尺寸 {w}×{h} 不是正方形，请核对。',
+        bis_warn_bulk_size: '「压到 {n}KB」看起来像整包大小，当前引擎按<b>每张</b>处理；如需整包请分批或减少数量。',
+        bis_note_img_wm: '图片水印需你在右侧上传 PNG 水印图', bis_note_hq: '已提高压缩质量区间以保证清晰度',
+        bis_warn_transparent_jpg: '透明背景 + JPG 输出会丢失透明度（JPG 不支持透明），建议改为 PNG 或 WebP。',
+        bis_warn_png_target: 'PNG 无损格式无法通过质量压缩到目标大小，如需压到目标请改 JPG/WebP。',
+        bis_note_custom_parser: '由自定义解析器生成，请核对规则卡片', bis_parsed: '已解析为规则卡片，请核对后执行',
+        bis_explain_keep: '保持每张图原尺寸，仅做压缩/格式转换',
+        bis_mode_cover_short: '铺满裁切', bis_mode_contain_short: '完整留白', bis_mode_fill_short: '拉伸铺满',
+        bis_explain_resize: '把每张图处理成 <b>{w}×{h}</b>（{mode}）',
+        bis_bg_white_short: '白底', bis_bg_transparent_short: '透明背景', bis_bg_color_short: '自定义底色',
+        bis_explain_padding: '{bg}，四周留白 <b>{p}%</b>', bis_explain_priority_size: '，体积优先',
+        bis_explain_compress: '压到每张 <b>≤{n}KB</b>（质量 {min}–{max}{pri}）', bis_explain_export: '导出 <b>{fmt}</b>',
+        bis_explain_png_note: '（注意：PNG 无损，无法通过质量压缩到目标大小，如需压到目标请改 JPG/WebP）',
+        bis_explain_transparent_note: '（注意：透明背景 + JPG 会丢失透明度）',
+        bis_explain_pos_top_right: '右上角', bis_explain_pos_bottom_left: '左下角', bis_explain_pos_top_left: '左上角', bis_explain_pos_center: '居中',
+        bis_explain_pos_bottom_right: '右下角',
+        bis_explain_pos_bottom_center: '下中', bis_explain_pos_top_center: '上中', bis_explain_pos_middle_right: '右中', bis_explain_pos_middle_left: '左中',
+        bis_explain_text_wm: '{pos}加文字水印「<b>{text}</b>」（不透明度 {op}%）',
+        bis_explain_img_wm: '加图片水印', bis_explain_pending: '（待上传）', bis_explain_naming: '按 <b>{name}</b> 命名',
+        bis_sep: '，', bis_period: '。',
+        bis_qc_png: 'PNG 无损格式无法通过质量压缩到目标大小（{size} > {n}KB），建议改 JPG/WebP',
+        bis_qc_over_size: '超过目标大小 {size} > {n}KB（已达质量下限）', bis_qc_format_fallback: '格式回退为 {fmt}（浏览器不支持 {want}）',
+        bis_qc_size_mismatch: '尺寸不符 {w}×{h}', bis_qc_low_quality: '压缩质量较低（{q}），可能低于平台清晰度要求',
+        bis_qc_transparent: '透明背景 + JPG 会丢失透明度（JPG 不支持透明）', bis_qc_contrast: '文字水印在浅色背景上对比度低（{cr}:1）',
+        bis_qc_no_wm_img: '已选图片水印但未上传水印图，本次未加水印', bis_failed_process: '处理失败',
+        bis_qc_fail: '不达标', bis_qc_warn: '注意', bis_qc_pass: '通过', bis_qc_stale: '⚠ 规则已修改，建议重跑',
+        bis_previewing: '正在生成前 {n} 张预览…', bis_original: '原图', bis_processed: '处理后',
+        bis_no_failed: '没有失败项需要重跑', bis_upload_first: '请先上传图片',
+        bis_batch_done: '处理完成：成功 {n} 张', bis_batch_fail_part: '，失败 {n} 张',
+        bis_done_with_fail: '完成，失败 {n} 张可单独重试', bis_all_done: '全部完成',
+        bis_col_srcname: '原文件名', bis_col_outname: '输出文件名', bis_col_dims: '尺寸', bis_col_size: '大小', bis_col_format: '格式',
+        bis_col_status: '状态', bis_col_failreason: '失败原因', bis_success: '成功',
+        bis_packing: '正在打包 {n} 张图片…', bis_packed: '已打包 {n} 张成功项 + CSV 报告', bis_pack_fail: '打包失败：{msg}',
+        bis_rule_copied: '规则 JSON 已复制', bis_copy_rule_prompt: '复制规则 JSON：', bis_paste_rule_prompt: '粘贴规则 JSON：',
+        bis_rule_imported: '规则已导入', bis_rule_parse_fail: '规则 JSON 解析失败：{msg}', bis_unit_zhang: ' 张',
+        bis_processing_clear: '处理中，请稍候再清空', bis_wm_loaded: '水印图片已载入：{name}', bis_wm_parse_fail: '水印图片解析失败',
+        bis_confirm_rerun: '将按当前规则重跑全部 {total} 张（已有 {done} 张结果会被覆盖）。\n\n规则摘要：{summary}\n\n继续？',
+        bis_err_rule_invalid: '规则无效：{msg}', bis_upstream: '已收到上游数据（{n} 行）',
+        bis_err_img_size: '图片尺寸无效', bis_err_decode: '浏览器无法解码该图片',
+        bis_err_heic_lib: 'HEIC 解码库未加载，请检查网络后刷新', bis_err_heic_timeout: 'HEIC 解码超时', bis_err_heic_fail: 'HEIC 解码失败',
+        bis_err_heic_fail_msg: 'HEIC 解码失败：{msg}',
+        bis_err_rule_obj: '规则必须是 JSON 对象', bis_err_resize_w: 'resize.width 必须是数字', bis_err_resize_h: 'resize.height 必须是数字',
+        bis_err_resize_mode: 'resize.mode 必须是 cover/contain/fill/none', bis_err_output_fmt: 'output.format 必须是 jpeg/png/webp',
+        bis_err_target: 'compress.targetKB 必须是数字', bis_err_qrange: 'compress.qualityRange 必须是 [min, max]',
+        bis_err_priority: 'compress.priority 必须是 quality/size', bis_err_padding: 'background.padding 必须是 0-0.5 的数字',
+        bis_err_wm_type: 'watermark.type 必须是 none/text/image', bis_err_wm_num: 'watermark.{f} 必须是数字',
+        bis_err_export: '导出失败，图片可能过大', bis_err_output_size: '输出尺寸过大，请减小尺寸', bis_err_canvas: '无法创建画布，请更换浏览器重试',
+        bis_err_no_export: '没有可导出的成功项，请先执行', bis_err_zip_lib: '打包库未加载，请检查网络后刷新', bis_err_unknown: '未知错误',
+        bis_preview_fail: '预览失败',
+        bis_processing_progress: '处理中 {done}/{total}'
+      };
+      var en = {
+        bis_back: 'Back to Home', bis_title: 'Batch Image Studio', bis_navsub: 'Batch Image Studio · Tell it what you want, it processes images in bulk locally',
+        bis_themeToggle: 'Toggle theme', bis_themeDark: 'Dark', bis_themeLight: 'Light',
+        bis_h1: 'Batch Image Studio: tell it what you want, and it processes images in bulk with deterministic rules',
+        bis_sub: '50 new SKUs, 3 images each — all cropped to 1:1, white background with padding, compressed to under 500KB, a store watermark in the bottom-right corner, named by "SKU_index" and packaged for download? Describe your needs in one sentence here, and the system parses it into editable structured rules, then a local deterministic engine runs them image by image — results are previewable, reviewable, and re-runnable.',
+        bis_privacy: 'Images never uploaded · all processed locally in your browser',
+        bis_scene_title: '🎯 Typical Scenarios', bis_scene_sub: 'People searching for these questions are usually using it in this scenario.',
+        bis_scene1_t: 'Unified sizing for multi-platform main images', bis_scene1_d: 'Batch crop to 1:1, white background with padding, compress to under 500KB — process a batch at once.',
+        bis_scene2_t: 'Batch watermark / rename', bis_scene2_d: 'Add a store watermark in the bottom-right corner, name by "SKU_index" and export as a ZIP package.',
+        bis_scene_users: 'Typical users:', bis_chip1: 'E-commerce operators', bis_chip2: 'Designers',
+        bis_cta1: 'Try image processing →', bis_cta2: 'See the full new-product workflow →',
+        bis_import: 'Batch Import', bis_import_folder: 'Import folder', bis_clear: 'Clear', bis_upload_aria: 'Select or drag images here to upload',
+        bis_upload_hint: 'Drag images here, or click to select files',
+        bis_upload_sub: 'Supports JPG / PNG / WebP / HEIC · up to 20MB each · up to 200 per batch recommended · processed locally, never uploaded',
+        bis_empty: 'No images yet — upload a batch of product images first',
+        bis_rules: 'Processing Rules', bis_copy_rule: 'Copy rule JSON', bis_import_rule: 'Import rule',
+        bis_nl_ph: 'Describe your needs in one sentence, e.g.: crop all to 1:1, white background with padding, compress to under 500KB, add a text watermark \'XX Shop\' in the bottom-right corner, export JPG, name by SKU_index.',
+        bis_parse: '✨ Parse to rules', bis_parse_hint: 'The parse result appears as editable rule cards below; nothing runs silently.',
+        bis_preset_hint: 'Platform presets (editable):',
+        bis_preset_taobao: 'Taobao 800×800', bis_preset_jd: 'JD 800×800', bis_preset_douyin: 'Douyin 1080×1080', bis_preset_amazon: 'Amazon 1:1 white',
+        bis_resize: 'Size / Crop', bis_mode: 'Mode',
+        bis_mode_cover: 'cover (fill & crop)', bis_mode_contain: 'contain (fit with padding)', bis_mode_fill: 'fill (stretch)', bis_mode_none: 'none (keep original size, compress/convert only)',
+        bis_w: 'Width (px)', bis_h: 'Height (px)',
+        bis_bg: 'Background / Padding', bis_bg_label: 'Background', bis_bg_white: 'White', bis_bg_transparent: 'Transparent', bis_bg_color: 'Custom color', bis_color: 'Color', bis_padding: 'Padding',
+        bis_compress: 'Compress / Format', bis_target: 'Target size (KB)', bis_format: 'Output format', bis_qmin: 'Min quality', bis_qmax: 'Max quality', bis_priority: 'Compression priority',
+        bis_priority_quality: 'Quality first (stop when met)', bis_priority_size: 'Size first (binary search smallest)',
+        bis_wm: 'Watermark', bis_wm_type: 'Type', bis_wm_none: 'None', bis_wm_text: 'Text', bis_wm_image: 'Image', bis_wm_pos: 'Position',
+        bis_pos_top_left: 'Top-left', bis_pos_top_center: 'Top-center', bis_pos_top_right: 'Top-right', bis_pos_middle_left: 'Middle-left', bis_pos_center: 'Center', bis_pos_middle_right: 'Middle-right', bis_pos_bottom_left: 'Bottom-left', bis_pos_bottom_center: 'Bottom-center', bis_pos_bottom_right: 'Bottom-right',
+        bis_wm_text_label: 'Text content', bis_wm_text_ph: 'e.g. XX Shop', bis_wm_img_label: 'Watermark image (PNG)', bis_opacity: 'Opacity', bis_margin: 'Margin',
+        bis_scale_label: 'Font scale', bis_scale_label_img: 'Width scale',
+        bis_naming: 'Naming Rule', bis_naming_label: 'Naming template (variables: {sku} {index} {width} {height} {date} {name})',
+        bis_sku_prefix: 'SKU prefix (auto-detected from filename if empty)', bis_sku_prefix_ph: 'e.g. SKU',
+        bis_preview: 'Preview & QC', bis_preview_btn: 'Preview first 6', bis_compare_tip: 'Click "Preview first 6" to compare original vs processed',
+        bis_qc_hint: 'QC results:', bis_qc_tip: "After running, each image's size, dimensions, format, name and watermark QC appear here",
+        bis_exec: 'Run & Export', bis_ready: 'Ready', bis_stat_total: 'Library', bis_stat_done: 'Success', bis_stat_fail: 'Failed',
+        bis_run: '🚀 Run batch', bis_zip: '📦 Download ZIP + CSV', bis_retry: '🔁 Retry failed only', bis_rerun: 'Re-run all after rule change',
+        bis_readonly: 'Originals are read-only; all processing happens on your device and images never leave it.',
+        bis_howto: 'How to use? Three steps to finish a batch of main images',
+        bis_step1: 'Batch import', bis_step1_text: ': drag a batch of product images into "Batch Import", or click to select files / import a folder. Supports JPG / PNG / WebP / HEIC, up to 20MB each; images load only on your device and are never uploaded.',
+        bis_step2: 'Set rules', bis_step2_text: ': describe your needs in one sentence in the natural-language box (or click a platform preset), then click "Parse to rules". The system turns it into editable rule cards below; ambiguities are highlighted in yellow — confirm or edit before running.',
+        bis_step3: 'Preview, run, export', bis_step3_text: ': click "Preview first 6" to compare original vs processed, then "Run batch". When done, click "Download ZIP + CSV" — the archive contains all successful items and a CSV processing report; failed items can be retried individually.',
+        bis_faq: 'FAQ',
+        bis_faq_q1: 'Will images be uploaded to a server? Can AI see my images?',
+        bis_faq_a1: 'No. Cropping, padding, compression, format conversion, watermarking and naming are all done locally in your browser with Canvas; images never leave your device. Natural-language parsing only processes the text you enter and metadata like image dimensions/size — image pixels are not uploaded by default.',
+        bis_faq_q2: 'Is "compress to under 500KB" per image or for the whole package?',
+        bis_faq_a2: 'By default it is per image: the engine iterates down from the max quality until a single image is under the target. If you want a total package size, interpret the target as a per-image cap in the rules, or process in batches. Ambiguities are highlighted in yellow when parsing.',
+        bis_faq_q3: 'Why are results reproducible for the same input and rules?',
+        bis_faq_a3: 'All transforms are deterministic: given the same original image + the same rule JSON, output dimensions, format and naming are identical. Rules can be serialized to JSON and copied/imported for review and re-runs.',
+        bis_faq_q4: "What if HEIC / AVIF won't open?",
+        bis_faq_a4: "HEIC is decoded locally by heic2any; AVIF relies on native browser support. If an image fails to decode, the file is likely corrupted or unsupported — export it as JPG with your system's Photos app or a conversion tool first, then upload.",
+        bis_faq_q5: 'Can I use it offline?',
+        bis_faq_a5: 'Yes. Once the page has loaded, all processing happens locally, so you can keep batch-processing and exporting offline. After the first online load, the Service Worker caches the app shell for offline use.',
+        bis_faq_q6: 'Are there quantity/memory limits for batch processing?',
+        bis_faq_a6: 'We recommend up to 200 images per batch and up to 20MB each. Processing is batched and frees memory per image; a single failure does not affect the whole batch. If assets are too large, the page will prompt you to process in batches.',
+        bis_faq_q7: 'Is there a standard main-image size?',
+        bis_faq_a7: 'Most platforms require 1:1 (≥600px, white background) for entry images, with slight differences. Write "crop to 1:1, white background with padding, compress to under 500KB" in natural language, and the tool parses it into editable rules and runs them locally image by image.',
+        bis_related: 'Related Tools',
+        bis_rel1_name: 'Batch Copywriting Generator & Multi-platform Adaptation', bis_rel1_desc: 'Generate copy for Taobao/Douyin/Xiaohongshu in bulk from local templates',
+        bis_rel2_name: 'E-commerce SKU Batch Cleaning & Multi-platform Mapping', bis_rel2_desc: 'Define cleaning rules in natural language, process large sheets deterministically locally',
+        bis_rel3_name: 'E-commerce Profit Batch Calculator', bis_rel3_desc: "Compute each SKU's true profit locally, with scenario simulation and reverse pricing",
+        bis_rel4_name: 'Multi-platform Financial Bill Auto-reconciliation', bis_rel4_desc: 'Reconcile platform bills with ERP records locally with zero upload, export multi-sheet worksheets',
+        bis_rel5_name: 'E-commerce Compliance Batch Pre-check', bis_rel5_desc: 'Scan for banned/absolute/medical-efficacy wording and verify category qualifications',
+        bis_rel6_name: 'Batch Image Design Tool (pure frontend)', bis_rel6_desc: 'Batch watermark, compress, convert, filter, size templates — process locally and download',
+        bis_rel7_name: 'HEIC/WebP to JPG', bis_rel7_desc: 'Batch convert HEIC / WebP to JPG locally, no upload',
+        bis_rel8_name: 'ImageFlow (pure frontend)', bis_rel8_desc: 'Pure frontend image processing: compress / convert / resize',
+        bis_rel9_name: 'Batch Images to PDF', bis_rel9_desc: 'Merge multiple images into one PDF, done locally',
+        bis_rel10_name: 'Color Picker / Palette', bis_rel10_desc: 'Extract dominant colors from images and generate palettes',
+        bis_rel11_name: 'Contrast Checker', bis_rel11_desc: 'WCAG accessibility contrast checking',
+        bis_noscript_title: 'JavaScript required',
+        bis_noscript_body: 'This tool relies on the browser Canvas API and needs JavaScript enabled. Once enabled, drag in images to process them locally in bulk — images are never uploaded.',
+        bis_processing_upload: 'Processing, please wait before uploading', bis_err_no_image: 'Please select image files such as JPG / PNG / WebP / HEIC',
+        bis_ignored: 'Ignored {n} unsupported files', bis_added_ok: 'Successfully added {n} images', bis_added_fail: ', {n} failed to parse',
+        bis_all_failed: 'All images failed to parse; please check whether the files are corrupted', bis_err_file_large: 'A file exceeds 20MB; please compress it before uploading',
+        bis_err_avif: 'AVIF has poor compatibility; please convert to JPG before uploading ({msg})', bis_err_heic: "HEIC decoding failed; export as JPG using your system's Photos app before uploading ({msg})",
+        bis_err_pixels: 'Image resolution too large (over {n}MP); please reduce it first', bis_remove: 'Remove', bis_processing: 'Processing', bis_failed: 'Failed',
+        bis_stale: 'Needs re-run', bis_done: 'Done', bis_processing_op: 'Processing, please wait before operating',
+        bis_dirty: 'Rules changed; re-run all after editing rules', bis_rule_explain_prefix: 'Rule explanation: ',
+        bis_preset_applied: 'Applied platform preset: {name} (current watermark settings kept unchanged)',
+        bis_err_empty_input: 'Please enter a requirement description', bis_note_square: 'Detected 1:1 square',
+        bis_warn_not_square: 'You asked for a 1:1 square, but {w}×{h} is not square; please check.',
+        bis_warn_bulk_size: '"Compress to {n}KB" looks like a total size; the engine currently treats it as <b>per image</b> — process in batches or reduce the quantity for a total.',
+        bis_note_img_wm: 'For an image watermark, upload a PNG watermark image on the right', bis_note_hq: 'Raised the compression quality range to ensure clarity',
+        bis_warn_transparent_jpg: 'Transparent background + JPG output loses transparency (JPG does not support it); consider PNG or WebP.',
+        bis_warn_png_target: 'Lossless PNG cannot be quality-compressed to a target size; use JPG/WebP to hit a target.',
+        bis_note_custom_parser: 'Generated by a custom parser; please check the rule cards', bis_parsed: 'Parsed into rule cards; please review before running',
+        bis_explain_keep: "keep each image's original size, compress/convert only",
+        bis_mode_cover_short: 'fill & crop', bis_mode_contain_short: 'fit with padding', bis_mode_fill_short: 'stretch',
+        bis_explain_resize: 'process each image to <b>{w}×{h}</b> ({mode})',
+        bis_bg_white_short: 'white background', bis_bg_transparent_short: 'transparent background', bis_bg_color_short: 'custom background',
+        bis_explain_padding: '{bg}, padding <b>{p}%</b> on all sides', bis_explain_priority_size: ', size first',
+        bis_explain_compress: 'compress each to <b>≤{n}KB</b> (quality {min}–{max}{pri})', bis_explain_export: 'export <b>{fmt}</b>',
+        bis_explain_png_note: ' (Note: lossless PNG cannot be quality-compressed to a target; use JPG/WebP to hit a target)',
+        bis_explain_transparent_note: ' (Note: transparent background + JPG loses transparency)',
+        bis_explain_pos_top_right: 'top-right corner', bis_explain_pos_bottom_left: 'bottom-left corner', bis_explain_pos_top_left: 'top-left corner', bis_explain_pos_center: 'center',
+        bis_explain_pos_bottom_right: 'bottom-right corner',
+        bis_explain_pos_bottom_center: 'bottom-center', bis_explain_pos_top_center: 'top-center', bis_explain_pos_middle_right: 'middle-right', bis_explain_pos_middle_left: 'middle-left',
+        bis_explain_text_wm: 'add a text watermark "{text}" in the {pos} (opacity {op}%)',
+        bis_explain_img_wm: 'add an image watermark', bis_explain_pending: ' (pending upload)', bis_explain_naming: 'name by <b>{name}</b>',
+        bis_sep: ', ', bis_period: '. ',
+        bis_qc_png: 'Lossless PNG cannot be quality-compressed to the target size ({size} > {n}KB); consider JPG/WebP',
+        bis_qc_over_size: 'Over target size {size} > {n}KB (already at min quality)', bis_qc_format_fallback: 'Format fell back to {fmt} (browser does not support {want})',
+        bis_qc_size_mismatch: 'Size mismatch {w}×{h}', bis_qc_low_quality: 'Low compression quality ({q}); may be below platform clarity requirements',
+        bis_qc_transparent: 'Transparent background + JPG loses transparency (JPG does not support it)', bis_qc_contrast: 'Text watermark has low contrast on a light background ({cr}:1)',
+        bis_qc_no_wm_img: 'Image watermark selected but no image uploaded; no watermark applied this time', bis_failed_process: 'Processing failed',
+        bis_qc_fail: 'Fail', bis_qc_warn: 'Note', bis_qc_pass: 'Pass', bis_qc_stale: '⚠ Rules changed; re-run recommended',
+        bis_previewing: 'Generating previews for the first {n} images…', bis_original: 'Original', bis_processed: 'Processed',
+        bis_no_failed: 'No failed items to re-run', bis_upload_first: 'Please upload images first',
+        bis_batch_done: 'Done: {n} succeeded', bis_batch_fail_part: ', {n} failed',
+        bis_done_with_fail: 'Done; {n} failed can be retried individually', bis_all_done: 'All done',
+        bis_col_srcname: 'Source filename', bis_col_outname: 'Output filename', bis_col_dims: 'Dimensions', bis_col_size: 'Size', bis_col_format: 'Format',
+        bis_col_status: 'Status', bis_col_failreason: 'Failure reason', bis_success: 'Success',
+        bis_packing: 'Packaging {n} images…', bis_packed: 'Packaged {n} successful items + CSV report', bis_pack_fail: 'Packaging failed: {msg}',
+        bis_rule_copied: 'Rule JSON copied', bis_copy_rule_prompt: 'Copy rule JSON: ', bis_paste_rule_prompt: 'Paste rule JSON: ',
+        bis_rule_imported: 'Rule imported', bis_rule_parse_fail: 'Failed to parse rule JSON: {msg}', bis_unit_zhang: ' items',
+        bis_processing_clear: 'Processing, please wait before clearing', bis_wm_loaded: 'Watermark image loaded: {name}', bis_wm_parse_fail: 'Failed to parse watermark image',
+        bis_confirm_rerun: 'Re-run all {total} images with the current rules ({done} existing results will be overwritten).\n\nRule summary: {summary}\n\nContinue?',
+        bis_err_rule_invalid: 'Invalid rule: {msg}', bis_upstream: 'Received upstream data ({n} rows)',
+        bis_err_img_size: 'Invalid image dimensions', bis_err_decode: 'Browser cannot decode this image',
+        bis_err_heic_lib: 'HEIC decoder not loaded; check your network and refresh', bis_err_heic_timeout: 'HEIC decoding timed out', bis_err_heic_fail: 'HEIC decoding failed',
+        bis_err_heic_fail_msg: 'HEIC decoding failed: {msg}',
+        bis_err_rule_obj: 'Rule must be a JSON object', bis_err_resize_w: 'resize.width must be a number', bis_err_resize_h: 'resize.height must be a number',
+        bis_err_resize_mode: 'resize.mode must be cover/contain/fill/none', bis_err_output_fmt: 'output.format must be jpeg/png/webp',
+        bis_err_target: 'compress.targetKB must be a number', bis_err_qrange: 'compress.qualityRange must be [min, max]',
+        bis_err_priority: 'compress.priority must be quality/size', bis_err_padding: 'background.padding must be a number 0-0.5',
+        bis_err_wm_type: 'watermark.type must be none/text/image', bis_err_wm_num: 'watermark.{f} must be a number',
+        bis_err_export: 'Export failed; the image may be too large', bis_err_output_size: 'Output size too large; please reduce the dimensions', bis_err_canvas: 'Cannot create a canvas; please try another browser',
+        bis_err_no_export: 'No successful items to export; please run first', bis_err_zip_lib: 'ZIP library not loaded; check your network and refresh', bis_err_unknown: 'Unknown error',
+        bis_preview_fail: 'Preview failed',
+        bis_processing_progress: 'Processing {done}/{total}'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<!-- 解码 / 打包依赖 -->
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-elev: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --slider-track: #cbd5e1;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-light: #eff6ff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.08);
+      --radius: 14px;
+      --ring-focus: rgba(59, 130, 246, 0.15);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc; --surface: #ffffff; --surface-elev: #f1f5f9; --text: #0f172a;
+      --text-muted: #64748b; --border: #e2e8f0; --slider-track: #cbd5e1; --accent: #3b82f6; --accent-hover: #2563eb;
+      --accent-light: #eff6ff; --success: #22c55e; --warning: #f59e0b; --danger: #ef4444;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a; --surface: #1e293b; --surface-elev: #334155; --text: #f8fafc;
+      --text-muted: #94a3b8; --border: #334155; --slider-track: #475569; --accent: #60a5fa; --accent-hover: #3b82f6;
+      --accent-light: #1e3a8a; --success: #4ade80; --warning: #fbbf24; --danger: #f87171;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4);
+      --ring-focus: rgba(96, 165, 250, 0.35);
+    }
+
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+    body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      line-height: 1.6;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.04) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===================== 导航栏 ===================== */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .navbar-inner { max-width: 1200px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; }
+    .nav-back {
+      display: flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted); text-decoration: none;
+      cursor: pointer; transition: var(--transition); flex-shrink: 0; touch-action: manipulation;
+    }
+    .nav-back:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+    .nav-icon {
+      width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+      border-radius: 9px; border: 1px solid var(--border); background: var(--surface); flex-shrink: 0;
+    }
+    .nav-icon img { width: 20px; height: 20px; border-radius: 4px; }
+    .nav-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-subtitle { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .theme-toggle-btn {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: var(--transition); background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-muted); font-family: inherit; white-space: nowrap; flex-shrink: 0; touch-action: manipulation;
+    }
+    .theme-toggle-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+    .theme-toggle-btn svg { width: 15px; height: 15px; }
+
+    /* ===================== 布局 ===================== */
+    .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 28px 20px 40px; position: relative; z-index: 1; flex: 1 1 auto; }
+    .page-head { margin-bottom: 22px; }
+    .page-head h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em; color: var(--text); }
+    .page-head .sub { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.65; }
+    .privacy-pill {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+      padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--accent-light); color: var(--accent); border: 1px solid var(--border);
+    }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+    .main-panel { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+    .result-panel { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 80px; min-width: 0; }
+
+    /* ===================== 卡片 ===================== */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; min-width: 0; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .card-title .step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 7px; background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 700; }
+    .card-title .count { font-size: 14px; font-weight: 500; color: var(--text-muted); }
+    .head-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* ===================== 按钮 ===================== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 9px; font-size: 14px; font-weight: 600; font-family: inherit;
+      cursor: pointer; border: 1px solid transparent; transition: var(--transition); touch-action: manipulation; white-space: nowrap;
+    }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-secondary { background: var(--surface-elev); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+    .btn-ghost { background: transparent; color: var(--text-muted); border-color: transparent; }
+    .btn-ghost:hover:not(:disabled) { color: var(--accent); background: var(--accent-light); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+
+    /* ===================== 上传区 ===================== */
+    .upload-zone {
+      border: 2px dashed var(--border); border-radius: var(--radius); padding: 26px 16px; text-align: center;
+      cursor: pointer; background: var(--surface-elev); transition: var(--transition); margin-bottom: 18px; touch-action: manipulation;
+    }
+    .upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: var(--accent-light); }
+    .upload-zone .uz-icon { font-size: 2rem; line-height: 1; margin-bottom: 8px; }
+    .upload-zone .uz-hint { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+    .upload-zone .uz-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 5px; }
+
+    /* ===================== 素材网格 ===================== */
+    .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+    .asset-item {
+      position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+      background: var(--surface-elev); cursor: pointer; transition: var(--transition); animation: fadeIn .25s ease-out;
+    }
+    .asset-item:hover { border-color: var(--accent); }
+    .asset-item .thumb { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; background: repeating-conic-gradient(#e2e8f0 0% 25%, #f1f5f9 0% 50%) 50%/16px 16px; }
+    .asset-meta { padding: 5px 7px 7px; }
+    .asset-name { font-size: 11px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .asset-sub { font-size: 10px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .asset-badge {
+      position: absolute; left: 6px; top: 6px; padding: 1px 6px; border-radius: 4px; font-size: 10px;
+      font-weight: 700; letter-spacing: .04em; color: #fff; background: rgba(2, 6, 23, .62);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); pointer-events: none;
+    }
+    .asset-badge.done { background: var(--success); color: #052e16; }
+    .asset-badge.error { background: var(--danger); color: #fff; }
+    .asset-badge.processing { background: var(--accent); }
+    .asset-badge.stale { background: var(--warning); color: #3b2f00; }
+
+    .asset-remove {
+      position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 6px; border: none;
+      background: rgba(2, 6, 23, .55); color: #fff; font-size: 13px; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: var(--transition); opacity: 0; touch-action: manipulation;
+    }
+    .asset-item:hover .asset-remove { opacity: 1; }
+    .asset-remove:hover { background: var(--danger); }
+
+    .asset-state {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; font-size: 11px; font-weight: 600; color: #fff; background: rgba(15, 23, 42, .65); text-align: center; padding: 6px; pointer-events: none;
+    }
+    .asset-state.err { background: rgba(127, 29, 29, .8); }
+    .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .3); border-top-color: #fff; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-tip { text-align: center; color: var(--text-muted); font-size: 13px; padding: 18px 0 4px; }
+
+    /* ===================== 自然语言 ===================== */
+    .nl-box { display: flex; flex-direction: column; gap: 10px; }
+    .nl-input {
+      width: 100%; min-height: 74px; resize: vertical; padding: 12px 14px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-elev); color: var(--text);
+      font-size: 14px; font-family: inherit; line-height: 1.6; outline: none; transition: var(--transition);
+    }
+    .nl-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring-focus); }
+    .nl-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nl-hint { font-size: 12px; color: var(--text-muted); }
+
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .preset-chip {
+      padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-elev);
+      color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; transition: var(--transition); font-family: inherit; touch-action: manipulation;
+    }
+    .preset-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+    .preset-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* ===================== 规则卡片 ===================== */
+    .rule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .rule-card { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-elev); padding: 14px; min-width: 0; }
+    .rule-card.wide { grid-column: 1 / -1; }
+    .rule-card.flagged { border-color: var(--warning); box-shadow: 0 0 0 2px rgba(245, 158, 11, .18); }
+    .rule-card h4 { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .rule-card h4 .tag { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: var(--warning); color: #3b2f00; }
+    .rule-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .rule-row:last-child { margin-bottom: 0; }
+    .rule-field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+    .rule-field > label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+
+    .form-input, .form-select {
+      width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 13.5px; font-family: inherit; outline: none; transition: var(--transition);
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring-focus); }
+    select option { background: var(--surface); color: var(--text); }
+    input[type="color"].form-input { padding: 3px; height: 36px; cursor: pointer; background: var(--surface); border-color: var(--border); }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: 1px solid var(--border); border-radius: 5px; }
+    input[type="color"]::-moz-color-swatch { border: 1px solid var(--border); border-radius: 5px; }
+    
+    /* 修复暗色主题下 range 不可见 */
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      background: transparent; outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px; border-radius: 3px; background: var(--slider-track);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px; border-radius: 3px; background: var(--slider-track);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--accent); border: 2px solid var(--surface); box-shadow: var(--shadow);
+      cursor: pointer; margin-top: -5px; /* (16 - 6) / 2 */
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px; height: 14px; border: none; border-radius: 50%; background: var(--accent); cursor: pointer;
+    }
+
+    .warn-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .warn-item { font-size: 12.5px; padding: 8px 11px; border-radius: 9px; background: rgba(245, 158, 11, .12); border: 1px solid rgba(245, 158, 11, .4); color: var(--text); line-height: 1.5; }
+    .warn-item b { color: var(--warning); }
+    .warn-item.info { background: rgba(59, 130, 246, .10); border-color: rgba(59, 130, 246, .35); }
+    .explain-box { margin-top: 12px; font-size: 13px; color: var(--text-muted); line-height: 1.7; background: var(--surface-elev); border-radius: 10px; padding: 12px 14px; border: 1px dashed var(--border); }
+    .explain-box b { color: var(--text); }
+
+    /* ===================== 预览对比 ===================== */
+    .compare-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .compare-item { border: 1px solid var(--border); border-radius: 11px; overflow: hidden; background: var(--surface-elev); }
+    .compare-pair { display: grid; grid-template-columns: 1fr 1fr; }
+    .compare-pair > div { position: relative; aspect-ratio: 1/1; background: repeating-conic-gradient(#e2e8f0 0% 25%, #f1f5f9 0% 50%) 50%/14px 14px; }
+    .compare-pair img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .compare-pair .lbl { position: absolute; left: 4px; top: 4px; font-size: 9.5px; font-weight: 700; padding: 0 5px; border-radius: 4px; background: rgba(2,6,23,.6); color: #fff; }
+    .compare-name { font-size: 11px; font-weight: 600; color: var(--text); padding: 5px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ===================== 质检列表 ===================== */
+    .qc-list { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow: auto; }
+    .qc-item { border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; background: var(--surface-elev); font-size: 12px; }
+    .qc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .qc-name { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qc-status { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 5px; flex-shrink: 0; }
+    .qc-status.ok { background: rgba(34,197,94,.18); color: var(--success); }
+    .qc-status.warn { background: rgba(245,158,11,.18); color: var(--warning); }
+    .qc-status.err { background: rgba(239,68,68,.18); color: var(--danger); }
+    .qc-detail { color: var(--text-muted); line-height: 1.55; }
+    .qc-detail .m { color: var(--warning); }
+
+    /* ===================== 进度 ===================== */
+    .progress-wrap { margin: 4px 0 12px; }
+    .progress-bar { height: 10px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width .2s ease; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+    .stat-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--text-muted); padding: 5px 0; border-bottom: 1px dashed var(--border); }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row b { color: var(--text); font-weight: 600; }
+    .stat-row .ok { color: var(--success); }
+    .stat-row .err { color: var(--danger); }
+    .btn-gap { height: 8px; }
+
+    /* ===================== 说明 / FAQ / 相关 ===================== */
+    .info-section { margin-top: 20px; }
+    .info-section h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; color: var(--text); letter-spacing: -.005em; }
+    .steps { margin: 0; padding-left: 20px; color: var(--text-muted); font-size: 14px; line-height: 1.75; }
+    .steps li { margin-bottom: 8px; }
+    .steps li:last-child { margin-bottom: 0; }
+    .steps strong { color: var(--text); }
+    .faq-item { border: 1px solid var(--border); border-radius: 10px; background: var(--surface-elev); padding: 12px 14px; margin-bottom: 10px; }
+    .faq-item:last-child { margin-bottom: 0; }
+    .faq-q { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .faq-a { font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .related-item { display: block; padding: 13px 15px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-elev); text-decoration: none; color: var(--text); transition: var(--transition); min-width: 0; }
+    .related-item:hover { border-color: var(--accent); background: var(--accent-light); }
+    .related-name { display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 3px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .related-desc { display: block; font-size: 12px; color: var(--text-muted); line-height: 1.55; }
+
+    /* ===================== Toast ===================== */
+    .toast-container { position: fixed; right: 16px; bottom: 16px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 32px)); pointer-events: none; }
+    .toast { padding: 10px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); box-shadow: var(--shadow-md); font-size: 13px; font-weight: 500; color: var(--text); animation: toastIn .25s ease-out; word-break: break-word; }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.info { border-left-color: var(--accent); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    /* ===================== 响应式 ===================== */
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .result-panel { position: static; }
+      .wrap { padding: 22px 16px 32px; }
+      .card { padding: 16px; }
+    }
+    @media (max-width: 767px) {
+      .navbar-inner { padding: 8px 14px; gap: 10px; }
+      .nav-title { font-size: 0.92rem; }
+      .nav-subtitle { font-size: 0.68rem; }
+      .nav-icon { width: 32px; height: 32px; }
+      .theme-toggle-btn { padding: 6px 10px; font-size: 12px; }
+      .theme-toggle-btn span { display: none; }
+      .wrap { padding: 18px 14px 28px; }
+      .page-head h1 { font-size: 1.2rem; }
+      .page-head .sub { font-size: 13.5px; }
+      .card { padding: 14px; }
+      .asset-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+      .rule-grid { grid-template-columns: 1fr; }
+      .upload-zone { padding: 22px 14px; }
+      .related-grid { grid-template-columns: 1fr; gap: 8px; }
+    }
+    @media (hover: none) {
+      .asset-remove { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+      html { scroll-behavior: auto; }
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    /* 滚动条暗色适配 */
+    :root{color-scheme:light dark;}
+    [data-theme="dark"]{color-scheme:dark;}
+    [data-theme="light"]{color-scheme:light;}
+    *{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+    *::-webkit-scrollbar{width:10px;height:10px;}
+    *::-webkit-scrollbar-track{background:transparent;}
+    *::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;border:2px solid var(--surface);}
+    *::-webkit-scrollbar-thumb:hover{background:var(--text-muted);}
+    *::-webkit-scrollbar-corner{background:transparent;}
+  </style>
+
+</head>
+<body>
+  <!-- ===================== 导航栏 ===================== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bis_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="bis_title">电商主图批量处理工作台</div>
+        <div class="nav-subtitle" data-i18n="bis_navsub">Batch Image Studio · 你给指令，本地批量把图处理对</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bis_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
+        <span id="theme-label" data-i18n-dark="bis_themeDark" data-i18n-light="bis_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="bis_h1">电商主图批量处理工作台：你给指令，它用确定规则批量把图处理对</h1>
+      <p class="sub" data-i18n="bis_sub">
+        上新 50 个 SKU、每个 3 张图，要统一裁成 1:1、白底留白、压到 500KB 以内、右下角加店铺水印、按「SKU_序号」命名并打包下载？
+        在这里用一句中文描述需求，系统会把它解析成可编辑的结构化规则，再由本地确定性引擎逐张执行，结果可预览、可复核、可重跑。
+      </p>
+      <span class="privacy-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span data-i18n="bis_privacy">图片不上传 · 全部在浏览器本地处理</span>
+      </span>
+    </header>
+    <section class="card scene-module" aria-labelledby="scene-module-title">
+      <h2 class="scene-title" id="scene-module-title"><span data-i18n="bis_scene_title">🎯 典型场景</span></h2>
+      <p class="scene-sub" data-i18n="bis_scene_sub">搜这些问题的人，通常就是在这个场景里用它的。</p>
+      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🖼️</span><span data-i18n="bis_scene1_t">多平台主图统一尺寸</span></div><p class="scene-card-d" data-i18n="bis_scene1_d">批量裁 1:1、白底留白、压到 500KB 以内，一次处理一批。</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">💧</span><span data-i18n="bis_scene2_t">批量加水印 / 改名</span></div><p class="scene-card-d" data-i18n="bis_scene2_d">右下角加店铺水印，按「SKU_序号」命名并打包 ZIP 导出。</p></div></div>
+      <div class="scene-users"><span data-i18n="bis_scene_users">典型用户：</span><span class="scene-chip" data-i18n="bis_chip1">电商运营</span><span class="scene-chip" data-i18n="bis_chip2">美工</span></div>
+      <div class="scene-ctas"><a class="scene-cta primary" href="../../tools/batch-image-studio/" data-i18n="bis_cta1">试试主图处理 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/ecommerce-new-product/" data-i18n="bis_cta2">了解完整上新流程 →</a></div>
+    </section>
+
+
+    <div class="layout">
+      <!-- ================= 左：导入 / 规则 / 预览质检 ================= -->
+      <main class="main-panel">
+
+        <!-- 1. 批量导入 -->
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="step">1</span> <span data-i18n="bis_import">批量导入</span> <span class="count" id="asset-count">0 张</span></div>
+            <div class="head-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-folder" hidden data-i18n="bis_import_folder">导入文件夹</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden data-i18n="bis_clear">清空</button>
+            </div>
+          </div>
+
+          <div class="upload-zone" id="upload-zone" role="button" tabindex="0" data-i18n-aria="bis_upload_aria" aria-label="选择或拖拽图片到这里上传">
+            <div class="uz-icon">🖼️</div>
+            <div class="uz-hint" data-i18n="bis_upload_hint">拖拽图片到这里，或点击选择文件</div>
+            <div class="uz-sub" data-i18n="bis_upload_sub">支持 JPG / PNG / WebP / HEIC · 单张 ≤20MB · 单批建议 ≤200 张 · 本地处理不上传</div>
+            <input type="file" id="file-input" accept="image/*,.heic,.heif,.webp" multiple hidden tabindex="-1">
+            <input type="file" id="folder-input" webkitdirectory directory multiple hidden tabindex="-1">
+          </div>
+
+          <div class="asset-grid" id="asset-list"></div>
+          <div class="empty-tip" id="empty-tip" data-i18n="bis_empty">还没有图片，先上传一批商品图吧</div>
+        </section>
+
+        <!-- 2. 规则 -->
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="step">2</span> <span data-i18n="bis_rules">处理规则</span></div>
+            <div class="head-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rule" data-i18n="bis_copy_rule">复制规则 JSON</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-import-rule" data-i18n="bis_import_rule">导入规则</button>
+            </div>
+          </div>
+
+          <!-- 自然语言入口 -->
+          <div class="nl-box">
+            <textarea class="nl-input" id="nl-input" placeholder="用一句话描述需求，例如：全部裁成 1:1，白底留白，压到 500KB 以内，右下角加文字水印'XX店铺'，导出 JPG，按 SKU_序号命名。" data-i18n-placeholder="bis_nl_ph"></textarea>
+            <div class="nl-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-parse" data-i18n="bis_parse">✨ 解析为规则</button>
+              <span class="nl-hint" data-i18n="bis_parse_hint">解析结果会显示为下方可编辑的规则卡片，不会静默执行。</span>
+            </div>
+            <div id="nl-warnings" class="warn-list"></div>
+          </div>
+
+          <!-- 平台预设 -->
+          <div style="margin-top:16px;">
+            <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bis_preset_hint">平台预设（可编辑）：</div>
+            <div class="preset-row" id="preset-row">
+              <button type="button" class="preset-chip" data-preset="taobao" data-i18n="bis_preset_taobao">淘宝 800×800</button>
+              <button type="button" class="preset-chip" data-preset="jd" data-i18n="bis_preset_jd">京东 800×800</button>
+              <button type="button" class="preset-chip" data-preset="douyin" data-i18n="bis_preset_douyin">抖音 1080×1080</button>
+              <button type="button" class="preset-chip" data-preset="amazon" data-i18n="bis_preset_amazon">Amazon 1:1 白底</button>
+            </div>
+          </div>
+
+          <!-- 规则卡片 -->
+          <div class="rule-grid" style="margin-top:16px;" id="rule-grid">
+            <div class="rule-card" id="rc-resize">
+              <h4 data-i18n="bis_resize">尺寸 / 裁切</h4>
+              <div class="rule-row">
+                <div class="rule-field">
+                  <label for="r-mode" data-i18n="bis_mode">模式</label>
+                  <select class="form-select" id="r-mode">
+                    <option value="cover" data-i18n="bis_mode_cover">cover（铺满裁切）</option>
+                    <option value="contain" data-i18n="bis_mode_contain">contain（完整留白）</option>
+                    <option value="fill" data-i18n="bis_mode_fill">fill（拉伸铺满）</option>
+                    <option value="none" data-i18n="bis_mode_none">none（保持原尺寸，仅压缩/转换）</option>
+                  </select>
+                </div>
+              </div>
+              <div class="rule-row">
+                <div class="rule-field"><label for="r-w" data-i18n="bis_w">宽 (px)</label><input type="number" class="form-input" id="r-w" min="16" max="6324" step="1" value="800" inputmode="numeric"></div>
+                <div class="rule-field"><label for="r-h" data-i18n="bis_h">高 (px)</label><input type="number" class="form-input" id="r-h" min="16" max="6324" step="1" value="800" inputmode="numeric"></div>
+              </div>
+            </div>
+
+            <div class="rule-card" id="rc-bg">
+              <h4 data-i18n="bis_bg">背景 / 留白</h4>
+              <div class="rule-row">
+                <div class="rule-field">
+                  <label for="r-bg-type" data-i18n="bis_bg_label">背景</label>
+                  <select class="form-select" id="r-bg-type">
+                    <option value="white" data-i18n="bis_bg_white">白底</option>
+                    <option value="transparent" data-i18n="bis_bg_transparent">透明</option>
+                    <option value="color" data-i18n="bis_bg_color">自定义色</option>
+                  </select>
+                </div>
+                <div class="rule-field" id="r-bg-color-wrap" hidden><label for="r-bg-color" data-i18n="bis_color">颜色</label><input type="color" class="form-input" id="r-bg-color" value="#ffffff"></div>
+              </div>
+              <div class="rule-row">
+                <div class="rule-field">
+                  <label for="r-padding"><span data-i18n="bis_padding">留白边距</span><span id="val-padding">5%</span></label>
+                  <input type="range" id="r-padding" min="0" max="40" step="1" value="5">
+                </div>
+              </div>
+            </div>
+
+            <div class="rule-card" id="rc-compress">
+              <h4 data-i18n="bis_compress">压缩 / 格式</h4>
+              <div class="rule-row">
+                <div class="rule-field"><label for="r-target" data-i18n="bis_target">目标大小 (KB)</label><input type="number" class="form-input" id="r-target" min="0" max="20000" step="1" value="500" inputmode="numeric"></div>
+                <div class="rule-field">
+                  <label for="r-format" data-i18n="bis_format">输出格式</label>
+                  <select class="form-select" id="r-format">
+                    <option value="jpeg">JPG</option>
+                    <option value="png">PNG</option>
+                    <option value="webp">WebP</option>
+                  </select>
+                </div>
+              </div>
+              <div class="rule-row">
+                <div class="rule-field"><label for="r-qmin" data-i18n="bis_qmin">质量下限</label><input type="number" class="form-input" id="r-qmin" min="10" max="100" step="1" value="60" inputmode="numeric"></div>
+                <div class="rule-field"><label for="r-qmax" data-i18n="bis_qmax">质量上限</label><input type="number" class="form-input" id="r-qmax" min="10" max="100" step="1" value="92" inputmode="numeric"></div>
+              </div>
+              <div class="rule-row">
+                <div class="rule-field">
+                  <label for="r-priority" data-i18n="bis_priority">压缩优先</label>
+                  <select class="form-select" id="r-priority">
+                    <option value="quality" data-i18n="bis_priority_quality">质量优先（达标即停）</option>
+                    <option value="size" data-i18n="bis_priority_size">体积优先（二分找最小）</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="rule-card" id="rc-wm">
+              <h4 data-i18n="bis_wm">水印</h4>
+              <div class="rule-row">
+                <div class="rule-field">
+                  <label for="r-wm-type" data-i18n="bis_wm_type">类型</label>
+                  <select class="form-select" id="r-wm-type">
+                    <option value="none" data-i18n="bis_wm_none">无</option>
+                    <option value="text" data-i18n="bis_wm_text">文字</option>
+                    <option value="image" data-i18n="bis_wm_image">图片</option>
+                  </select>
+                </div>
+                <div class="rule-field">
+                  <label for="r-wm-pos" data-i18n="bis_wm_pos">位置</label>
+                  <select class="form-select" id="r-wm-pos">
+                    <option value="top-left" data-i18n="bis_pos_top_left">左上</option>
+                    <option value="top-center" data-i18n="bis_pos_top_center">上中</option>
+                    <option value="top-right" data-i18n="bis_pos_top_right">右上</option>
+                    <option value="middle-left" data-i18n="bis_pos_middle_left">左中</option>
+                    <option value="center" data-i18n="bis_pos_center">居中</option>
+                    <option value="middle-right" data-i18n="bis_pos_middle_right">右中</option>
+                    <option value="bottom-left" data-i18n="bis_pos_bottom_left">左下</option>
+                    <option value="bottom-center" data-i18n="bis_pos_bottom_center">下中</option>
+                    <option value="bottom-right" selected data-i18n="bis_pos_bottom_right">右下</option>
+                  </select>
+                </div>
+              </div>
+              <div class="rule-row" id="r-wm-text-wrap">
+                <div class="rule-field"><label for="r-wm-text" data-i18n="bis_wm_text_label">文字内容</label><input type="text" class="form-input" id="r-wm-text" maxlength="40" placeholder="例如 XX店铺" data-i18n-placeholder="bis_wm_text_ph"></div>
+                <div class="rule-field" style="flex:0 0 84px;"><label for="r-wm-color" data-i18n="bis_color">颜色</label><input type="color" class="form-input" id="r-wm-color" value="#333333"></div>
+              </div>
+              <div class="rule-row" id="r-wm-img-wrap" hidden>
+                <div class="rule-field"><label for="r-wm-img" data-i18n="bis_wm_img_label">水印图片 (PNG)</label><input type="file" id="r-wm-img" accept="image/png,image/webp" class="form-input" style="padding:4px;"></div>
+              </div>
+              <div class="rule-row">
+                <div class="rule-field"><label for="r-wm-opacity"><span data-i18n="bis_opacity">不透明度</span><span id="val-opacity">60%</span></label><input type="range" id="r-wm-opacity" min="5" max="100" step="1" value="60"></div>
+              </div>
+              <div class="rule-row">
+                <div class="rule-field"><label for="r-wm-margin"><span data-i18n="bis_margin">边距</span><span id="val-margin">3%</span></label><input type="range" id="r-wm-margin" min="0" max="20" step="1" value="3"></div>
+                <div class="rule-field"><label for="r-wm-scale"><span id="r-wm-scale-label" data-i18n="bis_scale_label">字号比例</span><span id="val-scale">6%</span></label><input type="range" id="r-wm-scale" min="2" max="60" step="1" value="6"></div>
+              </div>
+            </div>
+
+            <div class="rule-card wide" id="rc-naming">
+              <h4 data-i18n="bis_naming">命名规则</h4>
+              <div class="rule-row">
+                <div class="rule-field">
+                  <label for="r-naming" data-i18n="bis_naming_label">命名模板（变量：{sku} {index} {width} {height} {date} {name}）</label>
+                  <input type="text" class="form-input" id="r-naming" value="{sku}_{index}" placeholder="{sku}_{index}">
+                </div>
+                <div class="rule-field" style="flex:0 0 200px;">
+                  <label for="r-sku-prefix" data-i18n="bis_sku_prefix">SKU 前缀（留空则按文件名自动识别）</label>
+                  <input type="text" class="form-input" id="r-sku-prefix" maxlength="40" placeholder="例如 SKU" data-i18n-placeholder="bis_sku_prefix_ph">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="rule-explain" class="explain-box" hidden></div>
+        </section>
+
+        <!-- 3. 预览与质检 -->
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="step">3</span> <span data-i18n="bis_preview">预览与质检</span></div>
+            <div class="head-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-preview" data-i18n="bis_preview_btn">预览前 6 张</button>
+            </div>
+          </div>
+          <div class="compare-grid" id="compare-grid"></div>
+          <div class="empty-tip" id="compare-tip" data-i18n="bis_compare_tip">点击「预览前 6 张」查看原图 / 处理后对比</div>
+
+          <div style="margin-top:16px;">
+            <div class="nl-hint" style="margin-bottom:8px;" data-i18n="bis_qc_hint">质检结果：</div>
+            <div class="qc-list" id="qc-list"></div>
+            <div class="empty-tip" id="qc-tip" style="padding:8px 0;" data-i18n="bis_qc_tip">执行后这里会显示每张图的尺寸、大小、格式、命名与水印质检</div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ================= 右：执行与导出 ================= -->
+      <aside class="result-panel">
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title" data-i18n="bis_exec">执行与导出</div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            <div class="progress-meta"><span id="progress-text" data-i18n="bis_ready">就绪</span><span id="progress-pct">0%</span></div>
+          </div>
+
+          <div class="stat-row"><span data-i18n="bis_stat_total">素材库</span><b id="stat-total">0 张</b></div>
+          <div class="stat-row"><span data-i18n="bis_stat_done">成功</span><b class="ok" id="stat-done">0 张</b></div>
+          <div class="stat-row"><span data-i18n="bis_stat_fail">失败</span><b class="err" id="stat-fail">0 张</b></div>
+
+          <div class="btn-gap"></div>
+          <button type="button" class="btn btn-primary btn-block" id="btn-run" disabled data-i18n="bis_run">🚀 批量执行</button>
+          <div class="btn-gap"></div>
+          <button type="button" class="btn btn-secondary btn-block" id="btn-zip" disabled data-i18n="bis_zip">📦 打包下载 ZIP + CSV</button>
+          <div class="btn-gap"></div>
+          <button type="button" class="btn btn-secondary btn-block" id="btn-retry" disabled data-i18n="bis_retry">🔁 只重跑失败项</button>
+          <button type="button" class="btn btn-ghost btn-block btn-sm" id="btn-rerun" disabled data-i18n="bis_rerun">改规则后全部重跑</button>
+
+          <div class="btn-gap"></div>
+          <div class="nl-hint" style="text-align:center;" data-i18n="bis_readonly">原图只读，所有处理在本机完成，图片不会离开你的设备。</div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- ================= 使用说明 ================= -->
+    <section class="card info-section">
+      <h2 data-i18n="bis_howto">怎么用？三步搞定一批主图</h2>
+      <ol class="steps">
+        <li><strong data-i18n="bis_step1">批量导入</strong><span data-i18n="bis_step1_text">：把一批商品图拖进「批量导入」，或点击选择文件 / 导入文件夹。支持 JPG / PNG / WebP / HEIC，单张 ≤20MB，图片只在本机加载，不会上传。</span></li>
+        <li><strong data-i18n="bis_step2">下规则</strong><span data-i18n="bis_step2_text">：在自然语言框里用一句中文描述需求（也可直接点平台预设），点「解析为规则」。系统会把它变成下方可编辑的规则卡片，有歧义会标黄提示，确认或修改后再执行。</span></li>
+        <li><strong data-i18n="bis_step3">预览、执行、导出</strong><span data-i18n="bis_step3_text">：点「预览前 6 张」看原图 / 处理后对比，再点「批量执行」。完成后点「打包下载 ZIP + CSV」，压缩包里包含所有成功项和一份 CSV 处理报告；失败项可单独重试。</span></li>
+      </ol>
+    </section>
+
+    <!-- ================= 常见问题 ================= -->
+    <section class="card info-section">
+      <h2 data-i18n="bis_faq">常见问题</h2>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="bis_faq_q1">图片会上传到服务器吗？AI 会看到我的图吗？</div>
+        <div class="faq-a" data-i18n="bis_faq_a1">不会。裁切、留白、压缩、格式转换、水印、命名全部在你的浏览器本地用 Canvas 完成，图片从头到尾不离开本机。自然语言解析只处理你输入的文字和图片的尺寸/大小等元信息，默认不上传图片像素。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="bis_faq_q2">「压到 500KB 以内」是每张还是整包？</div>
+        <div class="faq-a" data-i18n="bis_faq_a2">默认按「每张」处理：引擎会从质量上限往下自动迭代，直到单张体积不超过目标值。如果你想要整包大小，可在规则里把目标理解为单张上限，或分批处理。解析时若出现歧义会标黄提示。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="bis_faq_q3">为什么同样的输入和规则，结果可复现？</div>
+        <div class="faq-a" data-i18n="bis_faq_a3">所有变换都是确定性的：给定同一张原图 + 同一份规则 JSON，输出尺寸、格式、命名一致。规则可序列化为 JSON，可复制/导入，方便复核与重跑。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="bis_faq_q4">HEIC / AVIF 打不开怎么办？</div>
+        <div class="faq-a" data-i18n="bis_faq_a4">HEIC 由 heic2any 在本地解码；AVIF 依赖浏览器原生支持。若某张图解码失败，多半是文件损坏或浏览器不支持，可先用系统「照片」或格式转换工具导出为 JPG 再上传。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="bis_faq_q5">断网还能用吗？</div>
+        <div class="faq-a" data-i18n="bis_faq_a5">可以。页面加载完成后，所有处理都在本地完成，断网也能继续批量处理与导出。首次联网加载后 Service Worker 会缓存页面壳，之后离线也能打开。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="bis_faq_q6">批量处理有数量/内存限制吗？</div>
+        <div class="faq-a" data-i18n="bis_faq_a6">建议单批 ≤200 张、单张 ≤20MB。处理是分批并逐张释放内存的，单张失败不影响整批；若素材过大，页面会提示分批处理。</div>
+      </div>
+    
+      <div class="faq-item"><div class="faq-q" data-i18n="bis_faq_q7">主图尺寸有统一标准吗？</div><div class="faq-a" data-i18n="bis_faq_a7">各平台入口图常见要求是 1:1（≥600px、白底），但不同平台略有差异。用自然语言写「裁成 1:1、白底留白、压到 500KB 以内」，工具会解析成可编辑规则后本地逐张执行。</div></div>
+    </section>
+
+    <!-- ================= 相关工具 ================= -->
+    <section class="card info-section related-section">
+      <h2 data-i18n="bis_related">相关工具</h2>
+      <div class="related-grid">
+        <a href="../../tools/batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bis_rel1_name">批量文案生成与多平台适配</span><span class="related-desc" data-i18n="bis_rel1_desc">本地模板批量生成淘宝/抖音/小红书等文案</span></a>
+        <a href="../../tools/batch-sku-studio/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel2_name">电商 SKU 批量清洗与多平台映射</span>
+          <span class="related-desc" data-i18n="bis_rel2_desc">自然语言定义清洗规则，本地确定性处理大表格</span>
+        </a>
+        <a href="../../tools/batch-profit-studio/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel3_name">电商利润批量测算工作台</span>
+          <span class="related-desc" data-i18n="bis_rel3_desc">本地算清每个 SKU 的真实利润，支持情景模拟与反推售价</span>
+        </a>
+        <a href="../../tools/batch-reconciliation-studio/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel4_name">多平台财务账单自动对账</span>
+          <span class="related-desc" data-i18n="bis_rel4_desc">平台账单与 ERP 流水本地零上传对账，导出多 Sheet 底稿</span>
+        </a>
+        <a href="../../tools/batch-compliance-studio/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel5_name">电商合规批量预检</span>
+          <span class="related-desc" data-i18n="bis_rel5_desc">禁用词/绝对化用语/医疗功效扫描与类目资质核验</span>
+        </a>
+        <a href="../../tools/imagecraft-pure/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel6_name">批量图片设计工具（纯前端版）</span>
+          <span class="related-desc" data-i18n="bis_rel6_desc">批量水印、压缩、格式转换、滤镜、尺寸模板，本地处理打包下载</span>
+        </a>
+        <a href="../../tools/heic-webp-to-jpg/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel7_name">HEIC/WebP 转 JPG</span>
+          <span class="related-desc" data-i18n="bis_rel7_desc">HEIC / WebP 批量转 JPG，本地处理无需上传</span>
+        </a>
+        <a href="../../tools/imageflow-pure/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel8_name">ImageFlow（纯前端版）</span>
+          <span class="related-desc" data-i18n="bis_rel8_desc">纯前端图像处理，压缩 / 转换 / 尺寸调整</span>
+        </a>
+        <a href="../../tools/image-to-pdf/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel9_name">图片批量转 PDF</span>
+          <span class="related-desc" data-i18n="bis_rel9_desc">多张图片合并为一个 PDF，本地完成</span>
+        </a>
+        <a href="../../tools/color-picker/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel10_name">颜色选择器 / 调色板</span>
+          <span class="related-desc" data-i18n="bis_rel10_desc">从图片提取主色，生成配色方案</span>
+        </a>
+        <a href="../../tools/contrast-checker/" class="related-item">
+          <span class="related-name" data-i18n="bis_rel11_name">对比度检查器</span>
+          <span class="related-desc" data-i18n="bis_rel11_desc">WCAG 无障碍标准对比度检测</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <noscript>
+    <div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;">
+      <h2 style="font-size:1.1rem;margin:0 0 8px;" data-i18n="bis_noscript_title">需要启用 JavaScript</h2>
+      <p data-i18n="bis_noscript_body">本工具的图片处理依赖浏览器 Canvas API，需要启用 JavaScript 才能使用。启用后，拖入图片即可在本地完成批量处理，图片不会上传服务器。</p>
+    </div>
+  </noscript>
+
+  <script src="../../assets/theme.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+    /* ==================== 常量 ==================== */
+    var MAX_FILE_BYTES = 20 * 1024 * 1024;
+    var MAX_PIXELS = 40000000;
+    var MAX_EDGE = Math.floor(Math.sqrt(MAX_PIXELS)); // 单边像素上限（6324），避免 宽×高 超过 MAX_PIXELS
+    var LOAD_CONCURRENCY = 3;
+    var HEIC_TIMEOUT = 60000;
+    var PREVIEW_COUNT = 6;
+    var SUPPORTED_EXT = { heic: 1, heif: 1, webp: 1, jpg: 1, jpeg: 1, png: 1, gif: 1, avif: 1, bmp: 1 };
+    var BLOCKED_EXT = { svg: 1, svgz: 1 };
+    var FORMAT_WHITELIST = { jpeg: 1, png: 1, webp: 1 };
+    var RESIZE_MODES = { cover: 1, contain: 1, fill: 1, none: 1 };
+    var SUPPORTS_DIRECTORY = 'webkitdirectory' in document.createElement('input');
+
+    var $ = function (id) { return document.getElementById(id); };
+
+    /* ==================== 状态 ==================== */
+    var state = {
+      assets: [],
+      rule: defaultRule(),
+      skuPrefix: '',
+      watermarkImg: null,
+      watermarkImgName: '',
+      busy: false,
+      progress: { done: 0, total: 0 },
+      activePreset: ''
+    };
+
+    function defaultRule() {
+      return {
+        resize: { mode: 'cover', width: 800, height: 800 },
+        background: { type: 'white', padding: 0.05, color: '#ffffff' },
+        compress: { targetKB: 500, qualityRange: [60, 92], priority: 'quality' },
+        watermark: {
+          type: 'text', text: '', position: 'bottom-right',
+          opacity: 0.6, margin: 0.03, scale: 0.06,
+          textScale: 0.06, imageScale: 0.2, color: '#333333'
+        },
+        naming: '{sku}_{index}',
+        output: { format: 'jpeg', zip: true },
+        keepExif: false
+      };
+    }
+
+    /* ==================== 工具函数 ==================== */
+    function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3); }
+    function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+
+    function isOversized() {
+      var r = state.rule;
+      return r.resize.mode !== 'none' && (r.resize.width * r.resize.height) > MAX_PIXELS;
+    }
+
+    // 给文件名追加序号后缀，只认最后一个扩展名（兼容 a.tar.gz 这类多段扩展名）
+    function addNumberSuffix(name, n) {
+      var s = String(name == null ? '' : name);
+      var dot = s.lastIndexOf('.');
+      if (dot <= 0) return s + '_' + n;
+      return s.slice(0, dot) + '_' + n + s.slice(dot);
+    }
+
+    function formatSize(bytes) {
+      if (bytes == null || isNaN(bytes)) return '—';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str).replace(/[<>&"']/g, function (c) {
+        return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function extOf(name) { var m = /\.([^.\\/]+)$/.exec(name || ''); return m ? m[1].toLowerCase() : ''; }
+    function stripExt(name) {
+      var s = String(name || '');
+      var m = /\.([^.\\/]+)$/.exec(s);
+      if (m && SUPPORTED_EXT[m[1].toLowerCase()]) return s.slice(0, s.length - m[0].length) || 'image';
+      return s || 'image';
+    }
+
+    function detectKind(file) {
+      var ext = extOf(file.name);
+      var type = (file.type || '').toLowerCase();
+      if (ext === 'heic' || ext === 'heif' || type === 'image/heic' || type === 'image/heif') return 'heic';
+      if (ext === 'webp' || type === 'image/webp') return 'webp';
+      if (ext === 'jpg' || ext === 'jpeg' || type === 'image/jpeg') return 'jpeg';
+      if (ext === 'png' || type === 'image/png') return 'png';
+      if (ext === 'gif' || type === 'image/gif') return 'gif';
+      if (ext === 'avif' || type === 'image/avif') return 'avif';
+      if (ext === 'bmp' || type === 'image/bmp') return 'bmp';
+      return ext || 'img';
+    }
+
+    function isSupported(file) {
+      var ext = extOf(file.name);
+      var type = (file.type || '').toLowerCase();
+      if (BLOCKED_EXT[ext]) return false;
+      if (type === 'image/svg+xml') return false;
+      if (SUPPORTED_EXT[ext]) return true;
+      return type.indexOf('image/') === 0 && type !== 'image/svg+xml';
+    }
+
+    function yieldToUI() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+    function stamp() {
+      var d = new Date();
+      function p(n) { return n < 10 ? '0' + n : '' + n; }
+      return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+    }
+    function todayYmd() {
+      var d = new Date();
+      function p(n) { return n < 10 ? '0' + n : '' + n; }
+      return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+    }
+
+    /* ---------- Toast ---------- */
+    function toast(msg, type) {
+      var container = $('toast-container');
+      if (!container) return;
+      var el = document.createElement('div');
+      el.className = 'toast ' + (type || 'info');
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(function () {
+        el.style.transition = 'opacity .25s, transform .25s';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(function () { el.remove(); }, 260);
+      }, 3200);
+    }
+
+    function downloadBlob(blob, name) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    }
+
+    async function mapLimit(items, limit, fn) {
+      var index = 0, workers = [], count = Math.min(limit, items.length);
+      for (var i = 0; i < count; i++) {
+        workers.push((async function () {
+          while (index < items.length) { var cur = index++; await fn(items[cur], cur); }
+        })());
+      }
+      await Promise.all(workers);
+    }
+
+    /* ==================== 图片解码 ==================== */
+    function loadImage(url) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.onload = function () {
+          if (!img.naturalWidth || !img.naturalHeight) { reject(new Error(t('bis_err_img_size'))); return; }
+          resolve(img);
+        };
+        img.onerror = function () { reject(new Error(t('bis_err_decode'))); };
+        img.src = url;
+      });
+    }
+
+    function decodeHeic(file) {
+      return new Promise(function (resolve, reject) {
+        if (typeof heic2any !== 'function') { reject(new Error(t('bis_err_heic_lib'))); return; }
+        var settled = false;
+        var timer = setTimeout(function () { if (settled) return; settled = true; reject(new Error(t('bis_err_heic_timeout'))); }, HEIC_TIMEOUT);
+        heic2any({ blob: file, toType: 'image/png', multiple: false }).then(function (out) {
+          if (settled) return; settled = true; clearTimeout(timer);
+          var blob = Array.isArray(out) ? out[0] : out;
+          if (!blob || !blob.size) { reject(new Error(t('bis_err_heic_fail'))); return; }
+          resolve(blob);
+        }).catch(function (err) {
+          if (settled) return; settled = true; clearTimeout(timer);
+          reject(new Error(t('bis_err_heic_fail_msg').replace('{msg}', err && err.message ? err.message : '')));
+        });
+      });
+    }
+
+    async function decodeSource(file, kind) {
+      var blob = file;
+      if (kind === 'heic') blob = await decodeHeic(file);
+
+      if ('createImageBitmap' in window) {
+        try {
+          var bmp = await createImageBitmap(blob);
+          return {
+            w: bmp.width, h: bmp.height,
+            draw: function (ctx, dx, dy, dw, dh) { ctx.drawImage(bmp, dx, dy, dw, dh); },
+            close: function () { try { bmp.close && bmp.close(); } catch (e) {} }
+          };
+        } catch (e) { /* fall through to Image */ }
+      }
+      var url = URL.createObjectURL(blob);
+      try {
+        var img = await loadImage(url);
+        return {
+          w: img.naturalWidth, h: img.naturalHeight,
+          draw: function (ctx, dx, dy, dw, dh) { ctx.drawImage(img, dx, dy, dw, dh); },
+          close: function () { URL.revokeObjectURL(url); }
+        };
+      } catch (e) { URL.revokeObjectURL(url); throw e; }
+    }
+
+    function makeThumb(src, maxEdge) {
+      var scale = Math.min(1, maxEdge / Math.max(src.w, src.h));
+      var tw = Math.max(1, Math.round(src.w * scale));
+      var th = Math.max(1, Math.round(src.h * scale));
+      var c = document.createElement('canvas'); c.width = tw; c.height = th;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, tw, th);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      src.draw(ctx, 0, 0, tw, th);
+      var url = c.toDataURL('image/jpeg', 0.7);
+      c.width = 0; c.height = 0;
+      return url;
+    }
+
+    /* ==================== 文件导入 ==================== */
+    async function addFiles(fileList) {
+      if (state.busy) { toast(t('bis_processing_upload'), 'info'); return; }
+      var files = Array.prototype.slice.call(fileList || []);
+      if (!files.length) return;
+
+      var valid = files.filter(isSupported);
+      var ignored = files.length - valid.length;
+      if (!valid.length) { toast(t('bis_err_no_image'), 'error'); return; }
+      if (ignored > 0) toast(t('bis_ignored').replace('{n}', ignored), 'info');
+
+      var pending = valid.map(function (file) {
+        return {
+          id: uid(), file: file, name: file.name || 'image', kind: detectKind(file),
+          size: file.size || 0, status: 'loading', error: '', thumb: '',
+          width: 0, height: 0, result: null, previewResult: null, previewError: '',
+          stale: false, relPath: file.webkitRelativePath || ''
+        };
+      });
+
+      state.assets = pending.concat(state.assets);
+      prependAssets(pending); updateUI();
+
+      await mapLimit(pending, LOAD_CONCURRENCY, async function (asset) {
+        try {
+          await loadAssetMeta(asset);
+          if (state.assets.indexOf(asset) === -1) return; // 修复：加载中被清空
+          asset.status = 'ready';
+        } catch (err) {
+          if (state.assets.indexOf(asset) === -1) return;
+          asset.status = 'error'; asset.error = (err && err.message) || '解析失败';
+        }
+        updateAssetItem(asset); updateUI();
+      });
+
+      var ok = pending.filter(function (a) { return a.status === 'ready'; }).length;
+      var fail = pending.length - ok;
+      if (ok > 0) toast(t('bis_added_ok').replace('{n}', ok) + (fail > 0 ? t('bis_added_fail').replace('{n}', fail) : ''), 'success');
+      else toast(t('bis_all_failed'), 'error');
+    }
+
+    async function loadAssetMeta(asset) {
+      if (asset.file && asset.file.size > MAX_FILE_BYTES) throw new Error(t('bis_err_file_large'));
+      var src;
+      try {
+        src = await decodeSource(asset.file, asset.kind);
+      } catch (e) {
+        var msg = (e && e.message) || '解析失败';
+        if (asset.kind === 'avif') throw new Error(t('bis_err_avif').replace('{msg}', msg));
+        if (asset.kind === 'heic') throw new Error(t('bis_err_heic').replace('{msg}', msg));
+        throw new Error(msg);
+      }
+      try {
+        if (src.w * src.h > MAX_PIXELS) throw new Error(t('bis_err_pixels').replace('{n}', Math.round(MAX_PIXELS / 1e6)));
+        asset.width = src.w; asset.height = src.h;
+        asset.thumb = makeThumb(src, 160);
+      } finally { src.close && src.close(); }
+    }
+
+    /* ==================== 渲染素材 ==================== */
+    function makeAssetItem(a) {
+      var item = document.createElement('div');
+      item.className = 'asset-item';
+      item.dataset.id = a.id;
+      item.innerHTML =
+        (a.thumb ? '<img class="thumb" alt="' + escapeHtml(a.name) + '" src="' + a.thumb + '">' : '<div class="thumb"></div>') +
+        '<div class="asset-meta"><div class="asset-name">' + escapeHtml(a.name) + '</div>' +
+        '<div class="asset-sub">' + (a.width ? a.width + '×' + a.height + ' · ' : '') + formatSize(a.size) + ' · ' + escapeHtml((extOf(a.name) || a.kind).toUpperCase()) + '</div></div>' +
+        '<button type="button" class="asset-remove" title="' + t('bis_remove') + '">✕</button>' +
+        '<div class="asset-state" hidden></div>';
+      item.querySelector('.asset-remove').addEventListener('click', function (e) { e.stopPropagation(); removeAsset(a.id); });
+      requestAnimationFrame(function () { updateAssetItem(a); });
+      return item;
+    }
+
+    function renderAssets() {
+      var list = $('asset-list');
+      list.innerHTML = '';
+      state.assets.forEach(function (a) { list.appendChild(makeAssetItem(a)); });
+      $('empty-tip').hidden = state.assets.length > 0;
+    }
+
+    function prependAssets(assets) {
+      var list = $('asset-list');
+      var frag = document.createDocumentFragment();
+      assets.forEach(function (a) { frag.appendChild(makeAssetItem(a)); });
+      list.insertBefore(frag, list.firstChild);
+      $('empty-tip').hidden = state.assets.length > 0;
+    }
+
+    function updateAssetItem(asset) {
+      var item = $('asset-list').querySelector('[data-id="' + asset.id + '"]');
+      if (!item) return;
+      // 修复：素材元数据（缩略图、尺寸）在异步解码完成后刷新到卡片，避免只显示占位方块
+      var thumbEl = item.querySelector('.thumb');
+      if (thumbEl && asset.thumb && thumbEl.tagName !== 'IMG') {
+        var imgEl = document.createElement('img');
+        imgEl.className = 'thumb'; imgEl.alt = asset.name; imgEl.src = asset.thumb;
+        thumbEl.parentNode.replaceChild(imgEl, thumbEl);
+      }
+      var subEl = item.querySelector('.asset-sub');
+      if (subEl) {
+        subEl.innerHTML = (asset.width ? asset.width + '×' + asset.height + ' · ' : '') + formatSize(asset.size) +
+          ' · ' + escapeHtml((extOf(asset.name) || asset.kind).toUpperCase());
+      }
+      var badge = item.querySelector('.asset-badge');
+      var st = item.querySelector('.asset-state');
+      if (badge) badge.remove();
+      st.hidden = true; st.className = 'asset-state'; st.innerHTML = '';
+
+      if (asset.status === 'processing') {
+        st.hidden = false; st.innerHTML = '<div class="spin"></div><span>' + t('bis_processing') + '</span>';
+      } else if (asset.status === 'error') {
+        st.hidden = false; st.className = 'asset-state err';
+        st.innerHTML = '<span>✕</span><span>' + escapeHtml(asset.error || t('bis_failed')) + '</span>';
+      } else if (asset.status === 'done') {
+        var b = document.createElement('span');
+        b.className = 'asset-badge done' + (asset.stale ? ' stale' : '');
+        b.textContent = asset.stale ? t('bis_stale') : t('bis_done');
+        item.appendChild(b);
+      }
+    }
+
+    function removeAsset(id) {
+      if (state.busy) { toast(t('bis_processing_op'), 'info'); return; }
+      var idx = state.assets.findIndex(function (a) { return a.id === id; });
+      if (idx < 0) return;
+      var a = state.assets[idx];
+      if (a.result && a.result.url) URL.revokeObjectURL(a.result.url);
+      if (a.previewResult && a.previewResult.url) URL.revokeObjectURL(a.previewResult.url);
+      
+      state.assets.splice(idx, 1);
+      var item = $('asset-list').querySelector('[data-id="' + id + '"]');
+      if (item) item.remove();
+      
+      // 同步清理对应的预览卡片，防止裂图
+      var cmpSlot = $('cmp-' + id);
+      if (cmpSlot) {
+        var cmpItem = cmpSlot.closest('.compare-item');
+        if (cmpItem) cmpItem.remove();
+      }
+      
+      $('empty-tip').hidden = state.assets.length > 0;
+      updateUI();
+      if (!state.assets.length) { $('compare-tip').hidden = false; }
+    }
+
+    /* ==================== 规则 <-> UI ==================== */
+    function fillUIFromRule() {
+      var r = state.rule;
+      $('r-mode').value = r.resize.mode;
+      $('r-w').value = r.resize.width;
+      $('r-h').value = r.resize.height;
+      $('r-bg-type').value = r.background.type;
+      $('r-bg-color').value = r.background.color || '#ffffff';
+      $('r-bg-color-wrap').hidden = r.background.type !== 'color';
+      $('r-padding').value = Math.round((r.background.padding || 0) * 100);
+      $('val-padding').textContent = Math.round((r.background.padding || 0) * 100) + '%';
+      $('r-target').value = r.compress.targetKB || 0;
+      $('r-format').value = r.output.format;
+      $('r-qmin').value = r.compress.qualityRange[0];
+      $('r-qmax').value = r.compress.qualityRange[1];
+      $('r-priority').value = r.compress.priority || 'quality';
+      $('r-wm-type').value = r.watermark.type;
+      $('r-wm-pos').value = r.watermark.position;
+      $('r-wm-text').value = r.watermark.text || '';
+      $('r-wm-color').value = r.watermark.color || '#333333';
+      $('r-wm-opacity').value = Math.round((r.watermark.opacity || 0) * 100);
+      $('val-opacity').textContent = Math.round((r.watermark.opacity || 0) * 100) + '%';
+      $('r-wm-margin').value = Math.round((r.watermark.margin || 0) * 100);
+      $('val-margin').textContent = Math.round((r.watermark.margin || 0) * 100) + '%';
+
+      $('r-naming').value = r.naming;
+      $('r-sku-prefix').value = state.skuPrefix;
+      syncWmVisibility();
+      syncScaleSlider();
+      renderRuleExplain();
+    }
+
+    function syncWmVisibility() {
+      var wt = state.rule.watermark.type;
+      $('r-wm-text-wrap').hidden = wt !== 'text';
+      $('r-wm-img-wrap').hidden = wt !== 'image';
+      var lbl = $('r-wm-scale-label');
+      if (lbl) lbl.textContent = wt === 'image' ? t('bis_scale_label_img') : t('bis_scale_label');
+    }
+
+    // 把缩放滑杆同步到当前水印类型对应的实际缩放值（文字 textScale / 图片 imageScale）
+    function syncScaleSlider() {
+      var wm = state.rule.watermark;
+      var sv = wm.type === 'image'
+        ? (wm.imageScale != null ? wm.imageScale : 0.2)
+        : (wm.textScale != null ? wm.textScale : (wm.scale || 0.06));
+      $('r-wm-scale').value = Math.round(sv * 100);
+      $('val-scale').textContent = Math.round(sv * 100) + '%';
+    }
+
+    function syncRuleFromUI() {
+      var r = state.rule;
+      r.resize.mode = $('r-mode').value;
+
+      var wVal = clamp(parseInt($('r-w').value, 10) || 800, 16, MAX_EDGE);
+      var hVal = clamp(parseInt($('r-h').value, 10) || 800, 16, MAX_EDGE);
+      r.resize.width = wVal;
+      r.resize.height = hVal;
+      var oversized = isOversized();
+      $('r-w').style.borderColor = oversized ? 'var(--danger)' : '';
+      $('r-h').style.borderColor = oversized ? 'var(--danger)' : '';
+      var runBtn0 = $('btn-run');
+      if (runBtn0) runBtn0.disabled = state.busy || state.assets.length === 0 || oversized;
+
+      r.background.type = $('r-bg-type').value;
+      r.background.color = $('r-bg-color').value || '#ffffff';
+      r.background.padding = clamp(parseInt($('r-padding').value, 10) || 0, 0, 40) / 100;
+      $('val-padding').textContent = Math.round(r.background.padding * 100) + '%';
+      $('r-bg-color-wrap').hidden = r.background.type !== 'color';
+
+      r.compress.targetKB = clamp(parseInt($('r-target').value, 10) || 0, 0, 20000);
+      r.output.format = $('r-format').value;
+      var qmin = clamp(parseInt($('r-qmin').value, 10) || 60, 10, 100);
+      var qmax = clamp(parseInt($('r-qmax').value, 10) || 92, 10, 100);
+      if (qmin > qmax) { var t = qmin; qmin = qmax; qmax = t; }
+      r.compress.qualityRange = [qmin, qmax];
+      r.compress.priority = $('r-priority').value || 'quality';
+
+      r.watermark.type = $('r-wm-type').value;
+      r.watermark.position = $('r-wm-pos').value;
+      r.watermark.text = $('r-wm-text').value;
+      r.watermark.color = $('r-wm-color').value || '#333333';
+      r.watermark.opacity = clamp(parseInt($('r-wm-opacity').value, 10) || 5, 5, 100) / 100;
+      r.watermark.margin = clamp(parseInt($('r-wm-margin').value, 10) || 0, 0, 20) / 100;
+
+      var scalePct = clamp(parseInt($('r-wm-scale').value, 10) || 6, 2, 60);
+      r.watermark.scale = scalePct / 100;
+      if (r.watermark.type === 'image') r.watermark.imageScale = scalePct / 100;
+      else r.watermark.textScale = scalePct / 100;
+      $('val-opacity').textContent = Math.round(r.watermark.opacity * 100) + '%';
+      $('val-margin').textContent = Math.round(r.watermark.margin * 100) + '%';
+      $('val-scale').textContent = scalePct + '%';
+      syncWmVisibility();
+
+      r.naming = $('r-naming').value.trim() || '{sku}_{index}';
+      state.skuPrefix = $('r-sku-prefix').value.trim();
+      renderRuleExplain();
+      markDirty();
+    }
+
+    var qcRafPending = false;
+    function scheduleRenderQC() {
+      if (qcRafPending) return;
+      qcRafPending = true;
+      requestAnimationFrame(function () {
+        qcRafPending = false;
+        renderQC();
+      });
+    }
+
+    function invalidatePreview() {
+      var grid = $('compare-grid'); if (grid) grid.innerHTML = '';
+      var tip = $('compare-tip'); if (tip) tip.hidden = false;
+    }
+
+    function markDirty() {
+      invalidatePreview();
+      var hasResult = state.assets.some(function (a) { return a.status === 'done'; });
+      if (hasResult) {
+        state.assets.forEach(function (a) {
+          if (a.status === 'done') { a.stale = true; updateAssetItem(a); }
+        });
+        $('progress-text').textContent = t('bis_dirty');
+      }
+      scheduleRenderQC();
+    }
+
+    function renderRuleExplain() {
+      var box = $('rule-explain');
+      var html = explainRule(state.rule);
+      if (!html) { box.hidden = true; return; }
+      box.hidden = false;
+      box.innerHTML = '<b>' + t('bis_rule_explain_prefix') + '</b>' + html;
+    }
+
+    /* ==================== 平台预设 ==================== */
+    var PRESETS = {
+      taobao: { resize: { mode: 'cover', width: 800, height: 800 }, background: { type: 'white', padding: 0.05, color: '#ffffff' }, compress: { targetKB: 500, qualityRange: [60, 92], priority: 'quality' }, output: { format: 'jpeg', zip: true }, naming: '{sku}_{index}' },
+      jd: { resize: { mode: 'contain', width: 800, height: 800 }, background: { type: 'white', padding: 0.06, color: '#ffffff' }, compress: { targetKB: 500, qualityRange: [60, 92], priority: 'quality' }, output: { format: 'jpeg', zip: true }, naming: '{sku}_{index}' },
+      douyin: { resize: { mode: 'cover', width: 1080, height: 1080 }, background: { type: 'white', padding: 0.04, color: '#ffffff' }, compress: { targetKB: 800, qualityRange: [60, 92], priority: 'quality' }, output: { format: 'jpeg', zip: true }, naming: '{sku}_{index}' },
+      amazon: { resize: { mode: 'contain', width: 1000, height: 1000 }, background: { type: 'white', padding: 0.08, color: '#ffffff' }, compress: { targetKB: 500, qualityRange: [60, 92], priority: 'quality' }, output: { format: 'jpeg', zip: true }, naming: '{sku}_{index}' }
+    };
+
+    function applyPreset(name) {
+      var p = PRESETS[name];
+      if (!p) return;
+      state.rule = mergeRule(state.rule, p);
+      state.activePreset = name;
+      document.querySelectorAll('.preset-chip').forEach(function (c) { c.classList.toggle('active', c.dataset.preset === name); });
+      fillUIFromRule();
+      markDirty();
+      toast(t('bis_preset_applied').replace('{name}', presetLabel(name)), 'success');
+    }
+    function presetLabel(name) {
+      return { taobao: t('bis_preset_taobao'), jd: t('bis_preset_jd'), douyin: t('bis_preset_douyin'), amazon: t('bis_preset_amazon') }[name] || name;
+    }
+    function mergeRule(base, patch) {
+      var out = JSON.parse(JSON.stringify(base));
+      Object.keys(patch).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        if (Array.isArray(patch[k])) {
+          out[k] = patch[k].slice();
+        } else if (patch[k] && typeof patch[k] === 'object') {
+          out[k] = mergeRule(out[k] || {}, patch[k]);
+        } else { out[k] = patch[k]; }
+      });
+      return out;
+    }
+
+    /* ==================== 规则校验 ==================== */
+    function validateRule(obj) {
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error(t('bis_err_rule_obj'));
+      if (obj.resize) {
+        if (obj.resize.width != null && (typeof obj.resize.width !== 'number' || !isFinite(obj.resize.width))) throw new Error(t('bis_err_resize_w'));
+        if (obj.resize.height != null && (typeof obj.resize.height !== 'number' || !isFinite(obj.resize.height))) throw new Error(t('bis_err_resize_h'));
+        if (obj.resize.mode != null && !RESIZE_MODES[obj.resize.mode]) throw new Error(t('bis_err_resize_mode'));
+      }
+      if (obj.output && obj.output.format != null && !FORMAT_WHITELIST[obj.output.format]) throw new Error(t('bis_err_output_fmt'));
+      if (obj.compress) {
+        if (obj.compress.targetKB != null && (typeof obj.compress.targetKB !== 'number' || !isFinite(obj.compress.targetKB))) throw new Error(t('bis_err_target'));
+        if (obj.compress.qualityRange != null) {
+          var qr = obj.compress.qualityRange;
+          if (!Array.isArray(qr) || qr.length !== 2 || typeof qr[0] !== 'number' || typeof qr[1] !== 'number') throw new Error(t('bis_err_qrange'));
+        }
+        if (obj.compress.priority != null && ['quality', 'size'].indexOf(obj.compress.priority) < 0) throw new Error(t('bis_err_priority'));
+      }
+      if (obj.background && obj.background.padding != null) {
+        var pad = obj.background.padding;
+        if (typeof pad !== 'number' || !isFinite(pad) || pad < 0 || pad > 0.5) throw new Error(t('bis_err_padding'));
+      }
+      if (obj.watermark) {
+        if (obj.watermark.type != null && ['none', 'text', 'image'].indexOf(obj.watermark.type) < 0) throw new Error(t('bis_err_wm_type'));
+        var wmNumFields = ['opacity', 'margin', 'scale', 'textScale', 'imageScale'];
+        for (var wi = 0; wi < wmNumFields.length; wi++) {
+          var f = wmNumFields[wi];
+          if (obj.watermark[f] != null && (typeof obj.watermark[f] !== 'number' || !isFinite(obj.watermark[f]))) {
+            throw new Error(t('bis_err_wm_num').replace('{f}', f));
+          }
+        }
+      }
+      return obj;
+    }
+
+    /* ==================== 自然语言解析 ==================== */
+    var customRuleParser = null;
+
+    function parseNL(text) {
+      var src = String(text || '').toLowerCase();
+      var rule = defaultRule();
+      var warnings = [];
+      var notes = [];
+      if (!src.trim()) return { rule: rule, warnings: [t('bis_err_empty_input')], notes: notes };
+
+      var isSquare = /(1\s*[:：]\s*1)/.test(src) || /正方形|方图|方形/.test(src);
+      if (isSquare) notes.push(t('bis_note_square'));
+
+      var sizeMatch = /(\d{2,5})\s*[x×*]\s*(\d{2,5})/.exec(src);
+      if (sizeMatch) {
+        rule.resize.width = clamp(parseInt(sizeMatch[1], 10), 16, 8000);
+        rule.resize.height = clamp(parseInt(sizeMatch[2], 10), 16, 8000);
+      } else {
+        var dimMatch = /(?:尺寸|分辨率|大小|像素|px)\D{0,6}(\d{3,5})/i.exec(src) || /(\d{3,5})\s*(?:px|像素)/i.exec(src);
+        var v = 0;
+        if (dimMatch) {
+          v = clamp(parseInt(dimMatch[1], 10), 16, 8000);
+        } else if (isSquare) {
+          var bare = /(?:^|[^\d.])(\d{3,5})(?![\d.])(?!\s*(?:kb|mb|k|%|张|个|件|份|sku|号|图|位|px|像素|dpi|条|款))/i.exec(src);
+          if (bare) v = clamp(parseInt(bare[1], 10), 16, 8000);
+        }
+        if (v) { rule.resize.width = v; rule.resize.height = v; }
+      }
+      if (isSquare && !sizeMatch) {
+        rule.resize.width = rule.resize.width || 800;
+        rule.resize.height = rule.resize.width;
+      }
+      if (isSquare && sizeMatch && rule.resize.width !== rule.resize.height) {
+        warnings.push(t('bis_warn_not_square').replace('{w}', rule.resize.width).replace('{h}', rule.resize.height));
+      }
+
+      if (/不裁切|保持原尺寸|原图尺寸|只压缩|仅压缩|不改尺寸|不缩放|原尺寸/.test(src)) rule.resize.mode = 'none';
+      else if (/留白|完整|不裁|contain|完整显示/.test(src)) rule.resize.mode = 'contain';
+      else if (/铺满|裁切|裁成|裁剪|cover|填满/.test(src)) rule.resize.mode = 'cover';
+
+      if (/透明|去背|抠图/.test(src)) {
+        rule.background.type = 'transparent';
+      } else if (/白底|白色背景|纯白|white|白背景/.test(src)) {
+        rule.background.type = 'white';
+      } else if (/自定义|背景色|底色/.test(src)) {
+        rule.background.type = 'color';
+      }
+
+      if (/不留白|不要留白|无留白|零留白|没留白/.test(src)) {
+        rule.background.padding = 0;
+      } else {
+        var padMatch = /留白\s*(\d{1,2})\s*%/.exec(src);
+        if (padMatch) rule.background.padding = clamp(parseInt(padMatch[1], 10), 0, 40) / 100;
+      }
+
+      var kbMatch = /(\d+(?:\.\d+)?)\s*(kb|千字节)/.exec(src);
+      var mbMatch = /(\d+(?:\.\d+)?)\s*(mb|兆)/.exec(src);
+      if (kbMatch) rule.compress.targetKB = clamp(Math.round(parseFloat(kbMatch[1])), 0, 20000);
+      else if (mbMatch) rule.compress.targetKB = clamp(Math.round(parseFloat(mbMatch[1]) * 1024), 0, 20000);
+      if (rule.compress.targetKB > 0 && /整包|总共|合计|一共|全部加起来/.test(src)) {
+        warnings.push(t('bis_warn_bulk_size').replace('{n}', rule.compress.targetKB));
+      }
+
+      if (/webp/.test(src)) rule.output.format = 'webp';
+      else if (/png/.test(src)) rule.output.format = 'png';
+      else if (/jpe?g|jpg/.test(src)) rule.output.format = 'jpeg';
+
+      if (/水印/.test(src)) {
+        var negWm = /不要.{0,8}水印|不.{0,4}(?:加|要).{0,8}水印|去掉.{0,8}水印|移除.{0,8}水印|删除.{0,8}水印|无水印|no\s*watermark|without\s*watermark|no\s*wm/i.test(src);
+        if (negWm) {
+          rule.watermark.type = 'none';
+        } else {
+          if (/图片水印|logo|标志/.test(src)) {
+            rule.watermark.type = 'image';
+            notes.push(t('bis_note_img_wm'));
+          } else {
+            rule.watermark.type = 'text';
+          }
+          var posMap = [
+            [/右下角|右下|bottom.?right/, 'bottom-right'],
+            [/左下角|左下|bottom.?left/, 'bottom-left'],
+            [/右上角|右上|top.?right/, 'top-right'],
+            [/左上角|左上|top.?left/, 'top-left'],
+            [/正中间|居中|正中|center|centre/, 'center'],
+            [/下中|底部中间|bottom.?center/, 'bottom-center'],
+            [/上中|顶部中间|top.?center/, 'top-center'],
+            [/右中|右侧中间|middle.?right/, 'middle-right'],
+            [/左中|左侧中间|middle.?left/, 'middle-left']
+          ];
+          for (var i = 0; i < posMap.length; i++) { if (posMap[i][0].test(src)) { rule.watermark.position = posMap[i][1]; break; } }
+          var q = /[“"'‘「『]([^”"'’」』]{1,40})[”"'’」』]/.exec(text || '');
+          if (q && rule.watermark.type === 'text') rule.watermark.text = q[1];
+          var op = /(?:透明度|不透明度)\s*(\d{1,3})\s*%/.exec(src);
+          if (op) rule.watermark.opacity = clamp(parseInt(op[1], 10), 5, 100) / 100;
+        }
+      } else {
+        rule.watermark.type = 'none';
+      }
+
+      if (/sku/i.test(src) || /命名/.test(src)) {
+        if (/\{sku\}_?\{?index\}?|sku.?序号|sku_序号/.test(src) || /sku/i.test(src)) {
+          rule.naming = '{sku}_{index}';
+        }
+      }
+
+      if (/高清|高质量|清晰/.test(src)) { rule.compress.qualityRange = [80, 96]; notes.push(t('bis_note_hq')); }
+
+      if (rule.background.type === 'transparent' && rule.output.format === 'jpeg') {
+        warnings.push(t('bis_warn_transparent_jpg'));
+      }
+      if (rule.compress.targetKB > 0 && rule.output.format === 'png') {
+        warnings.push(t('bis_warn_png_target'));
+      }
+
+      return { rule: rule, warnings: warnings, notes: notes };
+    }
+
+    function parseRulesWithFallback(text) {
+      if (customRuleParser) {
+        try {
+          var r = customRuleParser(text);
+          if (r && typeof r === 'object' && !Array.isArray(r)) {
+            var validated = validateRule(mergeRule(defaultRule(), r));
+            return { rule: validated, warnings: [], notes: [t('bis_note_custom_parser')] };
+          }
+        } catch (e) { /* fall through */ }
+      }
+      return parseNL(text);
+    }
+
+    function flagCardsForWarnings(warnings) {
+      var ids = {};
+      (warnings || []).forEach(function (w) {
+        var t = String(w || '');
+        if (/尺寸|正方形|1\s*[:：]\s*1|像素/.test(t)) ids['rc-resize'] = 1;
+        if (/留白|背景|透明|白底/.test(t)) ids['rc-bg'] = 1;
+        if (/KB|MB|大小|压缩|质量|PNG/.test(t)) ids['rc-compress'] = 1;
+        if (/水印/.test(t)) ids['rc-wm'] = 1;
+        if (/命名/.test(t)) ids['rc-naming'] = 1;
+      });
+      return Object.keys(ids);
+    }
+
+    function doParse() {
+      var text = $('nl-input').value;
+      var res = parseRulesWithFallback(text);
+      state.rule = res.rule;
+      state.activePreset = '';
+      document.querySelectorAll('.preset-chip').forEach(function (c) { c.classList.remove('active'); });
+      fillUIFromRule();
+      markDirty();
+      updateUI();
+
+      var wrap = $('nl-warnings');
+      wrap.innerHTML = '';
+      (res.warnings || []).forEach(function (w) {
+        var d = document.createElement('div'); d.className = 'warn-item'; d.innerHTML = '⚠️ ' + w; wrap.appendChild(d);
+      });
+      (res.notes || []).forEach(function (n) {
+        var d = document.createElement('div'); d.className = 'warn-item info'; d.innerHTML = 'ℹ️ ' + escapeHtml(n); wrap.appendChild(d);
+      });
+      ['rc-resize', 'rc-bg', 'rc-compress', 'rc-wm', 'rc-naming'].forEach(function (id) { $(id).classList.remove('flagged'); });
+      if (res.warnings && res.warnings.length) {
+        var flaggedIds = flagCardsForWarnings(res.warnings);
+        if (!flaggedIds.length) flaggedIds = ['rc-resize', 'rc-compress'];
+        flaggedIds.forEach(function (id) { var el = $(id); if (el) el.classList.add('flagged'); });
+      }
+      toast(t('bis_parsed'), res.warnings && res.warnings.length ? 'info' : 'success');
+    }
+
+    /* ==================== 规则解释 ==================== */
+    function explainRule(r) {
+      var parts = [];
+      if (r.resize.mode === 'none') {
+        parts.push(t('bis_explain_keep'));
+      } else {
+        var modeText = { cover: t('bis_mode_cover_short'), contain: t('bis_mode_contain_short'), fill: t('bis_mode_fill_short') }[r.resize.mode] || r.resize.mode;
+        parts.push(t('bis_explain_resize').replace('{w}', r.resize.width).replace('{h}', r.resize.height).replace('{mode}', modeText));
+      }
+      var bgText = { white: t('bis_bg_white_short'), transparent: t('bis_bg_transparent_short'), color: t('bis_bg_color_short') }[r.background.type] || r.background.type;
+      if (r.background.padding > 0 && r.resize.mode === 'contain') parts.push(t('bis_explain_padding').replace('{bg}', bgText).replace('{p}', Math.round(r.background.padding * 100)));
+      else parts.push(bgText);
+      var fmtText = { jpeg: 'JPG', png: 'PNG', webp: 'WebP' }[r.output.format] || r.output.format;
+      if (r.compress.targetKB > 0) {
+        var pri = r.compress.priority === 'size' ? t('bis_explain_priority_size') : '';
+        parts.push(t('bis_explain_compress').replace('{n}', r.compress.targetKB).replace('{min}', r.compress.qualityRange[0]).replace('{max}', r.compress.qualityRange[1]).replace('{pri}', pri));
+      }
+      parts.push(t('bis_explain_export').replace('{fmt}', fmtText));
+      if (r.compress.targetKB > 0 && r.output.format === 'png') {
+        parts.push(t('bis_explain_png_note'));
+      }
+      if (r.background.type === 'transparent' && r.output.format === 'jpeg') {
+        parts.push(t('bis_explain_transparent_note'));
+      }
+      if (r.watermark.type === 'text' && r.watermark.text) {
+        var posText = { 'bottom-right': t('bis_explain_pos_bottom_right'), 'bottom-left': t('bis_explain_pos_bottom_left'), 'top-right': t('bis_explain_pos_top_right'), 'top-left': t('bis_explain_pos_top_left'), 'center': t('bis_explain_pos_center'), 'bottom-center': t('bis_explain_pos_bottom_center'), 'top-center': t('bis_explain_pos_top_center'), 'middle-right': t('bis_explain_pos_middle_right'), 'middle-left': t('bis_explain_pos_middle_left') }[r.watermark.position] || r.watermark.position;
+        parts.push(t('bis_explain_text_wm').replace('{pos}', posText).replace('{text}', escapeHtml(r.watermark.text)).replace('{op}', Math.round(r.watermark.opacity * 100)));
+      } else if (r.watermark.type === 'image') {
+        parts.push(t('bis_explain_img_wm') + (state.watermarkImgName ? '「' + escapeHtml(state.watermarkImgName) + '」' : t('bis_explain_pending')));
+      }
+      parts.push(t('bis_explain_naming').replace('{name}', escapeHtml(r.naming)));
+      return parts.join(t('bis_sep')) + t('bis_period');
+    }
+
+    /* ==================== 处理引擎 ==================== */
+    function drawTextWatermark(ctx, W, H, wm) {
+      var text = wm.text;
+      if (!text) return;
+      var base = Math.min(W, H);
+      var scl = wm.textScale != null ? wm.textScale : (wm.scale || 0.06);
+      var fontSize = Math.max(8, Math.round(base * scl));
+      var marginX = Math.round(W * (wm.margin || 0));
+      var marginY = Math.round(H * (wm.margin || 0));
+      ctx.save();
+      ctx.globalAlpha = clamp(wm.opacity == null ? 0.6 : wm.opacity, 0, 1);
+      ctx.font = '600 ' + fontSize + 'px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textBaseline = 'middle';
+      var metrics = ctx.measureText(text);
+      var tw = metrics.width, th = fontSize;
+      var x, y;
+      var pos = wm.position || 'bottom-right';
+      if (pos.indexOf('left') >= 0) x = marginX;
+      else if (pos.indexOf('right') >= 0) x = W - marginX - tw;
+      else x = (W - tw) / 2;
+      if (pos.indexOf('top') >= 0) y = marginY + th / 2;
+      else if (pos.indexOf('bottom') >= 0) y = H - marginY - th / 2;
+      else y = H / 2;
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = Math.max(1, fontSize * 0.12);
+      ctx.fillStyle = wm.color || '#ffffff';
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    async function drawImageWatermark(ctx, W, H, wm, img) {
+      var base = Math.min(W, H);
+      var marginX = Math.round(W * (wm.margin || 0));
+      var marginY = Math.round(H * (wm.margin || 0));
+      var scl = wm.imageScale != null ? wm.imageScale : (wm.scale || 0.2);
+      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      var targetW = base * scl;
+      var ratio = targetW / iw;
+      var dw = targetW, dh = ih * ratio;
+      var pos = wm.position || 'bottom-right';
+      var x, y;
+      if (pos.indexOf('left') >= 0) x = marginX;
+      else if (pos.indexOf('right') >= 0) x = W - marginX - dw;
+      else x = (W - dw) / 2;
+      if (pos.indexOf('top') >= 0) y = marginY;
+      else if (pos.indexOf('bottom') >= 0) y = H - marginY - dh;
+      else y = (H - dh) / 2;
+      ctx.save();
+      ctx.globalAlpha = clamp(wm.opacity == null ? 0.6 : wm.opacity, 0, 1);
+      ctx.drawImage(img, x, y, dw, dh);
+      ctx.restore();
+    }
+
+    async function encodeCanvas(canvas, rule) {
+      var fmt = rule.output.format;
+      var mime = 'image/' + fmt;
+      var range = rule.compress.qualityRange || [60, 92];
+      var targetKB = rule.compress.targetKB || 0;
+      var priority = rule.compress.priority || 'quality';
+      function toBlob(quality) {
+        return new Promise(function (resolve) {
+          try { canvas.toBlob(resolve, mime, quality); } catch (e) { resolve(null); }
+        });
+      }
+      var quality = range[1];
+      var blob = null;
+      if (fmt !== 'png' && targetKB > 0) {
+        var targetBytes = targetKB * 1024;
+        if (priority === 'size') {
+          var lo = range[0], hi = range[1], best = null;
+          while (lo <= hi) {
+            var mid = Math.floor((lo + hi) / 2);
+            var b = await toBlob(mid / 100);
+            if (!b) break;
+            if (b.size <= targetBytes) { best = { blob: b, quality: mid }; lo = mid + 1; } // 达标→继续试更高质量
+            else { hi = mid - 1; } // 超标→降低质量再试
+          }
+          if (best) { blob = best.blob; quality = best.quality; }
+          else { blob = await toBlob(range[0] / 100); quality = range[0]; }
+        } else {
+          var bestQ = null;
+          for (var qv = range[1]; qv >= range[0]; qv -= 1) {
+            blob = await toBlob(qv / 100);
+            if (!blob) break;
+            bestQ = { blob: blob, quality: qv };
+            if (blob.size <= targetBytes) break;
+          }
+          if (bestQ) { blob = bestQ.blob; quality = bestQ.quality; }
+        }
+      } else {
+        blob = await toBlob(fmt === 'png' ? undefined : range[1] / 100);
+      }
+      if (!blob) throw new Error(t('bis_err_export'));
+      if (fmt === 'png') quality = null; // PNG 无损，质量参数无意义，避免质检误判为低质量
+      var actualMime = blob.type || mime;
+      var ext = actualMime.indexOf('png') >= 0 ? 'png' : (actualMime.indexOf('webp') >= 0 ? 'webp' : 'jpg');
+      return { blob: blob, size: blob.size, format: ext.toUpperCase(), quality: quality, requestedFormat: fmt, actualExt: ext, width: canvas.width, height: canvas.height };
+    }
+
+    function deriveSku(name) {
+      if (state.skuPrefix) return state.skuPrefix;
+      var base = stripExt(name);
+      var m = /^(.+?)[-_]\d+$/.exec(base);
+      if (m && m[1]) return m[1];
+      return base;
+    }
+
+    function buildName(asset, rule, index, ext, dims, nameSet) {
+      var sku = deriveSku(asset.name);
+      var map = {
+        sku: sku,
+        index: String(index).padStart(2, '0'),
+        width: dims.width,
+        height: dims.height,
+        date: todayYmd(),
+        ext: String(ext).toLowerCase(),
+        name: stripExt(asset.name)
+      };
+      var t = rule.naming || '{sku}_{index}';
+      t = t.replace(/\{(\w+)\}/g, function (m, k) { return map[k] != null ? map[k] : m; });
+      t = t.replace(/[\\/:*?"<>|]/g, '');
+      if (!t) t = 'image_' + map.index;
+      var name = t + '.' + String(ext).toLowerCase();
+      if (nameSet) {
+        if (nameSet.has(name)) {
+          var n = 2;
+          while (nameSet.has(addNumberSuffix(name, n))) n++;
+          name = addNumberSuffix(name, n);
+        }
+        nameSet.add(name);
+      }
+      return name;
+    }
+
+    async function processOne(asset, rule, wmImg) {
+      rule = rule || state.rule;
+      wmImg = wmImg || state.watermarkImg;
+      
+      var src = await decodeSource(asset.file, asset.kind);
+      var canvas = null;
+      try {
+        var mode = rule.resize.mode;
+        var W, H;
+        if (mode === 'none') {
+          W = src.w; H = src.h;
+          if (W * H > MAX_PIXELS) {
+            var sc = Math.sqrt(MAX_PIXELS / (W * H));
+            W = Math.max(1, Math.round(W * sc));
+            H = Math.max(1, Math.round(H * sc));
+          }
+        } else {
+          W = clamp(rule.resize.width | 0, 16, MAX_EDGE);
+          H = clamp(rule.resize.height | 0, 16, MAX_EDGE);
+          if (W * H > MAX_PIXELS) throw new Error(t('bis_err_output_size'));
+        }
+
+        canvas = document.createElement('canvas');
+        canvas.width = W; canvas.height = H;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error(t('bis_err_canvas'));
+
+        var fmt = rule.output.format;
+        var bg = rule.background.type;
+        if (!(bg === 'transparent' && (fmt === 'png' || fmt === 'webp'))) {
+          ctx.fillStyle = bg === 'color' ? (rule.background.color || '#ffffff') : '#ffffff';
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        if (mode === 'none') {
+          src.draw(ctx, 0, 0, W, H);
+        } else if (mode === 'contain') {
+          // 完整留白：只有 contain 才应用四周留白，图片等比缩放后居中
+          var p = clamp(rule.background.padding || 0, 0, 0.45);
+          var padX = W * p, padY = H * p;
+          var cw = W - 2 * padX, ch = H - 2 * padY;
+          var s2 = Math.min(cw / src.w, ch / src.h);
+          var dw2 = src.w * s2, dh2 = src.h * s2;
+          var dx2 = padX + (cw - dw2) / 2, dy2 = padY + (ch - dh2) / 2;
+          src.draw(ctx, dx2, dy2, dw2, dh2);
+        } else if (mode === 'cover') {
+          // 铺满裁切：等比放大铺满整幅画布，超出部分裁掉（不留白）
+          var scale = Math.max(W / src.w, H / src.h);
+          var dw = src.w * scale, dh = src.h * scale;
+          var dx = (W - dw) / 2, dy = (H - dh) / 2;
+          ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+          src.draw(ctx, dx, dy, dw, dh); ctx.restore();
+        } else {
+          // 拉伸铺满
+          src.draw(ctx, 0, 0, W, H);
+        }
+
+        if (rule.watermark && rule.watermark.type === 'text' && rule.watermark.text) {
+          drawTextWatermark(ctx, W, H, rule.watermark);
+        } else if (rule.watermark && rule.watermark.type === 'image' && wmImg) {
+          await drawImageWatermark(ctx, W, H, rule.watermark, wmImg);
+        }
+
+        var out = await encodeCanvas(canvas, rule);
+        return out;
+      } finally {
+        if (canvas) { canvas.width = 0; canvas.height = 0; }
+        src.close && src.close();
+      }
+    }
+
+    /* ==================== 质检 ==================== */
+    function relLum(hex) {
+      var c = hex.replace('#', '');
+      if (c.length === 3) c = c.split('').map(function (x) { return x + x; }).join('');
+      var r = parseInt(c.substr(0, 2), 16) / 255, g = parseInt(c.substr(2, 2), 16) / 255, b = parseInt(c.substr(4, 2), 16) / 255;
+      function f(v) { return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    }
+    function contrastRatio(a, b) {
+      var l1 = relLum(a), l2 = relLum(b);
+      var hi = Math.max(l1, l2), lo = Math.min(l1, l2);
+      return (hi + 0.05) / (lo + 0.05);
+    }
+
+    function qcAsset(asset, result, rule) {
+      var issues = [], warns = [];
+      if (rule.compress.targetKB > 0 && result.size > rule.compress.targetKB * 1024) {
+        if (rule.output.format === 'png') {
+          warns.push('PNG 无损格式无法通过质量压缩到目标大小（' + formatSize(result.size) + ' > ' + rule.compress.targetKB + 'KB），建议改 JPG/WebP');
+        } else {
+          issues.push('超过目标大小 ' + formatSize(result.size) + ' > ' + rule.compress.targetKB + 'KB（已达质量下限）');
+        }
+      }
+      var wantFmt = rule.output.format === 'jpeg' ? 'JPG' : rule.output.format.toUpperCase();
+      if (result.format !== wantFmt) warns.push('格式回退为 ' + result.format + '（浏览器不支持 ' + wantFmt + '）');
+      if (rule.resize.mode !== 'none' && (result.width !== rule.resize.width || result.height !== rule.resize.height)) {
+        issues.push('尺寸不符 ' + result.width + '×' + result.height);
+      }
+      if (result.quality != null && result.quality < 70) warns.push('压缩质量较低（' + result.quality + '），可能低于平台清晰度要求');
+      if (rule.background.type === 'transparent' && rule.output.format === 'jpeg') {
+        warns.push('透明背景 + JPG 会丢失透明度（JPG 不支持透明）');
+      }
+      var wm = rule.watermark;
+      if (wm && wm.type === 'text' && wm.text) {
+        var bgHex = rule.background.type === 'color' ? (rule.background.color || '#ffffff') : '#ffffff';
+        var cr = contrastRatio(wm.color || '#ffffff', bgHex);
+        if (cr < 2) warns.push('文字水印在浅色背景上对比度低（' + cr.toFixed(2) + ':1）');
+      }
+      if (wm && wm.type === 'image' && !state.watermarkImg) {
+        warns.push('已选图片水印但未上传水印图，本次未加水印');
+      }
+      return { issues: issues, warns: warns };
+    }
+
+    function renderQC() {
+      var list = $('qc-list');
+      var tip = $('qc-tip');
+      var processed = state.assets.filter(function (a) { return a.status === 'done' || a.status === 'error'; });
+      if (!processed.length) { list.innerHTML = ''; tip.hidden = false; return; }
+      tip.hidden = true;
+      list.innerHTML = '';
+      processed.forEach(function (a) {
+        var item = document.createElement('div');
+        item.className = 'qc-item';
+        if (a.status === 'error') {
+          item.innerHTML = '<div class="qc-head"><span class="qc-name">' + escapeHtml(a.name) + '</span><span class="qc-status err">' + t('bis_failed') + '</span></div>' +
+            '<div class="qc-detail">' + escapeHtml(a.error || t('bis_failed_process')) + '</div>';
+        } else if (a.result) {
+          var qc = qcAsset(a, a.result, state.rule);
+          var level = qc.issues.length ? 'err' : (qc.warns.length ? 'warn' : 'ok');
+          var label = qc.issues.length ? t('bis_qc_fail') : (qc.warns.length ? t('bis_qc_warn') : t('bis_qc_pass'));
+          var detail = a.result.width + '×' + a.result.height + ' · ' + formatSize(a.result.size) + ' · ' + a.result.format + ' · ' + escapeHtml(a.result.name);
+          if (a.stale) detail += '<br><span class="m">' + t('bis_qc_stale') + '</span>';
+          if (qc.issues.length) detail += '<br><span class="m">✕ ' + qc.issues.map(escapeHtml).join('；') + '</span>';
+          if (qc.warns.length) detail += '<br><span class="m">⚠ ' + qc.warns.map(escapeHtml).join('；') + '</span>';
+          item.innerHTML = '<div class="qc-head"><span class="qc-name">' + escapeHtml(a.result.name) + '</span><span class="qc-status ' + level + '">' + label + '</span></div>' +
+            '<div class="qc-detail">' + detail + '</div>';
+        }
+        list.appendChild(item);
+      });
+    }
+
+    /* ==================== 预览 ==================== */
+    async function runPreview() {
+      if (state.busy) { toast(t('bis_processing_op'), 'info'); return; }
+      var list = state.assets.filter(function (a) { return a.status === 'ready' || a.status === 'done'; }).slice(0, PREVIEW_COUNT);
+      if (!list.length) { toast(t('bis_upload_first'), 'error'); return; }
+      var grid = $('compare-grid'); grid.innerHTML = '';
+      $('compare-tip').hidden = true;
+      toast(t('bis_previewing').replace('{n}', list.length), 'info');
+      var previewNames = new Set();
+      for (var i = 0; i < list.length; i++) {
+        var a = list[i];
+        var card = document.createElement('div');
+        card.className = 'compare-item';
+        card.innerHTML = '<div class="compare-pair">' +
+          '<div><span class="lbl">' + t('bis_original') + '</span>' + (a.thumb ? '<img alt="' + t('bis_original') + '" src="' + a.thumb + '">' : '') + '</div>' +
+          '<div><span class="lbl">' + t('bis_processed') + '</span><span id="cmp-' + a.id + '"></span></div>' +
+          '</div><div class="compare-name">' + escapeHtml(a.name) + '</div>';
+        grid.appendChild(card);
+        try {
+          var res = await processOne(a, state.rule, state.watermarkImg);
+          var ext = res.actualExt;
+          var name = buildName(a, state.rule, state.assets.indexOf(a) + 1, ext, res, previewNames);
+          if (a.previewResult && a.previewResult.url) URL.revokeObjectURL(a.previewResult.url);
+          var url = URL.createObjectURL(res.blob);
+          a.previewResult = { blob: res.blob, url: url, name: name, size: res.size, width: res.width, height: res.height, format: res.format, quality: res.quality };
+          a.previewError = '';
+          var slot = $('cmp-' + a.id);
+          if (slot) slot.innerHTML = '<img alt="' + t('bis_processed') + '" src="' + url + '">';
+        } catch (e) {
+          a.previewError = (e && e.message) || t('bis_preview_fail');
+          var slot2 = $('cmp-' + a.id);
+          if (slot2) slot2.innerHTML = '<div style="display:flex;height:100%;align-items:center;justify-content:center;color:var(--danger);font-size:11px;padding:4px;text-align:center;">' + t('bis_failed') + '</div>';
+        }
+        await yieldToUI();
+      }
+    }
+
+    /* ==================== 批量执行 ==================== */
+    async function runBatch(onlyFailed) {
+      if (state.busy) return;
+      invalidatePreview();
+      var list = state.assets.filter(function (a) {
+        if (onlyFailed) return a.status === 'error';
+        return a.status !== 'loading';
+      });
+      if (!list.length) { toast(onlyFailed ? '没有失败项需要重跑' : '请先上传图片', onlyFailed ? 'info' : 'error'); return; }
+
+      state.busy = true; setRuleFormDisabled(true); updateUI();
+      state.progress = { done: 0, total: list.length };
+      updateProgress();
+
+      // 快照，保证整批一致
+      var ruleSnapshot = JSON.parse(JSON.stringify(state.rule));
+      var wmImgSnapshot = state.watermarkImg;
+      
+      var batchNames = new Set();
+      state.assets.forEach(function (a) {
+        if (list.indexOf(a) < 0 && a.status === 'done' && a.result && a.result.name) {
+          batchNames.add(a.result.name);
+        }
+      });
+
+      var ok = 0, fail = 0;
+      try {
+        for (var i = 0; i < list.length; i++) {
+          var a = list[i];
+          // 注意：移除了释放 a.previewResult.url 的逻辑，防止预览区裂图
+          a.status = 'processing'; a.error = ''; updateAssetItem(a);
+          await yieldToUI();
+          try {
+            var res = await processOne(a, ruleSnapshot, wmImgSnapshot);
+            var ext = res.actualExt;
+            var name = buildName(a, ruleSnapshot, state.assets.indexOf(a) + 1, ext, res, batchNames);
+            if (a.result && a.result.url) URL.revokeObjectURL(a.result.url);
+            a.result = { blob: res.blob, url: URL.createObjectURL(res.blob), name: name, size: res.size, width: res.width, height: res.height, format: res.format, quality: res.quality };
+            a.status = 'done'; a.stale = false; ok++;
+          } catch (e) {
+            a.status = 'error'; a.error = (e && e.message) || '处理失败'; fail++;
+          }
+          state.progress.done++;
+          updateProgress(); updateAssetItem(a); updateUI();
+          await yieldToUI();
+        }
+      } finally {
+        state.busy = false; setRuleFormDisabled(false);
+        updateUI(); renderQC();
+      }
+      // 重跑后自动刷新预览，避免缩略图与最新结果不一致
+      if (!onlyFailed) { runPreview(); }
+      
+      var msg = t('bis_batch_done').replace('{n}', ok) + (fail ? t('bis_batch_fail_part').replace('{n}', fail) : '');
+      toast(msg, fail ? 'info' : 'success');
+      $('progress-text').textContent = fail ? t('bis_done_with_fail').replace('{n}', fail) : t('bis_all_done');
+      // 工作流回传：结构化摘要（文件名列表，不含原图二进制）
+      var done = state.assets.filter(function (a) { return a.status === 'done' && a.result; });
+      var rows = done.map(function (a) {
+        return [a.name, a.result.name, a.result.width + '×' + a.result.height, formatSize(a.result.size), a.result.format];
+      });
+      notifyWorkflow({ summary: msg, headers: [t('bis_col_srcname'), t('bis_col_outname'), t('bis_col_dims'), t('bis_col_size'), t('bis_col_format')], rows: rows, count: done.length });
+    }
+
+    function updateProgress() {
+      var total = state.progress.total || 0;
+      var done = state.progress.done || 0;
+      var pct = total ? Math.round(done / total * 100) : 0;
+      $('progress-fill').style.width = pct + '%';
+      $('progress-pct').textContent = pct + '%';
+      if (state.busy) $('progress-text').textContent = t('bis_processing_progress').replace('{done}', done).replace('{total}', total);
+      else if (total && done >= total) { /* handled elsewhere */ }
+      else if (!total) $('progress-text').textContent = t('bis_ready');
+    }
+
+    /* ==================== 导出 ZIP + CSV ==================== */
+    function toCsv(rows) {
+      return rows.map(function (row) {
+        return row.map(function (cell) {
+          var s = String(cell == null ? '' : cell);
+          if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+          return s;
+        }).join(',');
+      }).join('\r\n');
+    }
+
+    async function exportZip() {
+      var done = state.assets.filter(function (a) { return a.status === 'done' && a.result; });
+      if (!done.length) { toast(t('bis_err_no_export'), 'error'); return; }
+      if (typeof JSZip === 'undefined') { toast(t('bis_err_zip_lib'), 'error'); return; }
+      var zip = new JSZip();
+      var rows = [[t('bis_col_srcname'), t('bis_col_outname'), t('bis_col_dims'), t('bis_col_size'), t('bis_col_format'), t('bis_col_status'), t('bis_col_failreason')]];
+      var usedPaths = {};
+      done.forEach(function (a) {
+        var zipPath = a.relPath ? a.relPath.replace(/[^/]*$/, a.result.name) : a.result.name;
+        if (usedPaths[zipPath]) {
+          var n = 2;
+          while (usedPaths[addNumberSuffix(zipPath, n)]) n++;
+          zipPath = addNumberSuffix(zipPath, n);
+        }
+        usedPaths[zipPath] = true;
+        zip.file(zipPath, a.result.blob);
+        rows.push([a.name, zipPath, a.result.width + '×' + a.result.height, formatSize(a.result.size), a.result.format, t('bis_success'), '']);
+      });
+      state.assets.filter(function (a) { return a.status === 'error'; }).forEach(function (a) {
+        rows.push([a.name, '', '', '', '', t('bis_failed'), a.error || t('bis_failed_process')]);
+      });
+      zip.file('处理报告.csv', '\ufeff' + toCsv(rows));
+      var ruleJson = JSON.stringify(state.rule, null, 2);
+      zip.file('规则.json', ruleJson);
+
+      toast(t('bis_packing').replace('{n}', done.length), 'info');
+      try {
+        var blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+        downloadBlob(blob, '主图批量处理-' + stamp() + '.zip');
+        toast(t('bis_packed').replace('{n}', done.length), 'success');
+      } catch (e) {
+        toast(t('bis_pack_fail').replace('{msg}', e && e.message ? e.message : t('bis_err_unknown')), 'error');
+      }
+    }
+
+    /* ==================== 规则导入/复制 ==================== */
+    function copyRule() {
+      var json = JSON.stringify(state.rule, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(json).then(function () { toast(t('bis_rule_copied'), 'success'); }, function () { prompt(t('bis_copy_rule_prompt'), json); });
+      } else { prompt(t('bis_copy_rule_prompt'), json); }
+    }
+    function importRule() {
+      var text = prompt(t('bis_paste_rule_prompt'), '');
+      if (!text) return;
+      try {
+        var obj = JSON.parse(text);
+        state.rule = mergeRule(defaultRule(), validateRule(obj));
+        state.activePreset = '';
+        document.querySelectorAll('.preset-chip').forEach(function (c) { c.classList.remove('active'); });
+        fillUIFromRule(); markDirty(); updateUI();
+        toast(t('bis_rule_imported'), 'success');
+      } catch (e) { toast(t('bis_rule_parse_fail').replace('{msg}', e && e.message ? e.message : ''), 'error'); }
+    }
+
+    /* ==================== UI 更新 ==================== */
+    var RULE_CONTROL_IDS = ['r-mode', 'r-w', 'r-h', 'r-bg-type', 'r-bg-color', 'r-padding', 'r-target', 'r-format', 'r-qmin', 'r-qmax', 'r-priority',
+      'r-wm-type', 'r-wm-pos', 'r-wm-text', 'r-wm-color', 'r-wm-opacity', 'r-wm-margin', 'r-wm-scale', 'r-naming', 'r-sku-prefix', 'r-wm-img'];
+    function setRuleFormDisabled(disabled) {
+      RULE_CONTROL_IDS.forEach(function (id) { var el = $(id); if (el) el.disabled = disabled; });
+    }
+
+    function updateUI() {
+      var total = state.assets.length;
+      var done = state.assets.filter(function (a) { return a.status === 'done'; }).length;
+      var fail = state.assets.filter(function (a) { return a.status === 'error'; }).length;
+      $('asset-count').textContent = total + t('bis_unit_zhang');
+      $('stat-total').textContent = total + t('bis_unit_zhang');
+      $('stat-done').textContent = done + t('bis_unit_zhang');
+      $('stat-fail').textContent = fail + t('bis_unit_zhang');
+      $('btn-clear').hidden = total === 0;
+      $('btn-folder').hidden = !SUPPORTS_DIRECTORY || total === 0;
+      $('btn-run').disabled = state.busy || total === 0 || isOversized();
+      $('btn-zip').disabled = state.busy || done === 0;
+      $('btn-retry').disabled = state.busy || fail === 0;
+      $('btn-rerun').disabled = state.busy || total === 0;
+      $('btn-preview').disabled = state.busy || total === 0;
+      if (!state.busy) updateProgress();
+    }
+
+    /* ==================== 主题 ==================== */
+    function initTheme() {
+      var label = $('theme-label');
+      function sync() {
+        var theme = document.documentElement.getAttribute('data-theme') || 'dark';
+        if (label) label.textContent = theme === 'dark' ? t('bis_themeDark') : t('bis_themeLight');
+      }
+      sync();
+      window.addEventListener('theme:changed', sync);
+      var btn = $('theme-toggle-btn');
+      if (btn) btn.addEventListener('click', function () { if (window.ThemeManager) window.ThemeManager.toggleTheme(); });
+    }
+
+    /* ==================== 事件绑定 ==================== */
+    function bindEvents() {
+      var zone = $('upload-zone');
+      var fileInput = $('file-input');
+      var folderInput = $('folder-input');
+
+      // 阻止把文件拖到页面非上传区时浏览器直接打开该文件（会导致未导出的结果整页丢失）
+      ['dragover', 'drop'].forEach(function (ev) {
+        document.addEventListener(ev, function (e) { e.preventDefault(); });
+      });
+
+      zone.addEventListener('click', function () { fileInput.click(); });
+      zone.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        zone.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); zone.classList.add('dragover'); });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        zone.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); zone.classList.remove('dragover'); });
+      });
+      zone.addEventListener('drop', function (e) {
+        var dt = e.dataTransfer;
+        if (dt && dt.files && dt.files.length) addFiles(dt.files);
+      });
+      fileInput.addEventListener('change', function () { addFiles(fileInput.files); fileInput.value = ''; });
+      $('btn-folder').addEventListener('click', function () { folderInput.click(); });
+      folderInput.addEventListener('change', function () { addFiles(folderInput.files); folderInput.value = ''; });
+
+      $('btn-clear').addEventListener('click', function () {
+        if (state.busy) { toast(t('bis_processing_clear'), 'info'); return; }
+        state.assets.forEach(function (a) {
+          if (a.result && a.result.url) URL.revokeObjectURL(a.result.url);
+          if (a.previewResult && a.previewResult.url) URL.revokeObjectURL(a.previewResult.url);
+        });
+        state.assets = []; state.progress = { done: 0, total: 0 };
+        renderAssets(); updateUI(); renderQC();
+        $('compare-grid').innerHTML = ''; $('compare-tip').hidden = false;
+      });
+
+      $('btn-parse').addEventListener('click', doParse);
+      document.querySelectorAll('.preset-chip').forEach(function (c) {
+        c.addEventListener('click', function () { applyPreset(c.dataset.preset); });
+      });
+
+      ['r-mode', 'r-w', 'r-h', 'r-bg-type', 'r-bg-color', 'r-padding', 'r-target', 'r-format', 'r-qmin', 'r-qmax', 'r-priority',
+       'r-wm-pos', 'r-wm-text', 'r-wm-color', 'r-wm-opacity', 'r-wm-margin', 'r-wm-scale', 'r-naming', 'r-sku-prefix'
+      ].forEach(function (id) {
+        var el = $(id);
+        if (!el) return;
+        el.addEventListener('input', syncRuleFromUI);
+        el.addEventListener('change', syncRuleFromUI);
+      });
+
+      // 数字输入框拦截科学计数法字符（e/E/+/-），避免 parseInt('1e3') 被解析成 1
+      ['r-w', 'r-h', 'r-target', 'r-qmin', 'r-qmax'].forEach(function (id) {
+        var el = $(id);
+        if (!el) return;
+        el.addEventListener('keydown', function (e) {
+          if (['e', 'E', '+', '-'].indexOf(e.key) >= 0) e.preventDefault();
+        });
+      });
+
+      $('r-wm-type').addEventListener('change', function () {
+        state.rule.watermark.type = this.value;
+        syncWmVisibility();
+        syncScaleSlider();
+        syncRuleFromUI();
+      });
+
+      $('r-wm-img').addEventListener('change', function () {
+        var inputEl = this;
+        var f = inputEl.files && inputEl.files[0];
+        if (!f) return;
+        var url = URL.createObjectURL(f);
+        var img = new Image();
+        img.onload = function () {
+          if (inputEl.files[0] !== f) { URL.revokeObjectURL(url); return; } // 修复：防竞态
+          if (state.watermarkImg && state.watermarkImg.__url) URL.revokeObjectURL(state.watermarkImg.__url);
+          state.watermarkImg = img; state.watermarkImg.__url = url; state.watermarkImgName = f.name;
+          state.rule.watermark.type = 'image';
+          $('r-wm-type').value = 'image';
+          syncWmVisibility();
+          syncScaleSlider(); // 关键：滑杆同步到图片水印实际缩放，避免“显示 6% 实际 20%”
+          syncRuleFromUI();
+          renderRuleExplain(); markDirty();
+          toast(t('bis_wm_loaded').replace('{name}', f.name), 'success');
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); toast(t('bis_wm_parse_fail'), 'error'); };
+        img.src = url;
+      });
+
+      $('btn-preview').addEventListener('click', runPreview);
+      $('btn-run').addEventListener('click', function () { runBatch(false); });
+      $('btn-retry').addEventListener('click', function () { runBatch(true); });
+      $('btn-rerun').addEventListener('click', function () {
+        var doneCount = state.assets.filter(function (a) { return a.status === 'done'; }).length;
+        if (doneCount > 0 && !state.busy) {
+          var summary = explainRule(state.rule).replace(/<[^>]+>/g, '');
+          if (!confirm(t('bis_confirm_rerun').replace('{total}', state.assets.length).replace('{done}', doneCount).replace('{summary}', summary))) return;
+        }
+        runBatch(false);
+      });
+      $('btn-zip').addEventListener('click', exportZip);
+      $('btn-copy-rule').addEventListener('click', copyRule);
+      $('btn-import-rule').addEventListener('click', importRule);
+    }
+
+    /* ==================== 对外 API ==================== */
+    window.BatchImageStudio = {
+      version: '1.1.3',
+      parseRules: function (text) { return parseRulesWithFallback(text).rule; },
+      explain: function (rule) { return explainRule(rule || state.rule); },
+      defaultRule: defaultRule,
+      validateRule: validateRule,
+      setRuleParser: function (fn) { customRuleParser = typeof fn === 'function' ? fn : null; },
+      process: async function (ruleJson, files, options) {
+        var opts = options || {};
+        var raw = typeof ruleJson === 'string' ? JSON.parse(ruleJson) : (ruleJson || defaultRule());
+        var rule;
+        try { rule = mergeRule(defaultRule(), validateRule(raw)); }
+        catch (e) { throw new Error(t('bis_err_rule_invalid').replace('{msg}', e && e.message ? e.message : '')); }
+        var arr = Array.prototype.slice.call(files || []);
+        var out = [];
+        var processNames = new Set();
+        for (var i = 0; i < arr.length; i++) {
+          var file = arr[i];
+          var asset = { id: uid(), file: file, name: file.name || ('image-' + i), kind: detectKind(file), size: file.size || 0, status: 'ready', error: '', thumb: '', width: 0, height: 0, result: null, relPath: file.webkitRelativePath || '' };
+          try {
+            var res = await processOne(asset, rule, null);
+            var name = buildName(asset, rule, i + 1, res.actualExt, res, processNames);
+            var item = { source: asset.name, output: name, status: 'done', width: res.width, height: res.height, size: res.size, format: res.format };
+            if (opts.returnBlob) item.blob = res.blob;
+            out.push(item);
+          } catch (e) {
+            out.push({ source: asset.name, output: '', status: 'error', error: (e && e.message) || '处理失败' });
+          }
+        }
+        return out;
+      }
+    };
+
+    /* ==================== 初始化 ==================== */
+    function init() {
+      initTheme();
+      bindEvents();
+      fillUIFromRule();
+      renderAssets();
+      updateUI();
+      renderQC();
+      WorkflowBridge.init({ tool: 'image-studio' });
+      window.__toolionDemoImporter = addFiles;
+      WorkflowBridge.onDataReceived(function(p){ window.__wbUpstream=p; if(p&&p.rows&&p.rows.length) toast(t('bis_upstream').replace('{n}', p.rows.length),'info'); });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+  </script>
+
+  <!-- Service Worker 注册（离线 PWA） -->
+  <script>
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/batch-image-studio/sw.js', { scope: '/batch-image-studio/' }).catch(function () {});
+    });
+  }
+  </script>
+
+  <script src="../../assets/footer.js"></script>
+  <script src="../batch-workspace/assets/workflow-bridge.js"></script>
+  <script src="../batch-workspace/demo-loader.js"></script>
+</body>
+</html>

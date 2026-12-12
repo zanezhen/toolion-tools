@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow" />
+  <title>一句话创建工作流 · 规则调试页</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6;padding:24px;}
+    .wrap{max-width:1000px;margin:0 auto;}
+    h1{font-size:1.25rem;margin-bottom:6px;}
+    .sub{color:#94a3b8;font-size:13px;margin-bottom:18px;}
+    .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+    textarea{width:100%;min-height:80px;padding:12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:15px;font-family:inherit;resize:vertical;outline:none;}
+    textarea:focus{border-color:#60a5fa;}
+    select{padding:8px 12px;border-radius:9px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:14px;}
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;}
+    @media(max-width:760px){.cols{grid-template-columns:1fr;}}
+    .panel{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;}
+    .panel h2{font-size:13px;color:#94a3b8;margin-bottom:8px;font-weight:700;}
+    pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;white-space:pre-wrap;word-break:break-word;color:#a5f3fc;}
+    .examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+    .chip{padding:5px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;font-size:12.5px;cursor:pointer;}
+    .chip:hover{border-color:#60a5fa;color:#93c5fd;}
+    .ok{color:#4ade80;} .bad{color:#f87171;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>一句话创建工作流 · 规则调试页</h1>
+    <p class="sub">输入一段话，实时查看纯规则解析结果（JSON）。规则来自 nl-parser.js，与控制台无关，纯本地。</p>
+    <div class="bar">
+      <select id="ws">
+        <option value="ecommerce">电商工作区 ecommerce</option>
+        <option value="finance">财务工作区 finance</option>
+      </select>
+      <button class="chip" id="copy">复制结果 JSON</button>
+      <span class="chip" id="status" style="cursor:default;"></span>
+    </div>
+    <textarea id="input" placeholder="在这里输入一句话，例如：帮我做 3 月份的银行流水对账，客户是 XX 公司"></textarea>
+    <div class="examples" id="examples"></div>
+    <div class="cols">
+      <div class="panel"><h2>parse() 结果</h2><pre id="out-full">—</pre></div>
+      <div class="panel"><h2>分项</h2><pre id="out-parts">—</pre></div>
+    </div>
+  </div>
+
+  <script src="nl-parser.js"></script>
+  <script>
+    var NL = window.WorkspaceNL;
+    var $ = function (id) { return document.getElementById(id); };
+
+    var EXAMPLES = {
+      ecommerce: ['帮我做 3 月份上新', '有一批新品要跑一下', '搬店到抖音', '把这个店的数据迁到拼多多', '清理一下这批 SKU', '生成一下文案', '发票对账', '帮我做一下'],
+      finance: ['帮我做 3 月份的银行流水对账，客户是 XX 公司', '3 月流水核对一下', '上个月的发票核对', '核一下这个月的发票', '把客户 A 的凭证汇总一下', '这份数据脱敏外发', '做对账', '做发票对了', '帮我做一下', '']
+    };
+
+    function renderExamples() {
+      var ws = $('ws').value;
+      $('examples').innerHTML = (EXAMPLES[ws] || []).map(function (t) {
+        return '<span class="chip" data-t="' + encodeURIComponent(t) + '">' + (t === '' ? '(空)' : t) + '</span>';
+      }).join('');
+      $('examples').querySelectorAll('[data-t]').forEach(function (c) {
+        c.addEventListener('click', function () { $('input').value = decodeURIComponent(c.dataset.t); run(); });
+      });
+    }
+
+    function run() {
+      var text = $('input').value;
+      var ws = $('ws').value;
+      var result = NL.parse(text, { workspace: ws });
+      $('out-full').textContent = JSON.stringify(result, null, 2);
+      var parts = {
+        template: NL.parseTemplate(text, ws),
+        time: NL.parseTime(NL.normalize(text)),
+        client: ws === 'finance' ? NL.parseClient(text) : null,
+        tool: NL.parseTools(text, ws),
+        normalized: NL.normalize(text),
+        projectName: result.projectName
+      };
+      $('out-parts').textContent = JSON.stringify(parts, null, 2);
+      var s = $('status');
+      if (result.ok) { s.textContent = '解析成功 · 置信度 ' + result.confidence; s.className = 'chip ok'; }
+      else { s.textContent = '解析失败 · ' + result.reason; s.className = 'chip bad'; }
+    }
+
+    $('input').addEventListener('input', run);
+    $('ws').addEventListener('change', function () { renderExamples(); run(); });
+    $('copy').addEventListener('click', function () {
+      var t = $('out-full').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ $('copy').textContent='已复制 ✓'; setTimeout(function(){$('copy').textContent='复制结果 JSON';},1200); });
+    });
+
+    renderExamples();
+    run();
+  </script>
+</body>
+</html>

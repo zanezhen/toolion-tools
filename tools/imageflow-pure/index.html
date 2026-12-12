@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow" />
+  <title>纯前端图片压缩与格式转换 - 不上传服务器，本地处理 | ImageFlow</title>
+  <meta name="description" content="免费纯前端图片压缩与格式转换工具：拖入图片即可在浏览器本地完成压缩、转 WebP / JPEG / PNG、尺寸调整、去噪与锐化，支持批量处理并打包 ZIP 下载。图片全程不上传服务器，无需注册。">
+  <meta name="keywords" content="纯前端图片压缩, 图片不上传, 本地图片压缩, 图片转 WebP, 批量图片压缩, 图片格式转换, 浏览器图片处理, 隐私图片处理, ImageFlow 纯前端版">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <meta property="og:title" content="纯前端图片压缩与格式转换 - 不上传服务器，本地处理 | ImageFlow" />
+  <meta property="og:description" content="拖入图片即可在浏览器本地完成压缩、转 WebP/JPEG/PNG、尺寸调整、去噪与锐化，批量打包 ZIP 下载，图片全程不上传服务器。" />
+  <meta property="og:type" content="website" />
+<!-- 引入 ZIP 打包库（defer 不阻塞首屏解析） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px; }
+    header.page-head { margin-bottom: 22px; }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em; }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em; }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line); }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s; flex-shrink: 0; }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card); flex-shrink: 0; }
+    .nav-icon img { width: 20px; height: 20px; border-radius: 4px; }
+    .nav-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    
+    .theme-toggle-btn { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s; font-family: inherit; white-space: nowrap; }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+    .theme-toggle-btn svg { width: 15px; height: 15px; }
+
+    /* ---------- 布局 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 22px; align-items: start; }
+    .main-panel { display: flex; flex-direction: column; gap: 22px; }
+    .result-panel { position: sticky; top: 20px; display: flex; flex-direction: column; padding: 22px; }
+
+    /* ---------- Tabs ---------- */
+    .tabs { display: flex; gap: 4px; background: var(--surface-2); border-radius: 10px; padding: 4px; margin-bottom: 20px; width: fit-content; border: 1px solid var(--line); flex-wrap: wrap; }
+    .tab { padding: 8px 20px; border-radius: 7px; border: none; background: transparent; color: var(--ink-soft); cursor: pointer; font-size: 14px; font-weight: 600; transition: all .15s; font-family: inherit; }
+    .tab.active { background: var(--card); color: var(--brand); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .tab:hover:not(.active) { color: var(--ink); background: var(--card); }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ---------- 上传区 ---------- */
+    .upload-zone { border: 2px dashed var(--line); border-radius: var(--radius); padding: 40px 20px; text-align: center; cursor: pointer; transition: all .15s; background: var(--surface-2); margin-bottom: 20px; }
+    .upload-zone:hover, .upload-zone.dragover { border-color: var(--brand); background: var(--brand-soft); }
+    .upload-zone .icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .upload-zone .hint { color: var(--ink-soft); font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .upload-zone .subhint { color: var(--ink-mute); font-size: 13px; }
+
+    .upload-preview { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; margin-bottom: 20px; }
+    .preview-item { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+    .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .preview-item .remove-btn { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,0.6); color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+    .preview-item .remove-btn:hover { background: var(--danger); }
+    .preview-item .file-size { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; text-align: center; padding: 2px 0; }
+
+    /* ---------- 表单 ---------- */
+    .form-section { margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+    .form-section:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+    .form-section-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .form-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .form-group { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+    .form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--surface-2); font-family: inherit; font-size: 14px; outline: none; transition: all .15s; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--brand); background: var(--card); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12); }
+    .checkbox-group { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 0; }
+    .checkbox-group input { width: 16px; height: 16px; accent-color: var(--brand); cursor: pointer; }
+
+    /* 下拉框暗色适配 */
+    select option { background-color: var(--card); color: var(--ink); }
+
+    /* ---------- 按钮 ---------- */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 14px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; }
+    .btn:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover:not(:disabled) { background: #1a6aa8; border-color: #1a6aa8; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #7dd3fc; border-color: #7dd3fc; }
+    .btn-secondary { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+    .btn-secondary:hover:not(:disabled) { background: var(--card); border-color: var(--brand); }
+    .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 7px; }
+    
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+    .btn-row .btn { flex: 1; min-width: 120px; }
+
+    /* ---------- 结果展示区 ---------- */
+    #result-card { display: none; }
+    .result-image img { max-width: 100%; border-radius: 9px; border: 1px solid var(--line); margin-bottom: 16px; }
+    .result-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 16px; }
+    .result-table td { padding: 8px 0; border-bottom: 1px dashed var(--line); }
+    .result-table td:first-child { color: var(--ink-mute); font-weight: 500; }
+    .result-table td:last-child { color: var(--ink); font-weight: 600; text-align: right; }
+    .result-actions { display: flex; gap: 12px; }
+    .result-actions .btn { flex: 1; }
+
+    /* ---------- 提示与弹窗 ---------- */
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--ink-mute); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .empty-state .icon { font-size: 3rem; opacity: 0.5; }
+
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+    .toast { padding: 12px 20px; border-radius: 9px; background: var(--card); border: 1px solid var(--line); color: var(--ink); box-shadow: var(--shadow); font-size: 14px; font-weight: 500; animation: slideIn 0.3s ease-out; }
+    .toast.success { border-left: 4px solid var(--accent); }
+    .toast.error { border-left: 4px solid var(--danger); }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    [data-theme="light"] .spinner { border: 2px solid rgba(0,0,0,0.3); border-top-color: #111827; }
+
+    /* ---------- HowTo 与 FAQ ---------- */
+    .howto-section, .faq-section {
+      padding: 22px;
+      margin-top: 26px;
+    }
+    .howto-section h2, .faq-section h2 {
+      font-size: 1.1rem;
+      margin: 0 0 14px;
+      letter-spacing: -.005em;
+    }
+    .howto-steps { margin: 0; padding-left: 20px; color: var(--ink-soft); font-size: 14px; }
+    .howto-steps li { margin-bottom: 10px; }
+    .howto-steps li:last-child { margin-bottom: 0; }
+    .howto-steps strong { color: var(--ink); }
+    .faq-list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .faq-item { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 14px 16px; }
+    .faq-q { font-size: 14px; font-weight: 600; margin: 0 0 6px; color: var(--ink); }
+    .faq-a { font-size: 13.5px; margin: 0; color: var(--ink-soft); line-height: 1.65; }
+
+    /* ---------- 相关工具 ---------- */
+    .related-tools { padding: 22px; margin-top: 26px; }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: all .15s; }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft); }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px; color: var(--ink); }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute); }
+
+    /* ---------- 页脚（纯文本无边框无背景） ---------- */
+    .footer {
+      text-align: center;
+      padding: 24px 20px;
+      color: var(--ink-mute);
+      font-size: 13px;
+      background: transparent;
+    }
+    .footer a {
+      color: var(--ink-soft);
+      text-decoration: none;
+      margin: 0 6px;
+    }
+    .footer a:hover {
+      color: var(--brand);
+      text-decoration: underline;
+    }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; gap: 20px; }
+      .result-panel { position: static; order: 2; }
+      .main-panel { order: 1; }
+      .wrap { padding: 20px 14px 48px; }
+      .howto-section, .faq-section { padding: 16px; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important; } }
+  </style>
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        ifp_title: '纯前端图片压缩与格式转换 - 不上传服务器，本地处理 | ImageFlow',
+        ifp_back: '返回主页', ifp_navsub: '图像处理服务 · 纯本地处理，保护隐私',
+        ifp_themeToggle: '切换主题', ifp_themeDark: '暗色', ifp_themeLight: '亮色',
+        ifp_headline: '纯前端图片压缩与格式转换：不上传服务器，浏览器本地完成压缩 / 转 WebP / 尺寸调整',
+        ifp_head_sub: '拖入图片即可在浏览器本地完成压缩、转 WebP / JPEG / PNG、尺寸调整、去噪与锐化，支持批量打包 ZIP 下载。图片全程不会离开你的设备。',
+        ifp_drop_hint: '拖拽图片到此处，或点击选择文件', ifp_drop_sub: '支持多图，单文件最大 20MB',
+        ifp_opts: '⚙️ 处理选项', ifp_quality: '质量 (1-100)', ifp_preset: '压缩预设',
+        ifp_none: '无', ifp_low: '低压缩 (85%)', ifp_medium: '中压缩 (70%)', ifp_high: '高压缩 (50%)', ifp_extreme: '极致压缩 (30%)',
+        ifp_format: '输出格式', ifp_keep: '保持原格式',
+        ifp_resize: '📐 尺寸调整', ifp_width: '宽度 (px)', ifp_height: '高度 (px)', ifp_auto: '自动', ifp_fit: '适应模式',
+        ifp_fit_inside: '等比适应 (不放大)', ifp_fit_cover: '覆盖裁剪', ifp_fit_contain: '等比包含', ifp_fit_fill: '拉伸填充',
+        ifp_enhance: '✨ 图像增强', ifp_denoise: '去噪 / 模糊', ifp_light: '轻度', ifp_medium2: '中度', ifp_heavy: '强度',
+        ifp_sharpen: '锐化 / 对比度', ifp_autocolor: '自动色彩增强',
+        ifp_process: '开始处理并下载', ifp_batch: '批量处理打包 ZIP',
+        ifp_result: '处理结果', ifp_r_format: '格式', ifp_r_dim: '尺寸', ifp_r_orig: '原始大小',
+        ifp_r_comp: '处理后大小', ifp_r_ratio: '压缩比', ifp_r_saved: '节省', ifp_download: '下载保存',
+        ifp_placeholder: '处理结果将在这里展示',
+        ifp_howto_title: '如何用纯前端方式批量压缩和转换图片格式',
+        ifp_howto1_t: '上传图片', ifp_howto1_d: '：拖拽或点击上传区选择图片，支持多选，单文件最大 20MB。图片只在本机浏览器加载，不会上传服务器。',
+        ifp_howto2_t: '配置处理选项', ifp_howto2_d: '：按需设置压缩质量或预设、输出格式（保持原格式 / JPEG / PNG / WebP）、尺寸与适应模式（inside / cover / contain / fill），以及去噪、锐化、自动色彩增强。',
+        ifp_howto3_t: '处理并下载', ifp_howto3_d: '：点击「开始处理并下载」会处理第一张图片并立即保存；点击「批量处理打包 ZIP」会按当前选项处理全部图片，并打包成 ZIP 一次下载。',
+        ifp_faq_title: '常见问题',
+        ifp_faq1_q: '图片会上传到服务器吗？',
+        ifp_faq1_a: '不会。所有处理都在你的浏览器内用 Canvas 完成，图片从头到尾都不离开本机，也不经过任何服务器。断网状态下只要页面已加载即可正常使用。',
+        ifp_faq2_q: '支持哪些处理能力？',
+        ifp_faq2_a: '支持图片压缩（质量 1–100 可调，另有 4 档预设）、格式转换（可输出 JPEG / PNG / WebP，或保持原格式）、尺寸调整（inside / cover / contain / fill 四种适应模式）、图像增强（去噪轻/中/强度、锐化、自动色彩增强）。导出支持单张下载或批量打包 ZIP 下载。',
+        ifp_faq3_q: '支持哪些图片格式？',
+        ifp_faq3_a: '输入支持浏览器能解码的所有图片格式，包括 JPEG、PNG、WebP、GIF、BMP、TIFF、SVG 等，单文件最大 20MB。输出可选保持原格式，或指定为 JPEG、PNG、WebP。',
+        ifp_faq4_q: '批量处理有数量限制吗？',
+        ifp_faq4_a: '没有硬性数量限制，能处理多少取决于浏览器可用内存和单张图片大小。建议单次不超过几十张、单张不超过 20MB，否则可能出现处理变慢或失败。',
+        ifp_faq5_q: '和 ImageFlow 普通版有什么区别？',
+        ifp_faq5_a: '纯前端版所有处理都在你的浏览器本地完成，不上传服务器，不需要登录，适合对图片隐私敏感的场景；普通版由服务器处理，需要登录，支持同步与异步任务队列、更大的批量上限和 Pro 权益，适合需要账号管理、跨设备处理的场景。',
+        ifp_related: '相关工具',
+        ifp_rel1_name: '图像处理服务', ifp_rel1_desc: '自动压缩、格式转换、尺寸调整，支持同步和异步处理模式',
+        ifp_rel2_name: '批量图片设计工具', ifp_rel2_desc: '批量水印、滤镜、文字叠加、尺寸模板，打包下载',
+        ifp_rel3_name: 'ImageCraft（纯前端版）', ifp_rel3_desc: '纯前端批量图片处理，无需上传，全部在浏览器本地完成',
+        ifp_rel4_name: '颜色选择器/调色板生成器', ifp_rel4_desc: '从图片提取主色，生成配色方案',
+        ifp_rel5_name: '色盲模拟器', ifp_rel5_desc: '色觉障碍模拟与无障碍设计辅助',
+        ifp_rel6_name: '对比度检查器', ifp_rel6_desc: 'WCAG 无障碍标准对比度检测',
+        ifp_rel7_name: 'CSS 渐变生成器', ifp_rel7_desc: '生成 CSS 渐变代码，支持多种渐变类型',
+        ifp_rel8_name: 'QR 艺术解码', ifp_rel8_desc: '识别二维码/条码，支持艺术二维码解析',
+        ifp_rel9_name: '图片转PDF', ifp_rel9_desc: '将多张图片合并为 PDF 文档',
+        ifp_rel10_name: 'PDF 图片转换', ifp_rel10_desc: 'PDF 与图片格式相互转换',
+        ifp_err_skip: '{n} 超过 20MB，已跳过', ifp_err_invalid: '请选择有效的图片文件', ifp_added: '已添加 {n} 张图片',
+        ifp_err_canvas: 'Canvas 上下文不可用', ifp_err_toblob: 'Canvas toBlob 返回空结果（可能图片过大或浏览器内存不足）',
+        ifp_err_load: '图片加载失败', ifp_processing: '处理中...', ifp_done: '处理完成，已开始下载',
+        ifp_fail: '处理失败：', ifp_unknown: '未知错误', ifp_err_jszip: 'JSZip 库未加载，请检查网络或刷新页面重试',
+        ifp_batch_processing: '批量处理中...', ifp_processing_n: '处理中 ({n})',
+        ifp_batch_partial: '{n} 张图片处理失败，其余已打包', ifp_zipping: '正在打包 ZIP...',
+        ifp_batch_done: '批量处理完成，已开始下载', ifp_batch_fail: '批量处理失败：'
+      };
+      var en = {
+        ifp_title: 'Pure Frontend Image Compression & Format Conversion - No Server Upload, Processed Locally | ImageFlow',
+        ifp_back: 'Back to Home', ifp_navsub: 'Image processing service · processed locally, privacy protected',
+        ifp_themeToggle: 'Toggle theme', ifp_themeDark: 'Dark', ifp_themeLight: 'Light',
+        ifp_headline: 'Pure Frontend Image Compression & Format Conversion: No server upload; compress / convert to WebP / resize right in your browser',
+        ifp_head_sub: 'Drop in images to compress, convert to WebP / JPEG / PNG, resize, denoise and sharpen locally in your browser, with batch ZIP download. Your images never leave your device.',
+        ifp_drop_hint: 'Drag images here, or click to select files', ifp_drop_sub: 'Multiple images supported, up to 20MB each',
+        ifp_opts: '⚙️ Processing Options', ifp_quality: 'Quality (1-100)', ifp_preset: 'Compression Preset',
+        ifp_none: 'None', ifp_low: 'Low compression (85%)', ifp_medium: 'Medium compression (70%)', ifp_high: 'High compression (50%)', ifp_extreme: 'Extreme compression (30%)',
+        ifp_format: 'Output Format', ifp_keep: 'Keep original format',
+        ifp_resize: '📐 Resize', ifp_width: 'Width (px)', ifp_height: 'Height (px)', ifp_auto: 'Auto', ifp_fit: 'Fit Mode',
+        ifp_fit_inside: 'Fit inside (no upscale)', ifp_fit_cover: 'Cover (crop)', ifp_fit_contain: 'Contain', ifp_fit_fill: 'Fill (stretch)',
+        ifp_enhance: '✨ Image Enhancement', ifp_denoise: 'Denoise / Blur', ifp_light: 'Light', ifp_medium2: 'Medium', ifp_heavy: 'Strong',
+        ifp_sharpen: 'Sharpen / Contrast', ifp_autocolor: 'Auto color enhancement',
+        ifp_process: 'Process & Download', ifp_batch: 'Batch Process & ZIP',
+        ifp_result: 'Processing Result', ifp_r_format: 'Format', ifp_r_dim: 'Dimensions', ifp_r_orig: 'Original Size',
+        ifp_r_comp: 'Processed Size', ifp_r_ratio: 'Ratio', ifp_r_saved: 'Saved', ifp_download: 'Download',
+        ifp_placeholder: 'The processing result will be shown here',
+        ifp_howto_title: 'How to batch compress and convert image formats fully on the frontend',
+        ifp_howto1_t: 'Upload images', ifp_howto1_d: ': drag or click the upload area to select images, multiple supported, up to 20MB each. Images load only in your local browser and are never uploaded.',
+        ifp_howto2_t: 'Configure options', ifp_howto2_d: ': set compression quality or preset, output format (keep original / JPEG / PNG / WebP), size and fit mode (inside / cover / contain / fill), plus denoise, sharpen and auto color enhancement.',
+        ifp_howto3_t: 'Process and download', ifp_howto3_d: ': clicking "Process & Download" processes the first image and saves it immediately; clicking "Batch Process & ZIP" processes all images with the current options and downloads them as a single ZIP.',
+        ifp_faq_title: 'FAQ',
+        ifp_faq1_q: 'Will images be uploaded to a server?',
+        ifp_faq1_a: 'No. All processing is done with Canvas inside your browser; images never leave your machine and never pass through any server. As long as the page is loaded, it works even offline.',
+        ifp_faq2_q: 'What processing capabilities are supported?',
+        ifp_faq2_a: 'Image compression (quality 1–100 adjustable, plus 4 presets), format conversion (output JPEG / PNG / WebP or keep original), resizing (inside / cover / contain / fill), and image enhancement (light/medium/strong denoise, sharpen, auto color). Export supports single download or batch ZIP.',
+        ifp_faq3_q: 'Which image formats are supported?',
+        ifp_faq3_a: 'Input supports all formats your browser can decode, including JPEG, PNG, WebP, GIF, BMP, TIFF, SVG, up to 20MB each. Output can keep the original format or be set to JPEG, PNG or WebP.',
+        ifp_faq4_q: 'Is there a batch count limit?',
+        ifp_faq4_a: 'No hard limit; how many you can process depends on available browser memory and per-image size. We recommend no more than a few dozen per batch and under 20MB each, otherwise processing may slow down or fail.',
+        ifp_faq5_q: 'How does this differ from the standard ImageFlow?',
+        ifp_faq5_a: 'The pure frontend version does all processing locally in your browser, with no server upload and no login, ideal for privacy-sensitive images; the standard version processes on the server, requires login, and supports sync/async task queues, larger batch limits and Pro benefits, suited to account management and cross-device processing.',
+        ifp_related: 'Related Tools',
+        ifp_rel1_name: 'Image Processing Service', ifp_rel1_desc: 'Auto compress, format conversion, resize, with sync and async modes',
+        ifp_rel2_name: 'Batch Image Design Tool', ifp_rel2_desc: 'Batch watermark, filters, text overlay, size templates, packaged download',
+        ifp_rel3_name: 'ImageCraft (Pure Frontend)', ifp_rel3_desc: 'Pure frontend batch image processing, no upload, all done locally in the browser',
+        ifp_rel4_name: 'Color Picker / Palette Generator', ifp_rel4_desc: 'Extract dominant colors, generate color schemes',
+        ifp_rel5_name: 'Color Blindness Simulator', ifp_rel5_desc: 'Color vision deficiency simulation and accessibility design aid',
+        ifp_rel6_name: 'Contrast Checker', ifp_rel6_desc: 'WCAG accessibility contrast checking',
+        ifp_rel7_name: 'CSS Gradient Generator', ifp_rel7_desc: 'Generate CSS gradient code with multiple gradient types',
+        ifp_rel8_name: 'QR Art Decode', ifp_rel8_desc: 'Recognize QR/bar codes with artistic QR code parsing',
+        ifp_rel9_name: 'Images to PDF', ifp_rel9_desc: 'Merge multiple images into a PDF document',
+        ifp_rel10_name: 'PDF Image Conversion', ifp_rel10_desc: 'Convert between PDF and image formats',
+        ifp_err_skip: '{n} exceeds 20MB, skipped', ifp_err_invalid: 'Please select valid image files', ifp_added: 'Added {n} images',
+        ifp_err_canvas: 'Canvas context unavailable', ifp_err_toblob: 'Canvas toBlob returned an empty result (image may be too large or browser out of memory)',
+        ifp_err_load: 'Image failed to load', ifp_processing: 'Processing...', ifp_done: 'Done, download started',
+        ifp_fail: 'Processing failed: ', ifp_unknown: 'unknown error', ifp_err_jszip: 'JSZip library not loaded; check your network or refresh and retry',
+        ifp_batch_processing: 'Batch processing...', ifp_processing_n: 'Processing ({n})',
+        ifp_batch_partial: '{n} images failed; the rest were packaged', ifp_zipping: 'Packaging ZIP...',
+        ifp_batch_done: 'Batch done, download started', ifp_batch_fail: 'Batch processing failed: '
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="ifp_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title">ImageFlow</div>
+        <div class="nav-subtitle" data-i18n="ifp_navsub">图像处理服务 · 纯本地处理，保护隐私</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="ifp_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="ifp_themeDark" data-i18n-light="ifp_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="ifp_headline">纯前端图片压缩与格式转换：不上传服务器，浏览器本地完成压缩 / 转 WebP / 尺寸调整</h1>
+      <p class="sub" data-i18n="ifp_head_sub">拖入图片即可在浏览器本地完成压缩、转 WebP / JPEG / PNG、尺寸调整、去噪与锐化，支持批量打包 ZIP 下载。图片全程不会离开你的设备。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧主面板 -->
+      <div class="main-panel">
+        <div class="card" style="padding: 22px;">
+          <div class="upload-zone" id="upload-zone">
+            <div class="icon">📁</div>
+            <div class="hint" data-i18n="ifp_drop_hint">拖拽图片到此处，或点击选择文件</div>
+            <div class="subhint" data-i18n="ifp_drop_sub">支持多图，单文件最大 20MB</div>
+            <input type="file" id="file-input" accept="image/*" multiple style="display:none;" />
+          </div>
+          <div class="upload-preview" id="upload-preview"></div>
+
+          <div id="process-options" style="display:none;">
+            <div class="form-section">
+              <div class="form-section-title" data-i18n="ifp_opts">⚙️ 处理选项</div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label data-i18n="ifp_quality">质量 (1-100)</label>
+                  <input type="number" id="opt-quality" min="1" max="100" placeholder="80" />
+                </div>
+                <div class="form-group">
+                  <label data-i18n="ifp_preset">压缩预设</label>
+                  <select id="opt-preset">
+                    <option value="" data-i18n="ifp_none">无</option>
+                    <option value="low" data-i18n="ifp_low">低压缩 (85%)</option>
+                    <option value="medium" selected data-i18n="ifp_medium">中压缩 (70%)</option>
+                    <option value="high" data-i18n="ifp_high">高压缩 (50%)</option>
+                    <option value="extreme" data-i18n="ifp_extreme">极致压缩 (30%)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label data-i18n="ifp_format">输出格式</label>
+                  <select id="opt-format">
+                    <option value="" data-i18n="ifp_keep">保持原格式</option>
+                    <option value="jpeg">JPEG</option>
+                    <option value="png">PNG</option>
+                    <option value="webp">WebP</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title" data-i18n="ifp_resize">📐 尺寸调整</div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label data-i18n="ifp_width">宽度 (px)</label>
+                  <input type="number" id="opt-width" min="1" max="16384" placeholder="自动" data-i18n-placeholder="ifp_auto" />
+                </div>
+                <div class="form-group">
+                  <label data-i18n="ifp_height">高度 (px)</label>
+                  <input type="number" id="opt-height" min="1" max="16384" placeholder="自动" data-i18n-placeholder="ifp_auto" />
+                </div>
+                <div class="form-group">
+                  <label data-i18n="ifp_fit">适应模式</label>
+                  <select id="opt-fit">
+                    <option value="inside" data-i18n="ifp_fit_inside">等比适应 (不放大)</option>
+                    <option value="cover" data-i18n="ifp_fit_cover">覆盖裁剪</option>
+                    <option value="contain" data-i18n="ifp_fit_contain">等比包含</option>
+                    <option value="fill" data-i18n="ifp_fit_fill">拉伸填充</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title" data-i18n="ifp_enhance">✨ 图像增强</div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label data-i18n="ifp_denoise">去噪 / 模糊</label>
+                  <select id="opt-denoise">
+                    <option value="" data-i18n="ifp_none">无</option>
+                    <option value="light" data-i18n="ifp_light">轻度</option>
+                    <option value="medium" data-i18n="ifp_medium2">中度</option>
+                    <option value="heavy" data-i18n="ifp_heavy">强度</option>
+                  </select>
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                  <label class="checkbox-group">
+                    <input type="checkbox" id="opt-sharpen" />
+                    <span data-i18n="ifp_sharpen">锐化 / 对比度</span>
+                  </label>
+                  <label class="checkbox-group">
+                    <input type="checkbox" id="opt-autocolor" />
+                    <span data-i18n="ifp_autocolor">自动色彩增强</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-process" data-i18n="ifp_process">开始处理并下载</button>
+              <button class="btn btn-secondary" id="btn-batch" data-i18n="ifp_batch">批量处理打包 ZIP</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧结果面板 -->
+      <aside class="card result-panel">
+        <div id="result-card">
+          <h2 style="margin-bottom:20px;" data-i18n="ifp_result">处理结果</h2>
+          <div id="single-result-view">
+            <div class="result-image">
+              <img id="result-img" src="" alt="Result" />
+            </div>
+            <table class="result-table">
+              <tr><td data-i18n="ifp_r_format">格式</td><td id="res-format"></td></tr>
+              <tr><td data-i18n="ifp_r_dim">尺寸</td><td id="res-dimensions"></td></tr>
+              <tr><td data-i18n="ifp_r_orig">原始大小</td><td id="res-original-size"></td></tr>
+              <tr><td data-i18n="ifp_r_comp">处理后大小</td><td id="res-compressed-size"></td></tr>
+              <tr><td data-i18n="ifp_r_ratio">压缩比</td><td id="res-ratio"></td></tr>
+              <tr><td data-i18n="ifp_r_saved">节省</td><td id="res-saved"></td></tr>
+            </table>
+            <div class="result-actions">
+              <a class="btn btn-primary" id="result-download" href="#" download data-i18n="ifp_download">下载保存</a>
+            </div>
+          </div>
+        </div>
+
+        <div id="result-placeholder" style="text-align:center; padding: 40px 20px; color: var(--ink-mute);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.3; margin-bottom: 12px;">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <p style="font-size: 14px;" data-i18n="ifp_placeholder">处理结果将在这里展示</p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ============ HowTo ============ -->
+    <section class="card howto-section" aria-labelledby="howto-title">
+      <h2 id="howto-title" data-i18n="ifp_howto_title">如何用纯前端方式批量压缩和转换图片格式</h2>
+      <ol class="howto-steps">
+        <li><strong data-i18n="ifp_howto1_t">上传图片</strong><span data-i18n="ifp_howto1_d">：拖拽或点击上传区选择图片，支持多选，单文件最大 20MB。图片只在本机浏览器加载，不会上传服务器。</span></li>
+        <li><strong data-i18n="ifp_howto2_t">配置处理选项</strong><span data-i18n="ifp_howto2_d">：按需设置压缩质量或预设、输出格式（保持原格式 / JPEG / PNG / WebP）、尺寸与适应模式（inside / cover / contain / fill），以及去噪、锐化、自动色彩增强。</span></li>
+        <li><strong data-i18n="ifp_howto3_t">处理并下载</strong><span data-i18n="ifp_howto3_d">：点击「开始处理并下载」会处理第一张图片并立即保存；点击「批量处理打包 ZIP」会按当前选项处理全部图片，并打包成 ZIP 一次下载。</span></li>
+      </ol>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="card faq-section" aria-labelledby="faq-title">
+      <h2 id="faq-title" data-i18n="ifp_faq_title">常见问题</h2>
+      <ul class="faq-list">
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="ifp_faq1_q">图片会上传到服务器吗？</p>
+          <p class="faq-a" data-i18n="ifp_faq1_a">不会。所有处理都在你的浏览器内用 Canvas 完成，图片从头到尾都不离开本机，也不经过任何服务器。断网状态下只要页面已加载即可正常使用。</p>
+        </li>
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="ifp_faq2_q">支持哪些处理能力？</p>
+          <p class="faq-a" data-i18n="ifp_faq2_a">支持图片压缩（质量 1–100 可调，另有 4 档预设）、格式转换（可输出 JPEG / PNG / WebP，或保持原格式）、尺寸调整（inside / cover / contain / fill 四种适应模式）、图像增强（去噪轻/中/强度、锐化、自动色彩增强）。导出支持单张下载或批量打包 ZIP 下载。</p>
+        </li>
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="ifp_faq3_q">支持哪些图片格式？</p>
+          <p class="faq-a" data-i18n="ifp_faq3_a">输入支持浏览器能解码的所有图片格式，包括 JPEG、PNG、WebP、GIF、BMP、TIFF、SVG 等，单文件最大 20MB。输出可选保持原格式，或指定为 JPEG、PNG、WebP。</p>
+        </li>
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="ifp_faq4_q">批量处理有数量限制吗？</p>
+          <p class="faq-a" data-i18n="ifp_faq4_a">没有硬性数量限制，能处理多少取决于浏览器可用内存和单张图片大小。建议单次不超过几十张、单张不超过 20MB，否则可能出现处理变慢或失败。</p>
+        </li>
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="ifp_faq5_q">和 ImageFlow 普通版有什么区别？</p>
+          <p class="faq-a" data-i18n="ifp_faq5_a">纯前端版所有处理都在你的浏览器本地完成，不上传服务器，不需要登录，适合对图片隐私敏感的场景；普通版由服务器处理，需要登录，支持同步与异步任务队列、更大的批量上限和 Pro 权益，适合需要账号管理、跨设备处理的场景。</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============ 相关工具 ============ -->
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" style="margin-bottom: 16px;" data-i18n="ifp_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="https://www.toolion.cn/imageflow/">
+          <span class="related-name" data-i18n="ifp_rel1_name">图像处理服务</span>
+          <span class="related-desc" data-i18n="ifp_rel1_desc">自动压缩、格式转换、尺寸调整，支持同步和异步处理模式</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/imagecraft/">
+          <span class="related-name" data-i18n="ifp_rel2_name">批量图片设计工具</span>
+          <span class="related-desc" data-i18n="ifp_rel2_desc">批量水印、滤镜、文字叠加、尺寸模板，打包下载</span>
+        </a>
+        <a class="related-item" href="../../tools/imagecraft-pure/">
+          <span class="related-name" data-i18n="ifp_rel3_name">ImageCraft（纯前端版）</span>
+          <span class="related-desc" data-i18n="ifp_rel3_desc">纯前端批量图片处理，无需上传，全部在浏览器本地完成</span>
+        </a>
+        <a class="related-item" href="../../tools/color-picker/">
+          <span class="related-name" data-i18n="ifp_rel4_name">颜色选择器/调色板生成器</span>
+          <span class="related-desc" data-i18n="ifp_rel4_desc">从图片提取主色，生成配色方案</span>
+        </a>
+        <a class="related-item" href="../../tools/color-blindness-simulator/">
+          <span class="related-name" data-i18n="ifp_rel5_name">色盲模拟器</span>
+          <span class="related-desc" data-i18n="ifp_rel5_desc">色觉障碍模拟与无障碍设计辅助</span>
+        </a>
+        <a class="related-item" href="../../tools/contrast-checker/">
+          <span class="related-name" data-i18n="ifp_rel6_name">对比度检查器</span>
+          <span class="related-desc" data-i18n="ifp_rel6_desc">WCAG 无障碍标准对比度检测</span>
+        </a>
+        <a class="related-item" href="../../tools/css-gradient-generator/">
+          <span class="related-name" data-i18n="ifp_rel7_name">CSS 渐变生成器</span>
+          <span class="related-desc" data-i18n="ifp_rel7_desc">生成 CSS 渐变代码，支持多种渐变类型</span>
+        </a>
+        <a class="related-item" href="../../tools/qr-art-decode/">
+          <span class="related-name" data-i18n="ifp_rel8_name">QR 艺术解码</span>
+          <span class="related-desc" data-i18n="ifp_rel8_desc">识别二维码/条码，支持艺术二维码解析</span>
+        </a>
+        <a class="related-item" href="../../tools/image-to-pdf/">
+          <span class="related-name" data-i18n="ifp_rel9_name">图片转PDF</span>
+          <span class="related-desc" data-i18n="ifp_rel9_desc">将多张图片合并为 PDF 文档</span>
+        </a>
+        <a class="related-item" href="../../tools/pdf-img-convert/">
+          <span class="related-name" data-i18n="ifp_rel10_name">PDF 图片转换</span>
+          <span class="related-desc" data-i18n="ifp_rel10_desc">PDF 与图片格式相互转换</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= Footer ================= -->
+  <div class="footer">
+    <a href="https://beian.miit.gov.cn" target="_blank" rel="noopener noreferrer">粤ICP备2026080755号-1</a>
+    <span style="margin:0 6px;">·</span>
+    <a href="https://www.beian.gov.cn" target="_blank" rel="noopener noreferrer">粤公网安备44010502004159号</a>
+    <span style="margin:0 6px;">·</span>
+    <span>Toolion · 工具狮 © 2026</span>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <noscript>
+    <div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;color:#14213d;">
+      <h2 style="font-size:1.1rem;margin:0 0 8px;">需要启用 JavaScript</h2>
+      <p>ImageFlow 纯前端版的图片处理能力依赖浏览器的 Canvas API，需要启用 JavaScript 才能使用。启用后，拖入图片即可在本地完成压缩、转 WebP / JPEG / PNG、尺寸调整、去噪与锐化，支持批量打包 ZIP 下载，图片不会上传服务器。</p>
+    </div>
+  </noscript>
+
+  <script>
+    function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+    // ================= 全局状态 =================
+    let uploadedFiles = []; // { file, url, name, size, width, height }
+    let currentResultBlob = null;
+    const MAX_FILE_SIZE = 20 * 1024 * 1024;
+
+    // ================= 初始化 =================
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      initUpload();
+    });
+
+    function initTheme() {
+      const root = document.documentElement;
+      const saved = localStorage.getItem('theme');
+      const themeLabel = document.getElementById('theme-label');
+      
+      if (saved === 'light' || saved === 'dark') {
+        root.setAttribute('data-theme', saved);
+        themeLabel.innerText = saved === 'light' ? t('ifp_themeDark') : t('ifp_themeLight');
+      } else {
+        root.setAttribute('data-theme', 'dark');
+        themeLabel.innerText = t('ifp_themeDark');
+      }
+      
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        const current = root.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        themeLabel.innerText = next === 'light' ? t('ifp_themeDark') : t('ifp_themeLight');
+      });
+    }
+
+    function initUpload() {
+      const zone = document.getElementById('upload-zone');
+      const input = document.getElementById('file-input');
+
+      zone.addEventListener('click', () => input.click());
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+      });
+      input.addEventListener('change', function() {
+        if (this.files.length) handleFiles(this.files);
+        this.value = '';
+      });
+
+      // 预设联动质量
+      document.getElementById('opt-preset').addEventListener('change', function() {
+        const val = this.value;
+        const qInput = document.getElementById('opt-quality');
+        if (val === 'low') qInput.value = 85;
+        else if (val === 'medium') qInput.value = 70;
+        else if (val === 'high') qInput.value = 50;
+        else if (val === 'extreme') qInput.value = 30;
+      });
+
+      // 修复 9：手动修改质量时清空预设选择
+      document.getElementById('opt-quality').addEventListener('input', function() {
+        document.getElementById('opt-preset').value = '';
+      });
+    }
+
+    // ================= 读取文件 =================
+    function handleFiles(files) {
+      // 修复 6：过滤非图片、超出 20MB 的文件
+      const validFiles = Array.from(files).filter(f => {
+        if (!f.type.startsWith('image/')) return false;
+        if (f.size > MAX_FILE_SIZE) {
+          showToast(t('ifp_err_skip').replace('{n}', f.name), 'error');
+          return false;
+        }
+        return true;
+      });
+      if (!validFiles.length) {
+        if (!files.length) return;
+        return showToast(t('ifp_err_invalid'), 'error');
+      }
+
+      let loaded = 0;
+      let failed = 0;
+      const finish = () => {
+        if (loaded + failed === validFiles.length) {
+          renderPreviews();
+          if (uploadedFiles.length > 0) {
+            document.getElementById('process-options').style.display = 'block';
+          }
+          if (loaded > 0) showToast(t('ifp_added').replace('{n}', loaded));
+        }
+      };
+
+      validFiles.forEach(file => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        // 修复 2：图片加载失败的处理，避免流程卡死
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          failed++;
+          finish();
+        };
+        img.onload = () => {
+          // 修复 12：过滤宽高为 0 的异常图片
+          if (!img.width || !img.height) {
+            URL.revokeObjectURL(url);
+            failed++;
+            finish();
+            return;
+          }
+          uploadedFiles.push({
+            file, url, name: file.name, size: file.size, width: img.width, height: img.height
+          });
+          loaded++;
+          finish();
+        };
+        img.src = url;
+      });
+    }
+
+    function renderPreviews() {
+      const container = document.getElementById('upload-preview');
+      container.innerHTML = '';
+      uploadedFiles.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'preview-item';
+        div.innerHTML = 
+          '<img src="' + item.url + '" />' +
+          '<button class="remove-btn" onclick="removeFile(' + idx + ')">✕</button>' +
+          '<div class="file-size">' + formatSize(item.size) + '</div>';
+        container.appendChild(div);
+      });
+    }
+
+    window.removeFile = function(idx) {
+      const item = uploadedFiles[idx];
+      // 修复 7：释放 Blob URL，避免内存泄漏
+      if (item && item.url) URL.revokeObjectURL(item.url);
+      uploadedFiles.splice(idx, 1);
+      renderPreviews();
+      if (uploadedFiles.length === 0) {
+        document.getElementById('process-options').style.display = 'none';
+      }
+    };
+
+    // ================= 核心处理引擎 =================
+    async function processImage(item, options) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return reject(new Error(t('ifp_err_canvas')));
+
+            // 修复 8：尺寸参数边界保护
+            const reqW = options.width ? Math.max(1, parseInt(options.width) || 0) || null : null;
+            const reqH = options.height ? Math.max(1, parseInt(options.height) || 0) || null : null;
+            const imgRatio = img.width / img.height;
+
+            let targetW = img.width;
+            let targetH = img.height;
+            let drawW = img.width;
+            let drawH = img.height;
+            let offsetX = 0;
+            let offsetY = 0;
+
+            // 1. 先计算最终 canvas 尺寸与绘制参数
+            if (reqW || reqH) {
+              if (reqW && reqH) {
+                targetW = reqW;
+                targetH = reqH;
+              } else if (reqW) {
+                targetW = reqW;
+                targetH = Math.max(1, Math.round(reqW / imgRatio));
+              } else {
+                targetH = reqH;
+                targetW = Math.max(1, Math.round(reqH * imgRatio));
+              }
+
+              const targetRatio = targetW / targetH;
+
+              if (options.fit === 'cover') {
+                if (imgRatio > targetRatio) {
+                  drawH = targetH;
+                  drawW = drawH * imgRatio;
+                  offsetX = (targetW - drawW) / 2;
+                } else {
+                  drawW = targetW;
+                  drawH = drawW / imgRatio;
+                  offsetY = (targetH - drawH) / 2;
+                }
+              } else if (options.fit === 'contain') {
+                if (imgRatio > targetRatio) {
+                  drawW = targetW;
+                  drawH = drawW / imgRatio;
+                  offsetY = (targetH - drawH) / 2;
+                } else {
+                  drawH = targetH;
+                  drawW = drawH * imgRatio;
+                  offsetX = (targetW - drawW) / 2;
+                }
+              } else if (options.fit === 'inside') {
+                if (img.width > targetW || img.height > targetH) {
+                  if (imgRatio > targetRatio) {
+                    drawW = targetW;
+                    drawH = drawW / imgRatio;
+                  } else {
+                    drawH = targetH;
+                    drawW = drawH * imgRatio;
+                  }
+                  targetW = drawW;
+                  targetH = drawH;
+                } else {
+                  targetW = img.width;
+                  targetH = img.height;
+                  drawW = img.width;
+                  drawH = img.height;
+                }
+              }
+              // fill 模式直接拉伸，offset 保持 0，drawW/H = targetW/H
+              if (options.fit === 'fill') {
+                drawW = targetW;
+                drawH = targetH;
+              }
+            }
+
+            // 2. 设置 canvas 尺寸（必须在 filter 之前，因为重设尺寸会重置 2D 上下文状态）
+            canvas.width = Math.max(1, Math.round(targetW));
+            canvas.height = Math.max(1, Math.round(targetH));
+
+            // 3. 决定导出 MIME（修复 8：type 为空时 fallback）
+            let mime = options.format ? ('image/' + options.format) : (item.file.type || 'image/jpeg');
+            if (mime === 'image/jpg') mime = 'image/jpeg';
+
+            // 4. 透明图转 JPEG/WebP 时填充白底（修复 4）
+            if (mime === 'image/jpeg' || mime === 'image/webp') {
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            // 5. 设置滤镜（必须在 canvas 尺寸确定之后再设置，修复 1）
+            const filters = [];
+            if (options.denoise === 'light') filters.push('blur(0.5px)');
+            if (options.denoise === 'medium') filters.push('blur(1px)');
+            if (options.denoise === 'heavy') filters.push('blur(2px)');
+            if (options.sharpen) filters.push('contrast(1.1) brightness(1.05)');
+            if (options.autocolor) filters.push('saturate(1.2)');
+            if (filters.length > 0) {
+              ctx.filter = filters.join(' ');
+            }
+
+            // 6. 绘制
+            ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+            ctx.filter = 'none';
+
+            // 7. 导出 Blob（修复 8：quality 合法性校验）
+            let quality = 0.92;
+            if (options.quality) {
+              const q = parseFloat(options.quality) / 100;
+              if (isFinite(q) && q > 0 && q <= 1) quality = q;
+            }
+            if (mime === 'image/png') quality = undefined;
+
+            canvas.toBlob((blob) => {
+              if (blob) resolve(blob);
+              else reject(new Error(t('ifp_err_toblob')));
+            }, mime, quality);
+          } catch (e) {
+            reject(e);
+          }
+        };
+        img.onerror = () => reject(new Error(t('ifp_err_load')));
+        img.src = item.url;
+      });
+    }
+
+    function getOptions() {
+      return {
+        quality: document.getElementById('opt-quality').value,
+        format: document.getElementById('opt-format').value,
+        width: document.getElementById('opt-width').value,
+        height: document.getElementById('opt-height').value,
+        fit: document.getElementById('opt-fit').value,
+        denoise: document.getElementById('opt-denoise').value,
+        sharpen: document.getElementById('opt-sharpen').checked,
+        autocolor: document.getElementById('opt-autocolor').checked
+      };
+    }
+
+    // 修复 3：统一下载入口，FileSaver 未加载时降级到原生 <a>
+    function downloadBlob(blob, name) {
+      if (typeof saveAs === 'function') {
+        saveAs(blob, name);
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    }
+
+    // ================= 单张处理 =================
+    document.getElementById('btn-process').addEventListener('click', async function() {
+      if (uploadedFiles.length === 0) return;
+      
+      const btn = this;
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> ' + t('ifp_processing');
+
+      try {
+        const opts = getOptions();
+        const item = uploadedFiles[0];
+        const blob = await processImage(item, opts);
+        
+        // 释放上一次结果
+        const resultImg = document.getElementById('result-img');
+        if (resultImg.src && resultImg.src.startsWith('blob:')) {
+          try { URL.revokeObjectURL(resultImg.src); } catch (e) {}
+        }
+        currentResultBlob = blob;
+        
+        const newUrl = URL.createObjectURL(blob);
+        document.getElementById('result-placeholder').style.display = 'none';
+        document.getElementById('result-card').style.display = 'block';
+        
+        resultImg.src = newUrl;
+        document.getElementById('res-format').innerText = blob.type.split('/')[1].toUpperCase();
+        
+        const tempImg = new Image();
+        tempImg.src = newUrl;
+        await new Promise(r => { tempImg.onload = r; tempImg.onerror = r; });
+        
+        document.getElementById('res-dimensions').innerText = tempImg.width + ' × ' + tempImg.height;
+        document.getElementById('res-original-size').innerText = formatSize(item.size);
+        document.getElementById('res-compressed-size').innerText = formatSize(blob.size);
+        
+        const ratio = item.size / blob.size;
+        document.getElementById('res-ratio').innerText = ratio.toFixed(2) + '×';
+        
+        const saved = (1 - blob.size / item.size) * 100;
+        document.getElementById('res-saved').innerText = saved > 0 ? saved.toFixed(1) + '%' : '0%';
+        
+        const ext = opts.format ? opts.format : (item.name.split('.').pop() || 'jpg');
+        const fileName = item.name.replace(/\.[^.]+$/, '') + '_processed.' + ext;
+        const downloadBtn = document.getElementById('result-download');
+        downloadBtn.href = newUrl;
+        downloadBtn.download = fileName;
+        
+        downloadBlob(blob, fileName);
+        showToast(t('ifp_done'));
+        
+      } catch (err) {
+        console.error(err);
+        showToast(t('ifp_fail') + (err.message || t('ifp_unknown')), 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    });
+
+    // ================= 批量处理 =================
+    document.getElementById('btn-batch').addEventListener('click', async function() {
+      if (uploadedFiles.length === 0) return;
+      
+      // 修复 3：依赖检测
+      if (typeof JSZip === 'undefined') {
+        showToast(t('ifp_err_jszip'), 'error');
+        return;
+      }
+      
+      const btn = this;
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> ' + t('ifp_batch_processing');
+
+      try {
+        const opts = getOptions();
+        const zip = new JSZip();
+        const folder = zip.folder('imageflow-batch');
+        const failed = [];
+
+        for (let i = 0; i < uploadedFiles.length; i++) {
+          btn.innerHTML = '<span class="spinner"></span> ' + t('ifp_processing_n').replace('{n}', (i + 1) + '/' + uploadedFiles.length);
+          const item = uploadedFiles[i];
+          // 修复 5：单张失败不影响整批
+          try {
+            const blob = await processImage(item, opts);
+            const ext = opts.format ? opts.format : (item.name.split('.').pop() || 'jpg');
+            const fileName = item.name.replace(/\.[^.]+$/, '') + '_processed.' + ext;
+            folder.file(fileName, blob);
+          } catch (e) {
+            console.warn('处理失败：' + item.name, e);
+            failed.push(item.name);
+          }
+          // 让出主线程，避免页面假死
+          await new Promise(r => setTimeout(r, 5));
+        }
+
+        if (failed.length > 0) {
+          showToast(t('ifp_batch_partial').replace('{n}', failed.length), 'error');
+        }
+
+        btn.innerHTML = '<span class="spinner"></span> ' + t('ifp_zipping');
+        const content = await zip.generateAsync({ type: 'blob' });
+        downloadBlob(content, 'imageflow-batch-' + Date.now() + '.zip');
+        if (failed.length === 0) showToast(t('ifp_batch_done'));
+
+      } catch (err) {
+        console.error(err);
+        showToast(t('ifp_batch_fail') + (err.message || t('ifp_unknown')), 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    });
+
+    // ================= 工具函数 =================
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(2) + ' MB';
+    }
+
+    function showToast(msg, type) {
+      type = type || 'success';
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+  </script>
+</body>
+</html>

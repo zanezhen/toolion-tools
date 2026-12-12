@@ -1,0 +1,14 @@
+{
+  "name": "批量文案生成与多平台适配工作台 - Batch Copy Studio",
+  "short_name": "文案生成",
+  "description": "导入商品表，按平台规则用本地确定性模板批量生成淘宝/抖音/小红书/拼多多/京东文案，内置合规预检，导出多平台文案表，数据不上传。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#3b82f6",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "../../assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

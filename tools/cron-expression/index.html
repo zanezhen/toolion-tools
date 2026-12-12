@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cron 表达式可视化生成器 | Cron 表达式在线生成与解析</title>
+  <meta name="description"
+    content="Cron 表达式可视化生成器，支持可视化生成和解析 Cron 表达式，查看下次执行时间，适用于定时任务、CI/CD、作业调度等场景，本地处理无需上传，免费无需登录。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        cron_back: '返回主页', cron_title: 'Cron 表达式可视化生成器', cron_navsub: 'Cron 表达式生成与解析 · 本地处理',
+        cron_themeToggle: '切换主题', cron_themeDark: '暗色', cron_themeLight: '亮色',
+        cron_head_sub: 'Cron 表达式可视化生成器，支持可视化生成和解析 Cron 表达式，查看下次执行时间，适用于定时任务、CI/CD、作业调度等场景，本地处理无需上传。',
+        cron_builder: '可视化构建',
+        cron_min: '分', cron_min_title: '分钟 (0-59)',
+        cron_hour: '时', cron_hour_title: '小时 (0-23)',
+        cron_day: '日', cron_day_title: '日 (1-31)',
+        cron_month: '月', cron_month_title: '月 (1-12)',
+        cron_week: '周', cron_week_title: '星期 (0-6，0为周日)',
+        cron_format: '支持格式：* (任意)、5 (指定)、*/5 (每5单位)、1-5 (范围)、1,3,5 (列表)',
+        cron_presets: '常用预设',
+        cron_preset_minute: '每分钟', cron_preset_hour: '每小时', cron_preset_midnight: '每天午夜',
+        cron_preset_workday: '工作日 9:00', cron_preset_month1: '每月 1 号', cron_preset_year: '每年 1 月 1 日',
+        cron_result: '解析结果', cron_copy: '复制表达式', cron_desc_default: '每分钟执行一次', cron_next: '下次执行时间',
+        cron_disclaimer_prefix: '免责声明：',
+        cron_disclaimer_body: '本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。Cron 表达式计算依据标准 Unix Cron 规范。',
+        cron_related: '相关工具',
+        cron_rel1_name: 'JSON 格式化 / 压缩 / 转义', cron_rel1_desc: 'JSON 格式化美化 · 压缩 · 转义',
+        cron_rel2_name: 'JSON ↔ YAML ↔ CSV 互转', cron_rel2_desc: 'JSON/YAML/CSV 互相转换',
+        cron_rel3_name: 'JSON Diff（对比两个 JSON 的差异）', cron_rel3_desc: 'JSON 差异对比 · 本地处理',
+        cron_rel4_name: 'API 调试辅助：Mock 数据生成器', cron_rel4_desc: 'JSON Schema / TS 类型生成 Mock 数据 · 本地处理',
+        cron_rel5_name: '正则表达式测试器 / 解释器', cron_rel5_desc: '正则表达式测试与解释 · 本地处理',
+        cron_rel6_name: '.gitignore 生成器（按语言/框架勾选）', cron_rel6_desc: '按语言/框架勾选生成 .gitignore',
+        cron_rel7_name: 'Git 命令速查 / 交互式解释器', cron_rel7_desc: 'Git 命令查询与交互式解释',
+        cron_rel8_name: 'Conventional Commits 提交信息生成器', cron_rel8_desc: 'Commit Message 生成工具 · 本地处理',
+        cron_rel9_name: '随机密码/用户名/API Key 生成器', cron_rel9_desc: '随机字符串生成工具',
+        cron_rel10_name: '全能加密/解密工具箱', cron_rel10_desc: 'Base64 / URL / HTML / 十六进制 / Unicode 互转',
+        cron_rel11_name: '开源项目健康度检测', cron_rel11_desc: '开源项目活跃度、安全性和维护状况评估',
+        cron_rel12_name: '开源许可证合规检测', cron_rel12_desc: '自动检测依赖许可证合规性',
+        cron_err_step: '步长得是正整数',
+        cron_err_range: '数值超出范围 ({min}-{max})',
+        cron_err_range_order: '范围起始值不能大于结束值',
+        cron_err_segments: 'Cron 表达式必须是 5 段',
+        cron_err_too_strict: '未能计算出足够的执行时间，表达式可能过于苛刻',
+        cron_unit_minute: '分钟', cron_unit_hour: '小时', cron_unit_day: '日', cron_unit_month: '月',
+        cron_every: '每', cron_every_step: '每 {step} {unit}', cron_at: '在 {val} {unit}',
+        cron_week_0: '周日', cron_week_1: '周一', cron_week_2: '周二', cron_week_3: '周三', cron_week_4: '周四', cron_week_5: '周五', cron_week_6: '周六',
+        cron_to: '到', cron_list_sep: '、', cron_week_field: '周字段 {week}', cron_or: '或',
+        cron_minute_ordinal: '第 {min} 分钟', cron_every_minute: '每分钟执行一次', cron_exec_suffix: '执行',
+        cron_hour_point: '{hour}点', cron_minute_short: '{min}分',
+        cron_idx: '第 {n} 次', cron_weekday_label: '周{week}',
+        cron_wd_0: '日', cron_wd_1: '一', cron_wd_2: '二', cron_wd_3: '三', cron_wd_4: '四', cron_wd_5: '五', cron_wd_6: '六',
+        cron_err_expression: '表达式有误：', cron_cannot_parse: '无法解析', cron_check_input: '请检查输入的表达式',
+        cron_copied: '已复制', cron_copy_fail: '复制失败，请手动选择复制。'
+      };
+      var en = {
+        cron_back: 'Back to Home', cron_title: 'Cron Expression Visual Generator', cron_navsub: 'Generate & parse Cron expressions · processed locally',
+        cron_themeToggle: 'Toggle theme', cron_themeDark: 'Dark', cron_themeLight: 'Light',
+        cron_head_sub: 'Visual Cron expression generator with parsing and next-run times, ideal for scheduled tasks, CI/CD and job scheduling. Processed locally with no upload.',
+        cron_builder: 'Visual Builder',
+        cron_min: 'Min', cron_min_title: 'Minute (0-59)',
+        cron_hour: 'Hour', cron_hour_title: 'Hour (0-23)',
+        cron_day: 'Day', cron_day_title: 'Day (1-31)',
+        cron_month: 'Month', cron_month_title: 'Month (1-12)',
+        cron_week: 'Week', cron_week_title: 'Weekday (0-6, 0 = Sunday)',
+        cron_format: 'Supported: * (any), 5 (specific), */5 (every 5), 1-5 (range), 1,3,5 (list)',
+        cron_presets: 'Common Presets',
+        cron_preset_minute: 'Every minute', cron_preset_hour: 'Every hour', cron_preset_midnight: 'Daily midnight',
+        cron_preset_workday: 'Weekdays 9:00', cron_preset_month1: '1st of every month', cron_preset_year: 'Jan 1st yearly',
+        cron_result: 'Parse Result', cron_copy: 'Copy Expression', cron_desc_default: 'Runs every minute', cron_next: 'Next Run Times',
+        cron_disclaimer_prefix: 'Disclaimer: ',
+        cron_disclaimer_body: 'This tool processes data locally only; content is never uploaded to a server, so use it with confidence. Cron expression calculation follows the standard Unix Cron specification.',
+        cron_related: 'Related Tools',
+        cron_rel1_name: 'JSON Format / Compress / Escape', cron_rel1_desc: 'Format, beautify, compress and escape JSON',
+        cron_rel2_name: 'JSON ↔ YAML ↔ CSV Converter', cron_rel2_desc: 'Convert between JSON/YAML/CSV',
+        cron_rel3_name: 'JSON Diff (compare two JSON)', cron_rel3_desc: 'JSON diff comparison · processed locally',
+        cron_rel4_name: 'API Debugging: Mock Data Generator', cron_rel4_desc: 'Generate mock data from JSON Schema / TS types · locally',
+        cron_rel5_name: 'Regex Tester / Interpreter', cron_rel5_desc: 'Test and explain regular expressions · locally',
+        cron_rel6_name: '.gitignore Generator (by language/framework)', cron_rel6_desc: 'Generate .gitignore by language/framework',
+        cron_rel7_name: 'Git Command Cheatsheet / Interpreter', cron_rel7_desc: 'Look up and interactively interpret Git commands',
+        cron_rel8_name: 'Conventional Commits Message Generator', cron_rel8_desc: 'Commit message generator · processed locally',
+        cron_rel9_name: 'Random Password / Username / API Key Generator', cron_rel9_desc: 'Random string generator',
+        cron_rel10_name: 'All-in-One Encrypt / Decrypt Toolbox', cron_rel10_desc: 'Base64 / URL / HTML / Hex / Unicode conversion',
+        cron_rel11_name: 'Open Source Project Health Check', cron_rel11_desc: 'Assess activity, security and maintenance',
+        cron_rel12_name: 'Open Source License Compliance Check', cron_rel12_desc: 'Automatically detect dependency license compliance',
+        cron_err_step: 'Step must be a positive integer',
+        cron_err_range: 'Value out of range ({min}-{max})',
+        cron_err_range_order: 'Range start cannot exceed end',
+        cron_err_segments: 'Cron expression must have 5 fields',
+        cron_err_too_strict: 'Could not compute enough run times; the expression may be too restrictive',
+        cron_unit_minute: 'minute', cron_unit_hour: 'hour', cron_unit_day: 'day', cron_unit_month: 'month',
+        cron_every: 'every ', cron_every_step: 'every {step} {unit}', cron_at: 'at {val} {unit}',
+        cron_week_0: 'Sunday', cron_week_1: 'Monday', cron_week_2: 'Tuesday', cron_week_3: 'Wednesday', cron_week_4: 'Thursday', cron_week_5: 'Friday', cron_week_6: 'Saturday',
+        cron_to: 'to', cron_list_sep: ', ', cron_week_field: 'week field {week}', cron_or: ' or ',
+        cron_minute_ordinal: 'at minute {min}', cron_every_minute: 'Runs every minute', cron_exec_suffix: '',
+        cron_hour_point: '{hour}:00', cron_minute_short: '{min} min',
+        cron_idx: 'Run {n}', cron_weekday_label: '{week}',
+        cron_wd_0: 'Sun', cron_wd_1: 'Mon', cron_wd_2: 'Tue', cron_wd_3: 'Wed', cron_wd_4: 'Thu', cron_wd_5: 'Fri', cron_wd_6: 'Sat',
+        cron_err_expression: 'Invalid expression: ', cron_cannot_parse: 'Cannot parse', cron_check_input: 'Please check the input expression',
+        cron_copied: 'Copied', cron_copy_fail: 'Copy failed, please copy manually.'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 布局 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 20px; }
+
+    /* ---------- 可视化构建器 ---------- */
+    .builder-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+    .builder-col { display: flex; flex-direction: column; gap: 6px; }
+    .builder-col label { font-size: 13px; font-weight: 600; color: var(--ink-soft); text-align: center; }
+    .builder-col input {
+      width: 100%; padding: 10px 6px; text-align: center; border: 1px solid var(--line); border-radius: 9px;
+      font-family: 'SF Mono', monospace; font-size: 15px; font-weight: 600; color: var(--brand); background: var(--surface-2);
+      outline: none; transition: all .15s;
+    }
+    .builder-col input:focus { border-color: var(--brand); background: var(--card); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12); }
+
+    /* 常用预设 */
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .preset-btn {
+      padding: 6px 12px; font-size: 13px; border: 1px solid var(--line); border-radius: 20px;
+      background: var(--surface-2); color: var(--ink-soft); cursor: pointer; transition: all .15s; font-family: inherit;
+    }
+    .preset-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+
+    /* 结果展示区 */
+    .cron-output {
+      display: flex; align-items: center; gap: 10px; background: var(--surface-2);
+      border: 1px solid var(--line); border-radius: 11px; padding: 12px 16px; margin-bottom: 16px;
+    }
+    .cron-text {
+      flex: 1; font-family: 'SF Mono', monospace; font-size: 18px; font-weight: 700; color: var(--brand);
+      letter-spacing: 1px; word-break: break-all; text-align: center;
+    }
+    .cron-desc { font-size: 14px; color: var(--ink-soft); margin-bottom: 16px; text-align: center; min-height: 22px; }
+
+    /* 下次运行时间列表 */
+    .next-times { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .next-times li { padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; background: var(--card); }
+    .next-times li:last-child { border-bottom: none; }
+    .next-times .idx { color: var(--ink-mute); font-size: 12px; }
+    .next-times .time { font-family: 'SF Mono', monospace; font-weight: 600; color: var(--ink); }
+
+    .btn-text { background: none; border: none; color: var(--ink-mute); font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 8px; border-radius: 6px; transition: all .15s; }
+    .btn-text:hover { color: var(--brand); background: var(--brand-soft); }
+
+    .status-msg { font-size: 13px; font-weight: 500; text-align: center; min-height: 20px; margin-top: 10px; }
+    .status-msg.error { color: var(--danger); }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; }
+      .input-panel { order: 1; }
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (max-width: 500px) {
+      /* 修复：原来 span 1.5 是无效值，改为 3 列 + 后两项各占 1.5 个（用 span 3 换行并各占半宽不现实，改为简单的换行布局） */
+      .builder-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="cron_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="cron_title">Cron 表达式可视化生成器</div>
+        <div class="nav-subtitle" data-i18n="cron_navsub">Cron 表达式生成与解析 · 本地处理</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="cron_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="cron_themeDark" data-i18n-light="cron_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="cron_title">Cron 表达式可视化生成器</h1>
+      <p class="sub" data-i18n="cron_head_sub">Cron 表达式可视化生成器，支持可视化生成和解析 Cron 表达式，查看下次执行时间，适用于定时任务、CI/CD、作业调度等场景，本地处理无需上传。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧：可视化构建 -->
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="cron_builder">可视化构建</h2>
+        
+        <div class="builder-grid">
+          <div class="builder-col">
+            <label title="分钟 (0-59)" data-i18n-title="cron_min_title" data-i18n="cron_min">分</label>
+            <input type="text" id="cron-min" value="*" placeholder="*">
+          </div>
+          <div class="builder-col">
+            <label title="小时 (0-23)" data-i18n-title="cron_hour_title" data-i18n="cron_hour">时</label>
+            <input type="text" id="cron-hour" value="*" placeholder="*">
+          </div>
+          <div class="builder-col">
+            <label title="日 (1-31)" data-i18n-title="cron_day_title" data-i18n="cron_day">日</label>
+            <input type="text" id="cron-day" value="*" placeholder="*">
+          </div>
+          <div class="builder-col">
+            <label title="月 (1-12)" data-i18n-title="cron_month_title" data-i18n="cron_month">月</label>
+            <input type="text" id="cron-month" value="*" placeholder="*">
+          </div>
+          <div class="builder-col">
+            <label title="星期 (0-6，0为周日)" data-i18n-title="cron_week_title" data-i18n="cron_week">周</label>
+            <input type="text" id="cron-week" value="*" placeholder="*">
+          </div>
+        </div>
+
+        <div style="font-size:13px; color:var(--ink-mute); margin-bottom: 24px; text-align: center;" data-i18n="cron_format">
+          支持格式：<code>*</code> (任意)、<code>5</code> (指定)、<code>*/5</code> (每5单位)、<code>1-5</code> (范围)、<code>1,3,5</code> (列表)
+        </div>
+
+        <h2 data-i18n="cron_presets">常用预设</h2>
+        <div class="presets">
+          <button type="button" class="preset-btn" data-cron="* * * * *" data-i18n="cron_preset_minute">每分钟</button>
+          <button type="button" class="preset-btn" data-cron="0 * * * *" data-i18n="cron_preset_hour">每小时</button>
+          <button type="button" class="preset-btn" data-cron="0 0 * * *" data-i18n="cron_preset_midnight">每天午夜</button>
+          <button type="button" class="preset-btn" data-cron="0 9 * * 1-5" data-i18n="cron_preset_workday">工作日 9:00</button>
+          <button type="button" class="preset-btn" data-cron="0 0 1 * *" data-i18n="cron_preset_month1">每月 1 号</button>
+          <button type="button" class="preset-btn" data-cron="0 0 1 1 *" data-i18n="cron_preset_year">每年 1 月 1 日</button>
+        </div>
+      </section>
+
+      <!-- 右侧：解析结果与执行时间 -->
+      <aside class="card result-panel" aria-labelledby="result-title">
+        <h2 id="result-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <span data-i18n="cron_result">解析结果</span>
+          <button type="button" class="btn-text" id="btn-copy" data-i18n="cron_copy">复制表达式</button>
+        </h2>
+        
+        <div class="cron-output">
+          <input type="text" id="cron-string" class="cron-text" value="* * * * *" style="border:none; background:transparent; outline:none; padding:0; width:100%;" readonly>
+        </div>
+        <div class="cron-desc" id="cron-desc" data-i18n="cron_desc_default">每分钟执行一次</div>
+
+        <div class="status-msg" id="status-msg"></div>
+
+        <h2 style="margin-top: 24px;" data-i18n="cron_next">下次执行时间</h2>
+        <ul class="next-times" id="next-times">
+          <!-- 渲染 5 次时间 -->
+        </ul>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="cron_disclaimer_prefix">免责声明：</strong><span data-i18n="cron_disclaimer_body">本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。Cron 表达式计算依据标准 Unix Cron 规范。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="cron_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/json-format/">
+          <span class="related-name" data-i18n="cron_rel1_name">JSON 格式化 / 压缩 / 转义</span>
+          <span class="related-desc" data-i18n="cron_rel1_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        </a>
+        <a class="related-item" href="../../tools/json-convert/">
+          <span class="related-name" data-i18n="cron_rel2_name">JSON ↔ YAML ↔ CSV 互转</span>
+          <span class="related-desc" data-i18n="cron_rel2_desc">JSON/YAML/CSV 互相转换</span>
+        </a>
+        <a class="related-item" href="../../tools/json-diff/">
+          <span class="related-name" data-i18n="cron_rel3_name">JSON Diff（对比两个 JSON 的差异）</span>
+          <span class="related-desc" data-i18n="cron_rel3_desc">JSON 差异对比 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/mock-data-generator/">
+          <span class="related-name" data-i18n="cron_rel4_name">API 调试辅助：Mock 数据生成器</span>
+          <span class="related-desc" data-i18n="cron_rel4_desc">JSON Schema / TS 类型生成 Mock 数据 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/regex-tester/">
+          <span class="related-name" data-i18n="cron_rel5_name">正则表达式测试器 / 解释器</span>
+          <span class="related-desc" data-i18n="cron_rel5_desc">正则表达式测试与解释 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/gitignore-generator/">
+          <span class="related-name" data-i18n="cron_rel6_name">.gitignore 生成器（按语言/框架勾选）</span>
+          <span class="related-desc" data-i18n="cron_rel6_desc">按语言/框架勾选生成 .gitignore</span>
+        </a>
+        <a class="related-item" href="../../tools/git-cheatsheet/">
+          <span class="related-name" data-i18n="cron_rel7_name">Git 命令速查 / 交互式解释器</span>
+          <span class="related-desc" data-i18n="cron_rel7_desc">Git 命令查询与交互式解释</span>
+        </a>
+        <a class="related-item" href="../../tools/conventional-commits/">
+          <span class="related-name" data-i18n="cron_rel8_name">Conventional Commits 提交信息生成器</span>
+          <span class="related-desc" data-i18n="cron_rel8_desc">Commit Message 生成工具 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/random-generator/">
+          <span class="related-name" data-i18n="cron_rel9_name">随机密码/用户名/API Key 生成器</span>
+          <span class="related-desc" data-i18n="cron_rel9_desc">随机字符串生成工具</span>
+        </a>
+        <a class="related-item" href="../../tools/encode-decode/">
+          <span class="related-name" data-i18n="cron_rel10_name">全能加密/解密工具箱</span>
+          <span class="related-desc" data-i18n="cron_rel10_desc">Base64 / URL / HTML / 十六进制 / Unicode 互转</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/oss-health/">
+          <span class="related-name" data-i18n="cron_rel11_name">开源项目健康度检测</span>
+          <span class="related-desc" data-i18n="cron_rel11_desc">开源项目活跃度、安全性和维护状况评估</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/licscan/">
+          <span class="related-name" data-i18n="cron_rel12_name">开源许可证合规检测</span>
+          <span class="related-desc" data-i18n="cron_rel12_desc">自动检测依赖许可证合规性</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      const inputs = {
+        min: document.getElementById('cron-min'),
+        hour: document.getElementById('cron-hour'),
+        day: document.getElementById('cron-day'),
+        month: document.getElementById('cron-month'),
+        week: document.getElementById('cron-week')
+      };
+      const cronStringInput = document.getElementById('cron-string');
+      const cronDesc = document.getElementById('cron-desc');
+      const nextTimesList = document.getElementById('next-times');
+      const statusMsg = document.getElementById('status-msg');
+      const btnCopy = document.getElementById('btn-copy');
+
+      // --- 1. 原生 Cron 表达式解析引擎 ---
+
+      // 将字段解析为 Set 集合
+      function parseField(field, min, max) {
+        const set = new Set();
+        const parts = field.split(',');
+
+        for (let part of parts) {
+          part = part.trim();
+          if (!part) continue;
+
+          let step = 1;
+          let range = part;
+          const hasSlash = part.includes('/');
+
+          if (hasSlash) {
+            const [r, s] = part.split('/');
+            range = r;
+            step = parseInt(s, 10);
+            if (isNaN(step) || step <= 0) throw new Error(t('cron_err_step'));
+          }
+
+          let start = min;
+          let end = max;
+
+          if (range !== '*') {
+            if (range.includes('-')) {
+              const [st, en] = range.split('-');
+              start = parseInt(st, 10);
+              end = parseInt(en, 10);
+            } else if (hasSlash) {
+              // 修复：5/10 表示从 5 开始每 10 步，一直走到最大值，而不是只有 5
+              start = parseInt(range, 10);
+              end = max;
+            } else {
+              start = parseInt(range, 10);
+              end = start;
+            }
+          }
+
+          if (isNaN(start) || isNaN(end) || start < min || end > max) {
+            throw new Error(t('cron_err_range').replace('{min}', min).replace('{max}', max));
+          }
+          // 修复：范围倒置时原本会生成空集合并让 getNextTimes 死循环到安全上限
+          if (start > end) {
+            throw new Error(t('cron_err_range_order'));
+          }
+
+          for (let i = start; i <= end; i += step) {
+            set.add(i);
+          }
+        }
+        return set;
+      }
+
+      // 验证并获取下次执行时间
+      function getNextTimes(cronStr, count) {
+        count = count || 5;
+        const parts = cronStr.trim().split(/\s+/);
+        if (parts.length !== 5) throw new Error(t('cron_err_segments'));
+
+        const mins = parseField(parts[0], 0, 59);
+        const hours = parseField(parts[1], 0, 23);
+        const days = parseField(parts[2], 1, 31);
+        const months = parseField(parts[3], 1, 12);
+        const weeks = parseField(parts[4], 0, 6); // 0=周日
+
+        const isDayWildcard = parts[2] === '*';
+        const isWeekWildcard = parts[4] === '*';
+
+        let date = new Date();
+        date.setSeconds(0);
+        date.setMilliseconds(0);
+        date.setMinutes(date.getMinutes() + 1); // 至少是下一分钟
+
+        const results = [];
+        let safeCounter = 0; // 防止死循环，最多向后找
+
+        while (results.length < count && safeCounter < 5000000) {
+          safeCounter++;
+
+          const m = date.getMonth() + 1;
+
+          // 优化：月份不匹配时直接跳到下个月 1 日 00:00
+          // 原实现按分钟扫描，像 0 0 1 1 * 这种跨年表达式要扫上百万次，UI 会明显卡顿
+          if (!months.has(m)) {
+            date.setMonth(date.getMonth() + 1, 1);
+            date.setHours(0, 0, 0, 0);
+            continue;
+          }
+
+          const d = date.getDate();
+          const w = date.getDay();
+          const h = date.getHours();
+          const min = date.getMinutes();
+
+          let dayMatch;
+          if (!isDayWildcard && !isWeekWildcard) {
+            // 如果日和周都不是 *，标准行为是满足其一即可
+            dayMatch = days.has(d) || weeks.has(w);
+          } else if (!isDayWildcard) {
+            dayMatch = days.has(d);
+          } else if (!isWeekWildcard) {
+            dayMatch = weeks.has(w);
+          } else {
+            dayMatch = true;
+          }
+
+          // 优化：当周字段为 *（即不参与约束）且今天不匹配时，直接跳到明天 00:00
+          // 只做 day 约束的跳过是安全的；周也参与约束时保留逐分钟扫描
+          if (!dayMatch && isWeekWildcard) {
+            date.setDate(date.getDate() + 1);
+            date.setHours(0, 0, 0, 0);
+            continue;
+          }
+
+          if (dayMatch && hours.has(h) && mins.has(min)) {
+            results.push(new Date(date.getTime()));
+          }
+
+          date.setMinutes(date.getMinutes() + 1);
+        }
+
+        if (results.length < count) {
+          throw new Error(t('cron_err_too_strict'));
+        }
+
+        return results;
+      }
+
+      // --- 2. 描述生成 ---
+      function generateDescription(cronParts) {
+        const min = cronParts[0];
+        const hour = cronParts[1];
+        const day = cronParts[2];
+        const month = cronParts[3];
+        const week = cronParts[4];
+
+        function parseField(val, unit) {
+          if (val === '*') return t('cron_every') + unit;
+          if (val.includes('/')) {
+            const step = val.split('/')[1];
+            return t('cron_every_step').replace('{step}', step).replace('{unit}', unit);
+          }
+          return t('cron_at').replace('{val}', val).replace('{unit}', unit);
+        }
+
+        let parts = [];
+
+        let weekDesc = '';
+        if (week !== '*') {
+          const weekMap = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return t('cron_week_' + i); });
+          if (/^\d$/.test(week)) {
+            weekDesc = weekMap[parseInt(week, 10)] || week;
+          } else if (/^\d-\d$/.test(week)) {
+            const ab = week.split('-').map(function (x) { return parseInt(x, 10); });
+            weekDesc = (weekMap[ab[0]] || ab[0]) + t('cron_to') + (weekMap[ab[1]] || ab[1]);
+          } else if (/^[\d,]+$/.test(week)) {
+            weekDesc = week.split(',').map(function (w) {
+              return weekMap[parseInt(w, 10)] || w;
+            }).join(t('cron_list_sep'));
+          } else {
+            weekDesc = t('cron_week_field').replace('{week}', week);
+          }
+        }
+
+        const dayDesc = day !== '*' ? parseField(day, t('cron_unit_day')) : '';
+
+        if (weekDesc && dayDesc) {
+          // 标准 Vixie cron：日和周同时受限时是"或"关系
+          parts.push(weekDesc + t('cron_or') + dayDesc);
+        } else if (weekDesc) {
+          parts.push(weekDesc);
+        } else if (dayDesc) {
+          parts.push(dayDesc);
+        }
+
+        if (month !== '*') {
+          parts.push(parseField(month, t('cron_unit_month')));
+        }
+
+        if (hour !== '*') {
+          parts.push(parseField(hour, t('cron_unit_hour')));
+        }
+
+        if (min !== '*') {
+          if (hour !== '*' && !hour.includes('/') && !hour.includes('-') && !hour.includes(',')) {
+            parts.push(t('cron_minute_ordinal').replace('{min}', min));
+          } else {
+            parts.push(parseField(min, t('cron_unit_minute')));
+          }
+        }
+
+        if (parts.length === 0) return t('cron_every_minute');
+
+        let desc = parts.join(' ');
+        if (hour !== '*' && min !== '*' && !hour.includes('/') && !min.includes('/')) {
+          desc = desc.replace(t('cron_at').replace('{val}', hour).replace('{unit}', t('cron_unit_hour')), t('cron_hour_point').replace('{hour}', hour));
+          desc = desc.replace(t('cron_minute_ordinal').replace('{min}', min), t('cron_minute_short').replace('{min}', min));
+        }
+
+        return desc + t('cron_exec_suffix');
+      }
+
+      // --- 3. 核心更新逻辑 ---
+      function updateCron() {
+        const parts = [
+          inputs.min.value.trim() || '*',
+          inputs.hour.value.trim() || '*',
+          inputs.day.value.trim() || '*',
+          inputs.month.value.trim() || '*',
+          inputs.week.value.trim() || '*'
+        ];
+
+        const cronStr = parts.join(' ');
+        cronStringInput.value = cronStr;
+
+        try {
+          const nextTimes = getNextTimes(cronStr, 5);
+
+          cronDesc.textContent = generateDescription(parts);
+          statusMsg.textContent = '';
+          statusMsg.className = 'status-msg';
+
+          nextTimesList.innerHTML = nextTimes.map(function (date, idx) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            const h = String(date.getHours()).padStart(2, '0');
+            const mi = String(date.getMinutes()).padStart(2, '0');
+            const s = String(date.getSeconds()).padStart(2, '0');
+            const w = t('cron_wd_' + date.getDay());
+
+            return '<li>' +
+              '<span class="idx">' + t('cron_idx').replace('{n}', idx + 1) + '</span>' +
+              '<span class="time">' + y + '-' + m + '-' + d + ' ' + h + ':' + mi + ':' + s + ' (' + t('cron_weekday_label').replace('{week}', w) + ')</span>' +
+              '</li>';
+          }).join('');
+
+        } catch (e) {
+          statusMsg.textContent = t('cron_err_expression') + e.message;
+          statusMsg.className = 'status-msg error';
+          cronDesc.textContent = t('cron_cannot_parse');
+          nextTimesList.innerHTML = '<li style="justify-content:center; color: var(--ink-mute);">' + t('cron_check_input') + '</li>';
+        }
+      }
+
+      // 监听输入事件
+      Object.values(inputs).forEach(function (input) {
+        input.addEventListener('input', updateCron);
+        input.addEventListener('blur', function () {
+          if (!this.value.trim()) {
+            this.value = '*';
+            updateCron();
+          }
+        });
+      });
+
+      // 预设按钮点击
+      document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const cronStr = this.getAttribute('data-cron');
+          const parts = cronStr.split(' ');
+          inputs.min.value = parts[0];
+          inputs.hour.value = parts[1];
+          inputs.day.value = parts[2];
+          inputs.month.value = parts[3];
+          inputs.week.value = parts[4];
+          updateCron();
+        });
+      });
+
+      // 复制功能
+      btnCopy.addEventListener('click', function () {
+        const text = cronStringInput.value;
+        if (!text) return;
+
+        const done = function () {
+          btnCopy.textContent = t('cron_copied');
+          setTimeout(function () { btnCopy.textContent = t('cron_copy'); }, 1500);
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            fallbackCopy(text, done);
+          });
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+
+      function fallbackCopy(text, done) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+          document.body.appendChild(textarea);
+          textarea.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) done();
+          else alert(t('cron_copy_fail'));
+        } catch (e) {
+          alert(t('cron_copy_fail'));
+        }
+      }
+
+      // 初始化
+      updateCron();
+
+      // 主题切换
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('cron_themeLight') : t('cron_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>目标反推复利计算器 | 根据目标金额反推本金、利率与年限</title>
+  <meta name="description"
+    content="目标反推复利计算器：根据目标终值、年利率、复利频率与持有年限，反推所需初始本金、所需利率或所需年限，科学规划理财目标。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #6b21a8;
+      --brand-soft: #f3e8ff;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #a78bfa;
+      --brand-soft: rgba(167, 139, 250, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    /* 修复 4：全局兜底隐藏属性 */
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 40px
+    }
+
+    header.page-head {
+      margin-bottom: 22px
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+      line-height: 1.3;
+      margin: 0 0 8px;
+      letter-spacing: -.01em
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 15px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow)
+    }
+
+    section {
+      margin-top: 26px
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 0 0 14px;
+      letter-spacing: -.005em
+    }
+
+    h3 {
+      font-size: 1rem;
+      margin: 0 0 10px
+    }
+
+    /* ---------- 主布局 ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start
+    }
+
+    .input-panel {
+      padding: 22px
+    }
+
+    .result-panel {
+      padding: 22px;
+      position: sticky;
+      top: 20px
+    }
+
+    /* ---------- 分段选择 ---------- */
+    .segmented {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc
+    }
+
+    .segmented label {
+      flex: 1;
+      position: relative;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin: 0
+    }
+
+    .segmented input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0
+    }
+
+    .segmented span {
+      display: block;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-weight: 600;
+      transition: background-color .15s, color .15s
+    }
+
+    .segmented input:checked+span {
+      background: var(--brand-soft);
+      color: var(--brand)
+    }
+
+    .segmented input:focus-visible+span {
+      box-shadow: 0 0 0 3px rgba(107, 33, 168, .12)
+    }
+
+    .mode-note {
+      font-size: 12px;
+      color: var(--ink-mute);
+      margin-top: 8px;
+      line-height: 1.5
+    }
+
+    /* ---------- 表单 ---------- */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-weight: 500
+    }
+
+    .field .hint {
+      font-size: 12px;
+      color: var(--ink-mute);
+      font-weight: 400
+    }
+
+    .affix {
+      position: relative;
+      display: flex;
+      align-items: center
+    }
+
+    .affix input {
+      padding-right: 38px
+    }
+
+    .affix .unit {
+      position: absolute;
+      right: 12px;
+      font-size: 13px;
+      color: var(--ink-mute);
+      pointer-events: none
+    }
+
+    input[type=number] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color .15s, box-shadow .15s
+    }
+
+    input[type=number]:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(107, 33, 168, .12)
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color .15s, box-shadow .15s;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23718096%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 12px;
+      padding-right: 34px;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(107, 33, 168, .12)
+    }
+
+    fieldset {
+      border: none;
+      padding: 0;
+      margin: 20px 0 0
+    }
+
+    legend {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--brand);
+      padding: 0;
+      margin-bottom: 10px;
+      letter-spacing: .02em;
+      text-transform: uppercase
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 20px 0 0
+    }
+
+    /* ---------- 结果面板 ---------- */
+    .result-hero {
+      background: linear-gradient(135deg, #6b21a8, #8b5cf6);
+      color: #fff;
+      border-radius: 11px;
+      padding: 18px 20px;
+      margin-bottom: 16px
+    }
+
+    .result-hero .label {
+      font-size: 13px;
+      opacity: .85;
+      margin-bottom: 4px
+    }
+
+    .result-hero .value {
+      font-size: clamp(1.7rem, 4vw, 2.15rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.02em
+    }
+
+    .result-hero .value small {
+      font-size: .5em;
+      font-weight: 500;
+      opacity: .8;
+      margin-left: 4px
+    }
+
+    .result-hero .hero-sub {
+      font-size: 12px;
+      opacity: .85;
+      margin-top: 6px;
+      line-height: 1.5
+    }
+
+    .breakdown {
+      list-style: none;
+      margin: 0 0 16px;
+      padding: 0;
+      font-size: 14px
+    }
+
+    .breakdown li {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--line)
+    }
+
+    .breakdown li:last-child {
+      border-bottom: none
+    }
+
+    .breakdown .k {
+      color: var(--ink-soft)
+    }
+
+    .breakdown .v {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px
+    }
+
+    .stat {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px
+    }
+
+    .stat .k {
+      font-size: 12px;
+      color: var(--ink-mute)
+    }
+
+    .stat .v {
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px
+    }
+
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #bfe6d6;
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 14px
+    }
+
+    .cta:hover {
+      background: #d9f0e6
+    }
+
+    .cta .arrow {
+      font-size: 18px;
+      line-height: 1
+    }
+
+    .cta-note {
+      font-size: 11px;
+      color: var(--ink-mute);
+      margin-top: 6px
+    }
+
+    /* ---------- 图表 ---------- */
+    .chart {
+      padding: 22px
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      flex-wrap: wrap
+    }
+
+    .chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block
+    }
+
+    .chart figcaption {
+      font-size: 12px;
+      color: var(--ink-mute);
+      margin-top: 10px;
+      line-height: 1.6
+    }
+
+    /* ---------- 支撑内容 ---------- */
+    .content {
+      padding: 22px
+    }
+
+    .content h2 {
+      margin-top: 26px
+    }
+
+    .content h2:first-of-type {
+      margin-top: 0
+    }
+
+    .content p {
+      margin: 0 0 12px;
+      color: var(--ink-soft)
+    }
+
+    .example {
+      background: #f8fafc;
+      border-left: 3px solid var(--brand);
+      border-radius: 0 8px 8px 0;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      margin: 0 0 14px;
+      overflow-x: auto
+    }
+
+    /* ---------- FAQ ---------- */
+    .faq {
+      padding: 22px
+    }
+
+    details {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0
+    }
+
+    details:last-of-type {
+      border-bottom: none
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14.5px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px
+    }
+
+    summary::after {
+      content: "+";
+      color: var(--brand);
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 1
+    }
+
+    details[open] summary::after {
+      content: "−"
+    }
+
+    details p {
+      margin: 8px 0 0;
+      color: var(--ink-soft);
+      font-size: 14px
+    }
+
+    /* ---------- 免责声明 ---------- */
+    .disclaimer {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 12.5px;
+      color: var(--ink-mute);
+      line-height: 1.6
+    }
+
+    /* ---------- 相关工具 ---------- */
+    .related-tools {
+      padding: 22px
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px
+    }
+
+    .related-item {
+      display: block;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      background: #f8fafc;
+      transition: border-color .15s, background-color .15s
+    }
+
+    .related-item:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft)
+    }
+
+    .related-name {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 2px
+    }
+
+    .related-desc {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-mute)
+    }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--card);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .navbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .nav-back {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink-mute);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .nav-back:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft)
+    }
+
+    .nav-brand {
+      flex: 1;
+      min-width: 0
+    }
+
+    .nav-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .nav-subtitle {
+      font-size: 0.72rem;
+      color: var(--ink-mute);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .nav-icon {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--card)
+    }
+
+    .nav-icon svg {
+      width: 20px;
+      height: 20px;
+      color: var(--ink)
+    }
+
+    .theme-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--ink-mute);
+      transition: all .15s
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft)
+    }
+
+    .theme-toggle-btn svg {
+      width: 15px;
+      height: 15px
+    }
+
+    /* ---------- 页脚 ---------- */
+    .site-footer {
+      margin-top: 40px;
+      padding: 24px 20px;
+      border-top: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink-mute);
+      font-size: 13px;
+      text-align: center
+    }
+
+    .site-footer a {
+      color: var(--ink);
+      text-decoration: none;
+      margin: 0 6px
+    }
+
+    .site-footer a:hover {
+      color: var(--brand);
+      text-decoration: underline
+    }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout {
+        grid-template-columns: 1fr
+      }
+
+      .result-panel {
+        position: static;
+        order: 2
+      }
+
+      .input-panel {
+        order: 1
+      }
+
+      .wrap {
+        padding: 20px 14px 48px
+      }
+    }
+
+    @media (max-width:420px) {
+      .stat-grid {
+        grid-template-columns: 1fr
+      }
+
+      .field-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important
+      }
+    }
+
+    /* ---------- 补充：暗色与 select ---------- */
+    [data-theme="dark"] .segmented,
+    [data-theme="dark"] .stat,
+    [data-theme="dark"] .example,
+    [data-theme="dark"] .disclaimer,
+    [data-theme="dark"] .related-item {
+      background: rgba(255, 255, 255, .04)
+    }
+
+    [data-theme="dark"] input[type=number],
+    [data-theme="dark"] select {
+      background-color: #0f172a;
+      background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%2F%3E%3C%2Fsvg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 12px;
+    }
+
+    [data-theme="dark"] .cta {
+      border-color: rgba(52, 211, 153, .3)
+    }
+
+    [data-theme="dark"] .cta:hover {
+      background: rgba(52, 211, 153, .22)
+    }
+  </style>
+  <script src="../../assets/theme.js"></script>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title">目标反推复利计算器</div>
+        <div class="nav-subtitle">目标终值 · 反推本金、利率、年限</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path
+            d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path
+            d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path
+            d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="page-head">
+      <h1>目标反推复利计算器：根据目标金额反推本金、利率与年限</h1>
+      <p class="sub">根据目标终值、年利率、复利频率与持有年限，反推所需初始本金、所需利率或所需年限，支持定期定投，科学规划理财目标。输入会自动同步到地址栏，可直接复制分享。</p>
+    </header>
+
+    <div class="layout">
+
+      <!-- ============ 输入面板 ============ -->
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title">目标信息</h2>
+
+        <div class="field">
+          <label>反推维度</label>
+          <div class="segmented" role="radiogroup" aria-label="反推维度">
+            <label>
+              <input type="radio" name="reverse-dim" value="principal" checked>
+              <span>反推本金</span>
+            </label>
+            <label>
+              <input type="radio" name="reverse-dim" value="rate">
+              <span>反推利率</span>
+            </label>
+            <label>
+              <input type="radio" name="reverse-dim" value="years">
+              <span>反推年限</span>
+            </label>
+          </div>
+          <p class="mode-note" id="dimNote">已知目标终值、年利率和年限，计算现在需要一次性投入多少本金。</p>
+        </div>
+
+        <div class="field">
+          <label for="inTarget">目标终值</label>
+          <div class="affix">
+            <input type="number" id="inTarget" min="0" step="1000" value="20000" inputmode="decimal">
+            <span class="unit">元</span>
+          </div>
+          <span class="hint">你希望最终达到的金额</span>
+        </div>
+
+        <div class="field-grid">
+          <div class="field" id="fieldPrincipal">
+            <label for="inPrincipal">期初本金</label>
+            <div class="affix">
+              <input type="number" id="inPrincipal" min="0" step="1000" value="10000" inputmode="decimal">
+              <span class="unit">元</span>
+            </div>
+          </div>
+          <div class="field" id="fieldRate">
+            <label for="inRate">年利率</label>
+            <div class="affix">
+              <input type="number" id="inRate" min="0" max="100" step="0.1" value="5" inputmode="decimal">
+              <span class="unit">%</span>
+            </div>
+          </div>
+          <div class="field" id="fieldYears">
+            <label for="inYears">持有年限</label>
+            <div class="affix">
+              <input type="number" id="inYears" min="0" max="100" step="1" value="10" inputmode="decimal">
+              <span class="unit">年</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inFreq">复利频率</label>
+            <select id="inFreq">
+              <option value="1">每年复利</option>
+              <option value="2">每半年复利</option>
+              <option value="4">每季度复利</option>
+              <option value="12" selected>每月复利</option>
+              <option value="365">每日复利</option>
+            </select>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>定期定投（可选）</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="inContribution">每期定投金额</label>
+              <div class="affix">
+                <input type="number" id="inContribution" min="0" step="100" value="0" inputmode="decimal">
+                <span class="unit">元</span>
+              </div>
+              <span class="hint">按复利频率每期投入，0 表示不定投</span>
+            </div>
+            <div class="field">
+              <label>定投时点</label>
+              <div class="segmented" role="radiogroup" aria-label="定投时点">
+                <label>
+                  <input type="radio" name="contrib-timing" value="end" checked>
+                  <span>期末</span>
+                </label>
+                <label>
+                  <input type="radio" name="contrib-timing" value="begin">
+                  <span>期初</span>
+                </label>
+              </div>
+              <span class="hint">期末：每期结束时投入</span>
+            </div>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- ============ 结果面板 ============ -->
+      <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">计算结果</h2>
+
+        <div class="result-hero">
+          <div class="label" id="outTotalLabel">所需初始本金</div>
+          <div class="value" id="outTotal">—</div>
+          <div class="hero-sub" id="outHeroSub"></div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="k">总投入</div>
+            <div class="v" id="outInvested">—</div>
+          </div>
+          <div class="stat">
+            <div class="k">总收益</div>
+            <div class="v" id="outProfit">—</div>
+          </div>
+          <div class="stat">
+            <div class="k">累计收益率</div>
+            <div class="v" id="outReturn">—</div>
+          </div>
+          <div class="stat">
+            <div class="k">本息倍数</div>
+            <div class="v" id="outMultiple">—</div>
+          </div>
+        </div>
+
+        <ul class="breakdown">
+          <li><span class="k">目标终值</span><span class="v" id="outTarget">—</span></li>
+          <li><span class="k">期初本金</span><span class="v" id="outPrincipal">—</span></li>
+          <li><span class="k">定投总额</span><span class="v" id="outContribTotal">—</span></li>
+          <li><span class="k">总投入</span><span class="v" id="outInvested2">—</span></li>
+          <li><span class="k">利息收益</span><span class="v" id="outInterest">—</span></li>
+        </ul>
+      </aside>
+
+    </div>
+
+    <!-- ============ 支撑内容 ============ -->
+    <section class="card content" aria-labelledby="content-title">
+      <h2 id="content-title">使用说明</h2>
+
+      <p>目标反推复利计算器用于解决一个很实际的问题：<strong>“我想在若干年后达到某个金额，现在需要准备多少本金 / 需要多高的收益率 / 需要坚持多少年？”</strong> 它与普通复利计算器的方向相反——普通复利是已知投入算结果，目标反推是已知结果算投入。</p>
+
+      <h2>三种反推方式</h2>
+      <p><strong>反推本金：</strong>已知目标终值、年利率、持有年限和复利频率，计算现在需要一次性投入多少本金。如果你还设置了定期定投，计算器会把定投部分先扣除，再反推初始本金。</p>
+      <p><strong>反推利率：</strong>已知目标终值、初始本金、持有年限和定投金额，反推需要达到的年化收益率。由于利率在公式中出现在指数位置，计算器使用数值方法求解，结果可能存在无解或超出 0%～100% 范围的情况。</p>
+      <p><strong>反推年限：</strong>已知目标终值、初始本金、年利率和定投金额，反推需要坚持多少年。如果当前本金已经超过目标，所需年限会显示为 0 年，并提示无需等待。</p>
+
+      <div class="example">
+        <strong>示例：</strong>目标 20,000 元，年利率 5%，每月复利，持有 10 年，不定投。<br>
+        反推本金 = 20,000 ÷ (1 + 5% ÷ 12)<sup>120</sup> ≈ 12,141.81 元。<br>
+        也就是说，现在一次性投入约 12,141.81 元，10 年后可达到约 20,000 元。
+      </div>
+
+      <h2>公式说明</h2>
+      <p>正向复利终值：<strong>FV = P × (1 + r/n)<sup>n×t</sup></strong>，其中 P 为本金，r 为年利率（小数），n 为每年复利次数，t 为年数。</p>
+      <p>含定投时，期末定投终值为：<strong>FV = PMT × [(1 + r/n)<sup>n×t</sup> − 1] ÷ (r/n)</strong>；期初定投再乘以 (1 + r/n)。</p>
+      <p>反推本金就是把上述公式里的 P 解出来；反推年限则是把 t 解出来；反推利率没有简单的代数解，需要通过迭代逼近。</p>
+
+      <h2>常见问题</h2>
+
+      <details>
+        <summary>为什么反推利率有时会显示“无解”？</summary>
+        <p>反推利率的本质是求一个 r，使得按当前本金、年限和定投计算出的终值恰好等于目标。如果即使年利率达到 100% 也达不到目标，或者目标过低导致 0% 利率就已经超过，就可能出现边界情况。计算器会在 0%～100% 范围内搜索，超出范围时会给出提示。</p>
+      </details>
+
+      <details>
+        <summary>反推本金时，为什么结果可能为 0？</summary>
+        <p>如果当前设置的每期定投金额在给定年限内产生的终值已经超过目标，那么就不需要额外投入初始本金。计算器会把所需本金显示为 0，并提示“当前定投已可超过目标”。</p>
+      </details>
+
+      <details>
+        <summary>反推年限时，为什么结果可能为 0 年？</summary>
+        <p>如果当前初始本金已经达到或超过目标终值，且没有设置定投，那么不需要等待，所需年限就是 0 年。如果设置了定投但目标低于当前本金，计算器也会按 0 年处理，并提示当前资金已足够。</p>
+      </details>
+
+      <details>
+        <summary>定投频率和复利频率是什么关系？</summary>
+        <p>本工具把定投频率与复利频率保持一致：选择每月复利，就默认每月定投一次；选择每年复利，就默认每年定投一次。这样可以避免引入额外的频率参数，让计算更直观。</p>
+      </details>
+
+      <details>
+        <summary>计算结果能直接用于投资决策吗？</summary>
+        <p>不能。计算结果基于固定利率、连续复利和理想化定投假设，没有考虑市场波动、费用、税收、利率变化和实际投资产品的计息规则。它适合用来做目标规划和粗略估算，不能替代产品合同或专业财务建议。</p>
+      </details>
+    </section>
+
+    <div class="disclaimer">
+      <p>
+        <strong>免责声明：</strong>本工具仅提供基于复利公式的参考计算，计算结果基于用户输入，不构成投资建议或产品推荐。实际投资收益受市场波动、费用、税收等因素影响，请审慎决策。
+      </p>
+    </div>
+
+    <!-- ============ 相关工具 ============ -->
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/compound-calculator/">
+          <span class="related-name">复利计算器</span>
+          <span class="related-desc">根据本金、年利率、复利频率与持有年限，计算复利终值与总收益。</span>
+        </a>
+              <a class="related-item" href="../../tools/bookkeeping/">
+          <span class="related-name">记账（轻量版）</span>
+          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+        </a>
+</div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------- 工具函数 ---------- */
+      function $(id) { return document.getElementById(id); }
+
+      // 修复 1：空值返回 null 或 0，避免瞬间回填旧值
+      function getVal(id) {
+        var el = document.getElementById(id);
+        if (!el) return 0;
+        var v = el.value.trim();
+        if (v === '') return 0;
+        var n = parseFloat(v);
+        return isNaN(n) ? 0 : n;
+      }
+
+      function fmtMoney(n) {
+        if (!isFinite(n)) return '—';
+        return n.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+      }
+
+      function fmtPct(n) {
+        if (!isFinite(n)) return '—';
+        return (n * 100).toFixed(2) + '%';
+      }
+
+      var FREQ_ALLOWED = [1, 2, 4, 12, 365];
+
+      /* ---------- 状态 ---------- */
+      var state = {
+        dim: 'principal',   // principal | rate | years
+        target: 20000,
+        principal: 10000,
+        rate: 5,
+        years: 10,
+        freq: 12,
+        contribution: 0,
+        timing: 'end'
+      };
+
+      /* ---------- URL 同步 ---------- */
+      function readFromURL() {
+        var p;
+        try { p = new URLSearchParams(location.search); } catch (e) { return; }
+
+        var dim = p.get('dim');
+        if (['principal', 'rate', 'years'].indexOf(dim) >= 0) state.dim = dim;
+
+        var v;
+        v = parseFloat(p.get('tfv')); if (isFinite(v) && v >= 0) state.target = v;
+        v = parseFloat(p.get('p')); if (isFinite(v) && v >= 0) state.principal = v;
+        v = parseFloat(p.get('r')); if (isFinite(v) && v >= 0 && v <= 100) state.rate = v;
+        v = parseFloat(p.get('t')); if (isFinite(v) && v >= 0 && v <= 100) state.years = v;
+        v = parseInt(p.get('n'), 10); if (FREQ_ALLOWED.indexOf(v) >= 0) state.freq = v;
+        v = parseFloat(p.get('c')); if (isFinite(v) && v >= 0) state.contribution = v;
+        v = p.get('tm'); if (v === 'end' || v === 'begin') state.timing = v;
+      }
+
+      function writeToURL() {
+        if (!window.history || !history.replaceState) return;
+        try {
+          var p = new URLSearchParams();
+          // 修复 3：只在非默认值时写入，让链接更干净
+          if (state.dim !== 'principal') p.set('dim', state.dim);
+          if (state.target !== 20000) p.set('tfv', state.target);
+          if (state.principal !== 10000) p.set('p', state.principal);
+          if (state.rate !== 5) p.set('r', state.rate);
+          if (state.years !== 10) p.set('t', state.years);
+          if (state.freq !== 12) p.set('n', state.freq);
+          if (state.contribution !== 0) p.set('c', state.contribution);
+          if (state.timing !== 'end') p.set('tm', state.timing);
+
+          var qs = p.toString();
+          var url = location.pathname + (qs ? '?' + qs : '') + location.hash;
+          history.replaceState(null, '', url);
+        } catch (e) { }
+      }
+
+      /* ---------- DOM 同步 ---------- */
+      function applyStateToDOM() {
+        document.querySelectorAll('input[name="reverse-dim"]').forEach(function (el) {
+          el.checked = el.value === state.dim;
+        });
+        $('inTarget').value = state.target;
+        $('inPrincipal').value = state.principal;
+        $('inRate').value = state.rate;
+        $('inYears').value = state.years;
+        $('inFreq').value = String(state.freq);
+        $('inContribution').value = state.contribution;
+        document.querySelectorAll('input[name="contrib-timing"]').forEach(function (el) {
+          el.checked = el.value === state.timing;
+        });
+        updateVisibility();
+      }
+
+      function syncStateFromDOM() {
+        var d = document.querySelector('input[name="reverse-dim"]:checked');
+        if (d) state.dim = d.value;
+
+        state.target = Math.max(0, getVal('inTarget'));
+        state.principal = Math.max(0, getVal('inPrincipal'));
+        state.rate = Math.min(100, Math.max(0, getVal('inRate')));
+        state.years = Math.min(100, Math.max(0, getVal('inYears')));
+
+        var f = parseInt($('inFreq').value, 10);
+        if (FREQ_ALLOWED.indexOf(f) >= 0) state.freq = f;
+
+        state.contribution = Math.max(0, getVal('inContribution'));
+
+        var t = document.querySelector('input[name="contrib-timing"]:checked');
+        if (t) state.timing = t.value;
+      }
+
+      function updateVisibility() {
+        $('fieldPrincipal').hidden = state.dim === 'principal';
+        $('fieldRate').hidden = state.dim === 'rate';
+        $('fieldYears').hidden = state.dim === 'years';
+
+        var notes = {
+          principal: '已知目标终值、年利率和年限，计算现在需要一次性投入多少本金。',
+          rate: '已知目标终值、本金和年限，反推需要达到的年化收益率。',
+          years: '已知目标终值、本金和年利率，反推需要坚持多少年。'
+        };
+        $('dimNote').textContent = notes[state.dim] || '';
+      }
+
+      /* ---------- 正向终值计算 ---------- */
+      function calcFV(P, annualRate, t, n, PMT, timing) {
+        var i = annualRate / n;
+        var N = n * t;
+
+        // 修复 2：防止极端 N 导致溢出
+        if (!isFinite(N) || N > 50000) {
+          return { fv: Infinity, fvP: Infinity, fvA: Infinity, N: N, i: i };
+        }
+
+        var fvP = P * Math.pow(1 + i, N);
+        if (!isFinite(fvP)) return { fv: Infinity, fvP: Infinity, fvA: Infinity, N: N, i: i };
+
+        var fvA = 0;
+        if (PMT > 0 && N > 0) {
+          if (i === 0) {
+            fvA = PMT * N;
+          } else {
+            fvA = PMT * ((Math.pow(1 + i, N) - 1) / i);
+            if (timing === 'begin') fvA *= (1 + i);
+          }
+        }
+        if (!isFinite(fvA)) return { fv: Infinity, fvP: fvP, fvA: Infinity, N: N, i: i };
+
+        return {
+          fv: fvP + fvA,
+          fvP: fvP,
+          fvA: fvA,
+          N: N,
+          i: i
+        };
+      }
+
+      /* ---------- 反推计算 ---------- */
+      function compute() {
+        var target = state.target;
+        var P = state.principal;
+        var r = state.rate / 100;
+        var t = state.years;
+        var n = state.freq;
+        var PMT = state.contribution;
+        var timing = state.timing;
+
+        var i = r / n;
+        var N = n * t;
+        var factor = timing === 'begin' ? (1 + i) : 1;
+
+        /* ---- 反推本金 ---- */
+        if (state.dim === 'principal') {
+          var fvA = 0;
+          if (PMT > 0 && N > 0) {
+            if (i === 0) fvA = PMT * N;
+            else fvA = PMT * ((Math.pow(1 + i, N) - 1) / i) * factor;
+          }
+
+          var denom = Math.pow(1 + i, N);
+          var pNeeded = (target - fvA) / denom;
+          if (!isFinite(pNeeded)) pNeeded = 0;
+          var pDisplay = pNeeded > 0 ? pNeeded : 0;
+
+          var actualFV = pDisplay * denom + fvA;
+          var contribTotal = PMT * N;
+          var invested = pDisplay + contribTotal;
+          var profit = actualFV - invested;
+          var ret = invested > 0 ? profit / invested : 0;
+          var multiple = invested > 0 ? actualFV / invested : 0;
+
+          var subParts = [
+            '目标 ' + fmtMoney(target) + ' 元',
+            '年利率 ' + state.rate + '%',
+            state.years + ' 年'
+          ];
+          if (PMT > 0) subParts.push('每期定投 ' + fmtMoney(PMT) + ' 元');
+          else subParts.push('无定投');
+
+          var hint = '';
+          if (pNeeded < 0) hint = ' 当前定投已可超过目标，无需额外本金。';
+
+          return {
+            label: '所需初始本金',
+            valueText: fmtMoney(pDisplay) + ' 元',
+            sub: subParts.join(' · ') + hint,
+            principal: pDisplay,
+            contribTotal: contribTotal,
+            invested: invested,
+            profit: profit,
+            ret: ret,
+            multiple: multiple,
+            interest: profit,
+            target: target
+          };
+        }
+
+        /* ---- 反推利率 ---- */
+        if (state.dim === 'rate') {
+          if (t <= 0) {
+            return { error: '持有年限必须大于 0 才能反推利率。' };
+          }
+
+          function fvAtRate(rate) {
+            return calcFV(P, rate, t, n, PMT, timing).fv;
+          }
+
+          var lo = 0;
+          var hi = 1; // 100%
+          var fLo = fvAtRate(lo) - target;
+          var fHi = fvAtRate(hi) - target;
+          var rateSolution = null;
+          var note = '';
+
+          if (fLo >= 0) {
+            rateSolution = 0;
+            note = ' 当前参数下 0% 年利率即可达到或超过目标。';
+          } else if (fHi < 0) {
+            return { error: '即使年利率达到 100%，也无法在给定条件下达到目标。' };
+          } else {
+            for (var k = 0; k < 100; k++) {
+              var mid = (lo + hi) / 2;
+              var fMid = fvAtRate(mid) - target;
+              // 修复 2：如果 fMid 是 Infinity，说明可以达到
+              if (!isFinite(fMid) || fMid > 0) hi = mid;
+              else lo = mid;
+            }
+            rateSolution = (lo + hi) / 2;
+          }
+
+          var actualFV2 = fvAtRate(rateSolution);
+          var contribTotal2 = PMT * N;
+          var invested2 = P + contribTotal2;
+          var profit2 = actualFV2 - invested2;
+          var ret2 = invested2 > 0 ? profit2 / invested2 : 0;
+          var multiple2 = invested2 > 0 ? actualFV2 / invested2 : 0;
+
+          var subParts2 = [
+            '目标 ' + fmtMoney(target) + ' 元',
+            '本金 ' + fmtMoney(P) + ' 元',
+            state.years + ' 年'
+          ];
+          if (PMT > 0) subParts2.push('每期定投 ' + fmtMoney(PMT) + ' 元');
+          else subParts2.push('无定投');
+
+          return {
+            label: '所需年利率',
+            valueText: rateSolution.toFixed(2) + '%',
+            sub: subParts2.join(' · ') + note,
+            principal: P,
+            contribTotal: contribTotal2,
+            invested: invested2,
+            profit: profit2,
+            ret: ret2,
+            multiple: multiple2,
+            interest: profit2,
+            target: target
+          };
+        }
+
+        /* ---- 反推年限 ---- */
+        var Nsol = 0;
+
+        if (i === 0) {
+          if (PMT > 0) {
+            Nsol = (target - P) / PMT;
+          } else {
+            if (target <= P) {
+              Nsol = 0;
+            } else {
+              return { error: '年利率为 0 且无定投时，无法通过时间增长达到目标。' };
+            }
+          }
+        } else {
+          var A = P + PMT * factor / i;
+          var B = PMT * factor / i;
+
+          if (A <= 0) {
+            return { error: '当前参数下无解，请调整本金、利率或定投金额。' };
+          }
+
+          var ratio = (target + B) / A;
+          if (!isFinite(ratio) || ratio <= 0) {
+            return { error: '当前参数下无解，请调整目标或参数。' };
+          }
+
+          Nsol = Math.log(ratio) / Math.log(1 + i);
+        }
+
+        if (!isFinite(Nsol)) {
+          return { error: '当前参数下无解（所需年限过长），请调整目标或参数。' };
+        }
+
+        var note3 = '';
+        if (Nsol < 0) {
+          Nsol = 0;
+          note3 = ' 当前本金或定投已可超过目标，无需等待。';
+        }
+
+        var tsol = Nsol / n;
+        var actualFV3 = calcFV(P, r, tsol, n, PMT, timing).fv;
+        var contribTotal3 = PMT * Nsol;
+        var invested3 = P + contribTotal3;
+        var profit3 = actualFV3 - invested3;
+        var ret3 = invested3 > 0 ? profit3 / invested3 : 0;
+        var multiple3 = invested3 > 0 ? actualFV3 / invested3 : 0;
+
+        var subParts3 = [
+          '目标 ' + fmtMoney(target) + ' 元',
+          '本金 ' + fmtMoney(P) + ' 元',
+          '年利率 ' + state.rate + '%'
+        ];
+        if (PMT > 0) subParts3.push('每期定投 ' + fmtMoney(PMT) + ' 元');
+        else subParts3.push('无定投');
+
+        return {
+          label: '所需年限',
+          valueText: tsol.toFixed(2) + ' 年',
+          sub: subParts3.join(' · ') + note3,
+          principal: P,
+          contribTotal: contribTotal3,
+          invested: invested3,
+          profit: profit3,
+          ret: ret3,
+          multiple: multiple3,
+          interest: profit3,
+          target: target
+        };
+      }
+
+      /* ---------- 渲染 ---------- */
+      function render(res) {
+        if (res.error) {
+          $('outTotalLabel').textContent = '反推结果';
+          $('outTotal').textContent = '无解';
+          $('outHeroSub').textContent = res.error;
+          $('outInvested').textContent = '—';
+          $('outProfit').textContent = '—';
+          $('outReturn').textContent = '—';
+          $('outMultiple').textContent = '—';
+          $('outTarget').textContent = fmtMoney(state.target) + ' 元';
+          $('outPrincipal').textContent = '—';
+          $('outContribTotal').textContent = '—';
+          $('outInvested2').textContent = '—';
+          $('outInterest').textContent = '—';
+          return;
+        }
+
+        $('outTotalLabel').textContent = res.label;
+        $('outTotal').textContent = res.valueText;
+        $('outHeroSub').textContent = res.sub;
+
+        $('outInvested').textContent = fmtMoney(res.invested) + ' 元';
+        $('outProfit').textContent = fmtMoney(res.profit) + ' 元';
+        $('outReturn').textContent = res.invested > 0 ? fmtPct(res.ret) : '—';
+        $('outMultiple').textContent = res.invested > 0 ? res.multiple.toFixed(2) + ' 倍' : '—';
+
+        $('outTarget').textContent = fmtMoney(res.target) + ' 元';
+        $('outPrincipal').textContent = fmtMoney(res.principal) + ' 元';
+        $('outContribTotal').textContent = fmtMoney(res.contribTotal) + ' 元';
+        $('outInvested2').textContent = fmtMoney(res.invested) + ' 元';
+        $('outInterest').textContent = fmtMoney(res.interest) + ' 元';
+      }
+
+      /* ---------- 主流程 ---------- */
+      function recalc() {
+        var res = compute();
+        render(res);
+        writeToURL();
+      }
+
+      var timer = null;
+      function onInput() {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          syncStateFromDOM();
+          updateVisibility();
+          recalc();
+        }, 160);
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('input[name="reverse-dim"]').forEach(function (el) {
+          el.addEventListener('change', onInput);
+        });
+
+        ['inTarget', 'inPrincipal', 'inRate', 'inYears', 'inContribution'].forEach(function (id) {
+          var el = $(id);
+          if (el) {
+            el.addEventListener('input', onInput);
+            el.addEventListener('change', onInput);
+          }
+        });
+
+        $('inFreq').addEventListener('change', onInput);
+
+        document.querySelectorAll('input[name="contrib-timing"]').forEach(function (el) {
+          el.addEventListener('change', onInput);
+        });
+      }
+
+      /* ---------- 初始化 ---------- */
+      readFromURL();
+      applyStateToDOM();
+      bindEvents();
+      recalc();
+
+    })();
+  </script>
+  <script>
+    (function () {
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+
+      function updateThemeLabel(theme) {
+        if (themeLabel) {
+          themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+        }
+      }
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          window.ThemeManager.toggleTheme();
+        });
+      }
+
+      window.addEventListener('theme:changed', function (e) {
+        updateThemeLabel(e.detail.theme);
+      });
+
+      if (themeLabel) {
+        updateThemeLabel(window.ThemeManager.getTheme());
+      }
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

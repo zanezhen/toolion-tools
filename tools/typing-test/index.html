@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>打字速度测试 | 在线 WPM 与准确率测算</title>
+  <meta name="description" content="简洁优雅的在线打字测试工具，支持计时模式与词数模式，实时显示 WPM 和准确率，本地处理无需上传。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        tt_back: '返回主页', tt_title: '打字速度测试', tt_navsub: '实时 WPM 与准确率测算',
+        tt_themeToggle: '切换主题', tt_themeDark: '暗色', tt_themeLight: '亮色',
+        tt_h1: '打字速度测试',
+        tt_head_sub: '专注打字测试，实时计算 WPM（每分钟词数）与准确率，帮助您了解并提升打字速度。',
+        tt_mode_time: '计时模式', tt_mode_words: '词数模式',
+        tt_sec_15: '15 秒', tt_sec_30: '30 秒', tt_sec_60: '60 秒',
+        tt_seconds: '{n} 秒', tt_words: '{n} 词',
+        tt_restart: '重新开始', tt_start: '开始测试', tt_reset: '重置', tt_again: '再测一次',
+        tt_stats_title: '实时数据',
+        tt_stat_wpm: 'WPM (词/分)', tt_stat_accuracy: '准确率',
+        tt_stat_time_left: '剩余时间', tt_stat_words_left: '剩余词数', tt_stat_errors: '错误数',
+        tt_tip_prefix: '提示：',
+        tt_tip_1: '请确保当前没有在输入框内，直接敲击键盘即可开始。按 ',
+        tt_tip_2: ' 跳到下一个词，按 ',
+        tt_tip_3: ' 撤销错误。',
+        tt_result_title: '测试完成！', tt_result_speed: '速度: ', tt_result_acc: '准确率: ',
+        tt_disclaimer_prefix: '免责声明：',
+        tt_disclaimer_body: '本工具由前端实时计算，打字结果仅供参考。文本数据完全在本地处理，不会上传至任何服务器。',
+        tt_related_title: '相关工具',
+        tt_rel1_name: 'API 调试辅助：Mock 数据生成器', tt_rel1_desc: 'JSON Schema / TS 类型生成 Mock 数据',
+        tt_rel2_name: '正则表达式测试器 / 解释器', tt_rel2_desc: '实时高亮匹配 · 语法解释',
+        tt_rel3_name: 'JSON 格式化 / 压缩 / 转义', tt_rel3_desc: 'JSON 格式化美化 · 压缩 · 转义'
+      };
+      var en = {
+        tt_back: 'Back to Home', tt_title: 'Typing Speed Test', tt_navsub: 'Real-time WPM & accuracy',
+        tt_themeToggle: 'Toggle theme', tt_themeDark: 'Dark', tt_themeLight: 'Light',
+        tt_h1: 'Typing Speed Test',
+        tt_head_sub: 'A focused typing test that calculates WPM (words per minute) and accuracy in real time to help you understand and improve your typing speed.',
+        tt_mode_time: 'Time mode', tt_mode_words: 'Word mode',
+        tt_sec_15: '15 sec', tt_sec_30: '30 sec', tt_sec_60: '60 sec',
+        tt_seconds: '{n} sec', tt_words: '{n} words',
+        tt_restart: 'Restart', tt_start: 'Start test', tt_reset: 'Reset', tt_again: 'Try again',
+        tt_stats_title: 'Live Data',
+        tt_stat_wpm: 'WPM (words/min)', tt_stat_accuracy: 'Accuracy',
+        tt_stat_time_left: 'Time left', tt_stat_words_left: 'Words left', tt_stat_errors: 'Errors',
+        tt_tip_prefix: 'Tip: ',
+        tt_tip_1: 'Make sure you are not focused in an input box, then just start typing on your keyboard. Press ',
+        tt_tip_2: ' to jump to the next word, press ',
+        tt_tip_3: ' to undo a mistake.',
+        tt_result_title: 'Test complete!', tt_result_speed: 'Speed: ', tt_result_acc: 'Accuracy: ',
+        tt_disclaimer_prefix: 'Disclaimer: ',
+        tt_disclaimer_body: 'This tool calculates results in real time on the frontend, for reference only. Text data is processed entirely locally and is never uploaded to any server.',
+        tt_related_title: 'Related Tools',
+        tt_rel1_name: 'API Debugging Helper: Mock Data Generator', tt_rel1_desc: 'Generate mock data from JSON Schema / TS types',
+        tt_rel2_name: 'Regex Tester / Interpreter', tt_rel2_desc: 'Real-time match highlighting · syntax explanation',
+        tt_rel3_name: 'JSON Format / Compress / Escape', tt_rel3_desc: 'JSON formatting, beautifying, compression and escaping'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      --font-mono: 'SF Mono', 'Consolas', 'Monaco', 'Menlo', monospace;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+      overflow-x: hidden;
+    }
+    #site-footer { margin-top: auto; }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px; }
+    header.page-head { margin-bottom: 22px; }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em; }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    section { margin-top: 26px; }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em; }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line); }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s; flex-shrink: 0; }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+    .nav-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card); flex-shrink: 0; }
+    .nav-icon img { width: 20px; height: 20px; border-radius: 4px; }
+    .theme-toggle-btn { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+    .theme-toggle-btn svg { width: 15px; height: 15px; }
+
+    /* ---------- 布局 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 22px; align-items: start; }
+    .main-panel { padding: 22px; display: flex; flex-direction: column; }
+    .side-panel { padding: 22px; position: sticky; top: 20px; }
+
+    /* ---------- 控制栏 ---------- */
+    .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .control-group { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+    .control-btn { padding: 6px 16px; border: none; background: transparent; color: var(--ink-soft); font-size: 13px; font-weight: 600; border-radius: 7px; cursor: pointer; transition: all .15s; font-family: inherit; }
+    .control-btn:hover { color: var(--ink); }
+    .control-btn.active { background: var(--card); color: var(--brand); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    /* ---------- 打字区域 ---------- */
+    .typing-container { position: relative; min-height: 200px; margin-bottom: 24px; outline: none; }
+    .typing-text { font-family: var(--font-mono); font-size: 22px; line-height: 1.8; color: var(--ink-mute); user-select: none; word-break: break-word; letter-spacing: 0.5px; }
+    .char { position: relative; transition: color 0.1s; }
+    .char.correct { color: var(--accent); }
+    .char.wrong { color: var(--danger); text-decoration: underline; text-decoration-color: var(--danger); text-decoration-thickness: 2px; }
+    .char.current { color: var(--ink); font-weight: 600; }
+    .char.current::after { content: ''; position: absolute; left: -2px; right: -2px; bottom: 2px; height: 3px; background: var(--brand); border-radius: 2px; animation: blink 1s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* 修复：隐藏键盘输入陷阱，撑满容器，不做负定位，彻底防止页面被撑开或错位 */
+    .kbd-trap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      opacity: 0; z-index: -1;
+      font-size: 16px;
+      border: none; outline: none; background: transparent;
+      color: transparent; caret-color: transparent;
+      -webkit-appearance: none; appearance: none;
+      cursor: default;
+    }
+
+    /* ---------- 侧边数据面板 ---------- */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+    .stat-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-align: center; }
+    .stat-label { font-size: 12px; font-weight: 600; color: var(--ink-mute); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-size: 28px; font-weight: 800; font-family: var(--font-mono); color: var(--ink); line-height: 1.2; }
+    .stat-value.brand { color: var(--brand); }
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.danger { color: var(--danger); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 15px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; width: 100%; }
+    .btn:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover:not(:disabled) { background: #1a6aa8; border-color: #1a6aa8; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #7dd3fc; border-color: #7dd3fc; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ---------- 结果提示 ---------- */
+    .result-toast {
+      position: fixed; 
+      top: 20px; 
+      left: 50%; 
+      /* 初始只做轻微的位移动画辅助，核心隐藏靠 opacity 和 visibility */
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--card); 
+      border: 1px solid var(--brand); 
+      box-shadow: var(--shadow);
+      padding: 16px 24px; 
+      border-radius: 12px; 
+      z-index: 100; 
+      display: flex; 
+      align-items: center; 
+      gap: 16px;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease, visibility 0.3s ease;
+      
+      /* 核心修复：一打开页面就彻底隐藏，防止在移动端因视口计算偏差“漏边” */
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    
+    .result-toast.show { 
+      transform: translateX(-50%) translateY(0); 
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    
+    .result-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .result-text h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+    .result-text p { margin: 2px 0 0; font-size: 13px; color: var(--ink-soft); }
+    .result-text b { color: var(--brand); font-family: var(--font-mono); }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6; }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft); }
+
+    .related-tools { padding: 22px; }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s; }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft); }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute); }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .main-panel { order: 1; padding: 16px; }
+      .side-panel { order: 2; padding: 16px; position: static; }
+      .wrap { padding: 20px 14px 48px; }
+      .typing-text { font-size: 18px; }
+    }
+    @media (max-width: 768px) {
+      .navbar-inner { padding: 10px 14px; gap: 8px; }
+      .nav-subtitle { display: none; }
+      .theme-toggle-btn { flex: 1 1 100%; margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line); justify-content: center; }
+      .controls { justify-content: center; }
+      .stat-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+
+<body>
+  <!-- ================= 导航栏 ================= -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="tt_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="tt_title">打字速度测试</div>
+        <div class="nav-subtitle" data-i18n="tt_navsub">实时 WPM 与准确率测算</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="tt_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="tt_themeDark" data-i18n-light="tt_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="tt_h1">打字速度测试</h1>
+      <p class="sub" data-i18n="tt_head_sub">专注打字测试，实时计算 WPM（每分钟词数）与准确率，帮助您了解并提升打字速度。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧：打字主区域 -->
+      <section class="card main-panel">
+        <div class="controls">
+          <div class="control-group" id="mode-group">
+            <button class="control-btn active" data-mode="time" data-i18n="tt_mode_time">计时模式</button>
+            <button class="control-btn" data-mode="words" data-i18n="tt_mode_words">词数模式</button>
+          </div>
+          <div class="control-group" id="value-group">
+            <button class="control-btn active" data-value="15" data-i18n="tt_sec_15">15 秒</button>
+            <button class="control-btn" data-value="30" data-i18n="tt_sec_30">30 秒</button>
+            <button class="control-btn" data-value="60" data-i18n="tt_sec_60">60 秒</button>
+          </div>
+        </div>
+
+        <div class="typing-container" id="typing-container">
+          <input type="text" id="kbd-trap" class="kbd-trap" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" />
+          <div class="typing-text" id="typing-text"></div>
+        </div>
+
+        <button class="btn btn-primary" id="btn-restart" data-i18n="tt_restart">重新开始</button>
+      </section>
+
+      <!-- 右侧：实时数据 -->
+      <aside class="card side-panel">
+        <h2 data-i18n="tt_stats_title">实时数据</h2>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="tt_stat_wpm">WPM (词/分)</div>
+            <div class="stat-value brand" id="stat-wpm">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="tt_stat_accuracy">准确率</div>
+            <div class="stat-value accent" id="stat-accuracy">100%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" id="stat-time-label" data-i18n="tt_stat_time_left">剩余时间</div>
+            <div class="stat-value" id="stat-time">15s</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="tt_stat_errors">错误数</div>
+            <div class="stat-value danger" id="stat-errors">0</div>
+          </div>
+        </div>
+        <div style="font-size: 13px; color: var(--ink-mute); line-height: 1.6;">
+          <p style="margin-top:0;"><strong data-i18n="tt_tip_prefix">提示：</strong><span data-i18n="tt_tip_1">请确保当前没有在输入框内，直接敲击键盘即可开始。按 </span><kbd>Space</kbd><span data-i18n="tt_tip_2"> 跳到下一个词，按 </span><kbd>Backspace</kbd><span data-i18n="tt_tip_3"> 撤销错误。</span></p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 结果弹窗 -->
+    <div class="result-toast" id="result-toast">
+      <div class="result-icon">🎉</div>
+      <div class="result-text">
+        <h3 data-i18n="tt_result_title">测试完成！</h3>
+        <p><span data-i18n="tt_result_speed">速度: </span><b id="res-wpm">0</b> WPM · <span data-i18n="tt_result_acc">准确率: </span><b id="res-acc">0%</b></p>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="tt_disclaimer_prefix">免责声明：</strong><span data-i18n="tt_disclaimer_body">本工具由前端实时计算，打字结果仅供参考。文本数据完全在本地处理，不会上传至任何服务器。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="tt_related_title">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/mock-data-generator/">
+          <span class="related-name" data-i18n="tt_rel1_name">API 调试辅助：Mock 数据生成器</span>
+          <span class="related-desc" data-i18n="tt_rel1_desc">JSON Schema / TS 类型生成 Mock 数据</span>
+        </a>
+        <a class="related-item" href="../../tools/regex-tester/">
+          <span class="related-name" data-i18n="tt_rel2_name">正则表达式测试器 / 解释器</span>
+          <span class="related-desc" data-i18n="tt_rel2_desc">实时高亮匹配 · 语法解释</span>
+        </a>
+        <a class="related-item" href="../../tools/json-format/">
+          <span class="related-name" data-i18n="tt_rel3_name">JSON 格式化 / 压缩 / 转义</span>
+          <span class="related-desc" data-i18n="tt_rel3_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      // ================= 词库 =================
+      const WORDS = "the be to of and a in that have I it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is was are been has had were said each which she do how their if will up other about out many then them these so some her would make like him into time has look two more write go see number no way could people my than first water been call who oil its now find long down day did get come made may part over new sound take only little work know place years live me back give most very after thing our just name good sentence man think say great where help through much before line right too means old any same tell boy following came want show also around form three small set put end does another well large must big even such because turn here why ask went men read need land different home us move try kind hand picture again change off play spell air away animal house point page letter mother answer found study still learn should America world high every near add food between own below country plant last school father keep tree never start city earth eye light thought head under story saw left don't few while along might close something seem next hard open example begin life always those both paper together got group often run important until children side feet car mile night walk white sea began grow took river four carry state once book hear stop without second later miss idea enough eat face watch far Indian real almost let above girl sometimes mountain cut young talk soon list song being leave family it's door box sun book door hand horse air fish area market king queen stone fire water light night morning week month year name word place room door window table chair bed bread meat milk coffee tea sugar salt fruit apple orange banana rice cake egg soup food tree flower grass road bridge train bus car plane ship bike walk run jump swim play work rest sleep eat drink read write draw sing dance study learn teach call tell ask answer speak say talk listen watch look see hear feel touch open close start stop begin end finish wait walk stand sit lie fall hold carry push pull throw catch cut break make build buy sell pay cost choose find lose keep leave put set get give take come go run walk stay turn move live love like hate hope wish know think believe understand remember forget see look watch hear listen feel sound smell taste appear seem become grow change stay remain keep hold turn mean need want wish hope expect plan try attempt manage fail succeed continue stop finish begin start";
+
+      const wordList = WORDS.split(' ');
+
+      // ================= 状态变量 =================
+      let mode = 'time';
+      let limitValue = 15;
+      let status = 'idle'; // idle, active, finished
+      
+      let words = [];
+      let typedChars = [];
+      let currentWordIdx = 0;
+      let currentCharIdx = 0;
+      let correctChars = 0;
+      let inputChars = 0;
+      let startTime = null;
+      let timer = null;
+      let timeLeft = limitValue;
+      let wordsLeft = 0;
+
+      // ================= DOM 元素 =================
+      const typingText = document.getElementById('typing-text');
+      const btnRestart = document.getElementById('btn-restart');
+      const statWpm = document.getElementById('stat-wpm');
+      const statAccuracy = document.getElementById('stat-accuracy');
+      const statTime = document.getElementById('stat-time');
+      const statTimeLabel = document.getElementById('stat-time-label');
+      const statErrors = document.getElementById('stat-errors');
+      const resultToast = document.getElementById('result-toast');
+      
+      const modeBtns = document.querySelectorAll('#mode-group .control-btn');
+      const valueGroup = document.getElementById('value-group');
+      const typingContainer = document.getElementById('typing-container');
+      const kbdTrap = document.getElementById('kbd-trap');
+
+      // ================= 初始化/重置 =================
+      function resetTest() {
+        if (timer) { clearInterval(timer); timer = null; }
+        status = 'idle';
+        startTime = null;
+        timeLeft = limitValue;
+        correctChars = 0;
+        inputChars = 0;
+        currentWordIdx = 0;
+        currentCharIdx = 0;
+        typedChars = [];
+        
+        resultToast.classList.remove('show');
+        btnRestart.textContent = t('tt_start');
+        btnRestart.classList.remove('btn-primary');
+        
+        // 生成词库
+        let wordCount = mode === 'time' ? limitValue * 3 : limitValue;
+        wordsLeft = wordCount;
+        words = [];
+        for (let i = 0; i < wordCount; i++) {
+          words.push(wordList[Math.floor(Math.random() * wordList.length)]);
+        }
+
+        renderText();
+        updateStats(0, 100, timeLeft, 0);
+      }
+
+      function renderText() {
+        typingText.innerHTML = '';
+        words.forEach((word, wIdx) => {
+          const wordSpan = document.createElement('span');
+          wordSpan.style.display = 'inline-block';
+          wordSpan.style.marginRight = '0.5em';
+          
+          word.split('').forEach((char, cIdx) => {
+            const charSpan = document.createElement('span');
+            charSpan.className = 'char';
+            charSpan.textContent = char;
+
+            const typedArr = typedChars[wIdx];
+            if (typedArr && typedArr[cIdx] !== undefined) {
+              if (typedArr[cIdx].toLowerCase() === char.toLowerCase()) {
+                charSpan.classList.add('correct');
+              } else {
+                charSpan.classList.add('wrong');
+              }
+            } else if (wIdx === currentWordIdx && cIdx === currentCharIdx) {
+              charSpan.classList.add('current');
+            }
+            wordSpan.appendChild(charSpan);
+          });
+          
+          typingText.appendChild(wordSpan);
+        });
+      }
+
+      function updateStats(wpm, accuracy, time, errors) {
+        statWpm.textContent = wpm;
+        statAccuracy.textContent = accuracy + '%';
+        
+        if (mode === 'time') {
+          statTimeLabel.textContent = t('tt_stat_time_left');
+          statTime.textContent = time + 's';
+        } else {
+          statTimeLabel.textContent = t('tt_stat_words_left');
+          statTime.textContent = wordsLeft;
+        }
+        
+        statErrors.textContent = errors;
+      }
+
+      // ================= 键盘监听 =================
+      document.addEventListener('keydown', (e) => {
+        if ((e.target.tagName === 'INPUT' && e.target.id !== 'kbd-trap') || e.target.tagName === 'TEXTAREA') return;
+
+        if (status === 'idle') {
+          if (e.key === ' ' || e.key.length === 1) {
+            startTest();
+            if (e.key === ' ') return;
+          } else {
+            return;
+          }
+        }
+
+        if (status !== 'active') return;
+
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          if (currentCharIdx > 0) {
+            currentCharIdx--;
+            const typedArr = typedChars[currentWordIdx];
+            if (typedArr && typedArr[currentCharIdx] !== undefined) {
+              const typed = typedArr[currentCharIdx];
+              if (typed.toLowerCase() === words[currentWordIdx][currentCharIdx].toLowerCase()) {
+                correctChars--;
+              }
+              inputChars = Math.max(inputChars - 1, 0);
+              typedArr[currentCharIdx] = undefined;
+            }
+            updateCharState();
+            updateRealTimeStats();
+          }
+          return;
+        }
+
+        if (e.key === ' ') {
+          e.preventDefault();
+          const targetWord = words[currentWordIdx];
+          if (targetWord && currentCharIdx === targetWord.length) {
+            currentWordIdx++;
+            currentCharIdx = 0;
+            if (mode === 'words') {
+              wordsLeft--;
+              if (wordsLeft <= 0) { finishTest(); return; }
+            }
+            renderText();
+            updateRealTimeStats();
+          }
+          return;
+        }
+
+        if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
+          e.preventDefault();
+          const targetWord = words[currentWordIdx];
+          if (!targetWord) return;
+          
+          const targetChar = targetWord[currentCharIdx];
+          
+          if (e.key.toLowerCase() === targetChar.toLowerCase()) {
+            correctChars++;
+          }
+          inputChars++;
+
+          if (!typedChars[currentWordIdx]) typedChars[currentWordIdx] = [];
+          typedChars[currentWordIdx][currentCharIdx] = e.key;
+          
+          currentCharIdx++;
+          updateCharState();
+          updateRealTimeStats();
+
+          if (currentCharIdx === targetWord.length) {
+            currentWordIdx++;
+            currentCharIdx = 0;
+            if (mode === 'words') {
+              wordsLeft--;
+              if (wordsLeft <= 0) { finishTest(); return; }
+            }
+            renderText();
+          }
+        }
+      });
+
+      function updateCharState() {
+        const wordSpans = typingText.children;
+        if (currentWordIdx < wordSpans.length) {
+          const currentWordSpan = wordSpans[currentWordIdx];
+          const charSpans = currentWordSpan.querySelectorAll('.char');
+          const targetWord = words[currentWordIdx];
+          
+          charSpans.forEach((span, idx) => {
+            span.className = 'char';
+            const typedArr = typedChars[currentWordIdx];
+            if (typedArr && typedArr[idx] !== undefined) {
+              if (typedArr[idx].toLowerCase() === targetWord[idx].toLowerCase()) {
+                span.classList.add('correct');
+              } else {
+                span.classList.add('wrong');
+              }
+            } else if (idx === currentCharIdx) {
+              span.classList.add('current');
+            }
+          });
+        }
+      }
+
+      // ================= 测试控制 =================
+      function startTest() {
+        status = 'active';
+        startTime = Date.now();
+        btnRestart.textContent = t('tt_reset');
+        btnRestart.classList.remove('btn-primary');
+
+        timer = setInterval(() => {
+          if (mode === 'time') {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            timeLeft = limitValue - elapsed;
+            if (timeLeft <= 0) {
+              timeLeft = 0;
+              finishTest();
+              return;
+            }
+          }
+          updateRealTimeStats();
+        }, 1000);
+      }
+
+      function updateRealTimeStats() {
+        if (status !== 'active') return;
+        const elapsedMs = Date.now() - startTime;
+        const elapsedMinutes = Math.max(elapsedMs / 60000, 1 / 60);
+        const wpm = Math.round((correctChars / 5) / elapsedMinutes);
+        const accuracy = inputChars === 0 ? 100 : Math.round((correctChars / inputChars) * 100);
+        const errors = inputChars - correctChars;
+        
+        updateStats(wpm, accuracy, timeLeft, errors);
+      }
+
+      function finishTest() {
+        if (status === 'finished') return;
+        status = 'finished';
+        if (timer) { clearInterval(timer); timer = null; }
+        
+        const elapsedMs = Date.now() - startTime;
+        const elapsedMinutes = Math.max(elapsedMs / 60000, 1 / 60);
+        const finalWpm = Math.round((correctChars / 5) / elapsedMinutes);
+        const finalAccuracy = inputChars === 0 ? 100 : Math.round((correctChars / inputChars) * 100);
+        
+        updateStats(finalWpm, finalAccuracy, 0, inputChars - correctChars);
+        
+        document.getElementById('res-wpm').textContent = finalWpm;
+        document.getElementById('res-acc').textContent = finalAccuracy + '%';
+        resultToast.classList.add('show');
+        
+        btnRestart.textContent = t('tt_again');
+        btnRestart.classList.add('btn-primary');
+      }
+
+      // ================= 事件绑定 =================
+      btnRestart.addEventListener('click', resetTest);
+
+      function bindLimitBtn(btn) {
+        const val = parseInt(btn.dataset.value, 10);
+        if (isNaN(val)) return;
+        btn.addEventListener('click', function () { setLimit(val, btn); });
+      }
+      Array.from(valueGroup.children).forEach(bindLimitBtn);
+
+      modeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          modeBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          mode = btn.dataset.mode;
+
+          if (mode === 'time') {
+            limitValue = 15;
+          } else {
+            limitValue = 10;
+          }
+
+          valueGroup.innerHTML = '';
+          const values = mode === 'time' ? [15, 30, 60] : [10, 25, 50];
+          values.forEach(val => {
+            const b = document.createElement('button');
+            b.className = 'control-btn' + (val === limitValue ? ' active' : '');
+            b.dataset.value = val;
+            b.textContent = mode === 'time' ? t('tt_seconds').replace('{n}', val) : t('tt_words').replace('{n}', val);
+            b.addEventListener('click', function () { setLimit(val, b); });
+            valueGroup.appendChild(b);
+          });
+          resetTest();
+        });
+      });
+
+      function setLimit(val, btn) {
+        limitValue = val;
+        Array.from(valueGroup.children).forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        resetTest();
+      }
+
+      resetTest();
+
+      if (typingContainer && kbdTrap) {
+        typingContainer.addEventListener('click', () => {
+          kbdTrap.focus({ preventScroll: true });
+        });
+        kbdTrap.addEventListener('input', function () { kbdTrap.value = ''; });
+      }
+
+      // 主题切换
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('tt_themeDark') : t('tt_themeLight');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>提前还款计算器 | 提前还多少、省多少利息 · 缩短年限 vs 减少月供</title>
+  <meta name="description" content="输入贷款本金、利率、年限与已还期数，计算当前剩余本金；输入提前还款金额，对比“缩短年限”与“减少月供”两种策略的利息节省、新月供与还清时间。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      --chart-principal: #0f4c81;
+      --chart-interest: #d97706;
+      --chart-grid: #e2e8f0;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      --chart-principal: #38bdf8;
+      --chart-interest: #fbbf24;
+      --chart-grid: #334155;
+    }
+
+    [data-theme="dark"] .result-hero {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+    }
+
+    [data-theme="dark"] .cta {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    [data-theme="dark"] .cta:hover {
+      background: rgba(52, 211, 153, 0.25);
+    }
+
+    [data-theme="dark"] .note {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    [data-theme="dark"] tbody tr:nth-child(even) {
+      background: #0f172a;
+    }
+
+    [data-theme="dark"] thead th {
+      background: #1e293b;
+      color: var(--ink-soft);
+    }
+
+    [data-theme="dark"] .stat,
+    [data-theme="dark"] .related-item,
+    [data-theme="dark"] .disclaimer {
+      background: #1e293b;
+    }
+
+    [data-theme="dark"] .example {
+      background: #1e293b;
+    }
+
+    [data-theme="dark"] .strategy {
+      background: #1e293b;
+    }
+
+    [data-theme="dark"] .strategy.best {
+      background: var(--accent-soft);
+    }
+
+    [data-theme="dark"] .tag {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    [data-theme="dark"] input[type=number] {
+      background: #0f172a;
+      border-color: #334155;
+      color: var(--ink);
+    }
+
+    [data-theme="dark"] input[type=number]:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    [data-theme="dark"] .btn {
+      background: #1e293b;
+      border-color: #334155;
+      color: var(--ink);
+    }
+
+    [data-theme="dark"] .btn:hover {
+      background: #334155;
+      border-color: var(--brand);
+    }
+
+    [data-theme="dark"] .segmented {
+      background: #0f172a;
+      border-color: #334155;
+    }
+
+    [data-theme="dark"] .segmented label {
+      color: var(--ink-soft);
+    }
+
+    [data-theme="dark"] .segmented input:checked+span {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 40px
+    }
+
+    header.page-head {
+      margin-bottom: 22px
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+      line-height: 1.3;
+      margin: 0 0 8px;
+      letter-spacing: -.01em
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 15px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow)
+    }
+
+    section {
+      margin-top: 26px
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 0 0 14px;
+      letter-spacing: -.005em
+    }
+
+    h3 {
+      font-size: 1rem;
+      margin: 0 0 10px
+    }
+
+    /* ---------- 主布局 ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start
+    }
+
+    .input-panel {
+      padding: 22px
+    }
+
+    .result-panel {
+      padding: 22px;
+      position: sticky;
+      top: 20px
+    }
+
+    /* ---------- 还款方式切换 ---------- */
+    .segmented {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .segmented label {
+      flex: 1;
+      position: relative;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+
+    .segmented input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .segmented span {
+      display: block;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-weight: 600;
+      transition: background-color .15s, color .15s;
+    }
+
+    .segmented input:checked+span {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .segmented input:focus-visible+span {
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, .12);
+    }
+
+    .mode-note {
+      font-size: 12px;
+      color: var(--ink-mute);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* ---------- 表单 ---------- */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-weight: 500
+    }
+
+    .field .hint {
+      font-size: 12px;
+      color: var(--ink-mute);
+      font-weight: 400
+    }
+
+    .affix {
+      position: relative;
+      display: flex;
+      align-items: center
+    }
+
+    .affix input {
+      padding-right: 38px
+    }
+
+    .affix .unit {
+      position: absolute;
+      right: 12px;
+      font-size: 13px;
+      color: var(--ink-mute);
+      pointer-events: none
+    }
+
+    input[type=number] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    input[type=number]:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, .12)
+    }
+
+    fieldset {
+      border: none;
+      padding: 0;
+      margin: 20px 0 0
+    }
+
+    legend {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--brand);
+      padding: 0;
+      margin-bottom: 10px;
+      letter-spacing: .02em;
+      text-transform: uppercase
+    }
+
+    /* ---------- 结果面板 ---------- */
+    .result-hero {
+      background: linear-gradient(135deg, #0f4c81, #1a6aa8);
+      color: #fff;
+      border-radius: 11px;
+      padding: 18px 20px;
+      margin-bottom: 16px
+    }
+
+    .result-hero .label {
+      font-size: 13px;
+      opacity: .85;
+      margin-bottom: 4px
+    }
+
+    .result-hero .value {
+      font-size: clamp(1.7rem, 4vw, 2.15rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.02em
+    }
+
+    .result-hero .value small {
+      font-size: .5em;
+      font-weight: 500;
+      opacity: .8;
+      margin-left: 4px
+    }
+
+    .result-hero .hero-sub {
+      font-size: 12px;
+      opacity: .85;
+      margin-top: 6px
+    }
+
+    .breakdown {
+      list-style: none;
+      margin: 0 0 16px;
+      padding: 0;
+      font-size: 14px
+    }
+
+    .breakdown li {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--line)
+    }
+
+    .breakdown li:last-child {
+      border-bottom: none
+    }
+
+    .breakdown .k {
+      color: var(--ink-soft)
+    }
+
+    .breakdown .v {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px
+    }
+
+    .stat {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px
+    }
+
+    .stat .k {
+      font-size: 12px;
+      color: var(--ink-mute)
+    }
+
+    .stat .v {
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px
+    }
+
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #bfe6d6;
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .cta:hover {
+      background: #d9f0e6
+    }
+
+    .cta .arrow {
+      font-size: 18px;
+      line-height: 1
+    }
+
+    .cta-note {
+      font-size: 11px;
+      color: var(--ink-mute);
+      margin-top: 6px
+    }
+
+    /* ---------- 对比区 ---------- */
+    .compare {
+      padding: 22px
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px
+    }
+
+    .strategy {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 16px 16px 14px;
+      background: #fcfdff
+    }
+
+    .strategy.best {
+      border-color: #bfe6d6;
+      background: var(--accent-soft)
+    }
+
+    .strategy h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .98rem
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand)
+    }
+
+    .srow {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      font-size: 14px;
+      border-bottom: 1px dashed var(--line)
+    }
+
+    .srow:last-child {
+      border-bottom: none
+    }
+
+    .srow .k {
+      color: var(--ink-soft)
+    }
+
+    .srow .v {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600
+    }
+
+    .srow .v.save {
+      color: var(--accent)
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--warn);
+      background: var(--warn-soft);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 10px;
+      line-height: 1.5
+    }
+
+    /* ---------- 图表 ---------- */
+    .chart {
+      padding: 22px
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      flex-wrap: wrap
+    }
+
+    .chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block
+    }
+
+    .swatch.p {
+      background: var(--chart-principal)
+    }
+
+    .swatch.i {
+      background: var(--chart-interest)
+    }
+
+    .chart-figure {
+      margin: 0
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible
+    }
+
+    .chart figcaption {
+      font-size: 12px;
+      color: var(--ink-mute);
+      margin-top: 10px;
+      line-height: 1.6
+    }
+
+    /* ---------- 摊销表 ---------- */
+    .amort {
+      padding: 22px
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--line);
+      border-radius: 11px
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 560px
+    }
+
+    thead th {
+      background: #f8fafc;
+      text-align: right;
+      padding: 10px 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+      font-size: 12.5px;
+    }
+
+    thead th:first-child {
+      text-align: left
+    }
+
+    tbody td {
+      padding: 9px 12px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      border-bottom: 1px solid #eef2f7;
+      white-space: nowrap
+    }
+
+    tbody td:first-child {
+      text-align: left;
+      color: var(--ink-soft)
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fbfcfe
+    }
+
+    tbody tr.empty-row td {
+      text-align: center;
+      color: var(--ink-mute);
+      padding: 20px
+    }
+
+    .btn {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 9px;
+      font-size: 14px;
+      color: var(--brand);
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: var(--brand-soft);
+      border-color: #c7dcee
+    }
+
+    /* ---------- 支撑内容 ---------- */
+    .content {
+      padding: 22px
+    }
+
+    .content h2 {
+      margin-top: 26px
+    }
+
+    .content h2:first-of-type {
+      margin-top: 0
+    }
+
+    .content p {
+      margin: 0 0 12px;
+      color: var(--ink-soft)
+    }
+
+    .content strong {
+      color: var(--ink)
+    }
+
+    .example {
+      background: #f8fafc;
+      border-left: 3px solid var(--brand);
+      border-radius: 0 8px 8px 0;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      margin: 0 0 14px
+    }
+
+    .example b {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums
+    }
+
+    /* ---------- FAQ ---------- */
+    .faq {
+      padding: 22px
+    }
+
+    details {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0
+    }
+
+    details:last-of-type {
+      border-bottom: none
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14.5px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px
+    }
+
+    summary::-webkit-details-marker {
+      display: none
+    }
+
+    summary::after {
+      content: "+";
+      color: var(--brand);
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 1
+    }
+
+    details[open] summary::after {
+      content: "−"
+    }
+
+    details p {
+      margin: 8px 0 0;
+      color: var(--ink-soft);
+      font-size: 14px
+    }
+
+    /* ---------- 免责声明 ---------- */
+    .disclaimer {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 12.5px;
+      color: var(--ink-mute);
+      line-height: 1.6;
+    }
+
+    .disclaimer strong {
+      color: var(--ink-soft);
+    }
+
+    /* ---------- 相关工具 ---------- */
+    .related-tools {
+      padding: 22px
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .related-item {
+      display: block;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      background: #f8fafc;
+      transition: border-color .15s, background-color .15s;
+    }
+
+    .related-item:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .related-name {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .related-desc {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-mute);
+    }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-back {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink-mute);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .nav-back:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    [data-theme="dark"] .nav-back {
+      background: #1e293b;
+      border-color: #334155;
+      color: var(--ink-mute);
+    }
+
+    [data-theme="dark"] .nav-back:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .nav-brand {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nav-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-subtitle {
+      font-size: 0.72rem;
+      color: var(--ink-mute);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-icon {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+
+    .nav-icon svg {
+      width: 20px;
+      height: 20px;
+      color: var(--ink);
+    }
+
+    .theme-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--ink-mute);
+      transition: all .15s;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .theme-toggle-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* ---------- 页脚 ---------- */
+    .site-footer {
+      margin-top: 40px;
+      padding: 24px 20px;
+      border-top: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink-mute);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .site-footer a {
+      color: var(--ink);
+      text-decoration: none;
+      margin: 0 6px;
+    }
+
+    .site-footer a:hover {
+      color: var(--brand);
+      text-decoration: underline;
+    }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout {
+        grid-template-columns: 1fr
+      }
+
+      .result-panel {
+        position: static;
+        order: 2
+      }
+
+      .input-panel {
+        order: 1
+      }
+
+      .compare-grid {
+        grid-template-columns: 1fr
+      }
+
+      .wrap {
+        padding: 20px 14px 48px
+      }
+    }
+
+    @media (max-width:420px) {
+      .stat-grid {
+        grid-template-columns: 1fr
+      }
+
+      .field-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important
+      }
+    }
+  </style>
+  <script src="../../assets/theme.js"></script>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title">提前还款计算器</div>
+        <div class="nav-subtitle">缩短年限 vs 减少月供 · 利息节省 · 还清时间</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path
+            d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path
+            d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path
+            d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="page-head">
+      <h1>提前还款计算器：提前还多少、省多少利息</h1>
+      <p class="sub">输入贷款信息与已还期数，先看当前还剩多少本金、未来还要付多少利息；再输入提前还款金额，对比“缩短年限”与“减少月供”两种策略的利息节省与还清时间。输入会自动同步到地址栏。</p>
+    </header>
+
+    <div class="layout">
+
+      <!-- ============ 输入面板 ============ -->
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title">贷款与还款信息</h2>
+
+        <fieldset style="margin-top:0">
+          <legend>还款方式</legend>
+          <div class="segmented" role="radiogroup" aria-label="还款方式">
+            <label>
+              <input type="radio" name="repayMode" value="equal-payment" checked>
+              <span>等额本息</span>
+            </label>
+            <label>
+              <input type="radio" name="repayMode" value="equal-principal">
+              <span>等额本金</span>
+            </label>
+          </div>
+          <p class="mode-note" id="modeNote">等额本息：每月月供固定，前期利息占比高，总利息较高，月供可预期。</p>
+        </fieldset>
+
+        <div class="field-grid" style="margin-top:18px">
+          <div class="field">
+            <label for="principal">贷款金额 <span class="hint">原始本金</span></label>
+            <div class="affix"><input id="principal" name="principal" type="number" min="0" step="10000" value="1000000"
+                inputmode="numeric"><span class="unit">元</span></div>
+          </div>
+          <div class="field">
+            <label for="rate">年利率 <span class="hint">年化名义利率</span></label>
+            <div class="affix"><input id="rate" name="rate" type="number" min="0" max="30" step="0.05" value="3.5"
+                inputmode="decimal"><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label for="years">贷款年限</label>
+            <div class="affix"><input id="years" name="years" type="number" min="1" max="40" step="1" value="30"
+                inputmode="numeric"><span class="unit">年</span></div>
+          </div>
+          <div class="field">
+            <label for="paidMonths">已还款月数 <span class="hint">从放款至今</span></label>
+            <div class="affix"><input id="paidMonths" name="paidMonths" type="number" min="0" step="1" value="60"
+                inputmode="numeric"><span class="unit">月</span></div>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>提前还款</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="lump">一次性提前还款金额 <span class="hint">冲抵剩余本金</span></label>
+              <div class="affix"><input id="lump" name="lump" type="number" min="0" step="10000" value="100000"
+                  inputmode="numeric"><span class="unit">元</span></div>
+            </div>
+            <div class="field">
+              <label for="extra">每月额外还款 <span class="hint">可选，仅缩短年限策略生效</span></label>
+              <div class="affix"><input id="extra" name="extra" type="number" min="0" step="100" value="0"
+                  inputmode="numeric"><span class="unit">元/月</span></div>
+            </div>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- ============ 结果面板 ============ -->
+      <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
+        <h2 id="result-title" style="position:absolute;left:-9999px">当前贷款状态</h2>
+
+        <div class="result-hero">
+          <div class="label">当前剩余本金</div>
+          <div class="value" id="outBalance">—<small>元</small></div>
+          <div class="hero-sub" id="outHeroSub"></div>
+        </div>
+
+        <ul class="breakdown">
+          <li><span class="k">原月供（本金 + 利息）</span><span class="v" id="outMonthly">—</span></li>
+          <li><span class="k">已还期数 / 总期数</span><span class="v" id="outPaidRatio">—</span></li>
+          <li><span class="k">已还利息</span><span class="v" id="outPaidInterest">—</span></li>
+          <li><span class="k">剩余期数</span><span class="v" id="outRemainMonths">—</span></li>
+          <li><span class="k">原计划剩余利息</span><span class="v" id="outRemainInterest">—</span></li>
+        </ul>
+
+        <a class="cta" href="#compare" aria-label="对比两种提前还款策略">
+          <span>对比两种提前还款策略</span><span class="arrow">→</span>
+        </a>
+        <p class="cta-note">当前为站内跳转。面向国内用户时，金融产品营销链接须指向持牌机构自营平台，接入前请确认合规路径。</p>
+      </aside>
+
+    </div>
+
+    <!-- ============ 提前还款对比 ============ -->
+    <section class="card compare" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">提前还款对比：缩短年限 vs 减少月供</h2>
+      <div class="compare-grid">
+
+        <article class="strategy" id="cardA">
+          <h3>策略 A：缩短年限 <span class="tag">月供不变</span></h3>
+          <div class="srow"><span class="k" id="aPayLabel">新月供（含额外还款）</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k">新还清时间</span><span class="v" id="aTime">—</span></div>
+          <div class="srow"><span class="k">缩短了</span><span class="v save" id="aShorten">—</span></div>
+          <div class="srow"><span class="k">新剩余期数</span><span class="v" id="aMonths">—</span></div>
+          <div class="srow"><span class="k">节省利息</span><span class="v save" id="aSave">—</span></div>
+          <div class="srow"><span class="k">新剩余利息</span><span class="v" id="aInterest">—</span></div>
+        </article>
+
+        <article class="strategy" id="cardB">
+          <h3>策略 B：减少月供 <span class="tag">期限不变</span></h3>
+          <div class="srow"><span class="k" id="bPayLabel">新月供（本金利息）</span><span class="v" id="bPay">—</span></div>
+          <div class="srow"><span class="k">还清时间</span><span class="v" id="bTime">—</span></div>
+          <div class="srow"><span class="k">月供变化</span><span class="v" id="bDelta">—</span></div>
+          <div class="srow"><span class="k">剩余期数</span><span class="v" id="bMonths">—</span></div>
+          <div class="srow"><span class="k">节省利息</span><span class="v save" id="bSave">—</span></div>
+          <div class="srow"><span class="k">新剩余利息</span><span class="v" id="bInterest">—</span></div>
+          <div class="note" id="bNote" hidden></div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============ 本金/利息分布图 ============ -->
+    <section class="card chart" aria-labelledby="chart-title">
+      <h2 id="chart-title">提前还款后的本金与利息分布</h2>
+      <div class="chart-legend">
+        <span><i class="swatch p"></i>本金</span>
+        <span><i class="swatch i"></i>利息</span>
+      </div>
+      <figure class="chart-figure">
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 240" role="img" aria-label="按年展示提前还款后本金与利息分布的堆叠柱状图"></svg>
+        <figcaption id="chartCaption">展示“缩短年限”策略下，提前还款后每年的还款额构成。一次性冲抵本金后，剩余本金下降，利息占比随之降低。图表跟随上方输入实时更新。</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ 摊销表 ============ -->
+    <section class="card amort" aria-labelledby="amort-title">
+      <h2 id="amort-title">提前还款后的逐月还款计划</h2>
+      <div class="table-scroll">
+        <table id="amortTable">
+          <thead>
+            <tr>
+              <th>期数</th>
+              <th>月供</th>
+              <th>本金</th>
+              <th>利息</th>
+              <th>剩余余额</th>
+            </tr>
+          </thead>
+          <tbody id="amortBody">
+            <tr class="empty-row">
+              <td colspan="5">输入贷款信息后显示提前还款后的还款计划</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="btn" id="toggleAll" type="button" aria-expanded="false">展开全部 <span id="totalCount">0</span>
+        期</button>
+    </section>
+
+    <!-- ============ 支撑内容 ============ -->
+    <section class="card content" aria-labelledby="content-title">
+      <h2 id="content-title">计算说明与解读</h2>
+
+      <h2>提前还款为什么“越早越划算”？</h2>
+      <p>
+        无论等额本息还是等额本金，利息都按<strong>剩余本金</strong>计算。还款前期剩余本金高、利息占比大；同样提前还一笔钱，越早还，被冲抵的高息本金越多，节省的利息越多。到还款后期，剩余本金已经很低，提前还款的利息节省会明显变小。
+      </p>
+      <div class="example">示例：贷款 <b>100 万元</b>、<b>3.5%</b>、<b>30 年</b>、等额本息，提前还款 <b>10 万元</b>。若在第 <b>5 年</b>（第 60
+        期）操作，缩短年限策略可节省利息约 <b>12 万元</b>；若拖到第 <b>15 年</b>（第 180 期），同样还 10 万元，节省利息约 <b>6 万元</b>。具体数值以页面上方实时计算为准。</div>
+
+      <h2>缩短年限 vs 减少月供，怎么选？</h2>
+      <p>
+        <strong>缩短年限</strong>：月供不变，提前还款全部冲抵本金，还清时间提前，总利息节省最多，适合现金流稳定、希望尽快无债的人。<strong>减少月供</strong>：期限不变，按剩余期限重算月供，每月压力下降，但总利息节省较少，适合收入波动或希望保留现金流的人。两者不是“谁更划算”的问题，而是“你更需要省利息还是省月供”的问题。
+      </p>
+      <div class="example">示例：贷款 <b>100 万元</b>、<b>3.5%</b>、<b>30 年</b>、等额本息，已还 <b>5 年</b>，提前还款 <b>10 万元</b>。策略 A
+        可将还清时间缩短约 <b>4 年 2 个月</b>，节省利息约 <b>12 万元</b>；策略 B 月供从约 <b>4,490 元</b>降至约 <b>3,989 元</b>，节省利息约 <b>5
+          万元</b>。具体数值以页面上方实时计算为准。</div>
+
+      <h2>提前还款前，先确认三件事</h2>
+      <p><strong>一是有没有违约金。</strong>部分银行对放款后一定期限内（常见 1 至 3 年）的提前还款收取违约金，比例通常为提前还款金额的 1% 至
+        3%，或收取若干个月利息。超过约定期限后通常免收。<strong>二是有没有更好的用途。</strong>如果这笔钱的理财收益率高于贷款利率，提前还款未必划算；如果只是放在活期，提前还款的“无风险收益”就是省下的利息。<strong>三是保留应急资金。</strong>提前还款后手头现金过紧，遇到突发支出反而要借更高成本的资金，得不偿失。
+      </p>
+      <div class="example">示例：提前还款 <b>10 万元</b>，若银行收取 <b>1%</b> 违约金即 <b>1,000 元</b>，会直接抵消部分利息节省。在页面上方把提前还款金额改为 <b>9.9
+          万元</b>，可以近似看到扣除违约金后的净效果。</div>
+
+      <h2>等额本金下的提前还款</h2>
+      <p>
+        等额本金每月偿还的本金固定、利息随剩余本金递减。提前还款冲抵本金后，<strong>缩短年限</strong>策略下每月本金保持原值、期数减少；<strong>减少月供</strong>策略下期限不变、每月本金按新余额重新均摊，月供进一步降低。由于等额本金本身利息总额较低，提前还款的利息节省通常小于等额本息，但“越早越划算”的规律不变。
+      </p>
+      <div class="example">示例：贷款 <b>100 万元</b>、<b>3.5%</b>、<b>30 年</b>、等额本金，已还 <b>5 年</b>，剩余本金约 <b>83.3 万元</b>。提前还款
+        <b>10 万元</b>后，缩短年限策略可将剩余期数从 300 期缩短至约 <b>265 期</b>，节省利息约 <b>5 万元</b>。</div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="card faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">常见问题</h2>
+
+      <details open>
+        <summary>提前还款选“缩短年限”还是“减少月供”？</summary>
+        <p>
+          缩短年限指月供不变、提前还款全部冲抵本金，还清时间提前、总利息节省最多，适合现金流稳定、希望尽快无债的人。减少月供指一次性还一部分本金后按剩余期限重算月供，每月压力下降但总利息节省较少，适合收入波动或希望保留现金流的人。
+        </p>
+      </details>
+
+      <details>
+        <summary>为什么还款前期提前还最划算？</summary>
+        <p>等额本息下利息按剩余本金计算，还款前期剩余本金高、利息占比大。在同样提前还款金额下，越早还款，被冲抵的高息本金越多，节省的利息越多。到还款后期，剩余本金已经很低，提前还款的利息节省会明显变小。</p>
+      </details>
+
+      <details>
+        <summary>提前还款有违约金吗？</summary>
+        <p>部分银行对放款后一定期限内（常见 1 至 3 年）的提前还款收取违约金，比例通常为提前还款金额的 1% 至 3%，或收取若干个月利息。超过约定期限后通常免收。具体以贷款合同和银行当期政策为准。</p>
+      </details>
+
+      <details>
+        <summary>提前还款后，月供什么时候开始变化？</summary>
+        <p>多数银行在提前还款成功后的下一个还款周期按新计划执行，部分银行需要重新签约或审批，可能延后一个月。缩短年限策略下月供通常不变、期数减少；减少月供策略下期数不变、月供降低。</p>
+      </details>
+
+      <details>
+        <summary>等额本金提前还款怎么算？</summary>
+        <p>等额本金每月偿还的本金固定、利息随剩余本金递减。提前还款冲抵本金后，缩短年限策略下每月本金保持原值、期数减少；减少月供策略下期限不变、每月本金按新余额重新均摊，月供进一步降低。</p>
+      </details>
+    </section>
+
+    <div class="disclaimer">
+      <p>
+        <strong>免责声明：</strong>本工具仅提供数学计算，计算结果基于用户输入，不构成贷款建议或产品推荐，不代表任何金融机构的实际报价。页面不包含贷款产品的营销或转接链接。实际提前还款的违约金、办理流程与生效时间以贷款合同和银行政策为准。
+      </p>
+    </div>
+
+    <!-- ============ 相关工具 ============ -->
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title">相关工具</h2>
+            <div class="related-grid">
+        <a class="related-item" href="../../tools/loan-calculator/">
+          <span class="related-name">房贷计算器</span>
+          <span class="related-desc">PITI 月供、等额本息/等额本金、商业/公积金/组合贷与逐月摊销表</span>
+        </a>
+        <a class="related-item" href="../../tools/loan-compare/">
+          <span class="related-name">贷款方案对比</span>
+          <span class="related-desc">并排比较两家银行或两种利率方案的总成本差异</span>
+        </a>
+        <a class="related-item" href="../../tools/apr-calculator/">
+          <span class="related-name">APR 真实年化计算器</span>
+          <span class="related-desc">输入手续费与评估费，反解贷款的真实年化成本</span>
+        </a>
+        <a class="related-item" href="../../tools/amortization-table/">
+          <span class="related-name">摊销表查询</span>
+          <span class="related-desc">按年份查看任意一笔贷款的剩余本金与已付利息</span>
+        </a>
+        <a class="related-item" href="../../tools/prepayment-strategy/">
+          <span class="related-name">提前还款策略对比器</span>
+          <span class="related-desc">对比多种提前还款策略的利息节省与还清时间</span>
+        </a>
+        <a class="related-item" href="../../tools/lpr-repricing/">
+          <span class="related-name">LPR 重定价模拟器</span>
+          <span class="related-desc">模拟 LPR 基点调整后的贷款月供与总利息变化</span>
+        </a>
+        <a class="related-item" href="../../tools/combo-loan-payoff/">
+          <span class="related-name">组合贷先还哪一笔</span>
+          <span class="related-desc">商贷与公积金贷提前还款优先级模拟</span>
+        </a>
+        <a class="related-item" href="../../tools/irr-calculator/">
+          <span class="related-name">车贷/消费贷真实年化（IRR）反算器</span>
+          <span class="related-desc">输入贷款金额、月供、期数与前期费用，反解贷款的真实年化利率</span>
+        </a>
+        <a class="related-item" href="../../tools/bonus-tax/">
+          <span class="related-name">年终奖“二选一”对比计算器</span>
+          <span class="related-desc">对比单独计税与并入综合所得的个税差异，含跳档预警</span>
+        </a>
+        <a class="related-item" href="../../tools/flexible-employment-social-security/">
+          <span class="related-name">灵活就业社保回本计算器</span>
+          <span class="related-desc">模拟社保缴费后的养老金回收年限</span>
+        </a>
+        <a class="related-item" href="../../tools/deposit-compare/">
+          <span class="related-name">存款“平替”收益对比器</span>
+          <span class="related-desc">对比存款与理财产品预期收益</span>
+        </a>
+        <a class="related-item" href="../../tools/pension-account/">
+          <span class="related-name">个人养老金账户节税与收益计算器</span>
+          <span class="related-desc">每年12000元缴纳的节税效果与账户收益</span>
+        </a>
+              <a class="related-item" href="../../tools/bookkeeping/">
+          <span class="related-name">记账（轻量版）</span>
+          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+        </a>
+</div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------- 工具函数 ---------- */
+      var fmt = function (n, d) {
+        d = d || 0;
+        if (!isFinite(n)) return '—';
+        return n.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+      };
+      
+      // 修复 1：输入框为空时返回 0，避免回退旧值导致无法输入
+      var getVal = function (id) {
+        var el = document.getElementById(id);
+        if (!el) return 0;
+        var v = el.value.trim();
+        if (v === '') return 0;
+        var n = parseFloat(v);
+        return isNaN(n) ? 0 : n;
+      };
+      
+      var addMonths = function (months) {
+        var d = new Date();
+        d.setDate(1);
+        d.setMonth(d.getMonth() + months);
+        return d.getFullYear() + '年' + (d.getMonth() + 1) + '月';
+      };
+      var formatDuration = function (months) {
+        months = Math.max(0, Math.round(months));
+        var y = Math.floor(months / 12);
+        var m = months % 12;
+        if (y === 0) return m + ' 个月';
+        if (m === 0) return y + ' 年';
+        return y + ' 年 ' + m + ' 个月';
+      };
+      var shortNum = function (v) {
+        if (!isFinite(v)) return '—';
+        if (v >= 10000) {
+          var w = v / 10000;
+          return (Math.abs(w - Math.round(w)) < 0.05 ? Math.round(w) : w.toFixed(1)) + '万';
+        }
+        return Math.round(v).toString();
+      };
+      var niceStep = function (v) {
+        if (!isFinite(v) || v <= 0) return 1;
+        var exp = Math.floor(Math.log10(v));
+        var base = Math.pow(10, exp);
+        var m = v / base;
+        var nice = m <= 1 ? 1 : (m <= 2 ? 2 : (m <= 5 ? 5 : 10));
+        return nice * base;
+      };
+
+      /* ---------- 核心计算 ---------- */
+      function calcPayment(P, i, n) {
+        if (n <= 0) return 0;
+        if (P <= 0) return 0;
+        if (i === 0) return P / n;
+        var f = Math.pow(1 + i, n);
+        // 修复 2：防止极端利率导致 Infinity
+        if (!isFinite(f)) return P * i;
+        return P * i * f / (f - 1);
+      }
+
+      /* 等额本息：已还 paid 期后的剩余本金 */
+      function balanceEP(P, i, N, paid) {
+        if (paid <= 0) return P;
+        if (paid >= N) return 0;
+        if (i === 0) return P * (1 - paid / N);
+        var m = calcPayment(P, i, N);
+        var f = Math.pow(1 + i, paid);
+        if (!isFinite(f)) return 0;
+        return Math.max(0, P * f - m * (f - 1) / i);
+      }
+
+      /* 等额本息：已还 paid 期的利息 */
+      function paidInterestEP(P, i, N, paid) {
+        if (paid <= 0) return 0;
+        var m = calcPayment(P, i, N);
+        return m * paid - (P - balanceEP(P, i, N, paid));
+      }
+
+      /* 等额本息：已知 P、i、月供 m，求期数 */
+      function solveMonths(P, i, m) {
+        if (P <= 0) return 0;
+        if (i === 0) return P / m;
+        if (m <= P * i) return Infinity;
+        return -Math.log(1 - P * i / m) / Math.log(1 + i);
+      }
+
+      /* 等额本金：已还 paid 期后的剩余本金 */
+      function balanceEP2(P, N, paid) {
+        if (paid <= 0) return P;
+        if (paid >= N) return 0;
+        return P * (1 - paid / N);
+      }
+
+      /* 等额本金：已还 paid 期的利息 */
+      function paidInterestEP2(P, i, N, paid) {
+        if (paid <= 0) return 0;
+        return paid * P * i - (P / N) * i * paid * (paid - 1) / 2;
+      }
+
+      /* 等额本金：剩余 M 期的利息（剩余本金 B，每月本金 perMonth） */
+      function remainInterestEP2(B, i, M, perMonth) {
+        if (M <= 0 || B <= 0) return 0;
+        return M * B * i - perMonth * i * M * (M - 1) / 2;
+      }
+
+      /* 等额本息：从剩余本金 B、期数 M、月供 m 出发，模拟摊销 */
+      function buildScheduleEP(B, i, M, monthlyPayment) {
+        var rows = [];
+        var balance = B;
+        var totalInterest = 0;
+        var cap = M + 600;
+        var t = 0;
+        while (balance > 0.005 && t < cap) {
+          t++;
+          var interest = balance * i;
+          var principal = monthlyPayment - interest;
+          var payment = monthlyPayment;
+          if (principal >= balance) {
+            principal = balance;
+            payment = balance + interest;
+            balance = 0;
+          } else {
+            balance -= principal;
+          }
+          totalInterest += interest;
+          rows.push({ month: t, payment: payment, principal: principal, interest: interest, balance: balance });
+        }
+        return { rows: rows, totalInterest: totalInterest, months: rows.length };
+      }
+
+      /* 等额本金：从剩余本金 B、期数 M、每月本金 perMonth 出发，模拟摊销 */
+      function buildScheduleEP2(B, i, M, perMonth) {
+        var rows = [];
+        var balance = B;
+        var totalInterest = 0;
+        var cap = M + 600;
+        var t = 0;
+        while (balance > 0.005 && t < cap) {
+          t++;
+          var interest = balance * i;
+          var principal = Math.min(perMonth, balance);
+          var payment = principal + interest;
+          balance -= principal;
+          totalInterest += interest;
+          rows.push({ month: t, payment: payment, principal: principal, interest: interest, balance: balance });
+        }
+        return { rows: rows, totalInterest: totalInterest, months: rows.length };
+      }
+
+      /* ---------- DOM ---------- */
+      var $ = function (id) { return document.getElementById(id); };
+      var inputs = {
+        principal: $('principal'), rate: $('rate'), years: $('years'),
+        paidMonths: $('paidMonths'), lump: $('lump'), extra: $('extra')
+      };
+      var modeRadios = document.querySelectorAll('input[name="repayMode"]');
+      var modeNote = $('modeNote');
+
+      var out = {
+        balance: $('outBalance'), heroSub: $('outHeroSub'), monthly: $('outMonthly'),
+        paidRatio: $('outPaidRatio'), paidInterest: $('outPaidInterest'),
+        remainMonths: $('outRemainMonths'), remainInterest: $('outRemainInterest')
+      };
+      var cmp = {
+        aPayLabel: $('aPayLabel'), aPay: $('aPay'), aTime: $('aTime'), aShorten: $('aShorten'),
+        aMonths: $('aMonths'), aSave: $('aSave'), aInterest: $('aInterest'),
+        bPayLabel: $('bPayLabel'), bPay: $('bPay'), bTime: $('bTime'), bDelta: $('bDelta'),
+        bMonths: $('bMonths'), bSave: $('bSave'), bInterest: $('bInterest'),
+        bNote: $('bNote'), cardA: $('cardA'), cardB: $('cardB')
+      };
+      var amortBody = $('amortBody');
+      var toggleBtn = $('toggleAll');
+      var totalCount = $('totalCount');
+      var chartSvg = $('chartSvg');
+      var chartCaption = $('chartCaption');
+
+      var expanded = false;
+      var visibleCount = 12;
+      var lastSchedule = [];
+
+      var MODE_TEXT = {
+        'equal-payment': {
+          note: '等额本息：每月月供固定，前期利息占比高，总利息较高，月供可预期。',
+          aPayLabel: '新月供（含额外还款）',
+          bPayLabel: '新月供（本金利息）',
+          chartCaption: '展示“缩短年限”策略下，提前还款后每年的还款额构成。一次性冲抵本金后，剩余本金下降，利息占比随之降低。图表跟随上方输入实时更新。'
+        },
+        'equal-principal': {
+          note: '等额本金：每月偿还本金固定，利息逐月减少，月供逐月递减，总利息较低，但前期月供压力较大。',
+          aPayLabel: '首月月供（含额外还款）',
+          bPayLabel: '首月月供（本金利息）',
+          chartCaption: '展示“缩短年限”策略下，提前还款后每年的还款额构成。等额本金下每年偿还的本金基本固定，利息逐年下降，柱子总高度逐年降低。图表跟随上方输入实时更新。'
+        }
+      };
+
+      function currentMode() {
+        for (var k = 0; k < modeRadios.length; k++) {
+          if (modeRadios[k].checked) return modeRadios[k].value;
+        }
+        return 'equal-payment';
+      }
+
+      /* ---------- URL 参数同步 ---------- */
+      var urlKeys = ['principal', 'rate', 'years', 'paidMonths', 'lump', 'extra'];
+
+      function readFromURL() {
+        var params;
+        try { params = new URLSearchParams(location.search); } catch (e) { return; }
+        urlKeys.forEach(function (key) {
+          if (!inputs[key]) return;
+          if (!params.has(key)) return;
+          var v = parseFloat(params.get(key));
+          if (isFinite(v) && v >= 0) inputs[key].value = v;
+        });
+        var m = params.get('mode');
+        if (m === 'equal-principal' || m === 'equal-payment') {
+          for (var k = 0; k < modeRadios.length; k++) {
+            modeRadios[k].checked = (modeRadios[k].value === m);
+          }
+        }
+      }
+
+      function writeToURL() {
+        var params = new URLSearchParams();
+        urlKeys.forEach(function (key) {
+          var el = inputs[key];
+          if (!el) return;
+          if (String(el.value) !== String(el.defaultValue)) params.set(key, el.value);
+        });
+        var mode = currentMode();
+        if (mode !== 'equal-payment') params.set('mode', mode);
+        var qs = params.toString();
+        var url = location.pathname + (qs ? '?' + qs : '') + location.hash;
+        try { history.replaceState(null, '', url); } catch (e) { }
+      }
+
+      /* ---------- 图表渲染 ---------- */
+      function renderChart(rows) {
+        var W = 760, H = 240;
+        var padL = 56, padR = 10, padT = 12, padB = 28;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+
+        var years = [];
+        for (var k = 0; k < rows.length; k++) {
+          var yi = Math.floor(k / 12);
+          if (!years[yi]) years[yi] = { p: 0, i: 0 };
+          years[yi].p += rows[k].principal;
+          years[yi].i += rows[k].interest;
+        }
+        var n = years.length;
+        if (n === 0) {
+          chartSvg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" font-size="14" fill="var(--ink-mute)">请输入有效的贷款信息与提前还款金额</text>';
+          return;
+        }
+
+        var maxTotal = 0;
+        for (var j = 0; j < n; j++) maxTotal = Math.max(maxTotal, years[j].p + years[j].i);
+        if (maxTotal <= 0) maxTotal = 1;
+
+        var step = niceStep(maxTotal / 4);
+        var top = Math.ceil(maxTotal / step) * step;
+        var gridCount = Math.round(top / step);
+
+        var bandW = plotW / n;
+        var barW = Math.max(1, bandW * 0.72);
+        var parts = [];
+
+        for (var g = 0; g <= gridCount; g++) {
+          var val = step * g;
+          var y = padT + plotH - (val / top) * plotH;
+          parts.push('<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--chart-grid)" stroke-width="1"/>');
+          parts.push('<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--ink-mute)">' + shortNum(val) + '</text>');
+        }
+
+        for (var b = 0; b < n; b++) {
+          var x = padL + bandW * b + (bandW - barW) / 2;
+          var hp = (years[b].p / top) * plotH;
+          var hi = (years[b].i / top) * plotH;
+          var yp = padT + plotH - hp;
+          var yiRect = yp - hi;
+
+          if (hi > 0.5) {
+            parts.push('<rect x="' + x + '" y="' + yiRect + '" width="' + barW + '" height="' + hi + '" fill="var(--chart-interest)" rx="1"><title>提前还款后第 ' + (b + 1) + ' 年 · 利息 ' + fmt(years[b].i, 0) + ' 元</title></rect>');
+          }
+          if (hp > 0.5) {
+            parts.push('<rect x="' + x + '" y="' + yp + '" width="' + barW + '" height="' + hp + '" fill="var(--chart-principal)" rx="1"><title>提前还款后第 ' + (b + 1) + ' 年 · 本金 ' + fmt(years[b].p, 0) + ' 元</title></rect>');
+          }
+        }
+
+        var marks = [0];
+        [5, 10, 15, 20, 25, 30, 35, 40].forEach(function (m) {
+          if (m < n && marks.indexOf(m - 1) < 0) marks.push(m - 1);
+        });
+        if (marks.indexOf(n - 1) < 0) marks.push(n - 1);
+        marks.sort(function (a, b) { return a - b; });
+
+        marks.forEach(function (idx) {
+          var cx = padL + bandW * idx + bandW / 2;
+          parts.push('<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--ink-mute)">第' + (idx + 1) + '年</text>');
+        });
+
+        chartSvg.innerHTML = parts.join('');
+      }
+
+      /* ---------- 摊销表渲染 ---------- */
+      function renderAmort(rows) {
+        lastSchedule = rows;
+        var total = rows.length;
+        if (visibleCount > total) visibleCount = total;
+
+        var limit = expanded ? visibleCount : Math.min(12, total);
+        var html = '';
+        for (var k = 0; k < limit; k++) {
+          var r = rows[k];
+          html += '<tr><td>第 ' + r.month + ' 期</td>' +
+            '<td>' + fmt(r.payment, 2) + '</td>' +
+            '<td>' + fmt(r.principal, 2) + '</td>' +
+            '<td>' + fmt(r.interest, 2) + '</td>' +
+            '<td>' + fmt(r.balance, 2) + '</td></tr>';
+        }
+        amortBody.innerHTML = html || '<tr class="empty-row"><td colspan="5">请输入有效的贷款信息与提前还款金额</td></tr>';
+        totalCount.textContent = total || 0;
+
+        if (expanded) {
+          if (visibleCount >= total) {
+            toggleBtn.firstChild.textContent = '收起至前 12 期';
+          } else {
+            toggleBtn.firstChild.textContent = '再展开 100 期（已显示 ' + visibleCount + ' 期）';
+          }
+        } else {
+          toggleBtn.firstChild.textContent = '展开全部 ';
+        }
+      }
+
+      // 修复 3：统一重置函数
+      function resetOutputs() {
+        out.balance.innerHTML = '—<small>元</small>';
+        out.heroSub.textContent = '贷款已还清';
+        out.monthly.textContent = '—';
+        out.paidRatio.textContent = '—';
+        out.paidInterest.textContent = '—';
+        out.remainMonths.textContent = '—';
+        out.remainInterest.textContent = '—';
+        cmp.aPay.textContent = '—';
+        cmp.aTime.textContent = '—';
+        cmp.aShorten.textContent = '—';
+        cmp.aMonths.textContent = '—';
+        cmp.aSave.textContent = '—';
+        cmp.aInterest.textContent = '—';
+        cmp.bPay.textContent = '—';
+        cmp.bTime.textContent = '—';
+        cmp.bDelta.textContent = '—';
+        cmp.bMonths.textContent = '—';
+        cmp.bSave.textContent = '—';
+        cmp.bInterest.textContent = '—';
+        cmp.bNote.hidden = true;
+        cmp.cardA.classList.remove('best');
+        cmp.cardB.classList.remove('best');
+        renderAmort([]);
+        renderChart([]);
+      }
+
+      /* ---------- 主计算 ---------- */
+      function recalc() {
+        var mode = currentMode();
+        var text = MODE_TEXT[mode];
+        modeNote.textContent = text.note;
+        cmp.aPayLabel.textContent = text.aPayLabel;
+        cmp.bPayLabel.textContent = text.bPayLabel;
+        chartCaption.textContent = text.chartCaption;
+
+        var P = getVal('principal');
+        var rate = getVal('rate');
+        var years = getVal('years') || 1;
+        var paid = Math.round(getVal('paidMonths'));
+        var lump = getVal('lump');
+        var extra = getVal('extra');
+
+        var i = rate / 100 / 12;
+        var N = Math.max(1, Math.round(years * 12));
+        paid = Math.min(paid, N);
+        var M = N - paid;
+
+        if (P <= 0 || M <= 0) {
+          resetOutputs();
+          writeToURL();
+          return;
+        }
+
+        var B, originalMonthly, paidInt, remainInt;
+
+        if (mode === 'equal-payment') {
+          originalMonthly = calcPayment(P, i, N);
+          B = balanceEP(P, i, N, paid);
+          paidInt = paidInterestEP(P, i, N, paid);
+          remainInt = Math.max(0, originalMonthly * M - B);
+        } else {
+          originalMonthly = P / N + P * i;
+          B = balanceEP2(P, N, paid);
+          paidInt = paidInterestEP2(P, i, N, paid);
+          remainInt = remainInterestEP2(B, i, M, P / N);
+        }
+
+        /* 结果面板 */
+        out.balance.innerHTML = fmt(B, 2) + '<small>元</small>';
+        out.heroSub.textContent = '已还 ' + paid + ' 期，剩余 ' + M + ' 期';
+        out.monthly.textContent = mode === 'equal-payment'
+          ? fmt(originalMonthly, 2) + ' 元'
+          : '首月 ' + fmt(originalMonthly, 2) + ' 元，逐月递减';
+        out.paidRatio.textContent = paid + ' / ' + N + ' 期';
+        out.paidInterest.textContent = fmt(paidInt, 0) + ' 元';
+        out.remainMonths.textContent = M + ' 期';
+        out.remainInterest.textContent = fmt(remainInt, 0) + ' 元';
+
+        /* 策略 A：缩短年限 */
+        var schedA, saveA, newMonthlyA, monthsA;
+        if (mode === 'equal-payment') {
+          var newB = Math.max(0, B - lump);
+          var monthlyA = originalMonthly + extra;
+          var rawMonthsA = solveMonths(newB, i, monthlyA);
+          monthsA = isFinite(rawMonthsA) ? Math.ceil(rawMonthsA) : M;
+          schedA = buildScheduleEP(newB, i, monthsA, monthlyA);
+          newMonthlyA = monthlyA;
+        } else {
+          var newB2 = Math.max(0, B - lump);
+          var perMonthA = P / N + extra;
+          monthsA = perMonthA > 0 ? Math.ceil(newB2 / perMonthA) : M;
+          schedA = buildScheduleEP2(newB2, i, monthsA, perMonthA);
+          newMonthlyA = schedA.rows.length ? schedA.rows[0].payment : 0;
+        }
+        saveA = Math.max(0, remainInt - schedA.totalInterest);
+
+        /* 策略 B：减少月供 */
+        var schedB, saveB, newMonthlyB, monthsB;
+        if (mode === 'equal-payment') {
+          var newBB = Math.max(0, B - lump);
+          monthsB = M;
+          var monthlyB = calcPayment(newBB, i, M);
+          schedB = buildScheduleEP(newBB, i, M, monthlyB);
+          newMonthlyB = monthlyB;
+        } else {
+          var newBB2 = Math.max(0, B - lump);
+          monthsB = M;
+          var perMonthB = M > 0 ? newBB2 / M : 0;
+          schedB = buildScheduleEP2(newBB2, i, M, perMonthB);
+          newMonthlyB = schedB.rows.length ? schedB.rows[0].payment : 0;
+        }
+        saveB = Math.max(0, remainInt - schedB.totalInterest);
+
+        /* 策略 A 输出 */
+        cmp.aPay.textContent = fmt(newMonthlyA, 2) + ' 元/月';
+        cmp.aTime.textContent = addMonths(monthsA);
+        cmp.aShorten.textContent = formatDuration(M - monthsA);
+        cmp.aMonths.textContent = monthsA + ' 期';
+        cmp.aSave.textContent = fmt(saveA, 0) + ' 元';
+        cmp.aInterest.textContent = fmt(schedA.totalInterest, 0) + ' 元';
+
+        /* 策略 B 输出 */
+        cmp.bPay.textContent = fmt(newMonthlyB, 2) + ' 元/月';
+        cmp.bTime.textContent = addMonths(monthsB);
+        var deltaVal = originalMonthly - newMonthlyB;
+        cmp.bDelta.textContent = deltaVal > 0
+          ? '每月少还 ' + fmt(deltaVal, 2) + ' 元'
+          : '每月多还 ' + fmt(-deltaVal, 2) + ' 元';
+        cmp.bMonths.textContent = monthsB + ' 期';
+        cmp.bSave.textContent = fmt(saveB, 0) + ' 元';
+        cmp.bInterest.textContent = fmt(schedB.totalInterest, 0) + ' 元';
+
+        /* 策略 B 提示 */
+        if (extra > 0) {
+          cmp.bNote.hidden = false;
+          cmp.bNote.textContent = '每月额外还款在“减少月供”策略下不生效：期限不变时，多还本金只会让月供等额下降，净节省为 0。如需用每月额外还款省钱，请参考策略 A。';
+        } else {
+          cmp.bNote.hidden = true;
+        }
+
+        cmp.cardA.classList.toggle('best', saveA > saveB && saveA > 0);
+        cmp.cardB.classList.toggle('best', saveB > saveA && saveB > 0);
+
+        /* 摊销表与图表：展示策略 A 的路径 */
+        var actualRows = schedA.rows.length ? schedA.rows : [];
+        visibleCount = 12;
+        renderAmort(actualRows);
+        renderChart(actualRows);
+        writeToURL();
+      }
+
+      /* ---------- 事件 ---------- */
+      var timer = null;
+      function onInput() {
+        clearTimeout(timer);
+        timer = setTimeout(recalc, 180);
+      }
+
+      Object.keys(inputs).forEach(function (key) {
+        var el = inputs[key];
+        if (el) el.addEventListener('input', onInput);
+      });
+
+      for (var r = 0; r < modeRadios.length; r++) {
+        modeRadios[r].addEventListener('change', recalc);
+      }
+
+      toggleBtn.addEventListener('click', function () {
+        var total = lastSchedule.length;
+        if (!expanded) {
+          expanded = true;
+          visibleCount = Math.min(100, total);
+        } else if (visibleCount < total) {
+          visibleCount = Math.min(visibleCount + 100, total);
+        } else {
+          expanded = false;
+          visibleCount = 12;
+        }
+        toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        renderAmort(lastSchedule);
+      });
+
+      readFromURL();
+      recalc();
+    })();
+  </script>
+  <script>
+    (function () {
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+
+      function updateThemeLabel(theme) {
+        if (themeLabel) {
+          themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+        }
+      }
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          window.ThemeManager.toggleTheme();
+        });
+      }
+
+      window.addEventListener('theme:changed', function (e) {
+        updateThemeLabel(e.detail.theme);
+      });
+
+      if (themeLabel) {
+        updateThemeLabel(window.ThemeManager.getTheme());
+      }
+    })();
+  </script>
+<script src="../../assets/footer.js"></script>
+</body>
+
+</html>

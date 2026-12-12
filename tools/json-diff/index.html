@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON Diff（对比两个 JSON 的差异） | JSON 在线差异比较工具</title>
+  <meta name="description"
+    content="JSON Diff 工具，对比两个 JSON 的差异，支持代码高亮差异标注、字段新增/删除/修改标识，本地处理无需上传，免费无需登录。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        jsond_back: '返回主页', jsond_title: 'JSON Diff（对比两个 JSON 的差异）', jsond_navsub: 'JSON 差异对比 · 本地处理',
+        jsond_themeToggle: '切换主题', jsond_themeDark: '暗色', jsond_themeLight: '亮色',
+        jsond_head_sub: 'JSON Diff 工具，对比两个 JSON 的差异，支持代码高亮差异标注、字段新增/删除/修改标识，本地处理无需上传，免费无需登录。',
+        jsond_input: 'JSON 输入', jsond_a: 'JSON A（原始）', jsond_b: 'JSON B（修改后）', jsond_format: '格式化',
+        jsond_a_ph: '在此处粘贴 JSON A...', jsond_b_ph: '在此处粘贴 JSON B...',
+        jsond_compare: '开始对比', jsond_result: '差异结果', jsond_diff_count: '差异项数', jsond_unit: '处',
+        jsond_add: '新增字段', jsond_del: '删除字段', jsond_mod: '修改字段',
+        jsond_disclaimer_prefix: '免责声明：', jsond_disclaimer_body: '本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。对比算法会对 JSON 键名进行排序以保证差异定位的准确性。',
+        jsond_related: '相关工具',
+        jsond_rel1_name: 'JSON 格式化 / 压缩 / 转义', jsond_rel1_desc: 'JSON 格式化美化 · 压缩 · 转义',
+        jsond_rel2_name: 'JSON ↔ YAML ↔ CSV 互转', jsond_rel2_desc: 'JSON/YAML/CSV 互相转换',
+        jsond_rel3_name: 'Cron 表达式可视化生成器', jsond_rel3_desc: 'Cron 表达式生成与解析 · 本地处理',
+        jsond_rel4_name: 'API 调试辅助：Mock 数据生成器', jsond_rel4_desc: 'JSON Schema / TS 类型生成 Mock 数据 · 本地处理',
+        jsond_rel5_name: '正则表达式测试器 / 解释器', jsond_rel5_desc: '正则表达式测试与解释 · 本地处理',
+        jsond_rel6_name: '.gitignore 生成器（按语言/框架勾选）', jsond_rel6_desc: '按语言/框架勾选生成 .gitignore',
+        jsond_rel7_name: 'Git 命令速查 / 交互式解释器', jsond_rel7_desc: 'Git 命令查询与交互式解释',
+        jsond_rel8_name: 'Conventional Commits 提交信息生成器', jsond_rel8_desc: 'Commit Message 生成工具 · 本地处理',
+        jsond_rel9_name: '随机密码/用户名/API Key 生成器', jsond_rel9_desc: '随机字符串生成工具',
+        jsond_rel10_name: '全能加密/解密工具箱', jsond_rel10_desc: 'Base64 / URL / HTML / 十六进制 / Unicode 互转',
+        jsond_rel11_name: '开源项目健康度检测', jsond_rel11_desc: '开源项目活跃度、安全性和维护状况评估',
+        jsond_rel12_name: '开源许可证合规检测', jsond_rel12_desc: '自动检测依赖许可证合规性',
+        jsond_empty: '内容为空，无需格式化。', jsond_fmt_ok: '格式化成功。', jsond_json_err: 'JSON 格式错误：{m}',
+        jsond_too_large: 'JSON 太大（行数过多），对比会消耗大量内存，请缩小文件后重试。',
+        jsond_need_both: '请确保左右两侧都已输入 JSON。',
+        jsond_same: '两个 JSON 完全一致。', jsond_done: '对比完成，请查看右侧差异。', jsond_fail: '对比失败：{e}'
+      };
+      var en = {
+        jsond_back: 'Back to Home', jsond_title: 'JSON Diff (compare two JSON documents)', jsond_navsub: 'JSON diff comparison · processed locally',
+        jsond_themeToggle: 'Toggle theme', jsond_themeDark: 'Dark', jsond_themeLight: 'Light',
+        jsond_head_sub: 'Compare two JSON documents with highlighted diff annotations and added/removed/modified field markers, all processed locally with no upload, free and no login required.',
+        jsond_input: 'JSON Input', jsond_a: 'JSON A (original)', jsond_b: 'JSON B (modified)', jsond_format: 'Format',
+        jsond_a_ph: 'Paste JSON A here...', jsond_b_ph: 'Paste JSON B here...',
+        jsond_compare: 'Compare', jsond_result: 'Diff Result', jsond_diff_count: 'Differences', jsond_unit: 'items',
+        jsond_add: 'Added fields', jsond_del: 'Removed fields', jsond_mod: 'Modified fields',
+        jsond_disclaimer_prefix: 'Disclaimer: ', jsond_disclaimer_body: 'This tool processes data locally only; content is never uploaded to a server, so use it with confidence. The comparison algorithm sorts JSON keys to ensure accurate diff location.',
+        jsond_related: 'Related Tools',
+        jsond_rel1_name: 'JSON Format / Compress / Escape', jsond_rel1_desc: 'JSON beautify · compress · escape',
+        jsond_rel2_name: 'JSON ↔ YAML ↔ CSV Converter', jsond_rel2_desc: 'Convert between JSON, YAML and CSV',
+        jsond_rel3_name: 'Cron Expression Visual Generator', jsond_rel3_desc: 'Generate and parse Cron expressions · processed locally',
+        jsond_rel4_name: 'API Debugging Helper: Mock Data Generator', jsond_rel4_desc: 'Generate mock data from JSON Schema / TS types · processed locally',
+        jsond_rel5_name: 'Regex Tester / Interpreter', jsond_rel5_desc: 'Test and explain regular expressions · processed locally',
+        jsond_rel6_name: '.gitignore Generator (by language/framework)', jsond_rel6_desc: 'Generate .gitignore by selecting language/framework',
+        jsond_rel7_name: 'Git Command Cheatsheet / Interpreter', jsond_rel7_desc: 'Look up and interactively interpret Git commands',
+        jsond_rel8_name: 'Conventional Commits Message Generator', jsond_rel8_desc: 'Commit message generator tool · processed locally',
+        jsond_rel9_name: 'Random Password / Username / API Key Generator', jsond_rel9_desc: 'Random string generator tool',
+        jsond_rel10_name: 'All-in-One Encrypt / Decrypt Toolbox', jsond_rel10_desc: 'Base64 / URL / HTML / Hex / Unicode conversion',
+        jsond_rel11_name: 'Open Source Project Health Check', jsond_rel11_desc: 'Assess activity, security and maintenance of open source projects',
+        jsond_rel12_name: 'Open Source License Compliance Check', jsond_rel12_desc: 'Automatically detect dependency license compliance',
+        jsond_empty: 'Content is empty, no formatting needed.', jsond_fmt_ok: 'Formatted successfully.', jsond_json_err: 'JSON syntax error: {m}',
+        jsond_too_large: 'The JSON is too large (too many lines); comparing would use a lot of memory. Please reduce the file size and retry.',
+        jsond_need_both: 'Please make sure JSON is entered on both sides.',
+        jsond_same: 'The two JSON documents are identical.', jsond_done: 'Comparison complete, please see the diff on the right.', jsond_fail: 'Comparison failed: {e}'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      
+      /* Diff 配色 */
+      --diff-add-bg: #e6ffec;
+      --diff-add-text: #0a7d5a;
+      --diff-del-bg: #ffebe9;
+      --diff-del-text: #ef4444;
+      --diff-mod-bg: #fff8c5;
+      --diff-mod-text: #b45309;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      
+      --diff-add-bg: rgba(52, 211, 153, 0.15);
+      --diff-add-text: #34d399;
+      --diff-del-bg: rgba(248, 113, 113, 0.15);
+      --diff-del-text: #f87171;
+      --diff-mod-bg: rgba(251, 191, 36, 0.15);
+      --diff-mod-text: #fbbf24;
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+    h3 { font-size: 1rem; margin: 0 0 10px }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 布局 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 20px; display: flex; flex-direction: column; }
+
+    /* ---------- 输入面板 ---------- */
+    .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .input-group { display: flex; flex-direction: column; gap: 8px; }
+    .input-group label { font-size: 13px; font-weight: 600; color: var(--ink-soft); display: flex; justify-content: space-between; }
+    
+    textarea {
+      width: 100%; min-height: 450px; padding: 12px; border: 1px solid var(--line); border-radius: 9px;
+      font-family: 'SF Mono', 'Consolas', 'Monaco', 'Menlo', monospace; font-size: 13.5px; line-height: 1.5;
+      color: var(--ink); background: var(--surface-2); resize: vertical; outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12); }
+
+    .action-bar { display: flex; justify-content: center; margin-top: 10px; }
+    
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 24px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 14px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; }
+    .btn:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover:not(:disabled) { background: #1a6aa8; border-color: #1a6aa8; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #7dd3fc; border-color: #7dd3fc; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-text { background: none; border: none; color: var(--ink-mute); font-size: 12px; cursor: pointer; padding: 0; text-decoration: underline; font-family: inherit; }
+    .btn-text:hover { color: var(--brand); }
+
+    /* ---------- 结果面板 ---------- */
+    .result-hero { background: linear-gradient(135deg, #0f4c81, #1a6aa8); color: #fff; border-radius: 11px; padding: 18px 20px; margin-bottom: 16px; text-align: center; }
+    .result-hero .label { font-size: 13px; opacity: .85; margin-bottom: 4px }
+    .result-hero .value { font-size: clamp(1.7rem, 4vw, 2.15rem); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em }
+    .result-hero .value small { font-size: .5em; font-weight: 500; opacity: .8; margin-left: 4px }
+
+    .breakdown { list-style: none; margin: 0 0 16px; padding: 0; font-size: 14px; }
+    .breakdown li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+    .breakdown li:last-child { border-bottom: none; }
+    .breakdown .k { color: var(--ink-soft); flex: 0 0 auto; }
+    .breakdown .v { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+    
+    .val-add { color: var(--diff-add-text); }
+    .val-del { color: var(--diff-del-text); }
+    .val-mod { color: var(--diff-mod-text); }
+
+    /* ---------- Diff 视图 ---------- */
+    .diff-container {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      overflow: hidden;
+      background: var(--surface-2);
+      flex: 1;
+    }
+    .diff-header {
+      display: flex;
+      background: var(--surface-3);
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      padding: 8px 12px;
+    }
+    .diff-header .col { flex: 1; }
+    .diff-header .col:last-child { border-left: 1px solid var(--line); padding-left: 12px; }
+
+    .diff-body {
+      max-height: 500px;
+      overflow-y: auto;
+      font-family: 'SF Mono', 'Consolas', 'Monaco', 'Menlo', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .diff-row { display: flex; border-bottom: 1px solid var(--line); }
+    .diff-row:last-child { border-bottom: none; }
+    .diff-cell { flex: 1; padding: 2px 12px; white-space: pre-wrap; word-break: break-all; }
+    .diff-cell:last-child { border-left: 1px solid var(--line); }
+    
+    .diff-cell.del { background: var(--diff-del-bg); color: var(--diff-del-text); }
+    .diff-cell.add { background: var(--diff-add-bg); color: var(--diff-add-text); }
+    .diff-cell.empty { background: var(--card); opacity: 0.5; }
+    .diff-cell.mod { background: var(--diff-mod-bg); color: var(--diff-mod-text); }
+
+    /* ---------- 状态提示 ---------- */
+    .status-msg { margin-top: 12px; font-size: 13px; font-weight: 500; text-align: center; min-height: 20px; }
+    .status-msg.error { color: var(--danger); }
+    .status-msg.success { color: var(--accent); }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; }
+      .input-panel { order: 1; }
+      .wrap { padding: 20px 14px 48px }
+      .input-grid { grid-template-columns: 1fr; }
+      textarea { min-height: 200px; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="jsond_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="jsond_title">JSON Diff（对比两个 JSON 的差异）</div>
+        <div class="nav-subtitle" data-i18n="jsond_navsub">JSON 差异对比 · 本地处理</div>
+      </div>
+      <a href="https://www.toolion.cn/en/json-diff/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="jsond_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="jsond_themeDark" data-i18n-light="jsond_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="jsond_title">JSON Diff（对比两个 JSON 的差异）</h1>
+      <p class="sub" data-i18n="jsond_head_sub">JSON Diff 工具，对比两个 JSON 的差异，支持代码高亮差异标注、字段新增/删除/修改标识，本地处理无需上传，免费无需登录。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧输入面板 -->
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="jsond_input">JSON 输入</h2>
+        
+        <div class="input-grid">
+          <div class="input-group">
+            <label for="json-a"><span data-i18n="jsond_a">JSON A（原始）</span><button type="button" class="btn-text" data-target="json-a" data-i18n="jsond_format">格式化</button></label>
+            <textarea id="json-a" placeholder="在此处粘贴 JSON A..." data-i18n-placeholder="jsond_a_ph"></textarea>
+          </div>
+          <div class="input-group">
+            <label for="json-b"><span data-i18n="jsond_b">JSON B（修改后）</span><button type="button" class="btn-text" data-target="json-b" data-i18n="jsond_format">格式化</button></label>
+            <textarea id="json-b" placeholder="在此处粘贴 JSON B..." data-i18n-placeholder="jsond_b_ph"></textarea>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" id="btn-compare" data-i18n="jsond_compare">开始对比</button>
+        </div>
+        
+        <div class="status-msg" id="input-status"></div>
+      </section>
+
+      <!-- 右侧结果面板 -->
+      <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
+        <h2 id="result-title" style="text-align:center;" data-i18n="jsond_result">差异结果</h2>
+        
+        <div class="result-hero">
+          <div class="label" data-i18n="jsond_diff_count">差异项数</div>
+          <div class="value" id="outTotal">0<small data-i18n="jsond_unit">处</small></div>
+        </div>
+        
+        <ul class="breakdown">
+          <li><span class="k" data-i18n="jsond_add">新增字段</span><span class="v val-add" id="out-add">0</span></li>
+          <li><span class="k" data-i18n="jsond_del">删除字段</span><span class="v val-del" id="out-del">0</span></li>
+          <li><span class="k" data-i18n="jsond_mod">修改字段</span><span class="v val-mod" id="out-mod">0</span></li>
+        </ul>
+
+        <div id="diff-view" class="diff-container" style="display:none;">
+          <div class="diff-header">
+            <div class="col" data-i18n="jsond_a">JSON A（原始）</div>
+            <div class="col" data-i18n="jsond_b">JSON B（修改后）</div>
+          </div>
+          <div class="diff-body" id="diff-body"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="jsond_disclaimer_prefix">免责声明：</strong><span data-i18n="jsond_disclaimer_body">本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。对比算法会对 JSON 键名进行排序以保证差异定位的准确性。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="jsond_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/json-format/">
+          <span class="related-name" data-i18n="jsond_rel1_name">JSON 格式化 / 压缩 / 转义</span>
+          <span class="related-desc" data-i18n="jsond_rel1_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        </a>
+        <a class="related-item" href="../../tools/json-convert/">
+          <span class="related-name" data-i18n="jsond_rel2_name">JSON ↔ YAML ↔ CSV 互转</span>
+          <span class="related-desc" data-i18n="jsond_rel2_desc">JSON/YAML/CSV 互相转换</span>
+        </a>
+        <a class="related-item" href="../../tools/cron-expression/">
+          <span class="related-name" data-i18n="jsond_rel3_name">Cron 表达式可视化生成器</span>
+          <span class="related-desc" data-i18n="jsond_rel3_desc">Cron 表达式生成与解析 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/mock-data-generator/">
+          <span class="related-name" data-i18n="jsond_rel4_name">API 调试辅助：Mock 数据生成器</span>
+          <span class="related-desc" data-i18n="jsond_rel4_desc">JSON Schema / TS 类型生成 Mock 数据 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/regex-tester/">
+          <span class="related-name" data-i18n="jsond_rel5_name">正则表达式测试器 / 解释器</span>
+          <span class="related-desc" data-i18n="jsond_rel5_desc">正则表达式测试与解释 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/gitignore-generator/">
+          <span class="related-name" data-i18n="jsond_rel6_name">.gitignore 生成器（按语言/框架勾选）</span>
+          <span class="related-desc" data-i18n="jsond_rel6_desc">按语言/框架勾选生成 .gitignore</span>
+        </a>
+        <a class="related-item" href="../../tools/git-cheatsheet/">
+          <span class="related-name" data-i18n="jsond_rel7_name">Git 命令速查 / 交互式解释器</span>
+          <span class="related-desc" data-i18n="jsond_rel7_desc">Git 命令查询与交互式解释</span>
+        </a>
+        <a class="related-item" href="../../tools/conventional-commits/">
+          <span class="related-name" data-i18n="jsond_rel8_name">Conventional Commits 提交信息生成器</span>
+          <span class="related-desc" data-i18n="jsond_rel8_desc">Commit Message 生成工具 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/random-generator/">
+          <span class="related-name" data-i18n="jsond_rel9_name">随机密码/用户名/API Key 生成器</span>
+          <span class="related-desc" data-i18n="jsond_rel9_desc">随机字符串生成工具</span>
+        </a>
+        <a class="related-item" href="../../tools/encode-decode/">
+          <span class="related-name" data-i18n="jsond_rel10_name">全能加密/解密工具箱</span>
+          <span class="related-desc" data-i18n="jsond_rel10_desc">Base64 / URL / HTML / 十六进制 / Unicode 互转</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/oss-health/">
+          <span class="related-name" data-i18n="jsond_rel11_name">开源项目健康度检测</span>
+          <span class="related-desc" data-i18n="jsond_rel11_desc">开源项目活跃度、安全性和维护状况评估</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/licscan/">
+          <span class="related-name" data-i18n="jsond_rel12_name">开源许可证合规检测</span>
+          <span class="related-desc" data-i18n="jsond_rel12_desc">自动检测依赖许可证合规性</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      var inputA = document.getElementById('json-a');
+      var inputB = document.getElementById('json-b');
+      var inputStatus = document.getElementById('input-status');
+      
+      var outTotal = document.getElementById('outTotal');
+      var outAdd = document.getElementById('out-add');
+      var outDel = document.getElementById('out-del');
+      var outMod = document.getElementById('out-mod');
+      
+      var diffView = document.getElementById('diff-view');
+      var diffBody = document.getElementById('diff-body');
+
+      // 修复：escapeHtml 补全参数类型保护与引号转义。
+      // 原实现遇到 undefined/null 会直接抛 TypeError；且未转义引号，若未来被用于属性场景会出问题。
+      function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // 递归排序对象键名，保证对比时的结构一致性
+      function sortObj(obj) {
+        if (obj === null || typeof obj !== 'object') return obj;
+        if (Array.isArray(obj)) return obj.map(sortObj);
+        var sorted = {};
+        Object.keys(obj).sort().forEach(function (key) {
+          sorted[key] = sortObj(obj[key]);
+        });
+        return sorted;
+      }
+
+      // 格式化按钮点击事件
+      // 修复：原代码用 alert 提示错误，体验差且不可复制；改为在 inputStatus 显示，
+      // 同时补上「内容为空」的明确提示。
+      document.querySelectorAll('.btn-text').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = this.getAttribute('data-target');
+          var el = document.getElementById(targetId);
+          if (!el) return;
+
+          if (!el.value.trim()) {
+            inputStatus.textContent = t('jsond_empty');
+            inputStatus.className = 'status-msg error';
+            return;
+          }
+          try {
+            var parsed = JSON.parse(el.value);
+            el.value = JSON.stringify(parsed, null, 2);
+            inputStatus.textContent = t('jsond_fmt_ok');
+            inputStatus.className = 'status-msg success';
+          } catch (e) {
+            inputStatus.textContent = t('jsond_json_err').replace('{m}', e.message);
+            inputStatus.className = 'status-msg error';
+          }
+        });
+      });
+
+      // 简单的 LCS 差异算法
+      function diffLines(linesA, linesB) {
+        var n = linesA.length;
+        var m = linesB.length;
+
+        // 修复：LCS 的 DP 表是 (n+1)*(m+1) 的二维数组。
+        // 大 JSON（上万行）会占用数百 MB 内存，浏览器直接卡死或崩溃。
+        // 加一个上限保护，超过就明确提示用户。
+        if (n * m > 25000000 || n > 8000 || m > 8000) {
+          throw new Error(t('jsond_too_large'));
+        }
+
+        var dp = Array(n + 1).fill(0).map(function () { return Array(m + 1).fill(0); });
+
+        for (var i = 1; i <= n; i++) {
+          for (var j = 1; j <= m; j++) {
+            if (linesA[i - 1] === linesB[j - 1]) {
+              dp[i][j] = dp[i - 1][j - 1] + 1;
+            } else {
+              dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+            }
+          }
+        }
+
+        var result = [];
+        var x = n, y = m;
+        while (x > 0 || y > 0) {
+          if (x > 0 && y > 0 && linesA[x - 1] === linesB[y - 1]) {
+            result.unshift({ type: 'equal', a: linesA[x - 1], b: linesB[y - 1] });
+            x--; y--;
+          } else if (y > 0 && (x === 0 || dp[x][y - 1] >= dp[x - 1][y])) {
+            result.unshift({ type: 'add', a: '', b: linesB[y - 1] });
+            y--;
+          } else if (x > 0 && (y === 0 || dp[x][y - 1] < dp[x - 1][y])) {
+            result.unshift({ type: 'del', a: linesA[x - 1], b: '' });
+            x--;
+          } else {
+            // 兜底：理论上不会走到这里，但避免 while 死循环
+            x = 0; y = 0;
+          }
+        }
+        return result;
+      }
+
+      // 对比主逻辑
+      document.getElementById('btn-compare').addEventListener('click', function () {
+        var valA = inputA.value.trim();
+        var valB = inputB.value.trim();
+
+        if (!valA || !valB) {
+          inputStatus.textContent = t('jsond_need_both');
+          inputStatus.className = 'status-msg error';
+          return;
+        }
+
+        try {
+          var objA = JSON.parse(valA);
+          var objB = JSON.parse(valB);
+          
+          // 排序并格式化
+          var strA = JSON.stringify(sortObj(objA), null, 2);
+          var strB = JSON.stringify(sortObj(objB), null, 2);
+          
+          var linesA = strA.split('\n');
+          var linesB = strB.split('\n');
+
+          var diffs = diffLines(linesA, linesB);
+
+          // 渲染表格
+          diffBody.innerHTML = '';
+          var addCount = 0;
+          var delCount = 0;
+          var modCount = 0;
+
+          var idx = 0;
+          while (idx < diffs.length) {
+            var item = diffs[idx];
+            
+            if (item.type === 'equal') {
+              var row = document.createElement('div');
+              row.className = 'diff-row';
+              row.innerHTML = '<div class="diff-cell">' + escapeHtml(item.a) + '</div><div class="diff-cell">' + escapeHtml(item.b) + '</div>';
+              diffBody.appendChild(row);
+              idx++;
+            } else if (item.type === 'del' && idx + 1 < diffs.length && diffs[idx + 1].type === 'add') {
+              // 修改（一删一增）
+              var row = document.createElement('div');
+              row.className = 'diff-row';
+              row.innerHTML = '<div class="diff-cell del">' + escapeHtml(item.a) + '</div><div class="diff-cell add">' + escapeHtml(diffs[idx + 1].b) + '</div>';
+              diffBody.appendChild(row);
+              modCount++;
+              idx += 2;
+            } else if (item.type === 'del') {
+              // 纯删除
+              var row = document.createElement('div');
+              row.className = 'diff-row';
+              row.innerHTML = '<div class="diff-cell del">' + escapeHtml(item.a) + '</div><div class="diff-cell empty"></div>';
+              diffBody.appendChild(row);
+              delCount++;
+              idx++;
+            } else if (item.type === 'add') {
+              // 纯新增
+              var row = document.createElement('div');
+              row.className = 'diff-row';
+              row.innerHTML = '<div class="diff-cell empty"></div><div class="diff-cell add">' + escapeHtml(item.b) + '</div>';
+              diffBody.appendChild(row);
+              addCount++;
+              idx++;
+            } else {
+              // 修复：兜底，避免未知类型导致死循环
+              idx++;
+            }
+          }
+
+          // 更新统计
+          outAdd.textContent = addCount;
+          outDel.textContent = delCount;
+          outMod.textContent = modCount;
+          
+          var total = addCount + delCount + modCount;
+          outTotal.innerHTML = total + '<small>' + t('jsond_unit') + '</small>';
+          
+          diffView.style.display = 'block';
+
+          // 修复：total > 0 时 class 有尾部空格，改为明确赋值
+          if (total === 0) {
+            inputStatus.textContent = t('jsond_same');
+            inputStatus.className = 'status-msg success';
+          } else {
+            inputStatus.textContent = t('jsond_done');
+            inputStatus.className = 'status-msg';
+          }
+          
+        } catch (e) {
+          inputStatus.textContent = e.message || t('jsond_fail').replace('{e}', e);
+          inputStatus.className = 'status-msg error';
+          diffView.style.display = 'none';
+          outTotal.innerHTML = '0<small>' + t('jsond_unit') + '</small>';
+          outAdd.textContent = '0';
+          outDel.textContent = '0';
+          outMod.textContent = '0';
+        }
+      });
+
+      // 主题切换
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('jsond_themeLight') : t('jsond_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

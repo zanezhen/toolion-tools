@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>色盲模拟器 | 色觉障碍模拟 · 无障碍设计辅助 · 颜色可访问性检测</title>
+  <meta name="description"
+    content="色盲模拟器：模拟红绿色盲、蓝黄色盲、全色盲等不同色觉障碍下的图像与颜色呈现，辅助无障碍设计与颜色可访问性检测，本地处理无需上传。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        cbs_back: '返回主页', cbs_title: '色盲模拟器', cbs_navsub: '色觉障碍模拟 · 无障碍设计辅助 · 颜色可访问性检测',
+        cbs_themeToggle: '切换主题', cbs_themeDark: '暗色', cbs_themeLight: '亮色',
+        cbs_head_sub: '模拟红绿色盲、蓝黄色盲、全色盲等不同色觉障碍下的图像与颜色呈现，辅助无障碍设计与颜色可访问性检测。',
+        cbs_settings: '模拟设置', cbs_normal: '正常视觉', cbs_protanopia: '红色盲', cbs_deuteranopia: '绿色盲',
+        cbs_tritanopia: '蓝色盲', cbs_achromatopsia: '全色盲',
+        cbs_drop: '点击或拖拽上传图片（默认使用测试色板）',
+        cbs_testboard: '色彩测试板（当前模式）',
+        cbs_hint: '提示：通过对比上方色块，可以快速判断配色在特定色盲视角下的区分度。',
+        cbs_preview: '图像预览', cbs_original: '原图 (Original)', cbs_sim: '模拟视觉',
+        cbs_science: '色盲科普：',
+        cbs_sci1_t: '红色盲 (Protanopia)：', cbs_sci1_d: '缺乏视锥细胞中的红色感受器，红色显得暗淡。',
+        cbs_sci2_t: '绿色盲 (Deuteranopia)：', cbs_sci2_d: '缺乏绿色感受器，是最常见的色盲类型，红绿难辨。',
+        cbs_sci3_t: '蓝色盲 (Tritanopia)：', cbs_sci3_d: '缺乏蓝色感受器，蓝绿、黄粉容易混淆。',
+        cbs_sci4_t: '全色盲 (Achromatopsia)：', cbs_sci4_d: '只能看到黑白灰，世界如同黑白电影。',
+        cbs_disclaimer_prefix: '免责声明：',
+        cbs_disclaimer_body: '本工具通过颜色矩阵算法进行数学模拟，结果仅供参考。不同个体的色觉障碍程度存在差异，真实体验可能有所不同。所有处理均在本地浏览器完成，不会上传任何图片。',
+        cbs_related: '相关工具',
+        cbs_rel1_name: '对比度检查器', cbs_rel1_desc: 'WCAG 无障碍标准 · 前景背景色检测',
+        cbs_rel2_name: '颜色选择器 / 调色板生成器', cbs_rel2_desc: '从图片提取主色 · 生成配色方案',
+        cbs_rel3_name: 'CSS 渐变生成器', cbs_rel3_desc: '可视化调节线性/径向渐变',
+        cbs_rel4_name: '图像处理服务', cbs_rel4_desc: '自动压缩、格式转换、尺寸调整，支持同步和异步处理模式',
+        cbs_rel5_name: 'ImageFlow（纯前端版）', cbs_rel5_desc: '纯前端图像处理，无需上传，全部在浏览器本地完成',
+        cbs_rel6_name: '批量图片设计工具', cbs_rel6_desc: '批量水印、滤镜、文字叠加、尺寸模板，打包下载',
+        cbs_rel7_name: 'ImageCraft（纯前端版）', cbs_rel7_desc: '纯前端批量图片处理，无需上传，全部在浏览器本地完成',
+        cbs_rel8_name: 'QR 艺术解码', cbs_rel8_desc: '识别二维码/条码，支持艺术二维码解析',
+        cbs_rel9_name: '图片转PDF', cbs_rel9_desc: '将多张图片合并为 PDF 文档',
+        cbs_rel10_name: 'PDF 图片转换', cbs_rel10_desc: 'PDF 与图片格式相互转换',
+        cbs_label_normal: '正常视觉', cbs_label_protanopia: '红色盲 (Protanopia)', cbs_label_deuteranopia: '绿色盲 (Deuteranopia)',
+        cbs_label_tritanopia: '蓝色盲 (Tritanopia)', cbs_label_achromatopsia: '全色盲 (Achromatopsia)',
+        cbs_color_red: '红', cbs_color_green: '绿', cbs_color_blue: '蓝', cbs_color_yellow: '黄',
+        cbs_color_purple: '紫', cbs_color_cyan: '青', cbs_color_orange: '橙', cbs_color_pink: '粉',
+        cbs_err_notimage: '请选择图片文件！', cbs_err_toobig: '图片文件过大（超过 20MB），请选择更小的图片。',
+        cbs_err_dim: '图片尺寸无效，无法处理。', cbs_err_load: '图片加载失败，请确认文件格式正确。',
+        cbs_err_read: '文件读取失败，请重试。'
+      };
+      var en = {
+        cbs_back: 'Back to Home', cbs_title: 'Color Blindness Simulator', cbs_navsub: 'Color vision deficiency simulation · accessibility design aid · color accessibility checking',
+        cbs_themeToggle: 'Toggle theme', cbs_themeDark: 'Dark', cbs_themeLight: 'Light',
+        cbs_head_sub: 'Simulate how images and colors appear under different color vision deficiencies such as red-green, blue-yellow and total color blindness, to aid accessibility design and color accessibility checking.',
+        cbs_settings: 'Simulation Settings', cbs_normal: 'Normal Vision', cbs_protanopia: 'Protanopia (Red)', cbs_deuteranopia: 'Deuteranopia (Green)',
+        cbs_tritanopia: 'Tritanopia (Blue)', cbs_achromatopsia: 'Achromatopsia (Total)',
+        cbs_drop: 'Click or drag to upload an image (uses the test palette by default)',
+        cbs_testboard: 'Color Test Board (Current Mode)',
+        cbs_hint: 'Tip: By comparing the swatches above, you can quickly judge how distinguishable a palette is under a specific color blindness view.',
+        cbs_preview: 'Image Preview', cbs_original: 'Original', cbs_sim: 'Simulated Vision',
+        cbs_science: 'Color Blindness 101:',
+        cbs_sci1_t: 'Protanopia: ', cbs_sci1_d: 'Lacks red receptors in the cone cells; red appears dim.',
+        cbs_sci2_t: 'Deuteranopia: ', cbs_sci2_d: 'Lacks green receptors; the most common type of color blindness, with red and green hard to distinguish.',
+        cbs_sci3_t: 'Tritanopia: ', cbs_sci3_d: 'Lacks blue receptors; blue-green and yellow-pink are easily confused.',
+        cbs_sci4_t: 'Achromatopsia: ', cbs_sci4_d: 'Sees only black, white and gray; the world is like a black-and-white movie.',
+        cbs_disclaimer_prefix: 'Disclaimer: ',
+        cbs_disclaimer_body: 'This tool performs mathematical simulation via a color matrix algorithm, for reference only. The degree of color vision deficiency varies between individuals, so the real experience may differ. All processing is done locally in the browser and no images are uploaded.',
+        cbs_related: 'Related Tools',
+        cbs_rel1_name: 'Contrast Checker', cbs_rel1_desc: 'WCAG accessibility · foreground/background checking',
+        cbs_rel2_name: 'Color Picker / Palette Generator', cbs_rel2_desc: 'Extract dominant colors · generate color schemes',
+        cbs_rel3_name: 'CSS Gradient Generator', cbs_rel3_desc: 'Visually adjust linear/radial gradients',
+        cbs_rel4_name: 'Image Processing Service', cbs_rel4_desc: 'Auto compress, format conversion, resize, with sync and async modes',
+        cbs_rel5_name: 'ImageFlow (Pure Frontend)', cbs_rel5_desc: 'Pure frontend image processing, no upload, all done locally in the browser',
+        cbs_rel6_name: 'Batch Image Design Tool', cbs_rel6_desc: 'Batch watermark, filters, text overlay, size templates, packaged download',
+        cbs_rel7_name: 'ImageCraft (Pure Frontend)', cbs_rel7_desc: 'Pure frontend batch image processing, no upload, all done locally in the browser',
+        cbs_rel8_name: 'QR Art Decode', cbs_rel8_desc: 'Recognize QR/bar codes with artistic QR code parsing',
+        cbs_rel9_name: 'Images to PDF', cbs_rel9_desc: 'Merge multiple images into a PDF document',
+        cbs_rel10_name: 'PDF Image Conversion', cbs_rel10_desc: 'Convert between PDF and image formats',
+        cbs_label_normal: 'Normal Vision', cbs_label_protanopia: 'Protanopia (Red)', cbs_label_deuteranopia: 'Deuteranopia (Green)',
+        cbs_label_tritanopia: 'Tritanopia (Blue)', cbs_label_achromatopsia: 'Achromatopsia (Total)',
+        cbs_color_red: 'Red', cbs_color_green: 'Green', cbs_color_blue: 'Blue', cbs_color_yellow: 'Yellow',
+        cbs_color_purple: 'Purple', cbs_color_cyan: 'Cyan', cbs_color_orange: 'Orange', cbs_color_pink: 'Pink',
+        cbs_err_notimage: 'Please select an image file!', cbs_err_toobig: 'The image file is too large (over 20MB); please choose a smaller one.',
+        cbs_err_dim: 'Invalid image dimensions; cannot process.', cbs_err_load: 'Failed to load the image; please make sure the file format is correct.',
+        cbs_err_read: 'Failed to read the file, please try again.'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s; flex-shrink: 0; }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card); flex-shrink: 0; }
+    .nav-icon img { width: 20px; height: 20px; border-radius: 4px; }
+    .theme-toggle-btn { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 布局 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px; display: flex; flex-direction: column; }
+    .result-panel { padding: 22px; position: sticky; top: 20px; display: flex; flex-direction: column; }
+
+    /* ---------- 控件 ---------- */
+    .segmented { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .segmented label { position: relative; cursor: pointer; font-size: 14px; color: var(--ink-soft); margin: 0; }
+    .segmented input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .segmented span { display: inline-block; padding: 8px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface-2); font-weight: 600; transition: all .15s; }
+    .segmented input:checked+span { background: var(--brand); border-color: var(--brand); color: #fff; }
+    [data-theme="dark"] .segmented input:checked+span { color: #0f172a; }
+
+    .dropzone {
+      border: 2px dashed var(--line); border-radius: var(--radius); padding: 30px 20px;
+      text-align: center; cursor: pointer; background: var(--surface-2); transition: all .15s; margin-bottom: 20px;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--brand); background: var(--brand-soft); }
+    .dz-icon { font-size: 2rem; margin-bottom: 10px; color: var(--ink-mute); }
+    .dropzone p { margin: 0; color: var(--ink-mute); font-size: 13px; }
+
+    /* 预览区 */
+    .preview-container {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;
+    }
+    @media (max-width: 600px) {
+      .preview-container { grid-template-columns: 1fr; }
+    }
+    .preview-item { display: flex; flex-direction: column; gap: 8px; }
+    .preview-label { font-size: 13px; font-weight: 600; color: var(--ink-soft); text-align: center; }
+    .canvas-wrap {
+      width: 100%; aspect-ratio: 4/3; background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 9px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      background-image: linear-gradient(45deg, var(--surface-3) 25%, transparent 25%), linear-gradient(-45deg, var(--surface-3) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--surface-3) 75%), linear-gradient(-45deg, transparent 75%, var(--surface-3) 75%);
+      background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+    canvas { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+
+    /* 色板测试区 */
+    .color-swatch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .swatch-item { height: 40px; border-radius: 6px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 11px; font-family: monospace; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+    
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; padding: 16px; }
+      .input-panel { order: 1; padding: 16px; }
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (max-width: 768px) {
+      .navbar-inner { padding: 10px 14px; gap: 8px; }
+      .nav-subtitle { display: none; }
+      .theme-toggle-btn { flex: 1 1 100%; margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line); justify-content: center; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="cbs_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="cbs_title">色盲模拟器</div>
+        <div class="nav-subtitle" data-i18n="cbs_navsub">色觉障碍模拟 · 无障碍设计辅助 · 颜色可访问性检测</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="cbs_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="cbs_themeDark" data-i18n-light="cbs_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="cbs_title">色盲模拟器</h1>
+      <p class="sub" data-i18n="cbs_head_sub">模拟红绿色盲、蓝黄色盲、全色盲等不同色觉障碍下的图像与颜色呈现，辅助无障碍设计与颜色可访问性检测。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧控制面板 -->
+      <section class="card input-panel">
+        <h2 data-i18n="cbs_settings">模拟设置</h2>
+        
+        <div class="segmented" role="radiogroup">
+          <label><input type="radio" name="cvd-type" value="normal" checked><span data-i18n="cbs_normal">正常视觉</span></label>
+          <label><input type="radio" name="cvd-type" value="protanopia"><span data-i18n="cbs_protanopia">红色盲</span></label>
+          <label><input type="radio" name="cvd-type" value="deuteranopia"><span data-i18n="cbs_deuteranopia">绿色盲</span></label>
+          <label><input type="radio" name="cvd-type" value="tritanopia"><span data-i18n="cbs_tritanopia">蓝色盲</span></label>
+          <label><input type="radio" name="cvd-type" value="achromatopsia"><span data-i18n="cbs_achromatopsia">全色盲</span></label>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="file-input" accept="image/*" hidden>
+          <div class="dz-icon">📸</div>
+          <p data-i18n="cbs_drop">点击或拖拽上传图片（默认使用测试色板）</p>
+        </div>
+
+        <h2 style="margin-top: 24px;" data-i18n="cbs_testboard">色彩测试板（当前模式）</h2>
+        <div class="color-swatch-grid" id="swatch-grid">
+          <!-- 动态渲染测试色块 -->
+        </div>
+        <p style="font-size: 12px; color: var(--ink-mute); margin: 0;" data-i18n="cbs_hint">提示：通过对比上方色块，可以快速判断配色在特定色盲视角下的区分度。</p>
+      </section>
+
+      <!-- 右侧预览面板 -->
+      <aside class="card result-panel">
+        <h2 data-i18n="cbs_preview">图像预览</h2>
+        
+        <div class="preview-container">
+          <div class="preview-item">
+            <div class="preview-label" data-i18n="cbs_original">原图 (Original)</div>
+            <div class="canvas-wrap">
+              <img id="original-img" src="" alt="原图" style="display: none;">
+              <canvas id="original-canvas"></canvas>
+            </div>
+          </div>
+          <div class="preview-item">
+            <div class="preview-label" id="sim-label" data-i18n="cbs_sim">模拟视觉</div>
+            <div class="canvas-wrap">
+              <canvas id="simulated-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size: 13px; color: var(--ink-mute); background: var(--surface-2); padding: 12px; border-radius: 8px;">
+          <strong data-i18n="cbs_science">色盲科普：</strong><br>
+          <ul style="margin: 4px 0 0; padding-left: 16px;">
+            <li><strong data-i18n="cbs_sci1_t">红色盲 (Protanopia)：</strong><span data-i18n="cbs_sci1_d"> 缺乏视锥细胞中的红色感受器，红色显得暗淡。</span></li>
+            <li><strong data-i18n="cbs_sci2_t">绿色盲 (Deuteranopia)：</strong><span data-i18n="cbs_sci2_d"> 缺乏绿色感受器，是最常见的色盲类型，红绿难辨。</span></li>
+            <li><strong data-i18n="cbs_sci3_t">蓝色盲 (Tritanopia)：</strong><span data-i18n="cbs_sci3_d"> 缺乏蓝色感受器，蓝绿、黄粉容易混淆。</span></li>
+            <li><strong data-i18n="cbs_sci4_t">全色盲 (Achromatopsia)：</strong><span data-i18n="cbs_sci4_d"> 只能看到黑白灰，世界如同黑白电影。</span></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="cbs_disclaimer_prefix">免责声明：</strong><span data-i18n="cbs_disclaimer_body">本工具通过颜色矩阵算法进行数学模拟，结果仅供参考。不同个体的色觉障碍程度存在差异，真实体验可能有所不同。所有处理均在本地浏览器完成，不会上传任何图片。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="cbs_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/contrast-checker/">
+          <span class="related-name" data-i18n="cbs_rel1_name">对比度检查器</span>
+          <span class="related-desc" data-i18n="cbs_rel1_desc">WCAG 无障碍标准 · 前景背景色检测</span>
+        </a>
+        <a class="related-item" href="../../tools/color-picker/">
+          <span class="related-name" data-i18n="cbs_rel2_name">颜色选择器 / 调色板生成器</span>
+          <span class="related-desc" data-i18n="cbs_rel2_desc">从图片提取主色 · 生成配色方案</span>
+        </a>
+        <a class="related-item" href="../../tools/css-gradient-generator/">
+          <span class="related-name" data-i18n="cbs_rel3_name">CSS 渐变生成器</span>
+          <span class="related-desc" data-i18n="cbs_rel3_desc">可视化调节线性/径向渐变</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/imageflow/">
+          <span class="related-name" data-i18n="cbs_rel4_name">图像处理服务</span>
+          <span class="related-desc" data-i18n="cbs_rel4_desc">自动压缩、格式转换、尺寸调整，支持同步和异步处理模式</span>
+        </a>
+        <a class="related-item" href="../../tools/imageflow-pure/">
+          <span class="related-name" data-i18n="cbs_rel5_name">ImageFlow（纯前端版）</span>
+          <span class="related-desc" data-i18n="cbs_rel5_desc">纯前端图像处理，无需上传，全部在浏览器本地完成</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/imagecraft/">
+          <span class="related-name" data-i18n="cbs_rel6_name">批量图片设计工具</span>
+          <span class="related-desc" data-i18n="cbs_rel6_desc">批量水印、滤镜、文字叠加、尺寸模板，打包下载</span>
+        </a>
+        <a class="related-item" href="../../tools/imagecraft-pure/">
+          <span class="related-name" data-i18n="cbs_rel7_name">ImageCraft（纯前端版）</span>
+          <span class="related-desc" data-i18n="cbs_rel7_desc">纯前端批量图片处理，无需上传，全部在浏览器本地完成</span>
+        </a>
+        <a class="related-item" href="../../tools/qr-art-decode/">
+          <span class="related-name" data-i18n="cbs_rel8_name">QR 艺术解码</span>
+          <span class="related-desc" data-i18n="cbs_rel8_desc">识别二维码/条码，支持艺术二维码解析</span>
+        </a>
+        <a class="related-item" href="../../tools/image-to-pdf/">
+          <span class="related-name" data-i18n="cbs_rel9_name">图片转PDF</span>
+          <span class="related-desc" data-i18n="cbs_rel9_desc">将多张图片合并为 PDF 文档</span>
+        </a>
+        <a class="related-item" href="../../tools/pdf-img-convert/">
+          <span class="related-name" data-i18n="cbs_rel10_name">PDF 图片转换</span>
+          <span class="related-desc" data-i18n="cbs_rel10_desc">PDF 与图片格式相互转换</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      // ================= 颜色矩阵定义 =================
+      const MATRICES = {
+        normal: [
+          1, 0, 0, 0, 0,
+          0, 1, 0, 0, 0,
+          0, 0, 1, 0, 0,
+          0, 0, 0, 1, 0
+        ],
+        protanopia: [
+          0.567, 0.433, 0, 0, 0,
+          0.558, 0.442, 0, 0, 0,
+          0,     0.242, 0.758, 0, 0,
+          0, 0, 0, 1, 0
+        ],
+        deuteranopia: [
+          0.625, 0.375, 0, 0, 0,
+          0.7,   0.3,   0, 0, 0,
+          0,     0.3,   0.7, 0, 0,
+          0, 0, 0, 1, 0
+        ],
+        tritanopia: [
+          0.95,  0.05,  0, 0, 0,
+          0,     0.433, 0.567, 0, 0,
+          0,     0.475, 0.525, 0, 0,
+          0, 0, 0, 1, 0
+        ],
+        achromatopsia: [
+          0.299, 0.587, 0.114, 0, 0,
+          0.299, 0.587, 0.114, 0, 0,
+          0.299, 0.587, 0.114, 0, 0,
+          0, 0, 0, 1, 0
+        ]
+      };
+
+      const LABEL_MAP = {
+        normal: t('cbs_label_normal'),
+        protanopia: t('cbs_label_protanopia'),
+        deuteranopia: t('cbs_label_deuteranopia'),
+        tritanopia: t('cbs_label_tritanopia'),
+        achromatopsia: t('cbs_label_achromatopsia')
+      };
+
+      // ================= DOM 元素 =================
+      const typeRadios = document.querySelectorAll('input[name="cvd-type"]');
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('file-input');
+      const originalCanvas = document.getElementById('original-canvas');
+      const simulatedCanvas = document.getElementById('simulated-canvas');
+      const simLabel = document.getElementById('sim-label');
+      const swatchGrid = document.getElementById('swatch-grid');
+
+      const origCtx = originalCanvas.getContext('2d', { willReadFrequently: true });
+      const simCtx = simulatedCanvas.getContext('2d', { willReadFrequently: true });
+
+      let currentImage = null;
+      let currentMatrixName = 'normal';
+      // 修复：并发加载图片的竞态保护（用户快速连续选择多张图）
+      let loadToken = 0;
+
+      // ================= 工具函数 =================
+
+      function clamp(v) {
+        return Math.min(255, Math.max(0, v));
+      }
+
+      // 修复：把 hex 解析从「创建临时 canvas + 读像素」改为纯字符串解析。
+      // 原实现为每个色块创建一个 canvas，开销大且不必要。
+      function hexToRgb(hex) {
+        hex = String(hex).replace('#', '');
+        if (hex.length === 3) {
+          hex = hex.split('').map(function (c) { return c + c; }).join('');
+        }
+        return {
+          r: parseInt(hex.slice(0, 2), 16),
+          g: parseInt(hex.slice(2, 4), 16),
+          b: parseInt(hex.slice(4, 6), 16)
+        };
+      }
+
+      // 修复：rgbToHex 加 clamp，避免非 0-255 输入生成 "1ff" 之类的脏值
+      function rgbToHex(r, g, b) {
+        return '#' + [r, g, b].map(function (x) {
+          return clamp(Math.round(x)).toString(16).padStart(2, '0');
+        }).join('');
+      }
+
+      // 应用矩阵到单个 RGB 值（供色板使用）
+      function applyMatrixToRgb(r, g, b, matrix) {
+        return {
+          r: clamp(r * matrix[0] + g * matrix[1] + b * matrix[2]),
+          g: clamp(r * matrix[5] + g * matrix[6] + b * matrix[7]),
+          b: clamp(r * matrix[10] + g * matrix[11] + b * matrix[12])
+        };
+      }
+
+      // ================= 默认测试图像 =================
+      function generateDefaultImage() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 400;
+        canvas.height = 300;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 400, 300);
+
+        const colors = ['#ef4444', '#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899'];
+        colors.forEach(function (color, i) {
+          ctx.beginPath();
+          ctx.arc(50 + (i % 3) * 150, 80 + Math.floor(i / 3) * 150, 50, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#000000';
+        ctx.font = 'bold 32px sans-serif';
+        ctx.fillText('Color Blind', 100, 160);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText('Simulator', 140, 200);
+
+        return canvas.toDataURL('image/png');
+      }
+
+      // ================= 图像处理核心 =================
+
+      // 修复：原实现依赖全局 currentMatrixName 判断是否跳过像素处理，
+      // 而矩阵通过参数传入，两处信息可能不一致。改为显式传 isNormal 参数。
+      function applyMatrix(sourceCanvas, targetCtx, matrix, isNormal) {
+        const width = sourceCanvas.width;
+        const height = sourceCanvas.height;
+
+        // 修复：源画布尺寸为 0 时（如加载了异常图片），
+        // 设置 target 画布宽高并 getImageData 会抛 IndexSizeError。
+        if (!width || !height) return;
+
+        targetCtx.canvas.width = width;
+        targetCtx.canvas.height = height;
+        targetCtx.drawImage(sourceCanvas, 0, 0);
+
+        if (isNormal) return;
+
+        const imageData = targetCtx.getImageData(0, 0, width, height);
+        const data = imageData.data;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+
+          const newR = r * matrix[0] + g * matrix[1] + b * matrix[2];
+          const newG = r * matrix[5] + g * matrix[6] + b * matrix[7];
+          const newB = r * matrix[10] + g * matrix[11] + b * matrix[12];
+
+          data[i] = clamp(newR);
+          data[i + 1] = clamp(newG);
+          data[i + 2] = clamp(newB);
+        }
+
+        targetCtx.putImageData(imageData, 0, 0);
+      }
+
+      // 修复：simLabel 更新独立成函数，切换模式时立即更新，不依赖图片是否加载完成
+      function updateSimLabel() {
+        simLabel.textContent = LABEL_MAP[currentMatrixName] || t('cbs_sim');
+      }
+
+      function renderImages() {
+        if (!currentImage) return;
+
+        const w = currentImage.width;
+        const h = currentImage.height;
+
+        // 修复：异常图片（如无 intrinsic size 的 SVG）宽高为 0 时，后续 canvas 操作会抛错
+        if (!w || !h) return;
+
+        const maxDim = 800;
+        let cw = w, ch = h;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          cw = Math.floor(w * ratio);
+          ch = Math.floor(h * ratio);
+        }
+
+        if (!cw || !ch) return;
+
+        originalCanvas.width = cw;
+        originalCanvas.height = ch;
+        origCtx.drawImage(currentImage, 0, 0, cw, ch);
+
+        const matrix = MATRICES[currentMatrixName] || MATRICES.normal;
+        applyMatrix(originalCanvas, simCtx, matrix, currentMatrixName === 'normal');
+
+        updateSimLabel();
+      }
+
+      // ================= 色板测试区 =================
+      const TEST_COLORS = [
+        { name: t('cbs_color_red'), hex: '#ef4444' },
+        { name: t('cbs_color_green'), hex: '#10b981' },
+        { name: t('cbs_color_blue'), hex: '#3b82f6' },
+        { name: t('cbs_color_yellow'), hex: '#f59e0b' },
+        { name: t('cbs_color_purple'), hex: '#8b5cf6' },
+        { name: t('cbs_color_cyan'), hex: '#06b6d4' },
+        { name: t('cbs_color_orange'), hex: '#f97316' },
+        { name: t('cbs_color_pink'), hex: '#ec4899' }
+      ];
+
+      function renderSwatches() {
+        swatchGrid.innerHTML = '';
+        const matrix = MATRICES[currentMatrixName] || MATRICES.normal;
+        const isNormal = currentMatrixName === 'normal';
+
+        TEST_COLORS.forEach(function (color) {
+          const rgb = hexToRgb(color.hex);
+
+          // 修复：normal 模式跳过矩阵计算，避免浮点误差（虽然单位矩阵无误差，但语义更清晰）
+          let sim = rgb;
+          if (!isNormal) {
+            sim = applyMatrixToRgb(rgb.r, rgb.g, rgb.b, matrix);
+          }
+
+          const simHex = rgbToHex(sim.r, sim.g, sim.b);
+
+          const item = document.createElement('div');
+          item.className = 'swatch-item';
+          item.style.backgroundColor = simHex;
+          item.textContent = color.name;
+
+          // 文字对比度：亮背景用黑字，暗背景用白字
+          const luminance = (0.299 * sim.r + 0.587 * sim.g + 0.114 * sim.b) / 255;
+          item.style.color = luminance > 0.5 ? '#000' : '#fff';
+          item.style.textShadow = luminance > 0.5 ? 'none' : '0 1px 2px rgba(0,0,0,0.5)';
+
+          swatchGrid.appendChild(item);
+        });
+      }
+
+      // ================= 事件绑定 =================
+      typeRadios.forEach(function (radio) {
+        radio.addEventListener('change', function (e) {
+          currentMatrixName = e.target.value;
+          // 修复：simLabel 立即更新，不等图片渲染（渲染可能被 null currentImage 挡掉）
+          updateSimLabel();
+          renderImages();
+          renderSwatches();
+        });
+      });
+
+      dropzone.addEventListener('click', function () { fileInput.click(); });
+
+      // 修复：dragenter 也阻止默认行为，防止部分浏览器在 drag 过程中直接打开图片
+      dropzone.addEventListener('dragenter', function (e) {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+      dropzone.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+      dropzone.addEventListener('dragleave', function () {
+        dropzone.classList.remove('dragover');
+      });
+      dropzone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files.length) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      fileInput.addEventListener('change', function (e) {
+        if (e.target.files.length) handleFile(e.target.files[0]);
+        fileInput.value = '';
+      });
+
+      // 修复：原实现无文件大小限制、无 img.onerror / reader.onerror，
+      // 且用户快速连续选择多张图时可能乱序覆盖。加 token 竞态保护 + 错误处理。
+      function handleFile(file) {
+        if (!file.type || file.type.indexOf('image/') !== 0) {
+          alert(t('cbs_err_notimage'));
+          return;
+        }
+        if (file.size > 20 * 1024 * 1024) {
+          alert(t('cbs_err_toobig'));
+          return;
+        }
+
+        const token = ++loadToken;
+        const reader = new FileReader();
+
+        reader.onload = function (e) {
+          if (token !== loadToken) return;
+          const img = new Image();
+
+          img.onload = function () {
+            if (token !== loadToken) return;
+            if (!img.width || !img.height) {
+              alert(t('cbs_err_dim'));
+              return;
+            }
+            currentImage = img;
+            renderImages();
+          };
+
+          img.onerror = function () {
+            if (token !== loadToken) return;
+            alert(t('cbs_err_load'));
+          };
+
+          img.src = e.target.result;
+        };
+
+        reader.onerror = function () {
+          if (token !== loadToken) return;
+          alert(t('cbs_err_read'));
+        };
+
+        reader.readAsDataURL(file);
+      }
+
+      // ================= 初始化 =================
+      function init() {
+        // 修复：色板不依赖图片，先同步渲染一次，避免用户看到空白 grid
+        renderSwatches();
+        updateSimLabel();
+
+        const defaultDataUrl = generateDefaultImage();
+        const img = new Image();
+        img.onload = function () {
+          if (!img.width || !img.height) return;
+          currentImage = img;
+          renderImages();
+        };
+        img.onerror = function () {
+          console.error('默认测试图像加载失败');
+        };
+        img.src = defaultDataUrl;
+      }
+
+      init();
+
+      // 主题切换
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('cbs_themeDark') : t('cbs_themeLight');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+</html>

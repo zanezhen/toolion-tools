@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>团队随机分组器 | 随机分队 · 随机分组 · 团建/体育课分组工具</title>
+  <meta name="description"
+    content="团队随机分组器：支持人名粘贴、自定义分组数或每组人数，一键随机打乱分组，适用于体育课、团建、分组讨论等场景，本地处理无需上传。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        trg_back: '返回主页', trg_title: '团队随机分组器', trg_navsub: '随机分队 · 随机分组 · 团建/体育课分组',
+        trg_themeToggle: '切换主题', trg_themeDark: '暗色', trg_themeLight: '亮色',
+        trg_head_sub: '支持人名粘贴、自定义分组数或每组人数，一键随机打乱分组，适用于体育课、团建、分组讨论等场景。',
+        trg_list_settings: '名单设置',
+        trg_members_label: '成员名单（支持换行、逗号、顿号、分号分隔）',
+        trg_ph: '每行一个名字，或使用逗号/顿号分隔。\n例如：\n张三\n李四\n王五\n\n或：张三、李四、王五',
+        trg_mode_label: '分组模式', trg_by_groups: '按组数', trg_by_size: '按每组人数',
+        trg_groups_label: '分为多少组？', trg_unit_group: '组',
+        trg_split: '开始随机分组', trg_result: '分组结果',
+        trg_empty: '请在左侧输入名单并点击“开始随机分组”',
+        trg_copy: '复制结果', trg_reshuffle: '重新分组',
+        trg_disclaimer_prefix: '免责声明：',
+        trg_disclaimer_body: '本工具基于浏览器原生随机数进行打乱，结果仅供参考。数据完全在本地处理，不会上传至任何服务器。',
+        trg_related: '相关工具',
+        trg_rel1_name: '实时协作备忘录', trg_rel1_desc: '多人同时编辑，无需登录即可使用',
+        trg_rel2_name: '决策转盘 / 随机抽签', trg_rel2_desc: '在线抽奖转盘 · 随机决定',
+        trg_err_empty: '请先输入成员名单！',
+        trg_err_too_many: '分组数不能大于总人数（当前 {n} 人）！',
+        trg_group_header: '第 {n} 组', trg_group_count: '共 {n} 人',
+        trg_balance_range: '，各组 {min}~{max} 人', trg_balance_single: '，各组 {n} 人',
+        trg_stats: '共 {total} 人，分为 {groups} 组',
+        trg_copy_line: '第 {n} 组：', trg_sep: '、',
+        trg_copied: '已复制！', trg_copy_fail: '复制失败，请手动选择复制。',
+        trg_size_label: '每组多少人？', trg_unit_person: '人'
+      };
+      var en = {
+        trg_back: 'Back to Home', trg_title: 'Team Random Group Generator', trg_navsub: 'Random teams · random groups · for sports / team building',
+        trg_themeToggle: 'Toggle theme', trg_themeDark: 'Dark', trg_themeLight: 'Light',
+        trg_head_sub: 'Paste names, set the number of groups or members per group, and shuffle into groups in one click. Great for PE class, team building and group discussions.',
+        trg_list_settings: 'Member List',
+        trg_members_label: 'Members (separated by newline, comma, enumeration comma or semicolon)',
+        trg_ph: 'One name per line, or separated by commas.\ne.g.:\nAlice\nBob\nCarol\n\nor: Alice, Bob, Carol',
+        trg_mode_label: 'Grouping Mode', trg_by_groups: 'By group count', trg_by_size: 'By members per group',
+        trg_groups_label: 'How many groups?', trg_unit_group: 'groups',
+        trg_split: 'Start Random Grouping', trg_result: 'Grouping Result',
+        trg_empty: 'Enter names on the left and click "Start Random Grouping"',
+        trg_copy: 'Copy Result', trg_reshuffle: 'Regroup',
+        trg_disclaimer_prefix: 'Disclaimer: ',
+        trg_disclaimer_body: 'This tool shuffles using the browser’s native randomness; results are for reference only. All data is processed locally and never uploaded to any server.',
+        trg_related: 'Related Tools',
+        trg_rel1_name: 'Real-time Collaborative Notepad', trg_rel1_desc: 'Multi-user editing, no login required',
+        trg_rel2_name: 'Decision Wheel / Random Draw', trg_rel2_desc: 'Spin-to-win wheel · random decisions',
+        trg_err_empty: 'Please enter the member list first!',
+        trg_err_too_many: 'Group count cannot exceed total members (currently {n})!',
+        trg_group_header: 'Group {n}', trg_group_count: '{n} members',
+        trg_balance_range: ', {min}~{max} per group', trg_balance_single: ', {n} per group',
+        trg_stats: '{total} members in {groups} groups',
+        trg_copy_line: 'Group {n}: ', trg_sep: ', ',
+        trg_copied: 'Copied!', trg_copy_fail: 'Copy failed, please copy manually.',
+        trg_size_label: 'Members per group?', trg_unit_person: 'people'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s; flex-shrink: 0; }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card); flex-shrink: 0; }
+    .nav-icon img { width: 20px; height: 20px; border-radius: 4px; }
+    .theme-toggle-btn { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 布局 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px; display: flex; flex-direction: column; }
+    .result-panel { padding: 22px; position: sticky; top: 20px; display: flex; flex-direction: column; }
+
+    /* ---------- 输入与控件 ---------- */
+    .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; flex: 1; }
+    .field label { font-size: 14px; font-weight: 600; color: var(--ink-soft); display: flex; justify-content: space-between; }
+    textarea {
+      width: 100%; min-height: 200px; padding: 14px; border: 1px solid var(--line); border-radius: 9px;
+      font-family: inherit; font-size: 14px; line-height: 1.6; color: var(--ink); background: var(--surface-2);
+      resize: vertical; outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    textarea:focus { border-color: var(--brand); background: var(--card); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12); }
+
+    .segmented { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); margin-bottom: 16px; }
+    .segmented label { flex: 1; position: relative; cursor: pointer; font-size: 14px; color: var(--ink-soft); margin: 0; text-align: center; }
+    .segmented input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .segmented span { display: block; padding: 8px 10px; border-radius: 7px; font-weight: 600; transition: all .15s; }
+    .segmented input:checked+span { background: var(--brand-soft); color: var(--brand); }
+
+    .number-input-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .number-input-wrap input {
+      width: 100px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px;
+      font-family: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--surface-2);
+      outline: none; text-align: center;
+    }
+    .number-input-wrap input:focus { border-color: var(--brand); background: var(--card); }
+    .number-input-wrap span { font-size: 14px; color: var(--ink-soft); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 15px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; width: 100%; }
+    .btn:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover:not(:disabled) { background: #1a6aa8; border-color: #1a6aa8; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #7dd3fc; border-color: #7dd3fc; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-group { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-group .btn { flex: 1; }
+
+    /* ---------- 结果卡片 ---------- */
+    .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .result-header h2 { margin: 0; }
+    .result-stats { font-size: 13px; color: var(--ink-mute); font-weight: 500; text-align: right; }
+    
+    .group-list { display: flex; flex-direction: column; gap: 16px; }
+    .group-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .group-card-header { background: var(--surface-3); border-bottom: 1px solid var(--line); padding: 12px 16px; font-size: 14px; font-weight: 700; color: var(--ink); display: flex; justify-content: space-between; }
+    .group-card-header span { color: var(--brand); }
+    .group-members { padding: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .member-badge { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font-size: 14px; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.02); word-break: break-all; }
+    
+    .empty-state { text-align: center; color: var(--ink-mute); padding: 40px 20px; font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .empty-state svg { opacity: 0.4; }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; padding: 16px; }
+      .input-panel { order: 1; padding: 16px; }
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (max-width: 768px) {
+      .navbar-inner { padding: 10px 14px; gap: 8px; }
+      .nav-subtitle { display: none; }
+      .theme-toggle-btn { flex: 1 1 100%; margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line); justify-content: center; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="trg_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="trg_title">团队随机分组器</div>
+        <div class="nav-subtitle" data-i18n="trg_navsub">随机分队 · 随机分组 · 团建/体育课分组</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="trg_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="trg_themeDark" data-i18n-light="trg_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="trg_title">团队随机分组器</h1>
+      <p class="sub" data-i18n="trg_head_sub">支持人名粘贴、自定义分组数或每组人数，一键随机打乱分组，适用于体育课、团建、分组讨论等场景。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧输入面板 -->
+      <section class="card input-panel">
+        <h2 data-i18n="trg_list_settings">名单设置</h2>
+        <div class="field">
+          <label for="names-input" data-i18n="trg_members_label">成员名单（支持换行、逗号、顿号、分号分隔）</label>
+          <textarea id="names-input" placeholder="每行一个名字，或使用逗号/顿号分隔。&#10;例如：&#10;张三&#10;李四&#10;王五&#10;&#10;或：张三、李四、王五" data-i18n-placeholder="trg_ph"></textarea>
+        </div>
+
+        <div class="field" style="flex: none;">
+          <label data-i18n="trg_mode_label">分组模式</label>
+          <div class="segmented">
+            <label><input type="radio" name="split-mode" value="groups" checked><span data-i18n="trg_by_groups">按组数</span></label>
+            <label><input type="radio" name="split-mode" value="size"><span data-i18n="trg_by_size">按每组人数</span></label>
+          </div>
+        </div>
+
+        <div class="field" style="flex: none;">
+          <label id="split-value-label" for="split-value" data-i18n="trg_groups_label">分为多少组？</label>
+          <div class="number-input-wrap">
+            <input type="number" id="split-value" min="1" value="3">
+            <span id="split-value-unit" data-i18n="trg_unit_group">组</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btn-split" data-i18n="trg_split">开始随机分组</button>
+      </section>
+
+      <!-- 右侧结果面板 -->
+      <aside class="card result-panel">
+        <div class="result-header">
+          <h2 data-i18n="trg_result">分组结果</h2>
+          <div class="result-stats" id="result-stats"></div>
+        </div>
+        
+        <div class="group-list" id="group-list">
+          <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <p data-i18n="trg_empty">请在左侧输入名单并点击“开始随机分组”</p>
+          </div>
+        </div>
+
+        <div class="btn-group" id="action-group" hidden>
+          <button type="button" class="btn" id="btn-copy" data-i18n="trg_copy">复制结果</button>
+          <button type="button" class="btn" id="btn-reshuffle" data-i18n="trg_reshuffle">重新分组</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="trg_disclaimer_prefix">免责声明：</strong><span data-i18n="trg_disclaimer_body">本工具基于浏览器原生随机数进行打乱，结果仅供参考。数据完全在本地处理，不会上传至任何服务器。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="trg_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="https://www.toolion.cn/collabnote/">
+          <span class="related-name" data-i18n="trg_rel1_name">实时协作备忘录</span>
+          <span class="related-desc" data-i18n="trg_rel1_desc">多人同时编辑，无需登录即可使用</span>
+        </a>
+        <a class="related-item" href="../../tools/decision-wheel/">
+          <span class="related-name" data-i18n="trg_rel2_name">决策转盘 / 随机抽签</span>
+          <span class="related-desc" data-i18n="trg_rel2_desc">在线抽奖转盘 · 随机决定</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      // DOM 元素
+      const namesInput = document.getElementById('names-input');
+      const splitModeInputs = document.querySelectorAll('input[name="split-mode"]');
+      const splitValueInput = document.getElementById('split-value');
+      const splitValueLabel = document.getElementById('split-value-label');
+      const splitValueUnit = document.getElementById('split-value-unit');
+      const btnSplit = document.getElementById('btn-split');
+      
+      const groupList = document.getElementById('group-list');
+      const resultStats = document.getElementById('result-stats');
+      const actionGroup = document.getElementById('action-group');
+      const btnCopy = document.getElementById('btn-copy');
+      const btnReshuffle = document.getElementById('btn-reshuffle');
+
+      // 修复 2：兼容英文名单空格问题
+      function parseNames(text) {
+        if (!text) return [];
+        // 如果含换行，说明用户是多行输入，此时忽略空格分割，避免 John Doe 被拆开
+        if (text.indexOf('\n') !== -1) {
+          return text.split(/[\n,，、;；]+/).map(s => s.trim()).filter(Boolean);
+        }
+        // 单行输入时，按标点和空格分割
+        return text.split(/[\n,，、;；\s]+/).map(s => s.trim()).filter(Boolean);
+      }
+
+      // Fisher-Yates 洗牌算法
+      function shuffle(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      // 核心分组逻辑
+      function doGroup() {
+        const names = parseNames(namesInput.value);
+        if (names.length === 0) {
+          alert(t('trg_err_empty'));
+          namesInput.focus();
+          return;
+        }
+
+        const mode = document.querySelector('input[name="split-mode"]:checked').value;
+        
+        // 修复 1：严格校验输入值，防止 NaN 导致的空分组
+        let value = parseInt(splitValueInput.value, 10);
+        if (!isFinite(value) || value < 1) {
+          value = 1;
+          splitValueInput.value = value;
+        }
+        
+        const shuffled = shuffle(names);
+        let groups = [];
+
+        if (mode === 'groups') {
+          if (value > names.length) {
+            alert(t('trg_err_too_many').replace('{n}', names.length));
+            return;
+          }
+          const baseSize = Math.floor(shuffled.length / value);
+          const remainder = shuffled.length % value;
+          let idx = 0;
+          for (let i = 0; i < value; i++) {
+            const size = baseSize + (i < remainder ? 1 : 0);
+            groups.push(shuffled.slice(idx, idx + size));
+            idx += size;
+          }
+        } else {
+          // 按每组人数分组
+          if (value > names.length) {
+            // 每组的设定人数大于总人数时，只产生一组
+            groups.push(shuffled.slice());
+          } else {
+            for (let i = 0; i < shuffled.length; i += value) {
+              groups.push(shuffled.slice(i, i + value));
+            }
+          }
+        }
+
+        renderResults(groups);
+      }
+
+      // 渲染结果
+      function renderResults(groups) {
+        groupList.innerHTML = '';
+        let totalMembers = 0;
+        const sizes = [];
+        
+        groups.forEach((group, index) => {
+          totalMembers += group.length;
+          sizes.push(group.length);
+          
+          const card = document.createElement('div');
+          card.className = 'group-card';
+          
+          const membersHtml = group.map(name => '<span class="member-badge">' + escapeHtml(name) + '</span>').join('');
+          
+          card.innerHTML = 
+            '<div class="group-card-header">' +
+              t('trg_group_header').replace('{n}', index + 1) +
+              '<span style="color:var(--ink-mute); font-weight:normal; font-size:13px;">' + t('trg_group_count').replace('{n}', group.length) + '</span>' +
+            '</div>' +
+            '<div class="group-members">' + membersHtml + '</div>';
+          groupList.appendChild(card);
+        });
+
+        // 修复 3：统计中增加人数分布区间提示
+        const minSize = Math.min.apply(null, sizes);
+        const maxSize = Math.max.apply(null, sizes);
+        let balanceText = '';
+        if (minSize !== maxSize) {
+          balanceText = t('trg_balance_range').replace('{min}', minSize).replace('{max}', maxSize);
+        } else {
+          balanceText = t('trg_balance_single').replace('{n}', minSize);
+        }
+        
+        resultStats.textContent = t('trg_stats').replace('{total}', totalMembers).replace('{groups}', groups.length) + balanceText;
+        actionGroup.hidden = false;
+      }
+
+      // HTML 转义
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // 复制结果
+      btnCopy.addEventListener('click', () => {
+        const cards = groupList.querySelectorAll('.group-card');
+        if (cards.length === 0) return;
+
+        // 修复 4：改用顿号分隔，避免与名字内的标点混淆
+        const text = Array.from(cards).map((card, index) => {
+          const members = Array.from(card.querySelectorAll('.member-badge')).map(b => b.textContent);
+          return t('trg_copy_line').replace('{n}', index + 1) + members.join(t('trg_sep'));
+        }).join('\n');
+
+        const done = () => {
+          btnCopy.textContent = t('trg_copied');
+          setTimeout(() => { btnCopy.textContent = t('trg_copy'); }, 1500);
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+
+      function fallbackCopy(text, done) {
+        try {
+          const textArea = document.createElement('textarea');
+          textArea.value = text;
+          textArea.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          done();
+        } catch (e) {
+          alert(t('trg_copy_fail'));
+        }
+      }
+
+      // 切换模式时更新标签
+      splitModeInputs.forEach(radio => {
+        radio.addEventListener('change', function () {
+          if (this.value === 'groups') {
+            splitValueLabel.textContent = t('trg_groups_label');
+            splitValueUnit.textContent = t('trg_unit_group');
+            splitValueInput.value = '3';
+          } else {
+            splitValueLabel.textContent = t('trg_size_label');
+            splitValueUnit.textContent = t('trg_unit_person');
+            splitValueInput.value = '5';
+          }
+        });
+      });
+
+      // 按钮绑定
+      btnSplit.addEventListener('click', doGroup);
+      btnReshuffle.addEventListener('click', doGroup);
+
+      // 主题切换
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('trg_themeLight') : t('trg_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

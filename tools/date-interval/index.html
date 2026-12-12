@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>日期间隔计算器 | 两个日期之间的天数差</title>
+  <meta name="description"
+    content="输入两个日期，计算它们之间的天数、周数、月数与年数差，支持工作日与自然日切换，适用于工期、假期、合同期限计算。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        di_back: '返回主页', di_title: '日期间隔计算器', di_navsub: '天数与周数差 · 工作日/自然日',
+        di_themeToggle: '切换主题', di_themeDark: '暗色', di_themeLight: '亮色',
+        di_h1: '日期间隔计算器',
+        di_head_sub: '输入两个日期，计算它们之间的天数、周数、月数与年数差，支持工作日与自然日切换，适用于工期、假期、合同期限计算。',
+        di_input_title: '日期信息', di_endmode_aria: '是否包含结束日',
+        di_include_end: '包含结束日', di_exclude_end: '不包含结束日',
+        di_range_legend: '起止日期', di_start_date: '开始日期', di_end_date: '结束日期',
+        di_range_hint: '「包含结束日」时 3 月 1 日 → 3 月 3 日为 3 天；「不包含结束日」时为 2 天。日期顺序颠倒会自动按较早日期起算。',
+        di_recent30: '最近 30 天', di_workday_legend: '工作日设置',
+        di_exclude_label: '自定义排除日期', di_exclude_hint: '（法定节假日等，每行或逗号分隔）',
+        di_extra_label: '调休补班日期', di_extra_hint: '（周末上班日，每行或逗号分隔）',
+        di_result_title: '计算结果', di_natural_total: '自然日总数', di_days: '天',
+        di_workday: '工作日', di_weekend: '休息日（周末）', di_holiday: '排除的节假日', di_extra: '调休补班日',
+        di_weeks_label: '周数', di_months_label: '月数', di_years_label: '年数', di_range: '计算区间',
+        di_compare_title: '两种计算方式对比', di_natural: '自然日', di_tag_cal: '日历天', di_total_days: '总天数',
+        di_workday_tag: '排除周末与节假日', di_workday_conv: '折算工作周', di_ratio: '占自然日比例',
+        di_chart_title: '区间天数构成', di_chart_work: '工作日', di_chart_rest: '休息日（周末与节假日）',
+        di_chart_aria: '工作日与休息日占比图',
+        di_chart_caption: '蓝色部分为工作日（含调休补班），橙色部分为周末与自定义排除的节假日。',
+        di_table_title: '逐日期明细', di_th_date: '日期', di_th_week: '星期', di_th_type: '类型', di_th_cum: '累计工作日',
+        di_empty_detail: '请输入起止日期后查看明细。',
+        di_content_title: '使用说明',
+        di_content_1: '本工具用于计算两个日期之间的间隔，同时给出 ',
+        di_strong_natural: '自然日', di_content_2: ' 与 ', di_strong_work: '工作日',
+        di_content_3: ' 两种口径，适用于工期估算、请假天数、合同期限、项目排期等场景。',
+        di_h3_diff: '自然日与工作日的区别',
+        di_li1_strong: '自然日', di_li1_text: '：区间内的全部日历天数，包含周末与法定节假日，通常用于合同期限、质保期、租期计算。',
+        di_li2_strong: '工作日', di_li2_text: '：排除周六与周日，并可按需排除自定义节假日，调休补班日可单独加回，通常用于工期、审批时限、服务响应时间计算。',
+        di_h3_include: '包含 / 不包含结束日',
+        di_p_include: '「包含结束日」表示首尾两天都计入，例如 3 月 1 日到 3 月 3 日为 3 天；「不包含结束日」表示只算到结束日的前一天，结果为 2 天。计算工作日时，该选项同样作用于首尾两天的取舍。',
+        di_ex_1: '示例：', di_ex_2: ' 至 ', di_ex_3: '（含首尾）共 ', di_ex_4: '；若排除 10 月 1 日至 10 月 8 日假期、并把 10 月 11 日设为补班，工作日为 ', di_ex_5: '。',
+        di_h3_custom: '自定义节假日与调休',
+        di_li3_1: '在「自定义排除日期」中填写法定节假日，格式如 ', di_li3_strong: '2025-10-01', di_li3_2: '，多个日期用逗号或换行分隔。',
+        di_li4: '在「调休补班日期」中填写周末上班的日子，这些日期会计入工作日，优先级高于排除日期。',
+        di_li5: '本工具不内置节假日库，因为每年国务院公布的放假安排不同，请按最新通知手动填写。',
+        di_h3_stat: '统计口径说明',
+        di_li6_strong: '周数', di_li6_text: '：总天数 ÷ 7，向下取整，余数单独显示，例如「4 周 3 天」。',
+        di_li7_strong: '月数', di_li7_text: '：按日历月推算，不足一个月按剩余天数显示，例如「2 个月 5 天」。',
+        di_li8_strong: '年数', di_li8_text: '：月数 ÷ 12 取整，余数按月显示。',
+        di_faq_title: '常见问题',
+        di_faq_q1: '为什么工作日不等于「自然日 × 5 ÷ 7」？',
+        di_faq_a1: '因为区间首尾通常不是完整的一周，直接用比例会有误差。本工具按天逐个判断星期与自定义日期，结果与日历完全一致。',
+        di_faq_q2: '法定节假日需要自己填写吗？',
+        di_faq_a2: '是的。每年国务院公布的放假安排不同，且存在调休，工具无法预置准确数据，请按当年通知在「自定义排除日期」和「调休补班日期」中填写。',
+        di_faq_q3: '开始日期晚于结束日期会怎样？',
+        di_faq_a3: '工具会自动以较早的日期作为起点，结果始终为非负数，「包含结束日」语义作用于较晚的那个日期。',
+        di_faq_q4: '支持多大的日期跨度？',
+        di_faq_a4: '支持 1900-01-31 至 2100-12-31。逐日期明细表最多展示前 500 天，超出部分只参与统计，不在表格中列出。',
+        di_faq_q5: '结果能用于法律或合同认定吗？',
+        di_faq_a5: '不能。本工具仅为辅助计算，节假日与调休以当地政府公布为准，正式场合请以官方文书或法定口径为准。',
+        di_disclaimer_prefix: '免责声明：',
+        di_disclaimer_body: '本工具仅提供日期计算，计算结果基于用户输入，不构成任何法律或官方证明。工作日计算不包含法定节假日，实际节假日以当地政府公布为准。',
+        di_related_title: '相关工具',
+        di_rel1_name: '年龄计算器', di_rel1_desc: '周岁与虚岁 · 生日倒计时',
+        di_rel2_name: '倒数日/纪念日', di_rel2_desc: '倒数与已过天数 · 纪念日管理',
+        di_rel3_name: '周数查询', di_rel3_desc: '年份周数查询 · ISO 8601 标准',
+        di_rel4_name: '世界时钟', di_rel4_desc: 'World Clock · 多时区实时时间',
+        di_rel5_name: '睡眠计算器', di_rel5_desc: '根据睡眠周期计算最佳就寝与起床时间',
+        di_weeks: '周', di_months: '个月', di_years: '年',
+        di_weekdays: '日,一,二,三,四,五,六', di_weekday_prefix: '星期', di_week: '周{n}',
+        di_date_fmt: '{y}年{m}月{d}日', di_exclude_end_dyn: '（不含结束日）',
+        di_err_required: '请输入完整的开始日期与结束日期。',
+        di_type_extra: '补班', di_type_holiday: '节假日', di_type_weekend: '周末', di_type_work: '工作日',
+        di_chart_empty: '区间为空，暂无数据', di_chart_title_dyn: '工作日与休息日占比',
+        di_chart_total: '共 {n} 天',
+        di_chart_work_legend: '工作日 {n} 天（{p}%）', di_chart_rest_legend: '休息日 {n} 天（{p}%）',
+        di_chart_range: '区间：',
+        di_table_empty: '区间为空，没有可展示的日期。',
+        di_truncated: '日期过多，明细表仅展示前 {n} 天，统计数据仍按完整区间计算。'
+      };
+      var en = {
+        di_back: 'Back to Home', di_title: 'Date Interval Calculator', di_navsub: 'Day & week diff · workdays/calendar days',
+        di_themeToggle: 'Toggle theme', di_themeDark: 'Dark', di_themeLight: 'Light',
+        di_h1: 'Date Interval Calculator',
+        di_head_sub: 'Enter two dates to calculate the difference in days, weeks, months and years, with a workday/calendar-day toggle, suitable for project schedules, leave and contract terms.',
+        di_input_title: 'Date Info', di_endmode_aria: 'Include end date',
+        di_include_end: 'Include end date', di_exclude_end: 'Exclude end date',
+        di_range_legend: 'Start / end date', di_start_date: 'Start date', di_end_date: 'End date',
+        di_range_hint: 'With "include end date", Mar 1 → Mar 3 is 3 days; with "exclude end date" it is 2 days. Reversed dates are counted from the earlier one automatically.',
+        di_recent30: 'Last 30 days', di_workday_legend: 'Workday settings',
+        di_exclude_label: 'Custom excluded dates', di_exclude_hint: '(statutory holidays, etc., one per line or comma-separated)',
+        di_extra_label: 'Make-up workdays', di_extra_hint: '(weekend workdays, one per line or comma-separated)',
+        di_result_title: 'Result', di_natural_total: 'Total calendar days', di_days: 'days',
+        di_workday: 'Workdays', di_weekend: 'Rest days (weekend)', di_holiday: 'Excluded holidays', di_extra: 'Make-up workdays',
+        di_weeks_label: 'Weeks', di_months_label: 'Months', di_years_label: 'Years', di_range: 'Range',
+        di_compare_title: 'Comparison of the two methods', di_natural: 'Calendar days', di_tag_cal: 'calendar days', di_total_days: 'Total days',
+        di_workday_tag: 'excludes weekends & holidays', di_workday_conv: 'Converted work weeks', di_ratio: 'Share of calendar days',
+        di_chart_title: 'Day composition', di_chart_work: 'Workdays', di_chart_rest: 'Rest days (weekends & holidays)',
+        di_chart_aria: 'Workday vs rest day ratio chart',
+        di_chart_caption: 'The blue part is workdays (including make-up workdays); the orange part is weekends and custom excluded holidays.',
+        di_table_title: 'Daily breakdown', di_th_date: 'Date', di_th_week: 'Weekday', di_th_type: 'Type', di_th_cum: 'Cumulative workdays',
+        di_empty_detail: 'Enter the start and end dates to see the breakdown.',
+        di_content_title: 'How to use',
+        di_content_1: 'This tool calculates the interval between two dates and gives both ',
+        di_strong_natural: 'calendar days', di_content_2: ' and ', di_strong_work: 'workdays',
+        di_content_3: ', suitable for estimating project durations, leave days, contract terms and project scheduling.',
+        di_h3_diff: 'Calendar days vs workdays',
+        di_li1_strong: 'Calendar days', di_li1_text: ': all calendar days in the range, including weekends and statutory holidays, usually for contract terms, warranty periods and rental periods.',
+        di_li2_strong: 'Workdays', di_li2_text: ': excludes Saturdays and Sundays, can optionally exclude custom holidays, and make-up workdays can be added back, usually for project durations, approval deadlines and service response times.',
+        di_h3_include: 'Include / exclude end date',
+        di_p_include: '"Include end date" counts both the first and last day, e.g. Mar 1 to Mar 3 is 3 days; "exclude end date" counts only up to the day before the end date, giving 2 days. For workdays, this option also applies to the first and last days.',
+        di_ex_1: 'Example: ', di_ex_2: ' to ', di_ex_3: ' (inclusive) is ', di_ex_4: '; if Oct 1–8 holidays are excluded and Oct 11 is set as a make-up workday, the workdays are ', di_ex_5: '.',
+        di_h3_custom: 'Custom holidays and make-up work',
+        di_li3_1: 'Enter statutory holidays in "Custom excluded dates", format like ', di_li3_strong: '2025-10-01', di_li3_2: ', multiple dates separated by commas or new lines.',
+        di_li4: 'Enter weekend workdays in "Make-up workdays"; these dates count as workdays and take priority over excluded dates.',
+        di_li5: 'This tool has no built-in holiday database, because the State Council announces different holiday arrangements each year; please fill in according to the latest notice.',
+        di_h3_stat: 'Counting rules',
+        di_li6_strong: 'Weeks', di_li6_text: ': total days ÷ 7, rounded down, remainder shown separately, e.g. "4 weeks 3 days".',
+        di_li7_strong: 'Months', di_li7_text: ': estimated by calendar month, less than a month shown as remaining days, e.g. "2 months 5 days".',
+        di_li8_strong: 'Years', di_li8_text: ': months ÷ 12 rounded, remainder shown in months.',
+        di_faq_title: 'FAQ',
+        di_faq_q1: 'Why is the workday count not "calendar days × 5 ÷ 7"?',
+        di_faq_a1: 'Because the first and last days of the range are usually not a full week, so a direct ratio introduces error. This tool checks the weekday and custom dates day by day, matching the calendar exactly.',
+        di_faq_q2: 'Do I need to fill in statutory holidays myself?',
+        di_faq_a2: 'Yes. Holiday arrangements announced by the State Council differ each year and include make-up work, so the tool cannot preset accurate data; please fill in "Custom excluded dates" and "Make-up workdays" per the current year\'s notice.',
+        di_faq_q3: 'What if the start date is later than the end date?',
+        di_faq_a3: 'The tool automatically uses the earlier date as the start, so the result is always non-negative, and the "include end date" semantics apply to the later date.',
+        di_faq_q4: 'What date span is supported?',
+        di_faq_a4: 'Supports 1900-01-31 to 2100-12-31. The daily breakdown table shows at most the first 500 days; the rest still count in the statistics but are not listed.',
+        di_faq_q5: 'Can the result be used for legal or contractual purposes?',
+        di_faq_a5: 'No. This tool is for auxiliary calculation only; holidays and make-up work are subject to local government announcements, and official documents or statutory rules should prevail in formal settings.',
+        di_disclaimer_prefix: 'Disclaimer: ',
+        di_disclaimer_body: 'This tool only provides date calculations; results are based on user input and do not constitute any legal or official proof. Workday calculation excludes statutory holidays; actual holidays are subject to local government announcements.',
+        di_related_title: 'Related Tools',
+        di_rel1_name: 'Age Calculator', di_rel1_desc: 'Real & nominal age · birthday countdown',
+        di_rel2_name: 'Countdown / Anniversary', di_rel2_desc: 'Countdown & days since · anniversary manager',
+        di_rel3_name: 'Week Number Lookup', di_rel3_desc: 'Week numbers by year · ISO 8601 standard',
+        di_rel4_name: 'World Clock', di_rel4_desc: 'World Clock · real-time multiple time zones',
+        di_rel5_name: 'Sleep Calculator', di_rel5_desc: 'Calculate best bed and wake times from sleep cycles',
+        di_weeks: 'wks', di_months: 'mos', di_years: 'yrs',
+        di_weekdays: 'Sun,Mon,Tue,Wed,Thu,Fri,Sat', di_weekday_prefix: '', di_week: 'Week {n}',
+        di_date_fmt: '{y}-{m}-{d}', di_exclude_end_dyn: ' (exclude end date)',
+        di_err_required: 'Please enter a valid start date and end date.',
+        di_type_extra: 'Make-up', di_type_holiday: 'Holiday', di_type_weekend: 'Weekend', di_type_work: 'Workday',
+        di_chart_empty: 'Empty range, no data', di_chart_title_dyn: 'Workday vs rest day ratio',
+        di_chart_total: '{n} days total',
+        di_chart_work_legend: 'Workdays {n} days ({p}%)', di_chart_rest_legend: 'Rest days {n} days ({p}%)',
+        di_chart_range: 'Range: ',
+        di_table_empty: 'Empty range, no dates to show.',
+        di_truncated: 'Too many dates; the table shows only the first {n} days, while statistics still use the full range.'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      --chart-principal: #0f4c81;
+      --chart-interest: #d97706;
+      --chart-grid: #e2e8f0;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      --chart-principal: #38bdf8;
+      --chart-interest: #fbbf24;
+      --chart-grid: #334155;
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+    h3 { font-size: 1rem; margin: 0 0 10px }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 20px }
+
+    .segmented {
+      display: flex; gap: 4px; padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .segmented label { flex: 1; position: relative; cursor: pointer; font-size: 14px; color: var(--ink-soft); margin: 0 }
+    .segmented input { position: absolute; opacity: 0; width: 0; height: 0 }
+    .segmented span { display: block; text-align: center; padding: 8px 10px; border-radius: 7px; font-weight: 600; transition: background-color .15s, color .15s }
+    .segmented input:checked+span { background: var(--brand-soft); color: var(--brand) }
+
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px }
+    .field { display: flex; flex-direction: column; gap: 6px }
+    .field label { font-size: 13px; color: var(--ink-soft); font-weight: 500 }
+    .field .hint { font-size: 12px; color: var(--ink-mute); font-weight: 400 }
+    .affix { position: relative; display: flex; align-items: center }
+    .affix input { padding-right: 38px }
+    .affix .unit { position: absolute; right: 12px; font-size: 13px; color: var(--ink-mute); pointer-events: none }
+    input[type=number] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 15px;
+      font-variant-numeric: tabular-nums; color: var(--ink); background: var(--card); transition: border-color .15s, box-shadow .15s
+    }
+    input[type=number]:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12) }
+    input[type=date] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 15px;
+      font-variant-numeric: tabular-nums; color: var(--ink); background: var(--card); transition: border-color .15s, box-shadow .15s
+    }
+    input[type=date]:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12) }
+    textarea {
+      width: 100%; min-height: 72px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px;
+      font-family: inherit; font-size: 13px; line-height: 1.6; color: var(--ink); background: var(--card);
+      resize: vertical; transition: border-color .15s, box-shadow .15s
+    }
+    textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12) }
+    fieldset { border: none; padding: 0; margin: 20px 0 0 }
+    legend { font-size: 13px; font-weight: 600; color: var(--brand); padding: 0; margin-bottom: 10px; letter-spacing: .02em; text-transform: uppercase }
+    .divider { height: 1px; background: var(--line); margin: 20px 0 0 }
+    .err { color: #b91c1c; font-size: 13px; margin: 12px 0 0; min-height: 1.2em }
+    [data-theme="dark"] .err { color: #fca5a5 }
+
+    .result-hero { background: linear-gradient(135deg, #0f4c81, #1a6aa8); color: #fff; border-radius: 11px; padding: 18px 20px; margin-bottom: 16px }
+    .result-hero .label { font-size: 13px; opacity: .85; margin-bottom: 4px }
+    .result-hero .value { font-size: clamp(1.7rem, 4vw, 2.15rem); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em }
+    .result-hero .value small { font-size: .5em; font-weight: 500; opacity: .8; margin-left: 4px }
+
+    .breakdown { list-style: none; margin: 0 0 16px; padding: 0; font-size: 14px }
+    .breakdown li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line) }
+    .breakdown li:last-child { border-bottom: none }
+    .breakdown .k { color: var(--ink-soft); flex: 0 0 auto }
+    .breakdown .v { font-variant-numeric: tabular-nums; font-weight: 500; text-align: right }
+    .breakdown .v.save { color: var(--accent) }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px }
+    .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px }
+    .stat .k { font-size: 12px; color: var(--ink-mute) }
+    .stat .v { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px }
+
+    .compare { padding: 22px }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+    .strategy { border: 1px solid var(--line); border-radius: 11px; padding: 16px 16px 14px; background: var(--surface-3) }
+    .strategy h3 { display: flex; align-items: center; gap: 8px; font-size: .98rem }
+    .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand) }
+    .srow { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 14px; border-bottom: 1px dashed var(--line) }
+    .srow:last-child { border-bottom: none }
+    .srow .k { color: var(--ink-soft) }
+    .srow .v { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right }
+    .srow .v.save { color: var(--accent) }
+
+    .chart { padding: 22px }
+    .chart-legend { display: flex; gap: 18px; margin-bottom: 10px; font-size: 13px; color: var(--ink-soft); flex-wrap: wrap }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 6px }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block }
+    .swatch.p { background: var(--chart-principal) }
+    .swatch.i { background: var(--chart-interest) }
+    .chart-figure { margin: 0 }
+    .chart-svg { width: 100%; height: auto; display: block; overflow: visible }
+    .chart figcaption { font-size: 12px; color: var(--ink-mute); margin-top: 10px; line-height: 1.6 }
+
+    .amort { padding: 22px }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 11px }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 520px }
+    thead th { background: var(--surface-2); text-align: right; padding: 10px 12px; font-weight: 600; color: var(--ink-soft); border-bottom: 1px solid var(--line); white-space: nowrap; font-size: 12.5px }
+    thead th:first-child { text-align: left }
+    tbody td { padding: 9px 12px; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line); white-space: nowrap }
+    tbody td:first-child { text-align: left; color: var(--ink-soft) }
+    tbody td:nth-child(2), tbody td:nth-child(3) { text-align: left }
+    tbody tr:nth-child(even) { background: var(--surface-3) }
+    .empty-row td { text-align: center !important; color: var(--ink-mute); padding: 18px }
+    .td-work { color: var(--accent); font-weight: 600 }
+    .td-rest { color: var(--warn); font-weight: 600 }
+
+    .btn { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 14px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit }
+    .btn:hover { background: var(--brand-soft); border-color: #c7dcee }
+    .btn-inline { margin-top: 0; padding: 8px 14px; font-size: 13px }
+
+    .content { padding: 22px }
+    .content h2 { margin-top: 26px }
+    .content h2:first-of-type { margin-top: 0 }
+    .content h3 { margin-top: 20px }
+    .content p { margin: 0 0 12px; color: var(--ink-soft) }
+    .content ul { margin: 0 0 12px; padding-left: 20px; color: var(--ink-soft) }
+    .content li { margin-bottom: 6px }
+    .content strong { color: var(--ink) }
+    .example { background: var(--surface-2); border-left: 3px solid var(--brand); border-radius: 0 8px 8px 0; padding: 11px 14px; font-size: 13.5px; color: var(--ink-soft); margin: 0 0 14px }
+    .example b { color: var(--ink); font-variant-numeric: tabular-nums }
+
+    .faq { padding: 22px }
+    details { border-bottom: 1px solid var(--line); padding: 12px 0 }
+    details:last-of-type { border-bottom: none }
+    summary { cursor: pointer; font-weight: 600; font-size: 14.5px; list-style: none; display: flex; justify-content: space-between; gap: 12px }
+    summary::-webkit-details-marker { display: none }
+    summary::after { content: "+"; color: var(--brand); font-weight: 400; font-size: 18px; line-height: 1 }
+    details[open] summary::after { content: "−" }
+    details p { margin: 8px 0 0; color: var(--ink-soft); font-size: 14px }
+
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0 }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    .site-footer { margin-top: 40px; padding: 24px 20px; border-top: 1px solid var(--line); background: var(--card); color: var(--ink-mute); font-size: 13px; text-align: center }
+    .site-footer a { color: var(--ink); text-decoration: none; margin: 0 6px }
+    .site-footer a:hover { color: var(--brand); text-decoration: underline }
+
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2 }
+      .input-panel { order: 1 }
+      .compare-grid { grid-template-columns: 1fr }
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (max-width:420px) {
+      .stat-grid { grid-template-columns: 1fr }
+      .field-grid { grid-template-columns: 1fr }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="di_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="di_title">日期间隔计算器</div>
+        <div class="nav-subtitle" data-i18n="di_navsub">天数与周数差 · 工作日/自然日</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="di_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="di_themeDark" data-i18n-light="di_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="di_h1">日期间隔计算器</h1>
+      <p class="sub" data-i18n="di_head_sub">输入两个日期，计算它们之间的天数、周数、月数与年数差，支持工作日与自然日切换，适用于工期、假期、合同期限计算。</p>
+    </header>
+
+    <div class="layout">
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="di_input_title">日期信息</h2>
+
+        <div class="segmented" role="radiogroup" aria-label="是否包含结束日" data-i18n-aria="di_endmode_aria">
+          <label><input type="radio" name="endMode" value="include" checked><span data-i18n="di_include_end">包含结束日</span></label>
+          <label><input type="radio" name="endMode" value="exclude"><span data-i18n="di_exclude_end">不包含结束日</span></label>
+        </div>
+
+        <fieldset>
+          <legend data-i18n="di_range_legend">起止日期</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="startDate" data-i18n="di_start_date">开始日期</label>
+              <input type="date" id="startDate" min="1900-01-31" max="2100-12-31">
+            </div>
+            <div class="field">
+              <label for="endDate" data-i18n="di_end_date">结束日期</label>
+              <input type="date" id="endDate" min="1900-01-31" max="2100-12-31">
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <span class="hint" data-i18n="di_range_hint">「包含结束日」时 3 月 1 日 → 3 月 3 日为 3 天；「不包含结束日」时为 2 天。日期顺序颠倒会自动按较早日期起算。</span>
+          </div>
+          <div style="margin-top:12px">
+            <button type="button" class="btn btn-inline" id="btnRecent30" data-i18n="di_recent30">最近 30 天</button>
+          </div>
+        </fieldset>
+
+        <div class="divider"></div>
+
+        <fieldset>
+          <legend data-i18n="di_workday_legend">工作日设置</legend>
+          <div class="field" style="margin-bottom:14px">
+            <label for="excludeDates"><span data-i18n="di_exclude_label">自定义排除日期</span> <span class="hint" data-i18n="di_exclude_hint">（法定节假日等，每行或逗号分隔）</span></label>
+            <textarea id="excludeDates" spellcheck="false" placeholder="2025-10-01, 2025-10-02, 2025-10-03"></textarea>
+          </div>
+          <div class="field">
+            <label for="extraWorkDates"><span data-i18n="di_extra_label">调休补班日期</span> <span class="hint" data-i18n="di_extra_hint">（周末上班日，每行或逗号分隔）</span></label>
+            <textarea id="extraWorkDates" spellcheck="false" placeholder="2025-10-11"></textarea>
+          </div>
+        </fieldset>
+
+        <p class="err" id="errMsg" role="alert"></p>
+      </section>
+
+      <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px" data-i18n="di_result_title">计算结果</h2>
+        <div class="result-hero">
+          <div class="label" data-i18n="di_natural_total">自然日总数</div>
+          <div class="value" id="outTotal">—<small data-i18n="di_days">天</small></div>
+        </div>
+        <ul class="breakdown">
+          <li><span class="k" data-i18n="di_workday">工作日</span><span class="v save" id="outWork">—</span></li>
+          <li><span class="k" data-i18n="di_weekend">休息日（周末）</span><span class="v" id="outWeekend">—</span></li>
+          <li><span class="k" data-i18n="di_holiday">排除的节假日</span><span class="v" id="outHoliday">—</span></li>
+          <li><span class="k" data-i18n="di_extra">调休补班日</span><span class="v" id="outExtra">—</span></li>
+          <li><span class="k" data-i18n="di_weeks_label">周数</span><span class="v" id="outPI">—</span></li>
+          <li><span class="k" data-i18n="di_months_label">月数</span><span class="v" id="outInterest">—</span></li>
+          <li><span class="k" data-i18n="di_years_label">年数</span><span class="v" id="outPayoff">—</span></li>
+          <li><span class="k" data-i18n="di_range">计算区间</span><span class="v" id="outRange">—</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <section class="card compare" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title" data-i18n="di_compare_title">两种计算方式对比</h2>
+      <div class="compare-grid">
+        <article class="strategy" id="cardA">
+          <h3><span data-i18n="di_natural">自然日</span> <span class="tag" data-i18n="di_tag_cal">日历天</span></h3>
+          <div class="srow"><span class="k" data-i18n="di_total_days">总天数</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="di_weeks_label">周数</span><span class="v" id="aInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="di_months_label">月数</span><span class="v" id="aTime">—</span></div>
+        </article>
+        <article class="strategy" id="cardB">
+          <h3><span data-i18n="di_workday">工作日</span> <span class="tag" data-i18n="di_workday_tag">排除周末与节假日</span></h3>
+          <div class="srow"><span class="k" data-i18n="di_workday">工作日</span><span class="v save" id="bPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="di_workday_conv">折算工作周</span><span class="v" id="bInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="di_ratio">占自然日比例</span><span class="v" id="bTime">—</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="card chart" aria-labelledby="chart-title">
+      <h2 id="chart-title" data-i18n="di_chart_title">区间天数构成</h2>
+      <div class="chart-legend">
+        <span><i class="swatch p"></i><span data-i18n="di_chart_work">工作日</span></span>
+        <span><i class="swatch i"></i><span data-i18n="di_chart_rest">休息日（周末与节假日）</span></span>
+      </div>
+      <figure class="chart-figure">
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 240" role="img" aria-label="工作日与休息日占比图" data-i18n-aria="di_chart_aria"></svg>
+        <figcaption id="chartCaption" data-i18n="di_chart_caption">蓝色部分为工作日（含调休补班），橙色部分为周末与自定义排除的节假日。</figcaption>
+      </figure>
+    </section>
+
+    <section class="card amort" aria-labelledby="amort-title">
+      <h2 id="amort-title" data-i18n="di_table_title">逐日期明细</h2>
+      <div class="table-scroll">
+        <table id="amortTable">
+          <thead>
+            <tr><th data-i18n="di_th_date">日期</th><th data-i18n="di_th_week">星期</th><th data-i18n="di_th_type">类型</th><th data-i18n="di_th_cum">累计工作日</th></tr>
+          </thead>
+          <tbody id="amortBody"><tr class="empty-row"><td colspan="4" data-i18n="di_empty_detail">请输入起止日期后查看明细。</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card content" aria-labelledby="content-title">
+      <h2 id="content-title" data-i18n="di_content_title">使用说明</h2>
+      <p><span data-i18n="di_content_1">本工具用于计算两个日期之间的间隔，同时给出 </span><strong data-i18n="di_strong_natural">自然日</strong><span data-i18n="di_content_2"> 与 </span><strong data-i18n="di_strong_work">工作日</strong><span data-i18n="di_content_3"> 两种口径，适用于工期估算、请假天数、合同期限、项目排期等场景。</span></p>
+
+      <h3 data-i18n="di_h3_diff">自然日与工作日的区别</h3>
+      <ul>
+        <li><strong data-i18n="di_li1_strong">自然日</strong><span data-i18n="di_li1_text">：区间内的全部日历天数，包含周末与法定节假日，通常用于合同期限、质保期、租期计算。</span></li>
+        <li><strong data-i18n="di_li2_strong">工作日</strong><span data-i18n="di_li2_text">：排除周六与周日，并可按需排除自定义节假日，调休补班日可单独加回，通常用于工期、审批时限、服务响应时间计算。</span></li>
+      </ul>
+
+      <h3 data-i18n="di_h3_include">包含 / 不包含结束日</h3>
+      <p data-i18n="di_p_include">「包含结束日」表示首尾两天都计入，例如 3 月 1 日到 3 月 3 日为 3 天；「不包含结束日」表示只算到结束日的前一天，结果为 2 天。计算工作日时，该选项同样作用于首尾两天的取舍。</p>
+
+      <div class="example"><span data-i18n="di_ex_1">示例：</span><b>2025-09-29</b><span data-i18n="di_ex_2"> 至 </span><b>2025-10-09</b><span data-i18n="di_ex_3">（含首尾）共 </span><b>11 个自然日</b><span data-i18n="di_ex_4">；若排除 10 月 1 日至 10 月 8 日假期、并把 10 月 11 日设为补班，工作日为 </span><b>5 天</b><span data-i18n="di_ex_5">。</span></div>
+
+      <h3 data-i18n="di_h3_custom">自定义节假日与调休</h3>
+      <ul>
+        <li><span data-i18n="di_li3_1">在「自定义排除日期」中填写法定节假日，格式如 </span><strong data-i18n="di_li3_strong">2025-10-01</strong><span data-i18n="di_li3_2">，多个日期用逗号或换行分隔。</span></li>
+        <li data-i18n="di_li4">在「调休补班日期」中填写周末上班的日子，这些日期会计入工作日，优先级高于排除日期。</li>
+        <li data-i18n="di_li5">本工具不内置节假日库，因为每年国务院公布的放假安排不同，请按最新通知手动填写。</li>
+      </ul>
+
+      <h3 data-i18n="di_h3_stat">统计口径说明</h3>
+      <ul>
+        <li><strong data-i18n="di_li6_strong">周数</strong><span data-i18n="di_li6_text">：总天数 ÷ 7，向下取整，余数单独显示，例如「4 周 3 天」。</span></li>
+        <li><strong data-i18n="di_li7_strong">月数</strong><span data-i18n="di_li7_text">：按日历月推算，不足一个月按剩余天数显示，例如「2 个月 5 天」。</span></li>
+        <li><strong data-i18n="di_li8_strong">年数</strong><span data-i18n="di_li8_text">：月数 ÷ 12 取整，余数按月显示。</span></li>
+      </ul>
+    </section>
+
+    <section class="card faq" aria-labelledby="faq-title">
+      <h2 id="faq-title" data-i18n="di_faq_title">常见问题</h2>
+      <details open>
+        <summary data-i18n="di_faq_q1">为什么工作日不等于「自然日 × 5 ÷ 7」？</summary>
+        <p data-i18n="di_faq_a1">因为区间首尾通常不是完整的一周，直接用比例会有误差。本工具按天逐个判断星期与自定义日期，结果与日历完全一致。</p>
+      </details>
+      <details>
+        <summary data-i18n="di_faq_q2">法定节假日需要自己填写吗？</summary>
+        <p data-i18n="di_faq_a2">是的。每年国务院公布的放假安排不同，且存在调休，工具无法预置准确数据，请按当年通知在「自定义排除日期」和「调休补班日期」中填写。</p>
+      </details>
+      <details>
+        <summary data-i18n="di_faq_q3">开始日期晚于结束日期会怎样？</summary>
+        <p data-i18n="di_faq_a3">工具会自动以较早的日期作为起点，结果始终为非负数，「包含结束日」语义作用于较晚的那个日期。</p>
+      </details>
+      <details>
+        <summary data-i18n="di_faq_q4">支持多大的日期跨度？</summary>
+        <p data-i18n="di_faq_a4">支持 1900-01-31 至 2100-12-31。逐日期明细表最多展示前 500 天，超出部分只参与统计，不在表格中列出。</p>
+      </details>
+      <details>
+        <summary data-i18n="di_faq_q5">结果能用于法律或合同认定吗？</summary>
+        <p data-i18n="di_faq_a5">不能。本工具仅为辅助计算，节假日与调休以当地政府公布为准，正式场合请以官方文书或法定口径为准。</p>
+      </details>
+    </section>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="di_disclaimer_prefix">免责声明：</strong><span data-i18n="di_disclaimer_body">本工具仅提供日期计算，计算结果基于用户输入，不构成任何法律或官方证明。工作日计算不包含法定节假日，实际节假日以当地政府公布为准。</span></p>
+    </div>
+
+        <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="di_related_title">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/age-calculator/">
+          <span class="related-name" data-i18n="di_rel1_name">年龄计算器</span>
+          <span class="related-desc" data-i18n="di_rel1_desc">周岁与虚岁 · 生日倒计时</span>
+        </a>
+        <a class="related-item" href="../../tools/countdown/">
+          <span class="related-name" data-i18n="di_rel2_name">倒数日/纪念日</span>
+          <span class="related-desc" data-i18n="di_rel2_desc">倒数与已过天数 · 纪念日管理</span>
+        </a>
+        <a class="related-item" href="../../tools/week-calculator/">
+          <span class="related-name" data-i18n="di_rel3_name">周数查询</span>
+          <span class="related-desc" data-i18n="di_rel3_desc">年份周数查询 · ISO 8601 标准</span>
+        </a>
+        <a class="related-item" href="../../tools/world-clock/">
+          <span class="related-name" data-i18n="di_rel4_name">世界时钟</span>
+          <span class="related-desc" data-i18n="di_rel4_desc">World Clock · 多时区实时时间</span>
+        </a>
+        <a class="related-item" href="../../tools/sleep-calculator/">
+          <span class="related-name" data-i18n="di_rel5_name">睡眠计算器</span>
+          <span class="related-desc" data-i18n="di_rel5_desc">根据睡眠周期计算最佳就寝与起床时间</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      var DAY_MS = 86400000;
+      var MAX_ROWS = 500;
+      // 修复 1: 将迭代上限从 40000 提升至 100000，防止 1900-2100 跨度超 100 年时计算被截断
+      var MAX_ITER = 100000; 
+      var WEEK_CN = t('di_weekdays').split(',');
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function toISO(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+      function toUTC(d) { return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
+      function diffDays(a, b) { return Math.round((toUTC(b) - toUTC(a)) / DAY_MS); }
+      function fmtNum(n) { return isFinite(n) ? n.toLocaleString('zh-CN') : '—'; }
+      function fmtDate(d) { return t('di_date_fmt').replace('{y}', d.getFullYear()).replace('{m}', d.getMonth() + 1).replace('{d}', d.getDate()); }
+      function fmtShort(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+      function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+      function isWeekend(d) { var w = d.getDay(); return w === 0 || w === 6; }
+
+      function parseISO(v) {
+        if (!v) return null;
+        var p = String(v).split('-');
+        if (p.length !== 3) return null;
+        var y = +p[0], m = +p[1], d = +p[2];
+        if (!y || !m || !d) return null;
+        var dt = new Date(y, m - 1, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+        return dt;
+      }
+
+      /** 解析文本框中的日期列表（逗号、空格、换行、分号分隔） */
+      function parseDateSet(text) {
+        var set = {};
+        if (!text) return set;
+        var parts = String(text).split(/[\s,，;；、]+/);
+        for (var i = 0; i < parts.length; i++) {
+          var raw = parts[i].trim().replace(/[\/.]/g, '-');
+          if (!raw) continue;
+          var d = parseISO(raw);
+          if (d) set[toISO(d)] = true;
+        }
+        return set;
+      }
+
+      /** 加 n 个月，自动处理月末溢出 */
+      function addMonths(d, n) {
+        var y = d.getFullYear();
+        var m = d.getMonth() + n;
+        var day = d.getDate();
+        var last = new Date(y, m + 1, 0).getDate();
+        return new Date(y, m, Math.min(day, last));
+      }
+
+      /** 日历月差 */
+      function monthDiff(a, b) {
+        var m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
+        if (b.getDate() < a.getDate()) m--;
+        return m > 0 ? m : 0;
+      }
+
+      function includeEnd() {
+        var el = document.querySelector('input[name="endMode"]:checked');
+        return el ? el.value === 'include' : true;
+      }
+
+      function resetOutputs() {
+        $('outTotal').innerHTML = '—<small>' + t('di_days') + '</small>';
+        ['outWork', 'outWeekend', 'outHoliday', 'outExtra', 'outPI', 'outInterest', 'outPayoff', 'outRange',
+          'aPay', 'aInterest', 'aTime', 'bPay', 'bInterest', 'bTime'].forEach(function (id) {
+            $(id).textContent = '—';
+          });
+        $('chartSvg').innerHTML = '';
+        $('amortBody').innerHTML = '<tr class="empty-row"><td colspan="4">' + t('di_empty_detail') + '</td></tr>';
+      }
+
+      /* ============================================================
+       *  主计算
+       * ============================================================ */
+      function recalc() {
+        var errEl = $('errMsg');
+        var s = parseISO($('startDate').value);
+        var e = parseISO($('endDate').value);
+
+        if (!s || !e) {
+          resetOutputs();
+          errEl.textContent = t('di_err_required');
+          return;
+        }
+        errEl.textContent = '';
+
+        // 顺序归一
+        if (s > e) { var tmp = s; s = e; e = tmp; }
+
+        var withEnd = includeEnd();
+        var last = withEnd ? e : addDays(e, -1);
+
+        var exclSet = parseDateSet($('excludeDates').value);
+        var extraSet = parseDateSet($('extraWorkDates').value);
+
+        /* ---- 逐日统计 ---- */
+        var natural = 0, work = 0, weekend = 0, holiday = 0, extra = 0;
+        var rows = [];
+        var cumWork = 0;
+        var truncated = false;
+
+        if (last >= s) {
+          var cur = new Date(s.getFullYear(), s.getMonth(), s.getDate());
+          var iter = 0;
+          while (cur <= last && iter < MAX_ITER) {
+            var iso = toISO(cur);
+            var w = cur.getDay();
+            var type, isWork;
+
+            if (extraSet[iso]) {
+              type = t('di_type_extra'); isWork = true; extra++;
+            } else if (exclSet[iso]) {
+              type = t('di_type_holiday'); isWork = false; holiday++;
+            } else if (w === 0 || w === 6) {
+              type = t('di_type_weekend'); isWork = false; weekend++;
+            } else {
+              type = t('di_type_work'); isWork = true;
+            }
+
+            natural++;
+            if (isWork) { work++; cumWork++; }
+
+            if (rows.length < MAX_ROWS) {
+              rows.push({
+                date: new Date(cur.getTime()),
+                week: WEEK_CN[w],
+                type: type,
+                isWork: isWork,
+                cum: cumWork
+              });
+            } else {
+              truncated = true;
+            }
+
+            cur = addDays(cur, 1);
+            iter++;
+          }
+          if (iter >= MAX_ITER) truncated = true;
+        }
+
+        var rest = natural - work;
+
+        /* ---- 周期换算 ---- */
+        var weeks = Math.floor(natural / 7);
+        var weekRest = natural % 7;
+
+        var months = 0, remainDays = 0;
+        if (natural > 0) {
+          months = monthDiff(s, last);
+          var anchor = addMonths(s, months);
+          if (anchor > last) { months--; anchor = addMonths(s, months); }
+          if (months < 0) months = 0;
+          remainDays = diffDays(anchor, last);
+        }
+
+        var years = Math.floor(months / 12);
+        var restMonths = months % 12;
+
+        /* ================= 结果面板 ================= */
+        $('outTotal').innerHTML = fmtNum(natural) + '<small>' + t('di_days') + '</small>';
+        $('outWork').textContent = fmtNum(work) + ' ' + t('di_days');
+        $('outWeekend').textContent = fmtNum(weekend) + ' ' + t('di_days');
+        $('outHoliday').textContent = fmtNum(holiday) + ' ' + t('di_days');
+        $('outExtra').textContent = fmtNum(extra) + ' ' + t('di_days');
+        $('outPI').textContent = weeks + ' ' + t('di_weeks') + ' ' + weekRest + ' ' + t('di_days');
+        $('outInterest').textContent = months + ' ' + t('di_months') + ' ' + remainDays + ' ' + t('di_days');
+        $('outPayoff').textContent = years + ' ' + t('di_years') + ' ' + restMonths + ' ' + t('di_months');
+        
+        // 修复 2: 移除冗余的三元表达式 withEnd ? e : e
+        $('outRange').textContent = fmtShort(s) + ' ~ ' + fmtShort(e) +
+          (withEnd ? '' : t('di_exclude_end_dyn'));
+
+        /* ================= 对比卡片 ================= */
+        $('aPay').textContent = fmtNum(natural) + ' ' + t('di_days');
+        $('aInterest').textContent = weeks + ' ' + t('di_weeks') + ' ' + weekRest + ' ' + t('di_days');
+        $('aTime').textContent = months + ' ' + t('di_months') + ' ' + remainDays + ' ' + t('di_days');
+
+        $('bPay').textContent = fmtNum(work) + ' ' + t('di_days');
+        $('bInterest').textContent = (work / 5).toFixed(1) + ' ' + t('di_weeks');
+        $('bTime').textContent = natural > 0 ? (work / natural * 100).toFixed(1) + '%' : '—';
+
+        /* ================= 图表 ================= */
+        renderChart(work, rest, s, last, natural);
+
+        /* ================= 明细表 ================= */
+        renderTable(rows, truncated);
+      }
+
+      /* ============================================================
+       *  图表：工作日 vs 休息日占比条
+       * ============================================================ */
+      function renderChart(work, rest, start, end, total) {
+        var svg = $('chartSvg');
+        var p = [];
+
+        if (!total) {
+          p.push('<text x="380" y="120" text-anchor="middle" font-size="14" style="fill:var(--ink-mute)">' + t('di_chart_empty') + '</text>');
+          svg.innerHTML = p.join('');
+          return;
+        }
+
+        var barX = 0, barW = 760, barY = 74, barH = 38, r = barH / 2;
+        var workW = barW * (work / total);
+        var pctW = (work / total * 100).toFixed(1);
+        var pctR = (rest / total * 100).toFixed(1);
+
+        p.push('<text x="0" y="34" font-size="15" font-weight="600" style="fill:var(--ink)">' + t('di_chart_title_dyn') + '</text>');
+        p.push('<text x="760" y="34" text-anchor="end" font-size="13" style="fill:var(--ink-mute)">' + t('di_chart_total').replace('{n}', fmtNum(total)) + '</text>');
+
+        p.push('<defs><clipPath id="barClip"><rect x="' + barX + '" y="' + barY + '" width="' + barW +
+          '" height="' + barH + '" rx="' + r + '"/></clipPath></defs>');
+        p.push('<g clip-path="url(#barClip)">');
+        p.push('<rect x="' + barX + '" y="' + barY + '" width="' + barW + '" height="' + barH +
+          '" style="fill:var(--chart-interest)"/>');
+        if (workW > 0.5) {
+          p.push('<rect x="' + barX + '" y="' + barY + '" width="' + workW.toFixed(2) + '" height="' + barH +
+            '" style="fill:var(--chart-principal)"/>');
+        }
+        p.push('</g>');
+
+        // 条内百分比文字
+        if (workW > 60) {
+          p.push('<text x="' + (workW / 2).toFixed(1) + '" y="' + (barY + barH / 2 + 5) +
+            '" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">' + pctW + '%</text>');
+        }
+        if (barW - workW > 60) {
+          p.push('<text x="' + (workW + (barW - workW) / 2).toFixed(1) + '" y="' + (barY + barH / 2 + 5) +
+            '" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">' + pctR + '%</text>');
+        }
+
+        // 修复 3: 图例改用 tspan 组合，避免绝对定位导致的重叠或溢出
+        p.push('<text x="0" y="' + (barY + barH + 39) + '" font-size="13" style="fill:var(--ink-soft)">');
+        p.push('<tspan style="fill:var(--chart-principal)">●</tspan> ' + t('di_chart_work_legend').replace('{n}', fmtNum(work)).replace('{p}', pctW));
+        p.push('</text>');
+
+        p.push('<text x="760" y="' + (barY + barH + 39) + '" text-anchor="end" font-size="13" style="fill:var(--ink-soft)">');
+        p.push('<tspan style="fill:var(--chart-interest)">●</tspan> ' + t('di_chart_rest_legend').replace('{n}', fmtNum(rest)).replace('{p}', pctR));
+        p.push('</text>');
+
+        // 区间文字
+        p.push('<text x="0" y="' + (barY + barH + 78) + '" font-size="12" style="fill:var(--ink-mute)">' + t('di_chart_range') +
+          fmtDate(start) + ' ~ ' + fmtDate(end) + '</text>');
+
+        svg.innerHTML = p.join('');
+      }
+
+      /* ============================================================
+       *  明细表
+       * ============================================================ */
+      function renderTable(rows, truncated) {
+        var body = $('amortBody');
+
+        if (!rows.length) {
+          body.innerHTML = '<tr class="empty-row"><td colspan="4">' + t('di_table_empty') + '</td></tr>';
+          return;
+        }
+
+        var html = [];
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          var cls = r.isWork ? 'td-work' : 'td-rest';
+          html.push(
+            '<tr>' +
+            '<td>' + fmtShort(r.date) + '</td>' +
+            '<td>' + t('di_week').replace('{n}', r.week) + '</td>' +
+            '<td class="' + cls + '">' + r.type + '</td>' +
+            '<td>' + fmtNum(r.cum) + '</td>' +
+            '</tr>'
+          );
+        }
+        if (truncated) {
+          html.push('<tr class="empty-row"><td colspan="4">' + t('di_truncated').replace('{n}', MAX_ROWS) + '</td></tr>');
+        }
+        body.innerHTML = html.join('');
+      }
+
+      /* ============================================================
+       *  初始化
+       * ============================================================ */
+      function setRecent30() {
+        var today = new Date();
+        today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        $('endDate').value = toISO(today);
+        $('startDate').value = toISO(addDays(today, -29));
+      }
+
+      function init() {
+        setRecent30();
+
+        ['startDate', 'endDate'].forEach(function (id) {
+          $(id).addEventListener('input', recalc);
+          $(id).addEventListener('change', recalc);
+        });
+
+        document.querySelectorAll('input[name="endMode"]').forEach(function (r) {
+          r.addEventListener('change', recalc);
+        });
+
+        ['excludeDates', 'extraWorkDates'].forEach(function (id) {
+          $(id).addEventListener('input', recalc);
+          $(id).addEventListener('change', recalc);
+        });
+
+        $('btnRecent30').addEventListener('click', function () {
+          setRecent30();
+          recalc();
+        });
+
+        recalc();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('di_themeDark') : t('di_themeLight');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

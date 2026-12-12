@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unix 时间戳转换 | 在线时间戳与日期互转工具</title>
+  <meta name="description"
+    content="Unix 时间戳转换工具，支持时间戳与日期时间双向转换，秒/毫秒自适应，支持 ISO、UTC、本地时间等多种格式，本地处理无需上传，免费无需登录。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        unix_back: '返回主页', unix_title: 'Unix 时间戳转换', unix_navsub: '时间戳与日期时间互转 · 本地处理',
+        unix_themeToggle: '切换主题', unix_themeDark: '暗色', unix_themeLight: '亮色',
+        unix_head_sub: '支持时间戳与日期时间双向转换，秒/毫秒自适应，支持 ISO、UTC、本地时间等多种格式，本地处理无需上传。',
+        unix_convert: '转换', unix_tab_ts2date: '时间戳 → 日期', unix_tab_date2ts: '日期 → 时间戳', unix_tab_now: '当前时间戳',
+        unix_ts: '时间戳', unix_unit_auto: '自动', unix_unit_s: '秒', unix_unit_ms: '毫秒',
+        unix_ts_ph: '例如：1700000000 或 1700000000000', unix_ts_hint: '自动识别 10 位秒级和 13 位毫秒级时间戳；支持粘贴纯数字。',
+        unix_tz: '时区', unix_fill_now: '填入当前', unix_clear: '清空',
+        unix_date: '日期时间（本地）', unix_out_unit: '输出单位', unix_out_s: '秒（10 位）', unix_out_ms: '毫秒（13 位）',
+        unix_now_loading: '正在获取当前时间…', unix_now_s: '秒（s）', unix_now_ms: '毫秒（ms）', unix_now_us: '微秒（μs）',
+        unix_copy_now: '复制当前时间戳', unix_to_ts: '把当前填入「时间戳→日期」', unix_quick: '常用时间戳快捷输入',
+        unix_result: '转换结果', unix_empty1: '输入时间戳或日期后点击「转换」，', unix_empty2: '结果将显示在这里。',
+        unix_disclaimer_prefix: '免责声明：', unix_disclaimer_body: '本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。时间戳转换基于 JavaScript Date 标准，秒级时间戳（10 位）与毫秒级时间戳（13 位）自动识别；时区列表取自 IANA tz database；闰年/夏令时由浏览器本地时区库处理。Unix 时间戳从 1970-01-01 00:00:00 UTC 起算。',
+        unix_related: '相关工具',
+        unix_rel1_name: 'Cron 表达式可视化生成器', unix_rel1_desc: 'Cron 表达式生成与解析，查看下次执行时间',
+        unix_rel2_name: '日期间隔计算器', unix_rel2_desc: '计算两个日期之间的天数、周数、月数与年数',
+        unix_rel3_name: '倒数日 / 纪念日', unix_rel3_desc: '计算距离目标日期的倒数天数或已过天数',
+        unix_rel4_name: '年龄计算器', unix_rel4_desc: '计算周岁与虚岁，查看距离下一个生日的天数',
+        unix_rel5_name: '周数查询', unix_rel5_desc: '输入年份或日期，查询对应的 ISO 8601 周数',
+        unix_rel6_name: '世界时钟', unix_rel6_desc: '实时显示全球主要城市时间，支持多时区对比',
+        unix_rel7_name: '睡眠计算器', unix_rel7_desc: '根据睡眠周期计算最佳就寝与起床时间',
+        unix_rel8_name: 'JSON 格式化 / 压缩 / 转义', unix_rel8_desc: 'JSON 字符串格式化美化、压缩与转义',
+        unix_row_s: '秒（s）', unix_row_ms: '毫秒（ms）', unix_row_local: '本地时间', unix_row_utc: 'UTC 时间', unix_row_weekday: '星期', unix_row_relative: '相对时间',
+        unix_other_tz: '其他主要时区',
+        unix_unit_s_lvl: '秒级', unix_unit_ms_lvl: '毫秒级', unix_unit_us_lvl: '微秒级', unix_unit_ns_lvl: '纳秒级',
+        unix_digits_s: '（10 位）', unix_digits_ms: '（13 位）', unix_digits_us: '（16 位）', unix_digits_ns: '（19 位）',
+        unix_meta_ts: '已识别为<strong> {u}</strong> 时间戳（输入 {d} 位）；时区：{tz}',
+        unix_need_date: '请选择日期时间', unix_invalid_date: '无效的日期时间',
+        unix_meta_date: '按 <strong>{tz}</strong> 解析；输出单位：{u}',
+        unix_now_unit_s: '秒', unix_now_unit_ms: '毫秒', unix_now_unit_us: '微秒（由毫秒×1000 近似）',
+        unix_meta_now: '当前为实时刷新：秒级每秒更新、毫秒/微秒级每 50ms 更新。',
+        unix_q_today: '今天 00:00', unix_q_tomorrow: '明天 00:00', unix_q_thismonday: '本周一 00:00', unix_q_thismonth: '本月 1 号', unix_q_thisyear: '今年 1 月 1 日', unix_q_epoch: 'Unix 纪元 0',
+        unix_chip_title: '点击填入该时间戳并转换', unix_ph_prefix: '例如：',
+        unix_err_empty_ts: '请输入时间戳', unix_err_notnum: '时间戳必须是数字', unix_err_digits: '无法识别的位数：{d} 位。请手动选择「秒」或「毫秒」单位。', unix_err_invalid_ts: '无效的时间戳',
+        unix_ago: '前', unix_fromnow: '后',
+        unix_sec: ' 秒', unix_min: ' 分钟', unix_hour: ' 小时', unix_day: ' 天', unix_month: ' 个月', unix_year: ' 年',
+        unix_wk0: '星期日', unix_wk1: '星期一', unix_wk2: '星期二', unix_wk3: '星期三', unix_wk4: '星期四', unix_wk5: '星期五', unix_wk6: '星期六',
+        unix_tz_local: '本地时区', unix_tz_utc: 'UTC（协调世界时）',
+        unix_tz_shanghai: '（北京时间）', unix_tz_tokyo: '（东京）', unix_tz_seoul: '（首尔）', unix_tz_singapore: '（新加坡）', unix_tz_dubai: '（迪拜）', unix_tz_kolkata: '（新德里）',
+        unix_tz_london: '（伦敦）', unix_tz_berlin: '（柏林）', unix_tz_moscow: '（莫斯科）',
+        unix_tz_newyork: '（纽约）', unix_tz_la: '（洛杉矶）', unix_tz_chicago: '（芝加哥）', unix_tz_saopaulo: '（圣保罗）',
+        unix_tz_sydney: '（悉尼）', unix_tz_auckland: '（奥克兰）',
+        unix_copy_title: '复制'
+      };
+      var en = {
+        unix_back: 'Back to Home', unix_title: 'Unix Timestamp Converter', unix_navsub: 'Timestamp ↔ date-time conversion · processed locally',
+        unix_themeToggle: 'Toggle theme', unix_themeDark: 'Dark', unix_themeLight: 'Light',
+        unix_head_sub: 'Bidirectionally convert timestamps and date-times with automatic s/ms detection and ISO, UTC and local time formats, all processed locally with no upload.',
+        unix_convert: 'Convert', unix_tab_ts2date: 'Timestamp → Date', unix_tab_date2ts: 'Date → Timestamp', unix_tab_now: 'Current Timestamp',
+        unix_ts: 'Timestamp', unix_unit_auto: 'Auto', unix_unit_s: 'Seconds', unix_unit_ms: 'Milliseconds',
+        unix_ts_ph: 'e.g. 1700000000 or 1700000000000', unix_ts_hint: 'Automatically detects 10-digit second and 13-digit millisecond timestamps; pasting plain numbers is supported.',
+        unix_tz: 'Timezone', unix_fill_now: 'Fill now', unix_clear: 'Clear',
+        unix_date: 'Date & Time (local)', unix_out_unit: 'Output unit', unix_out_s: 'Seconds (10 digits)', unix_out_ms: 'Milliseconds (13 digits)',
+        unix_now_loading: 'Getting current time…', unix_now_s: 'Seconds (s)', unix_now_ms: 'Milliseconds (ms)', unix_now_us: 'Microseconds (μs)',
+        unix_copy_now: 'Copy current timestamp', unix_to_ts: 'Put current into "Timestamp → Date"', unix_quick: 'Common timestamp shortcuts',
+        unix_result: 'Conversion Result', unix_empty1: 'Enter a timestamp or date and click "Convert",', unix_empty2: 'the result will appear here.',
+        unix_disclaimer_prefix: 'Disclaimer: ', unix_disclaimer_body: 'This tool processes data locally only; content is never uploaded to a server, so use it with confidence. Timestamp conversion is based on the JavaScript Date standard, with automatic detection of 10-digit second and 13-digit millisecond timestamps; the timezone list comes from the IANA tz database; leap years and daylight saving are handled by the browser local timezone library. Unix timestamps count from 1970-01-01 00:00:00 UTC.',
+        unix_related: 'Related Tools',
+        unix_rel1_name: 'Cron Expression Visual Generator', unix_rel1_desc: 'Generate and parse Cron expressions, view next run time',
+        unix_rel2_name: 'Date Interval Calculator', unix_rel2_desc: 'Calculate days, weeks, months and years between two dates',
+        unix_rel3_name: 'Countdown / Anniversary', unix_rel3_desc: 'Calculate days remaining or elapsed to a target date',
+        unix_rel4_name: 'Age Calculator', unix_rel4_desc: 'Calculate age and days to the next birthday',
+        unix_rel5_name: 'Week Number Lookup', unix_rel5_desc: 'Enter a year or date to find the ISO 8601 week number',
+        unix_rel6_name: 'World Clock', unix_rel6_desc: 'Real-time time for major cities worldwide with multi-timezone comparison',
+        unix_rel7_name: 'Sleep Calculator', unix_rel7_desc: 'Calculate the best bedtime and wake time from sleep cycles',
+        unix_rel8_name: 'JSON Format / Compress / Escape', unix_rel8_desc: 'Format, beautify, compress and escape JSON strings',
+        unix_row_s: 'Seconds (s)', unix_row_ms: 'Milliseconds (ms)', unix_row_local: 'Local time', unix_row_utc: 'UTC time', unix_row_weekday: 'Weekday', unix_row_relative: 'Relative time',
+        unix_other_tz: 'Other major timezones',
+        unix_unit_s_lvl: 'seconds', unix_unit_ms_lvl: 'milliseconds', unix_unit_us_lvl: 'microseconds', unix_unit_ns_lvl: 'nanoseconds',
+        unix_digits_s: ' (10 digits)', unix_digits_ms: ' (13 digits)', unix_digits_us: ' (16 digits)', unix_digits_ns: ' (19 digits)',
+        unix_meta_ts: 'Recognized as a <strong>{u}</strong> timestamp (input {d} digits); timezone: {tz}',
+        unix_need_date: 'Please select a date and time', unix_invalid_date: 'Invalid date and time',
+        unix_meta_date: 'Parsed as <strong>{tz}</strong>; output unit: {u}',
+        unix_now_unit_s: 'seconds', unix_now_unit_ms: 'milliseconds', unix_now_unit_us: 'microseconds (approximated from ms×1000)',
+        unix_meta_now: 'Updates in real time: seconds update every second, milliseconds/microseconds every 50ms.',
+        unix_q_today: 'Today 00:00', unix_q_tomorrow: 'Tomorrow 00:00', unix_q_thismonday: 'This Monday 00:00', unix_q_thismonth: '1st of this month', unix_q_thisyear: 'Jan 1 this year', unix_q_epoch: 'Unix epoch 0',
+        unix_chip_title: 'Click to fill this timestamp and convert', unix_ph_prefix: 'e.g. ',
+        unix_err_empty_ts: 'Please enter a timestamp', unix_err_notnum: 'The timestamp must be a number', unix_err_digits: 'Unrecognized length: {d} digits. Please select "Seconds" or "Milliseconds" manually.', unix_err_invalid_ts: 'Invalid timestamp',
+        unix_ago: ' ago', unix_fromnow: ' from now',
+        unix_sec: ' seconds', unix_min: ' minutes', unix_hour: ' hours', unix_day: ' days', unix_month: ' months', unix_year: ' years',
+        unix_wk0: 'Sunday', unix_wk1: 'Monday', unix_wk2: 'Tuesday', unix_wk3: 'Wednesday', unix_wk4: 'Thursday', unix_wk5: 'Friday', unix_wk6: 'Saturday',
+        unix_tz_local: 'Local timezone', unix_tz_utc: 'UTC (Coordinated Universal Time)',
+        unix_tz_shanghai: ' (Beijing)', unix_tz_tokyo: ' (Tokyo)', unix_tz_seoul: ' (Seoul)', unix_tz_singapore: ' (Singapore)', unix_tz_dubai: ' (Dubai)', unix_tz_kolkata: ' (New Delhi)',
+        unix_tz_london: ' (London)', unix_tz_berlin: ' (Berlin)', unix_tz_moscow: ' (Moscow)',
+        unix_tz_newyork: ' (New York)', unix_tz_la: ' (Los Angeles)', unix_tz_chicago: ' (Chicago)', unix_tz_saopaulo: ' (Sao Paulo)',
+        unix_tz_sydney: ' (Sydney)', unix_tz_auckland: ' (Auckland)',
+        unix_copy_title: 'Copy'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 20px; }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 分段控件 ---------- */
+    .segmented { display: inline-flex; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); margin-bottom: 20px; flex-wrap: wrap; gap: 2px }
+    .segmented button { padding: 7px 16px; border: 0; background: transparent; color: var(--ink-mute); font-size: 13.5px; font-weight: 600; cursor: pointer; border-radius: 7px; transition: all .15s; white-space: nowrap }
+    .segmented button.active { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.05) }
+    [data-theme="dark"] .segmented button.active { background: rgba(255,255,255,.06); box-shadow: 0 1px 2px rgba(0,0,0,.3) }
+    .segmented button:hover:not(.active) { color: var(--ink) }
+
+    /* ---------- 表单控件 ---------- */
+    .form-group { margin-bottom: 16px }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px }
+    .form-hint { font-size: 12px; color: var(--ink-mute); margin-top: 5px }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+    @media (max-width:600px) { .form-row { grid-template-columns: 1fr } }
+
+    input[type="text"], input[type="number"], input[type="datetime-local"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--card);
+      color: var(--ink);
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color .15s, box-shadow .15s;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft) }
+
+    .unit-toggle { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); margin-left: 8px; vertical-align: middle }
+    .unit-toggle button { padding: 4px 10px; border: 0; background: transparent; color: var(--ink-mute); font-size: 12px; font-weight: 600; cursor: pointer; border-radius: 5px; transition: all .15s }
+    .unit-toggle button.active { background: var(--brand); color: #fff }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 20px; border: 1px solid transparent; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .15s; font-family: inherit; text-decoration: none }
+    .btn-primary { background: var(--brand); color: #fff }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px) }
+    .btn-secondary { background: var(--surface-2); color: var(--ink); border-color: var(--line) }
+    .btn-secondary:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .btn-ghost { background: transparent; color: var(--brand); border-color: var(--brand); padding: 8px 14px; font-size: 13px }
+    .btn-ghost:hover { background: var(--brand-soft) }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px }
+
+    /* ---------- 当前时间面板 ---------- */
+    .now-card { padding: 18px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); margin-bottom: 16px }
+    .now-time { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--brand); margin: 0 0 4px; line-height: 1.2 }
+    .now-meta { font-size: 13px; color: var(--ink-mute) }
+    .now-tabs { display: flex; gap: 2px; margin-top: 14px; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); display: inline-flex }
+    .now-tabs button { padding: 5px 12px; border: 0; background: transparent; color: var(--ink-mute); font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 5px; transition: all .15s }
+    .now-tabs button.active { background: var(--accent); color: #fff }
+    .now-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px }
+    .quick-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); font-size: 12.5px; font-family: 'SFMono-Regular', Menlo, Consolas, monospace; color: var(--ink); cursor: pointer; transition: all .15s }
+    .quick-chip:hover { border-color: var(--brand); color: var(--brand) }
+    .quick-chip svg { width: 12px; height: 12px; color: var(--ink-mute) }
+
+    /* ---------- 结果区 ---------- */
+    .result-empty { text-align: center; padding: 40px 20px; color: var(--ink-mute) }
+    .result-empty-icon { width: 48px; height: 48px; margin: 0 auto 12px; color: var(--ink-mute); opacity: .5 }
+    .result-empty-icon svg { width: 100%; height: 100% }
+    .result-empty p { margin: 0; font-size: 14px }
+
+    .result-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line) }
+    .result-row:last-child { border-bottom: 0 }
+    .result-key { font-size: 12.5px; color: var(--ink-mute); flex-shrink: 0; min-width: 80px }
+    .result-value { flex: 1; font-size: 14px; font-family: 'SFMono-Regular', Menlo, Consolas, monospace; color: var(--ink); word-break: break-all; text-align: right }
+    .copy-btn { flex-shrink: 0; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink-mute); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .15s }
+    .copy-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .copy-btn.copied { border-color: var(--accent); color: var(--accent); background: var(--accent-soft) }
+    .copy-btn svg { width: 14px; height: 14px }
+
+    .result-meta { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 9px; background: var(--accent-soft); font-size: 13px; color: var(--accent) }
+    .result-error { padding: 12px 14px; border: 1px solid var(--danger); border-radius: 9px; background: rgba(239,68,68,0.08); font-size: 13px; color: var(--danger) }
+
+    .timezone-block { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line) }
+    .timezone-block h3 { font-size: 12.5px; font-weight: 600; color: var(--ink-mute); margin: 0 0 10px; text-transform: uppercase; letter-spacing: .04em }
+    .tz-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 12.5px }
+    @media (max-width:600px) { .tz-list { grid-template-columns: 1fr } }
+    .tz-item { display: flex; justify-content: space-between; gap: 8px; font-family: 'SFMono-Regular', Menlo, Consolas, monospace }
+    .tz-name { color: var(--ink-mute) }
+    .tz-val { color: var(--ink-soft) }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px; margin-top: 26px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; }
+      .input-panel { order: 1; }
+      .wrap { padding: 20px 14px 48px }
+      .now-time { font-size: 1.5rem }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="unix_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="unix_title">Unix 时间戳转换</div>
+        <div class="nav-subtitle" data-i18n="unix_navsub">时间戳与日期时间互转 · 本地处理</div>
+      </div>
+      <a href="https://www.toolion.cn/en/unix-timestamp/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="unix_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="unix_themeDark" data-i18n-light="unix_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="unix_title">Unix 时间戳转换</h1>
+      <p class="sub" data-i18n="unix_head_sub">支持时间戳与日期时间双向转换，秒/毫秒自适应，支持 ISO、UTC、本地时间等多种格式，本地处理无需上传。</p>
+    </header>
+
+    <div class="layout">
+      <!-- ================ 左侧输入面板 ================ -->
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="unix_convert">转换</h2>
+
+        <div class="segmented" role="tablist">
+          <button type="button" class="active" data-tab="ts2date" role="tab" data-i18n="unix_tab_ts2date">时间戳 → 日期</button>
+          <button type="button" data-tab="date2ts" role="tab" data-i18n="unix_tab_date2ts">日期 → 时间戳</button>
+          <button type="button" data-tab="now" role="tab" data-i18n="unix_tab_now">当前时间戳</button>
+        </div>
+
+        <!-- 时间戳 → 日期 -->
+        <div class="tab-pane" data-pane="ts2date">
+          <div class="form-group">
+            <label class="form-label" for="ts-input"><span data-i18n="unix_ts">时间戳</span>
+              <span class="unit-toggle" id="ts-unit-toggle">
+                <button type="button" data-unit="auto" class="active" data-i18n="unix_unit_auto">自动</button>
+                <button type="button" data-unit="s" data-i18n="unix_unit_s">秒</button>
+                <button type="button" data-unit="ms" data-i18n="unix_unit_ms">毫秒</button>
+              </span>
+            </label>
+            <input type="text" id="ts-input" placeholder="例如：1700000000 或 1700000000000" data-i18n-placeholder="unix_ts_ph" autocomplete="off">
+            <p class="form-hint" data-i18n="unix_ts_hint">自动识别 10 位秒级和 13 位毫秒级时间戳；支持粘贴纯数字。</p>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="ts-tz" data-i18n="unix_tz">时区</label>
+              <select id="ts-tz"></select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="ts-convert-btn">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              <span data-i18n="unix_convert">转换</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="ts-fill-now-btn" data-i18n="unix_fill_now">填入当前</button>
+            <button type="button" class="btn btn-secondary" id="ts-clear-btn" data-i18n="unix_clear">清空</button>
+          </div>
+        </div>
+
+        <!-- 日期 → 时间戳 -->
+        <div class="tab-pane" data-pane="date2ts" hidden>
+          <div class="form-group">
+            <label class="form-label" for="date-input" data-i18n="unix_date">日期时间（本地）</label>
+            <input type="datetime-local" id="date-input" step="1">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="date-tz" data-i18n="unix_tz">时区</label>
+              <select id="date-tz"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="date-unit" data-i18n="unix_out_unit">输出单位</label>
+              <select id="date-unit">
+                <option value="s" data-i18n="unix_out_s">秒（10 位）</option>
+                <option value="ms" data-i18n="unix_out_ms">毫秒（13 位）</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="date-convert-btn">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              <span data-i18n="unix_convert">转换</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="date-fill-now-btn" data-i18n="unix_fill_now">填入当前</button>
+            <button type="button" class="btn btn-secondary" id="date-clear-btn" data-i18n="unix_clear">清空</button>
+          </div>
+        </div>
+
+        <!-- 当前时间戳 -->
+        <div class="tab-pane" data-pane="now" hidden>
+          <div class="now-card">
+            <div class="now-time" id="now-display">--</div>
+            <div class="now-meta" id="now-meta" data-i18n="unix_now_loading">正在获取当前时间…</div>
+            <div class="now-tabs" id="now-unit-tabs">
+              <button type="button" data-unit="s" class="active" data-i18n="unix_now_s">秒（s）</button>
+              <button type="button" data-unit="ms" data-i18n="unix_now_ms">毫秒（ms）</button>
+              <button type="button" data-unit="us" data-i18n="unix_now_us">微秒（μs）</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost" id="now-copy-btn" data-i18n="unix_copy_now">复制当前时间戳</button>
+              <button type="button" class="btn btn-ghost" id="now-to-ts-btn" data-i18n="unix_to_ts">把当前填入「时间戳→日期」</button>
+            </div>
+          </div>
+          <div>
+            <label class="form-label" data-i18n="unix_quick">常用时间戳快捷输入</label>
+            <div class="now-quick" id="quick-chips"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================ 右侧结果面板 ================ -->
+      <aside class="card result-panel" aria-labelledby="result-title">
+        <h2 id="result-title" data-i18n="unix_result">转换结果</h2>
+        <div id="result-content">
+          <div class="result-empty">
+            <div class="result-empty-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+            </div>
+            <p><span data-i18n="unix_empty1">输入时间戳或日期后点击「转换」，</span><br><span data-i18n="unix_empty2">结果将显示在这里。</span></p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="unix_disclaimer_prefix">免责声明：</strong><span data-i18n="unix_disclaimer_body">本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。时间戳转换基于 JavaScript Date 标准，秒级时间戳（10 位）与毫秒级时间戳（13 位）自动识别；时区列表取自 IANA tz database；闰年/夏令时由浏览器本地时区库处理。Unix 时间戳从 1970-01-01 00:00:00 UTC 起算。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="unix_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/cron-expression/">
+          <span class="related-name" data-i18n="unix_rel1_name">Cron 表达式可视化生成器</span>
+          <span class="related-desc" data-i18n="unix_rel1_desc">Cron 表达式生成与解析，查看下次执行时间</span>
+        </a>
+        <a class="related-item" href="../../tools/date-interval/">
+          <span class="related-name" data-i18n="unix_rel2_name">日期间隔计算器</span>
+          <span class="related-desc" data-i18n="unix_rel2_desc">计算两个日期之间的天数、周数、月数与年数</span>
+        </a>
+        <a class="related-item" href="../../tools/countdown/">
+          <span class="related-name" data-i18n="unix_rel3_name">倒数日 / 纪念日</span>
+          <span class="related-desc" data-i18n="unix_rel3_desc">计算距离目标日期的倒数天数或已过天数</span>
+        </a>
+        <a class="related-item" href="../../tools/age-calculator/">
+          <span class="related-name" data-i18n="unix_rel4_name">年龄计算器</span>
+          <span class="related-desc" data-i18n="unix_rel4_desc">计算周岁与虚岁，查看距离下一个生日的天数</span>
+        </a>
+        <a class="related-item" href="../../tools/week-calculator/">
+          <span class="related-name" data-i18n="unix_rel5_name">周数查询</span>
+          <span class="related-desc" data-i18n="unix_rel5_desc">输入年份或日期，查询对应的 ISO 8601 周数</span>
+        </a>
+        <a class="related-item" href="../../tools/world-clock/">
+          <span class="related-name" data-i18n="unix_rel6_name">世界时钟</span>
+          <span class="related-desc" data-i18n="unix_rel6_desc">实时显示全球主要城市时间，支持多时区对比</span>
+        </a>
+        <a class="related-item" href="../../tools/sleep-calculator/">
+          <span class="related-name" data-i18n="unix_rel7_name">睡眠计算器</span>
+          <span class="related-desc" data-i18n="unix_rel7_desc">根据睡眠周期计算最佳就寝与起床时间</span>
+        </a>
+        <a class="related-item" href="../../tools/json-format/">
+          <span class="related-name" data-i18n="unix_rel8_name">JSON 格式化 / 压缩 / 转义</span>
+          <span class="related-desc" data-i18n="unix_rel8_desc">JSON 字符串格式化美化、压缩与转义</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      /* ============ 工具函数 ============ */
+      function pad(n, w) { w = w || 2; return String(n).padStart(w, '0'); }
+
+      // 将日期格式化为本地时间字符串（YYYY-MM-DD HH:mm:ss）
+      function fmtLocal(d) {
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+          ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+      }
+
+      // 按指定时区取某时刻的「星期」（修复：星期需与所选时区一致，而非浏览器本地时区）
+      function weekdayInTZ(d, tz) {
+        try {
+          var wd = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(d);
+          var map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+          return WEEKDAYS[map[wd]];
+        } catch (e) { return WEEKDAYS[d.getDay()]; }
+      }
+
+      // 解析某时区在某时刻的 UTC 偏移（分钟），东为正；如上海 = +480
+      function tzOffsetMinutes(d, tz) {
+        try {
+          var parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: tz, hour12: false,
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+          }).formatToParts(d);
+          var o = {};
+          parts.forEach(function (p) { if (p.type !== 'literal') o[p.type] = p.value; });
+          var asUTC = Date.UTC(Number(o.year), Number(o.month) - 1, Number(o.day),
+            Number(o.hour) % 24, Number(o.minute), Number(o.second));
+          return Math.round((asUTC - (d.getTime() - d.getMilliseconds())) / 60000);
+        } catch (e) { return null; }
+      }
+
+      // 把「某时区的墙上时间」换算为真实 UTC 毫秒：迭代逼近，跨日/跨年同样正确
+      // wall: { year, month(1-12), day, hour, minute, second }
+      function wallTimeToUTC(wall, tz) {
+        var target = Date.UTC(wall.year, wall.month - 1, wall.day, wall.hour || 0, wall.minute || 0, wall.second || 0);
+        var guess = target;
+        for (var i = 0; i < 3; i++) {
+          var off = tzOffsetMinutes(new Date(guess), tz);
+          if (off === null) return NaN;
+          var next = target - off * 60000;
+          if (next === guess) break;
+          guess = next;
+        }
+        return guess;
+      }
+
+      // 将日期格式化为 UTC 字符串
+      function fmtUTC(d) {
+        return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) +
+          ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()) + ' UTC';
+      }
+
+      // 使用 Intl 在指定时区格式化
+      function fmtInTZ(d, tz) {
+        try {
+          return new Intl.DateTimeFormat('zh-CN', {
+            timeZone: tz,
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+            hour12: false
+          }).format(d).replace(/\//g, '-');
+        } catch (e) { return fmtLocal(d); }
+      }
+
+      // ISO 8601 字符串
+      function fmtISO(d) { return d.toISOString(); }
+
+      // 相对时间
+      function fmtRelative(d) {
+        var diff = (Date.now() - d.getTime()) / 1000;
+        var abs = Math.abs(diff);
+        var suffix = diff >= 0 ? t('unix_ago') : t('unix_fromnow');
+        if (abs < 60) return Math.round(abs) + t('unix_sec') + suffix;
+        if (abs < 3600) return Math.round(abs / 60) + t('unix_min') + suffix;
+        if (abs < 86400) return Math.round(abs / 3600) + t('unix_hour') + suffix;
+        if (abs < 2592000) return Math.round(abs / 86400) + t('unix_day') + suffix;
+        if (abs < 31557600) return Math.round(abs / 2629800) + t('unix_month') + suffix; // 30.4375 天/月（回归年÷12）
+        return Math.round(abs / 31557600) + t('unix_year') + suffix; // 365.25 天/年，和月阈值一致
+      }
+
+      // 周几
+      var WEEKDAYS = [t('unix_wk0'), t('unix_wk1'), t('unix_wk2'), t('unix_wk3'), t('unix_wk4'), t('unix_wk5'), t('unix_wk6')];
+
+      // 常用时区
+      var TZ_LIST = [
+        { v: 'local', label: t('unix_tz_local') + '（' + (function () {
+          var off = -new Date().getTimezoneOffset();
+          var sign = off >= 0 ? '+' : '-';
+          off = Math.abs(off);
+          return 'UTC' + sign + pad(Math.floor(off / 60)) + ':' + pad(off % 60);
+        })() + '）' },
+        { v: 'UTC', label: t('unix_tz_utc') },
+        { v: 'Asia/Shanghai', label: 'Asia/Shanghai' + t('unix_tz_shanghai') },
+        { v: 'Asia/Tokyo', label: 'Asia/Tokyo' + t('unix_tz_tokyo') },
+        { v: 'Asia/Seoul', label: 'Asia/Seoul' + t('unix_tz_seoul') },
+        { v: 'Asia/Singapore', label: 'Asia/Singapore' + t('unix_tz_singapore') },
+        { v: 'Asia/Dubai', label: 'Asia/Dubai' + t('unix_tz_dubai') },
+        { v: 'Asia/Kolkata', label: 'Asia/Kolkata' + t('unix_tz_kolkata') },
+        { v: 'Europe/London', label: 'Europe/London' + t('unix_tz_london') },
+        { v: 'Europe/Berlin', label: 'Europe/Berlin' + t('unix_tz_berlin') },
+        { v: 'Europe/Moscow', label: 'Europe/Moscow' + t('unix_tz_moscow') },
+        { v: 'America/New_York', label: 'America/New_York' + t('unix_tz_newyork') },
+        { v: 'America/Los_Angeles', label: 'America/Los_Angeles' + t('unix_tz_la') },
+        { v: 'America/Chicago', label: 'America/Chicago' + t('unix_tz_chicago') },
+        { v: 'America/Sao_Paulo', label: 'America/Sao_Paulo' + t('unix_tz_saopaulo') },
+        { v: 'Australia/Sydney', label: 'Australia/Sydney' + t('unix_tz_sydney') },
+        { v: 'Pacific/Auckland', label: 'Pacific/Auckland' + t('unix_tz_auckland') },
+      ];
+
+      function fillTZSelect(sel) {
+        TZ_LIST.forEach(function (t) {
+          var opt = document.createElement('option');
+          opt.value = t.v;
+          opt.textContent = t.label;
+          sel.appendChild(opt);
+        });
+      }
+
+      // 复制到剪贴板
+      function copyText(text, btn) {
+        var done = function () {
+          if (btn) {
+            btn.classList.add('copied');
+            var old = btn.innerHTML;
+            btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+            setTimeout(function () { btn.classList.remove('copied'); btn.innerHTML = old; }, 1500);
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () { fallback(text); done(); });
+        } else { fallback(text); done(); }
+        function fallback(t) {
+          var ta = document.createElement('textarea');
+          ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (e) { }
+          document.body.removeChild(ta);
+        }
+      }
+
+      // 创建一行结果
+      function rowHtml(key, value, copyable) {
+        var copyBtn = copyable ?
+          '<button type="button" class="copy-btn" title="' + t('unix_copy_title') + '"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>' : '';
+        return '<div class="result-row"><span class="result-key">' + key + '</span><span class="result-value">' + value + '</span>' + copyBtn + '</div>';
+      }
+
+      /* ============ DOM 引用 ============ */
+      var tsInput = document.getElementById('ts-input');
+      var tsTz = document.getElementById('ts-tz');
+      var tsConvertBtn = document.getElementById('ts-convert-btn');
+      var tsFillNowBtn = document.getElementById('ts-fill-now-btn');
+      var tsClearBtn = document.getElementById('ts-clear-btn');
+      var tsUnitToggle = document.getElementById('ts-unit-toggle');
+
+      var dateInput = document.getElementById('date-input');
+      var dateTz = document.getElementById('date-tz');
+      var dateUnit = document.getElementById('date-unit');
+      var dateConvertBtn = document.getElementById('date-convert-btn');
+      var dateFillNowBtn = document.getElementById('date-fill-now-btn');
+      var dateClearBtn = document.getElementById('date-clear-btn');
+
+      var nowDisplay = document.getElementById('now-display');
+      var nowMeta = document.getElementById('now-meta');
+      var nowUnitTabs = document.getElementById('now-unit-tabs');
+      var nowCopyBtn = document.getElementById('now-copy-btn');
+      var nowToTsBtn = document.getElementById('now-to-ts-btn');
+      var quickChips = document.getElementById('quick-chips');
+
+      var resultContent = document.getElementById('result-content');
+
+      fillTZSelect(tsTz);
+      fillTZSelect(dateTz);
+
+      /* ============ Tab 切换 ============ */
+      var currentTab = 'ts2date';
+      var currentTsUnit = 'auto';
+      var currentNowUnit = 's';
+
+      document.querySelectorAll('.segmented button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.segmented button').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          currentTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-pane').forEach(function (p) {
+            p.hidden = p.dataset.pane !== currentTab;
+          });
+          if (currentTab === 'now') {
+            updateNow();
+            // 进入当前时间戳 tab 时自动展示一次结果
+            renderNowResult();
+          }
+        });
+      });
+
+      tsUnitToggle.querySelectorAll('button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          tsUnitToggle.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          currentTsUnit = b.dataset.unit;
+          if (tsInput.value.trim()) doTsConvert();
+        });
+      });
+
+      nowUnitTabs.querySelectorAll('button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          nowUnitTabs.querySelectorAll('button').forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          currentNowUnit = b.dataset.unit;
+          updateNow();
+          renderNowResult();
+        });
+      });
+
+      /* ============ 时间戳 → 日期 ============ */
+      function parseTimestamp(raw) {
+        var s = String(raw).trim();
+        if (!s) return { err: t('unix_err_empty_ts') };
+        // 去掉可能的小数点后部分（秒级可能带小数）
+        var m = s.match(/^(-?\d+)(?:\.(\d+))?$/);
+        if (!m) return { err: t('unix_err_notnum') };
+        var intPart = m[1];
+        var fracPart = m[2] || '';
+        var num, unit, digits;
+        if (currentTsUnit === 's') {
+          // 强制按秒：补成毫秒
+          num = parseInt(intPart, 10) * 1000;
+          if (fracPart) { var sign = intPart.charAt(0) === '-' ? -1 : 1; num = Math.round(sign * (Math.abs(parseInt(intPart, 10)) + parseFloat('0.' + fracPart)) * 1000); } // 含小数的秒四舍五入到毫秒（含负数）
+          unit = 's'; digits = intPart.replace('-', '').length;
+        } else if (currentTsUnit === 'ms') {
+          num = parseInt(intPart, 10);
+          unit = 'ms'; digits = intPart.replace('-', '').length;
+        } else {
+          // 自动：≤11 位按秒，13 位按毫秒，16 位微秒，19 位纳秒
+          digits = intPart.replace('-', '').length;
+          if (digits <= 11) {
+            num = parseInt(intPart, 10) * 1000;
+            if (fracPart) { var sign = intPart.charAt(0) === '-' ? -1 : 1; num = Math.round(sign * (Math.abs(parseInt(intPart, 10)) + parseFloat('0.' + fracPart)) * 1000); } // 含小数的秒四舍五入到毫秒（含负数）
+            unit = 's';
+          } else if (digits === 13) {
+            num = parseInt(intPart, 10);
+            unit = 'ms';
+          } else if (digits === 16) {
+            num = Math.floor(parseInt(intPart, 10) / 1000); // 微秒
+            unit = 'us';
+          } else if (digits === 19) {
+            num = Math.floor(parseInt(intPart, 10) / 1000000); // 纳秒
+            unit = 'ns';
+          } else {
+            return { err: t('unix_err_digits').replace('{d}', digits) };
+          }
+        }
+        var d = new Date(num);
+        if (isNaN(d.getTime())) return { err: t('unix_err_invalid_ts') };
+        return { date: d, ms: num, unit: unit, digits: digits };
+      }
+
+      function doTsConvert() {
+        var raw = tsInput.value;
+        var r = parseTimestamp(raw);
+        if (r.err) {
+          resultContent.innerHTML = '<div class="result-error">' + r.err + '</div>';
+          return;
+        }
+        var d = r.date;
+        var tz = tsTz.value;
+        var selectedLabel = tz === 'local' ? fmtLocal(d) : fmtInTZ(d, tz);
+
+        var html = '';
+        html += rowHtml(t('unix_row_s'), String(Math.floor(r.ms / 1000)), true);
+        html += rowHtml(t('unix_row_ms'), String(r.ms), true);
+        html += rowHtml(t('unix_row_local'), fmtLocal(d), true);
+        html += rowHtml(t('unix_row_utc'), fmtUTC(d), true);
+        if (tz !== 'local' && tz !== 'UTC') {
+          html += rowHtml(tsTz.options[tsTz.selectedIndex].text.split('（')[0], selectedLabel, true);
+        }
+        html += rowHtml('ISO 8601', fmtISO(d), true);
+        html += rowHtml(t('unix_row_weekday'), weekdayInTZ(d, tz === 'local' ? undefined : tz), false);
+        html += rowHtml(t('unix_row_relative'), fmtRelative(d), false);
+
+        // 多时区一览
+        var tzHtml = '';
+        TZ_LIST.slice(1).forEach(function (t) {
+          if (t.v === tz && tz !== 'local') return;
+          var shortName = (t.label && t.label.indexOf('（') >= 0) ? t.label.replace(/.*（([^）]+)）.*/, '$1') : t.label || t.v;
+          tzHtml += '<div class="tz-item"><span class="tz-name">' + shortName + '</span><span class="tz-val">' + fmtInTZ(d, t.v) + '</span></div>';
+        });
+        html += '<div class="timezone-block"><h3>' + t('unix_other_tz') + '</h3><div class="tz-list">' + tzHtml + '</div></div>';
+
+        var unitName = { s: t('unix_unit_s_lvl'), ms: t('unix_unit_ms_lvl'), us: t('unix_unit_us_lvl'), ns: t('unix_unit_ns_lvl') }[r.unit] || t('unix_unit_s_lvl');
+        var baseName = { s: t('unix_digits_s'), ms: t('unix_digits_ms'), us: t('unix_digits_us'), ns: t('unix_digits_ns') }[r.unit] || '';
+        html += '<div class="result-meta">' + t('unix_meta_ts').replace('{u}', unitName + baseName).replace('{d}', r.digits).replace('{tz}', tsTz.options[tsTz.selectedIndex].text) + '</div>';
+
+        resultContent.innerHTML = html;
+        bindCopyBtns();
+      }
+
+      /* ============ 日期 → 时间戳 ============ */
+      function doDateConvert() {
+        var v = dateInput.value;
+        if (!v) { resultContent.innerHTML = '<div class="result-error">' + t('unix_need_date') + '</div>'; return; }
+        // datetime-local 值格式为 YYYY-MM-DDTHH:mm:ss，按本地时区解析
+        var d = new Date(v);
+        if (isNaN(d.getTime())) { resultContent.innerHTML = '<div class="result-error">' + t('unix_invalid_date') + '</div>'; return; }
+
+        var tz = dateTz.value;
+        // datetime-local 默认按浏览器本地时区解析；若选了其他 tz，把输入值当作目标时区的墙上时间
+        if (tz !== 'local') {
+          var parts = v.split('T');
+          var dateParts = parts[0].split('-').map(Number);
+          var timeParts = (parts[1] || '00:00:00').split(':').map(Number);
+          var realMs = wallTimeToUTC({
+            year: dateParts[0], month: dateParts[1], day: dateParts[2],
+            hour: timeParts[0] || 0, minute: timeParts[1] || 0, second: timeParts[2] || 0
+          }, tz);
+          if (isNaN(realMs)) { resultContent.innerHTML = '<div class="result-error">' + t('unix_invalid_date') + '</div>'; return; }
+          d = new Date(realMs);
+        }
+
+        var ms = d.getTime();
+        var sec = Math.floor(ms / 1000);
+        var unit = dateUnit.value;
+        var outVal = unit === 's' ? sec : ms;
+
+        var html = '';
+        html += rowHtml(unit === 's' ? t('unix_row_s') : t('unix_row_ms'), String(outVal), true);
+        html += rowHtml(t('unix_row_s'), String(sec), true);
+        html += rowHtml(t('unix_row_ms'), String(ms), true);
+        html += rowHtml(t('unix_row_local'), fmtLocal(d), true);
+        html += rowHtml(t('unix_row_utc'), fmtUTC(d), true);
+        html += rowHtml('ISO 8601', fmtISO(d), true);
+        html += rowHtml(t('unix_row_weekday'), weekdayInTZ(d, tz === 'local' ? undefined : tz), false);
+
+        var tzHtml = '';
+        TZ_LIST.slice(1).forEach(function (t) {
+          var shortName = (t.label && t.label.indexOf('（') >= 0) ? t.label.replace(/.*（([^）]+)）.*/, '$1') : t.label || t.v;
+          tzHtml += '<div class="tz-item"><span class="tz-name">' + shortName + '</span><span class="tz-val">' + fmtInTZ(d, t.v) + '</span></div>';
+        });
+        html += '<div class="timezone-block"><h3>' + t('unix_other_tz') + '</h3><div class="tz-list">' + tzHtml + '</div></div>';
+
+        html += '<div class="result-meta">' + t('unix_meta_date').replace('{tz}', dateTz.options[dateTz.selectedIndex].text).replace('{u}', unit === 's' ? t('unix_unit_s') : t('unix_unit_ms')) + '</div>';
+
+        resultContent.innerHTML = html;
+        bindCopyBtns();
+      }
+
+      function bindCopyBtns() {
+        resultContent.querySelectorAll('.copy-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var val = btn.parentElement.querySelector('.result-value').textContent;
+            copyText(val, btn);
+          });
+        });
+      }
+
+      tsConvertBtn.addEventListener('click', doTsConvert);
+      tsInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') doTsConvert(); });
+      tsFillNowBtn.addEventListener('click', function () {
+        tsInput.value = String(Math.floor(Date.now() / 1000));
+        doTsConvert();
+      });
+      tsClearBtn.addEventListener('click', function () { tsInput.value = ''; resultContent.innerHTML = emptyHtml(); });
+
+      dateConvertBtn.addEventListener('click', doDateConvert);
+      dateFillNowBtn.addEventListener('click', function () {
+        var d = new Date();
+        dateInput.value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+          'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+        doDateConvert();
+      });
+      dateClearBtn.addEventListener('click', function () { dateInput.value = ''; resultContent.innerHTML = emptyHtml(); });
+
+      function emptyHtml() {
+        return '<div class="result-empty"><div class="result-empty-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><p><span>' + t('unix_empty1') + '</span><br><span>' + t('unix_empty2') + '</span></p></div>';
+      }
+
+      /* ============ 当前时间戳 ============ */
+      var nowTimer = null;
+      function getNowVal() {
+        var ms = Date.now();
+        if (currentNowUnit === 's') return Math.floor(ms / 1000);
+        if (currentNowUnit === 'ms') return ms;
+        if (currentNowUnit === 'us') return ms * 1000; // JS 拿不到真正微秒，用 ms*1000
+        return ms;
+      }
+      function updateNow() {
+        var v = getNowVal();
+        var d = new Date();
+        nowDisplay.textContent = String(v);
+        var unitLabel = currentNowUnit === 's' ? t('unix_now_unit_s') : currentNowUnit === 'ms' ? t('unix_now_unit_ms') : t('unix_now_unit_us');
+        nowMeta.textContent = fmtLocal(d) + ' · ' + WEEKDAYS[d.getDay()] + ' · ' + unitLabel;
+      }
+      function startNowTimer() {
+        if (nowTimer) clearInterval(nowTimer);
+        updateNow();
+        var interval = currentNowUnit === 's' ? 1000 : (currentNowUnit === 'ms' ? 50 : 50);
+        nowTimer = setInterval(updateNow, interval);
+      }
+      startNowTimer();
+
+      function renderNowResult() {
+        var d = new Date();
+        var ms = d.getTime();
+        var sec = Math.floor(ms / 1000);
+        var html = '';
+        html += rowHtml(t('unix_row_s'), String(sec), true);
+        html += rowHtml(t('unix_row_ms'), String(ms), true);
+        html += rowHtml(t('unix_now_us'), String(ms * 1000), true);
+        html += rowHtml(t('unix_row_local'), fmtLocal(d), true);
+        html += rowHtml(t('unix_row_utc'), fmtUTC(d), true);
+        html += rowHtml('ISO 8601', fmtISO(d), true);
+        html += rowHtml(t('unix_row_weekday'), WEEKDAYS[d.getDay()], false);
+
+        var tzHtml = '';
+        TZ_LIST.slice(1).forEach(function (t) {
+          var shortName = (t.label && t.label.indexOf('（') >= 0) ? t.label.replace(/.*（([^）]+)）.*/, '$1') : t.label || t.v;
+          tzHtml += '<div class="tz-item"><span class="tz-name">' + shortName + '</span><span class="tz-val">' + fmtInTZ(d, t.v) + '</span></div>';
+        });
+        html += '<div class="timezone-block"><h3>' + t('unix_other_tz') + '</h3><div class="tz-list">' + tzHtml + '</div></div>';
+
+        html += '<div class="result-meta">' + t('unix_meta_now') + '</div>';
+        resultContent.innerHTML = html;
+        bindCopyBtns();
+      }
+
+      nowCopyBtn.addEventListener('click', function () { copyText(String(getNowVal())); });
+      nowToTsBtn.addEventListener('click', function () {
+        // 切到 ts2date，填入当前秒级时间戳
+        document.querySelector('.segmented button[data-tab="ts2date"]').click();
+        tsInput.value = String(Math.floor(Date.now() / 1000));
+        doTsConvert();
+      });
+
+      // 快捷常用时间戳
+      var quickItems = [
+        { label: t('unix_q_today'), ts: function () { var d = new Date(); d.setHours(0, 0, 0, 0); return Math.floor(d.getTime() / 1000); } },
+        { label: t('unix_q_tomorrow'), ts: function () { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 1); return Math.floor(d.getTime() / 1000); } },
+        { label: t('unix_q_thismonday'), ts: function () { var d = new Date(); d.setHours(0, 0, 0, 0); var day = d.getDay() || 7; d.setDate(d.getDate() - day + 1); return Math.floor(d.getTime() / 1000); } },
+        { label: t('unix_q_thismonth'), ts: function () { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(1); return Math.floor(d.getTime() / 1000); } },
+        { label: t('unix_q_thisyear'), ts: function () { var d = new Date(); d.setHours(0, 0, 0, 0); d.setMonth(0, 1); return Math.floor(d.getTime() / 1000); } },
+        { label: t('unix_q_epoch'), ts: function () { return 0; } },
+        { label: '2000-01-01', ts: function () { return 946684800; } },
+        { label: '2038-01-19 03:14:07', ts: function () { return 2147483647; } },
+      ];
+      quickItems.forEach(function (q) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'quick-chip';
+        chip.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' + q.label;
+        chip.title = t('unix_chip_title');
+        chip.addEventListener('click', function () {
+          document.querySelector('.segmented button[data-tab="ts2date"]').click();
+          tsInput.value = String(q.ts());
+          doTsConvert();
+        });
+        quickChips.appendChild(chip);
+      });
+
+      // 页面加载时默认填入当前秒级时间戳到输入框（但不自动转换）
+      tsInput.placeholder = t('unix_ph_prefix') + Math.floor(Date.now() / 1000);
+
+      /* ============ 主题切换 ============ */
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('unix_themeLight') : t('unix_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

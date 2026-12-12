@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>周数查询 | 年份与周数在线查询</title>
+  <meta name="description"
+    content="输入年份或日期，查询对应的周数，支持 ISO 8601 周标准，适用于工期、考勤、报表等场景。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        wk_back: '返回主页', wk_title: '周数查询', wk_navsub: '年份周数查询 · ISO 8601 标准',
+        wk_themeToggle: '切换主题', wk_themeDark: '暗色', wk_themeLight: '亮色',
+        wk_h1: '周数查询',
+        wk_head_sub: '输入年份或日期，查询对应的周数，支持 ISO 8601 周标准，适用于工期、考勤、报表等场景。',
+        wk_input_title: '日期信息', wk_mode_aria: '查询方式',
+        wk_mode_date: '按日期', wk_mode_year: '按年份', wk_mode_week: '按周数',
+        wk_legend_date: '查询日期', wk_label_date: '日期', wk_hint_date: '默认今天，可改为任意日期',
+        wk_btn_today: '使用今天',
+        wk_legend_year: '查询年份', wk_label_year: '年份', wk_hint_year: '支持 1900 - 2100',
+        wk_btn_thisyear: '今年',
+        wk_legend_week: '按年 + 周数反查', wk_label_week: '周数', wk_btn_thisweek: '本周',
+        wk_result_title: '计算结果', wk_today_prefix: '今天：',
+        wk_hero_current: '当前周数', wk_weeks_unit: '周',
+        wk_iso_year: 'ISO 周年', wk_range: '本周起止', wk_ref_date: '参考日期', wk_weekday: '星期',
+        wk_iso_year_val: '{y} 年',
+        wk_day_of_year: '年内第几天', wk_weeks_in_year: '全年总周数', wk_remain_weeks: '剩余周数', wk_progress: '全年周进度',
+        wk_compare_title: '两种周数口径对比', wk_iso_tag: '周一为周首日', wk_us_tag: '周日为周首日',
+        wk_weeks_label: '周数', wk_start_date: '起始日期', wk_end_date: '结束日期', wk_us_week: '美式周',
+        wk_chart_title: '全年周次进度', wk_chart_past: '已经过的周', wk_chart_current: '当前周位置',
+        wk_chart_aria: '全年周次进度轴',
+        wk_chart_caption: '横轴为全年周次，蓝色部分表示从第 1 周到当前周已经度过的进度。',
+        wk_table_title: '全年周次表', wk_th_week: '周数', wk_th_start: '起始日期', wk_th_end: '结束日期', wk_th_status: '状态',
+        wk_empty_detail: '请输入日期或年份后查看周次表。',
+        wk_content_title: '使用说明',
+        wk_content_1: '本工具基于 ', wk_strong_iso: 'ISO 8601',
+        wk_content_2: ' 国际标准计算周数，同时给出美式周（周日起始）的对照结果，适用于考勤统计、项目排期、财务报表、学校校历等场景。',
+        wk_h3_three: '三种查询方式',
+        wk_li1_strong: '按日期', wk_li1_text: '：输入任意日期，查询该日期属于当年的第几周，以及该周的起止日期。',
+        wk_li2_strong: '按年份', wk_li2_text: '：输入年份，查询该年共有多少周（52 周或 53 周），并列出全年周次表。',
+        wk_li3_strong: '按周数', wk_li3_text: '：输入年份与周数，反查该周对应的具体起止日期。',
+        wk_h3_iso: 'ISO 8601 周标准',
+        wk_li4_1: '每周从 ', wk_li4_strong: '星期一', wk_li4_2: ' 开始，到星期日结束。',
+        wk_li5_1: '包含当年 ', wk_li5_strong: '1 月 4 日', wk_li5_2: ' 的那一周，定为该年的第 1 周。',
+        wk_li6: '因此第 1 周可能从上一年 12 月开始，最后一周可能延伸到下一年 1 月，这是正常现象。',
+        wk_li7: '一年可能是 52 周或 53 周。最近出现 53 周的年份是 2020 年，下一次是 2026 年。',
+        wk_ex_1: '示例：', wk_ex_2: ' 是星期三，按 ISO 标准属于 ', wk_ex_3: '（2024-12-30 至 2025-01-05）；但按美式周计算，它属于 ', wk_ex_4: '（2024-12-29 至 2025-01-04）。',
+        wk_h3_us: '美式周的差异',
+        wk_p_us_1: '美式周以 ', wk_p_us_strong: '星期日', wk_p_us_2: ' 为每周第一天，并以 1 月 1 日所在的周作为第 1 周。由于规则不同，同一个日期在两种口径下可能落在不同的周数，跨年附近尤其明显。工具在对比卡片中并列展示两种结果，方便对照。',
+        wk_h3_uses: '常见用途',
+        wk_use1: '考勤与排班：确定某个日期属于第几周，便于周报与工时统计。',
+        wk_use2: '项目排期：按周拆分任务，用周数作为里程碑标识。',
+        wk_use3: '财务报表：部分企业的财务周报采用 ISO 周编号。',
+        wk_use4: '学校校历：教学周次通常以开学第一周为起点，可结合日期间隔工具换算。',
+        wk_faq_title: '常见问题',
+        wk_faq_q1: '为什么有些年份有 53 周？',
+        wk_faq_a1: 'ISO 8601 规定，一年有 53 周的条件是：该年为闰年且 1 月 1 日是星期四，或者该年 1 月 1 日是星期三（平年）／星期四（闰年）。常见说法是「1 月 1 日为周四，或闰年 1 月 1 日为周三」。最近 53 周年份有 2015、2020、2026 年。',
+        wk_faq_q2: '为什么 1 月 1 日有时属于上一年的最后一周？',
+        wk_faq_a2: '因为 ISO 周以「包含 1 月 4 日的那一周」作为新年第一周。如果 1 月 1 日落在周五、周六或周日，它所在的这一周大部分天数属于上一年，因此会被归入上一年的第 52 或 53 周。',
+        wk_faq_q3: 'ISO 周数和日常说的「第几周」一样吗？',
+        wk_faq_a3: '不一定。国内很多场合把 1 月 1 日所在的周直接算作第 1 周，这更接近美式周的算法。如果你的场景是考勤、校历等内部口径，建议先确认单位采用哪种规则，工具已并列展示两种结果。',
+        wk_faq_q4: '支持哪些年份范围？',
+        wk_faq_a4: '公历支持 1900-01-31 至 2100-12-31，年份模式支持 1900 至 2100 年。',
+        wk_faq_q5: '结果能用于法律或官方证明吗？',
+        wk_faq_a5: '不能。本工具仅提供日期换算辅助，不同机构对周数口径可能有不同约定，正式场合请以相关单位的规则为准。',
+        wk_disclaimer_prefix: '免责声明：',
+        wk_disclaimer_body: '本工具仅提供日期计算，计算结果基于用户输入，不构成任何法律或官方证明。周数计算遵循 ISO 8601 标准，不同地区习惯可能存在差异。',
+        wk_related_title: '相关工具',
+        wk_rel1_name: '年龄计算器', wk_rel1_desc: '周岁与虚岁 · 生日倒计时',
+        wk_rel2_name: '日期间隔计算器', wk_rel2_desc: '两个日期之间的天数差',
+        wk_rel3_name: '倒数日/纪念日', wk_rel3_desc: '倒数与已过天数 · 纪念日管理',
+        wk_rel4_name: '世界时钟', wk_rel4_desc: 'World Clock · 多时区实时时间',
+        wk_rel5_name: '睡眠计算器', wk_rel5_desc: '根据睡眠周期计算最佳就寝与起床时间',
+        wk_weeks: '周', wk_days: '天', wk_weekdays: '日,一,二,三,四,五,六',
+        wk_weekday_prefix: '星期', wk_week_num: '第 {n} 周',
+        wk_date_fmt: '{y}年{m}月{d}日', wk_md_fmt: '{m}月{d}日',
+        wk_err_date: '请选择有效的查询日期。', wk_err_year: '请输入 1900 至 2100 之间的年份。',
+        wk_err_week: '{y} 年共有 {n} 周，请输入 1 至 {n} 之间的周数。',
+        wk_weeks_total: '该年共有 {n} 周', wk_valid_year: '请输入有效年份',
+        wk_hero_year: '全年周数', wk_hero_specify: '指定周数', wk_cross_year: '（跨年）',
+        wk_day_of_year_val: '第 {n} 天',
+        wk_chart_empty: '暂无数据', wk_chart_title_dyn: '{y} 年周次进度', wk_chart_total: '共 {n} 周',
+        wk_chart_current_dyn: ' · 当前第 {n} 周',
+        wk_chart_first: '第 1 周：', wk_chart_last: '第 {n} 周：',
+        wk_chart_start_suffix: ' 起', wk_chart_end_suffix: ' 止',
+        wk_table_empty: '暂无数据。',
+        wk_status_current: '当前周', wk_status_past: '已过去', wk_status_future: '未开始'
+      };
+      var en = {
+        wk_back: 'Back to Home', wk_title: 'Week Number Lookup', wk_navsub: 'Week numbers by year · ISO 8601 standard',
+        wk_themeToggle: 'Toggle theme', wk_themeDark: 'Dark', wk_themeLight: 'Light',
+        wk_h1: 'Week Number Lookup',
+        wk_head_sub: 'Enter a year or date to look up the corresponding week number, based on the ISO 8601 week standard, suitable for project schedules, attendance and reports.',
+        wk_input_title: 'Date Info', wk_mode_aria: 'Query method',
+        wk_mode_date: 'By date', wk_mode_year: 'By year', wk_mode_week: 'By week',
+        wk_legend_date: 'Query date', wk_label_date: 'Date', wk_hint_date: 'Defaults to today; change to any date',
+        wk_btn_today: 'Use today',
+        wk_legend_year: 'Query year', wk_label_year: 'Year', wk_hint_year: 'Supports 1900 - 2100',
+        wk_btn_thisyear: 'This year',
+        wk_legend_week: 'Year + week lookup', wk_label_week: 'Week', wk_btn_thisweek: 'This week',
+        wk_result_title: 'Result', wk_today_prefix: 'Today: ',
+        wk_hero_current: 'Current week', wk_weeks_unit: 'wks',
+        wk_iso_year: 'ISO year', wk_range: 'Week range', wk_ref_date: 'Reference date', wk_weekday: 'Weekday',
+        wk_iso_year_val: '{y}',
+        wk_day_of_year: 'Day of year', wk_weeks_in_year: 'Weeks in year', wk_remain_weeks: 'Weeks left', wk_progress: 'Year progress',
+        wk_compare_title: 'Comparison of the two week systems', wk_iso_tag: 'Monday first', wk_us_tag: 'Sunday first',
+        wk_weeks_label: 'Weeks', wk_start_date: 'Start date', wk_end_date: 'End date', wk_us_week: 'US week',
+        wk_chart_title: 'Yearly week progress', wk_chart_past: 'Weeks passed', wk_chart_current: 'Current week position',
+        wk_chart_aria: 'Yearly week progress axis',
+        wk_chart_caption: 'The horizontal axis is the week of the year; the blue part shows the progress from week 1 to the current week.',
+        wk_table_title: 'Weeks of the year', wk_th_week: 'Week', wk_th_start: 'Start date', wk_th_end: 'End date', wk_th_status: 'Status',
+        wk_empty_detail: 'Enter a date or year to see the week table.',
+        wk_content_title: 'How to use',
+        wk_content_1: 'This tool calculates week numbers based on the ', wk_strong_iso: 'ISO 8601',
+        wk_content_2: ' international standard, and also gives the US week (Sunday start) for comparison, suitable for attendance, project scheduling, financial reports and school calendars.',
+        wk_h3_three: 'Three query methods',
+        wk_li1_strong: 'By date', wk_li1_text: ': enter any date to see which week of the year it belongs to and the start/end dates of that week.',
+        wk_li2_strong: 'By year', wk_li2_text: ': enter a year to see how many weeks it has (52 or 53) and list the whole year\'s week table.',
+        wk_li3_strong: 'By week', wk_li3_text: ': enter a year and week number to look up the specific start/end dates of that week.',
+        wk_h3_iso: 'ISO 8601 week standard',
+        wk_li4_1: 'Each week starts on ', wk_li4_strong: 'Monday', wk_li4_2: ' and ends on Sunday.',
+        wk_li5_1: 'The week containing ', wk_li5_strong: 'January 4', wk_li5_2: ' is week 1 of that year.',
+        wk_li6: 'So week 1 may start in December of the previous year, and the last week may extend into January of the next year; this is normal.',
+        wk_li7: 'A year may have 52 or 53 weeks. The recent 53-week years are 2020, and the next is 2026.',
+        wk_ex_1: 'Example: ', wk_ex_2: ' is a Wednesday; by the ISO standard it is in ', wk_ex_3: ' (2024-12-30 to 2025-01-05); but by the US week it is in ', wk_ex_4: ' (2024-12-29 to 2025-01-04).',
+        wk_h3_us: 'Differences of the US week',
+        wk_p_us_1: 'The US week starts on ', wk_p_us_strong: 'Sunday', wk_p_us_2: ' and uses the week containing January 1 as week 1. Because the rules differ, the same date may fall in different week numbers, especially near the year boundary. The comparison card shows both results side by side.',
+        wk_h3_uses: 'Common uses',
+        wk_use1: 'Attendance and scheduling: determine which week a date belongs to, for weekly reports and work-hour stats.',
+        wk_use2: 'Project scheduling: split tasks by week and use week numbers as milestone markers.',
+        wk_use3: 'Financial reports: some companies use ISO week numbers for weekly financial reports.',
+        wk_use4: 'School calendars: teaching weeks usually start from the first week of term and can be converted with the date interval tool.',
+        wk_faq_title: 'FAQ',
+        wk_faq_q1: 'Why do some years have 53 weeks?',
+        wk_faq_a1: 'ISO 8601 says a year has 53 weeks if it is a leap year and January 1 is a Thursday, or if January 1 is a Wednesday (common year) / Thursday (leap year). A common saying is "January 1 is a Thursday, or a Wednesday in a leap year". Recent 53-week years include 2015, 2020 and 2026.',
+        wk_faq_q2: 'Why does January 1 sometimes belong to the last week of the previous year?',
+        wk_faq_a2: 'Because ISO weeks use "the week containing January 4" as week 1 of the new year. If January 1 falls on a Friday, Saturday or Sunday, most days of that week belong to the previous year, so it is counted as week 52 or 53 of the previous year.',
+        wk_faq_q3: 'Is the ISO week number the same as the everyday "which week"?',
+        wk_faq_a3: 'Not necessarily. Many places in China count the week containing January 1 as week 1, which is closer to the US method. If your scenario is internal attendance or a school calendar, confirm which rule your organization uses; the tool shows both results side by side.',
+        wk_faq_q4: 'What year range is supported?',
+        wk_faq_a4: 'The Gregorian calendar supports 1900-01-31 to 2100-12-31, and year mode supports 1900 to 2100.',
+        wk_faq_q5: 'Can the result be used for legal or official proof?',
+        wk_faq_a5: 'No. This tool only provides date conversion help; different organizations may have different week-number conventions, so in formal settings the rules of the relevant organization should prevail.',
+        wk_disclaimer_prefix: 'Disclaimer: ',
+        wk_disclaimer_body: 'This tool only provides date calculations; results are based on user input and do not constitute any legal or official proof. Week calculation follows the ISO 8601 standard; conventions may differ by region.',
+        wk_related_title: 'Related Tools',
+        wk_rel1_name: 'Age Calculator', wk_rel1_desc: 'Real & nominal age · birthday countdown',
+        wk_rel2_name: 'Date Interval Calculator', wk_rel2_desc: 'Days between two dates',
+        wk_rel3_name: 'Countdown / Anniversary', wk_rel3_desc: 'Countdown & days since · anniversary manager',
+        wk_rel4_name: 'World Clock', wk_rel4_desc: 'World Clock · real-time multiple time zones',
+        wk_rel5_name: 'Sleep Calculator', wk_rel5_desc: 'Calculate best bed and wake times from sleep cycles',
+        wk_weeks: 'wks', wk_days: 'days', wk_weekdays: 'Sun,Mon,Tue,Wed,Thu,Fri,Sat',
+        wk_weekday_prefix: '', wk_week_num: 'Week {n}',
+        wk_date_fmt: '{y}-{m}-{d}', wk_md_fmt: '{m}-{d}',
+        wk_err_date: 'Please select a valid query date.', wk_err_year: 'Please enter a year between 1900 and 2100.',
+        wk_err_week: '{y} has {n} weeks; please enter a week between 1 and {n}.',
+        wk_weeks_total: 'This year has {n} weeks', wk_valid_year: 'Please enter a valid year',
+        wk_hero_year: 'Weeks in year', wk_hero_specify: 'Specified week', wk_cross_year: ' (cross-year)',
+        wk_day_of_year_val: 'Day {n}',
+        wk_chart_empty: 'No data', wk_chart_title_dyn: '{y} week progress', wk_chart_total: '{n} weeks total',
+        wk_chart_current_dyn: ' · current week {n}',
+        wk_chart_first: 'Week 1: ', wk_chart_last: 'Week {n}: ',
+        wk_chart_start_suffix: ' start', wk_chart_end_suffix: ' end',
+        wk_table_empty: 'No data.',
+        wk_status_current: 'Current', wk_status_past: 'Past', wk_status_future: 'Upcoming'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      --chart-principal: #0f4c81;
+      --chart-interest: #d97706;
+      --chart-grid: #e2e8f0;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      --chart-principal: #38bdf8;
+      --chart-interest: #fbbf24;
+      --chart-grid: #334155;
+    }
+
+    * { box-sizing: border-box }
+    
+    /* 修复 4: 防止 hidden 属性被意外覆盖 */
+    [hidden] { display: none !important; }
+    
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+    h3 { font-size: 1rem; margin: 0 0 10px }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 20px }
+
+    .segmented {
+      display: flex; gap: 4px; padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .segmented label { flex: 1; position: relative; cursor: pointer; font-size: 14px; color: var(--ink-soft); margin: 0 }
+    .segmented input { position: absolute; opacity: 0; width: 0; height: 0 }
+    .segmented span { display: block; text-align: center; padding: 8px 6px; border-radius: 7px; font-weight: 600; transition: background-color .15s, color .15s }
+    .segmented input:checked+span { background: var(--brand-soft); color: var(--brand) }
+
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px }
+    .field { display: flex; flex-direction: column; gap: 6px }
+    .field label { font-size: 13px; color: var(--ink-soft); font-weight: 500 }
+    .field .hint { font-size: 12px; color: var(--ink-mute); font-weight: 400 }
+    input[type=number] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 15px;
+      font-variant-numeric: tabular-nums; color: var(--ink); background: var(--card); transition: border-color .15s, box-shadow .15s
+    }
+    input[type=number]:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12) }
+    input[type=date] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 15px;
+      font-variant-numeric: tabular-nums; color: var(--ink); background: var(--card); transition: border-color .15s, box-shadow .15s
+    }
+    input[type=date]:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12) }
+    fieldset { border: none; padding: 0; margin: 20px 0 0 }
+    legend { font-size: 13px; font-weight: 600; color: var(--brand); padding: 0; margin-bottom: 10px; letter-spacing: .02em; text-transform: uppercase }
+    .divider { height: 1px; background: var(--line); margin: 20px 0 0 }
+    .err { color: #b91c1c; font-size: 13px; margin: 12px 0 0; min-height: 1.2em }
+    [data-theme="dark"] .err { color: #fca5a5 }
+
+    .today-line { font-size: 13px; color: var(--ink-mute); margin: 0 0 12px }
+
+    .result-hero { background: linear-gradient(135deg, #0f4c81, #1a6aa8); color: #fff; border-radius: 11px; padding: 18px 20px; margin-bottom: 16px }
+    .result-hero .label { font-size: 13px; opacity: .85; margin-bottom: 4px }
+    .result-hero .value { font-size: clamp(1.7rem, 4vw, 2.15rem); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em }
+    .result-hero .value small { font-size: .5em; font-weight: 500; opacity: .8; margin-left: 4px }
+
+    .breakdown { list-style: none; margin: 0 0 16px; padding: 0; font-size: 14px }
+    .breakdown li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line) }
+    .breakdown li:last-child { border-bottom: none }
+    .breakdown .k { color: var(--ink-soft); flex: 0 0 auto }
+    .breakdown .v { font-variant-numeric: tabular-nums; font-weight: 500; text-align: right }
+    .breakdown .v.save { color: var(--accent) }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px }
+    .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px }
+    .stat .k { font-size: 12px; color: var(--ink-mute) }
+    .stat .v { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px }
+
+    .compare { padding: 22px }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+    .strategy { border: 1px solid var(--line); border-radius: 11px; padding: 16px 16px 14px; background: var(--surface-3) }
+    .strategy h3 { display: flex; align-items: center; gap: 8px; font-size: .98rem }
+    .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand) }
+    .srow { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 14px; border-bottom: 1px dashed var(--line) }
+    .srow:last-child { border-bottom: none }
+    .srow .k { color: var(--ink-soft) }
+    .srow .v { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right }
+    .srow .v.save { color: var(--accent) }
+
+    .chart { padding: 22px }
+    .chart-legend { display: flex; gap: 18px; margin-bottom: 10px; font-size: 13px; color: var(--ink-soft); flex-wrap: wrap }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 6px }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block }
+    .swatch.p { background: var(--chart-principal) }
+    .swatch.i { background: var(--chart-interest) }
+    .chart-figure { margin: 0 }
+    .chart-svg { width: 100%; height: auto; display: block; overflow: visible }
+    .chart figcaption { font-size: 12px; color: var(--ink-mute); margin-top: 10px; line-height: 1.6 }
+
+    .amort { padding: 22px }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 11px }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 520px }
+    thead th { background: var(--surface-2); text-align: left; padding: 10px 12px; font-weight: 600; color: var(--ink-soft); border-bottom: 1px solid var(--line); white-space: nowrap; font-size: 12.5px }
+    tbody td { padding: 9px 12px; text-align: left; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line); white-space: nowrap }
+    tbody tr:nth-child(even) { background: var(--surface-3) }
+    tbody tr:last-child td { border-bottom: none }
+    tbody tr.cur-row td { background: var(--brand-soft); font-weight: 600 }
+    tbody tr.cur-row td:first-child { color: var(--brand) }
+    .empty-row td { text-align: center !important; color: var(--ink-mute); padding: 18px }
+    .st-cur { color: var(--brand); font-weight: 700 }
+    .st-past { color: var(--ink-mute) }
+    .st-future { color: var(--accent) }
+
+    .btn { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 14px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit }
+    .btn:hover { background: var(--brand-soft); border-color: #c7dcee }
+    .btn-inline { margin-top: 0; padding: 9px 14px; font-size: 13px }
+
+    .content { padding: 22px }
+    .content h2 { margin-top: 26px }
+    .content h2:first-of-type { margin-top: 0 }
+    .content h3 { margin-top: 20px }
+    .content p { margin: 0 0 12px; color: var(--ink-soft) }
+    .content ul { margin: 0 0 12px; padding-left: 20px; color: var(--ink-soft) }
+    .content li { margin-bottom: 6px }
+    .content strong { color: var(--ink) }
+    .example { background: var(--surface-2); border-left: 3px solid var(--brand); border-radius: 0 8px 8px 0; padding: 11px 14px; font-size: 13.5px; color: var(--ink-soft); margin: 0 0 14px }
+    .example b { color: var(--ink); font-variant-numeric: tabular-nums }
+
+    .faq { padding: 22px }
+    details { border-bottom: 1px solid var(--line); padding: 12px 0 }
+    details:last-of-type { border-bottom: none }
+    summary { cursor: pointer; font-weight: 600; font-size: 14.5px; list-style: none; display: flex; justify-content: space-between; gap: 12px }
+    summary::-webkit-details-marker { display: none }
+    summary::after { content: "+"; color: var(--brand); font-weight: 400; font-size: 18px; line-height: 1 }
+    details[open] summary::after { content: "−" }
+    details p { margin: 8px 0 0; color: var(--ink-soft); font-size: 14px }
+
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0 }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    .site-footer { margin-top: 40px; padding: 24px 20px; border-top: 1px solid var(--line); background: var(--card); color: var(--ink-mute); font-size: 13px; text-align: center }
+    .site-footer a { color: var(--ink); text-decoration: none; margin: 0 6px }
+    .site-footer a:hover { color: var(--brand); text-decoration: underline }
+
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2 }
+      .input-panel { order: 1 }
+      .compare-grid { grid-template-columns: 1fr }
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (max-width:420px) {
+      .stat-grid { grid-template-columns: 1fr }
+      .field-grid { grid-template-columns: 1fr }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="wk_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="wk_title">周数查询</div>
+        <div class="nav-subtitle" data-i18n="wk_navsub">年份周数查询 · ISO 8601 标准</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="wk_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="wk_themeDark" data-i18n-light="wk_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="wk_h1">周数查询</h1>
+      <p class="sub" data-i18n="wk_head_sub">输入年份或日期，查询对应的周数，支持 ISO 8601 周标准，适用于工期、考勤、报表等场景。</p>
+    </header>
+
+    <div class="layout">
+      <!-- ============ 输入面板 ============ -->
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="wk_input_title">日期信息</h2>
+
+        <div class="segmented" role="radiogroup" aria-label="查询方式" data-i18n-aria="wk_mode_aria">
+          <label><input type="radio" name="mode" value="date" checked><span data-i18n="wk_mode_date">按日期</span></label>
+          <label><input type="radio" name="mode" value="year"><span data-i18n="wk_mode_year">按年份</span></label>
+          <label><input type="radio" name="mode" value="week"><span data-i18n="wk_mode_week">按周数</span></label>
+        </div>
+
+        <fieldset id="modeDate">
+          <legend data-i18n="wk_legend_date">查询日期</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="queryDate" data-i18n="wk_label_date">日期</label>
+              <input type="date" id="queryDate" min="1900-01-31" max="2100-12-31">
+              <span class="hint" data-i18n="wk_hint_date">默认今天，可改为任意日期</span>
+            </div>
+            <div class="field" style="justify-content:flex-end">
+              <button type="button" class="btn btn-inline" id="btnToday" data-i18n="wk_btn_today">使用今天</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset id="modeYear" hidden>
+          <legend data-i18n="wk_legend_year">查询年份</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="queryYear" data-i18n="wk_label_year">年份</label>
+              <input type="number" id="queryYear" min="1900" max="2100" step="1">
+              <span class="hint" data-i18n="wk_hint_year">支持 1900 - 2100</span>
+            </div>
+            <div class="field" style="justify-content:flex-end">
+              <button type="button" class="btn btn-inline" id="btnThisYear" data-i18n="wk_btn_thisyear">今年</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset id="modeWeek" hidden>
+          <legend data-i18n="wk_legend_week">按年 + 周数反查</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="weekYear" data-i18n="wk_label_year">年份</label>
+              <input type="number" id="weekYear" min="1900" max="2100" step="1">
+            </div>
+            <div class="field">
+              <label for="weekNum" data-i18n="wk_label_week">周数</label>
+              <input type="number" id="weekNum" min="1" max="53" step="1">
+              <span class="hint" id="weekNumHint">该年共有 52 周</span>
+            </div>
+            <div class="field" style="justify-content:flex-end">
+              <button type="button" class="btn btn-inline" id="btnThisWeek" data-i18n="wk_btn_thisweek">本周</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <p class="err" id="errMsg" role="alert"></p>
+      </section>
+
+      <!-- ============ 结果面板 ============ -->
+      <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px" data-i18n="wk_result_title">计算结果</h2>
+        <p class="today-line" id="todayLine">今天：—</p>
+        <div class="result-hero">
+          <div class="label" id="heroLabel">当前周数</div>
+          <div class="value" id="outTotal">—<small data-i18n="wk_weeks_unit">周</small></div>
+        </div>
+        <ul class="breakdown">
+          <li><span class="k" data-i18n="wk_iso_year">ISO 周年</span><span class="v" id="outISOYear">—</span></li>
+          <li><span class="k" data-i18n="wk_range">本周起止</span><span class="v" id="outRange">—</span></li>
+          <li><span class="k" data-i18n="wk_ref_date">参考日期</span><span class="v" id="outRefDate">—</span></li>
+          <li><span class="k" data-i18n="wk_weekday">星期</span><span class="v" id="outWeekday">—</span></li>
+          <li><span class="k" data-i18n="wk_day_of_year">年内第几天</span><span class="v" id="outDayOfYear">—</span></li>
+          <li><span class="k" data-i18n="wk_weeks_in_year">全年总周数</span><span class="v" id="outWeeksInYear">—</span></li>
+          <li><span class="k" data-i18n="wk_remain_weeks">剩余周数</span><span class="v save" id="outRemainWeeks">—</span></li>
+          <li><span class="k" data-i18n="wk_progress">全年周进度</span><span class="v" id="outProgress">—</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <!-- ============ 对比卡片 ============ -->
+    <section class="card compare" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title" data-i18n="wk_compare_title">两种周数口径对比</h2>
+      <div class="compare-grid">
+        <article class="strategy" id="cardA">
+          <h3>ISO 8601 <span data-i18n="wk_weeks">周</span> <span class="tag" data-i18n="wk_iso_tag">周一为周首日</span></h3>
+          <div class="srow"><span class="k" data-i18n="wk_weeks_label">周数</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="wk_start_date">起始日期</span><span class="v" id="aInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="wk_end_date">结束日期</span><span class="v" id="aTime">—</span></div>
+        </article>
+        <article class="strategy" id="cardB">
+          <h3><span data-i18n="wk_us_week">美式周</span> <span class="tag" data-i18n="wk_us_tag">周日为周首日</span></h3>
+          <div class="srow"><span class="k" data-i18n="wk_weeks_label">周数</span><span class="v" id="bPay">—</span></div>
+          <div class="srow"><span class="k" data-i18n="wk_start_date">起始日期</span><span class="v" id="bInterest">—</span></div>
+          <div class="srow"><span class="k" data-i18n="wk_end_date">结束日期</span><span class="v" id="bTime">—</span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 图表 ============ -->
+    <section class="card chart" aria-labelledby="chart-title">
+      <h2 id="chart-title" data-i18n="wk_chart_title">全年周次进度</h2>
+      <div class="chart-legend">
+        <span><i class="swatch p"></i><span data-i18n="wk_chart_past">已经过的周</span></span>
+        <span><i class="swatch i"></i><span data-i18n="wk_chart_current">当前周位置</span></span>
+      </div>
+      <figure class="chart-figure">
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 200" role="img" aria-label="全年周次进度轴" data-i18n-aria="wk_chart_aria"></svg>
+        <figcaption id="chartCaption" data-i18n="wk_chart_caption">横轴为全年周次，蓝色部分表示从第 1 周到当前周已经度过的进度。</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ 周次表 ============ -->
+    <section class="card amort" aria-labelledby="amort-title">
+      <h2 id="amort-title" data-i18n="wk_table_title">全年周次表</h2>
+      <div class="table-scroll">
+        <table id="amortTable">
+          <thead>
+            <tr><th data-i18n="wk_th_week">周数</th><th data-i18n="wk_th_start">起始日期</th><th data-i18n="wk_th_end">结束日期</th><th data-i18n="wk_th_status">状态</th></tr>
+          </thead>
+          <tbody id="amortBody">
+            <tr class="empty-row"><td colspan="4" data-i18n="wk_empty_detail">请输入日期或年份后查看周次表。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ 说明 ============ -->
+    <section class="card content" aria-labelledby="content-title">
+      <h2 id="content-title" data-i18n="wk_content_title">使用说明</h2>
+      <p><span data-i18n="wk_content_1">本工具基于 </span><strong data-i18n="wk_strong_iso">ISO 8601</strong><span data-i18n="wk_content_2"> 国际标准计算周数，同时给出美式周（周日起始）的对照结果，适用于考勤统计、项目排期、财务报表、学校校历等场景。</span></p>
+
+      <h3 data-i18n="wk_h3_three">三种查询方式</h3>
+      <ul>
+        <li><strong data-i18n="wk_li1_strong">按日期</strong><span data-i18n="wk_li1_text">：输入任意日期，查询该日期属于当年的第几周，以及该周的起止日期。</span></li>
+        <li><strong data-i18n="wk_li2_strong">按年份</strong><span data-i18n="wk_li2_text">：输入年份，查询该年共有多少周（52 周或 53 周），并列出全年周次表。</span></li>
+        <li><strong data-i18n="wk_li3_strong">按周数</strong><span data-i18n="wk_li3_text">：输入年份与周数，反查该周对应的具体起止日期。</span></li>
+      </ul>
+
+      <h3 data-i18n="wk_h3_iso">ISO 8601 周标准</h3>
+      <ul>
+        <li><span data-i18n="wk_li4_1">每周从 </span><strong data-i18n="wk_li4_strong">星期一</strong><span data-i18n="wk_li4_2"> 开始，到星期日结束。</span></li>
+        <li><span data-i18n="wk_li5_1">包含当年 </span><strong data-i18n="wk_li5_strong">1 月 4 日</strong><span data-i18n="wk_li5_2"> 的那一周，定为该年的第 1 周。</span></li>
+        <li data-i18n="wk_li6">因此第 1 周可能从上一年 12 月开始，最后一周可能延伸到下一年 1 月，这是正常现象。</li>
+        <li data-i18n="wk_li7">一年可能是 52 周或 53 周。最近出现 53 周的年份是 2020 年，下一次是 2026 年。</li>
+      </ul>
+
+      <div class="example"><span data-i18n="wk_ex_1">示例：</span><b>2025-01-01</b><span data-i18n="wk_ex_2"> 是星期三，按 ISO 标准属于 </span><b>2025 年第 1 周</b><span data-i18n="wk_ex_3">（2024-12-30 至 2025-01-05）；但按美式周计算，它属于 </span><b>第 1 周</b><span data-i18n="wk_ex_4">（2024-12-29 至 2025-01-04）。</span></div>
+
+      <h3 data-i18n="wk_h3_us">美式周的差异</h3>
+      <p><span data-i18n="wk_p_us_1">美式周以 </span><strong data-i18n="wk_p_us_strong">星期日</strong><span data-i18n="wk_p_us_2"> 为每周第一天，并以 1 月 1 日所在的周作为第 1 周。由于规则不同，同一个日期在两种口径下可能落在不同的周数，跨年附近尤其明显。工具在对比卡片中并列展示两种结果，方便对照。</span></p>
+
+      <h3 data-i18n="wk_h3_uses">常见用途</h3>
+      <ul>
+        <li data-i18n="wk_use1">考勤与排班：确定某个日期属于第几周，便于周报与工时统计。</li>
+        <li data-i18n="wk_use2">项目排期：按周拆分任务，用周数作为里程碑标识。</li>
+        <li data-i18n="wk_use3">财务报表：部分企业的财务周报采用 ISO 周编号。</li>
+        <li data-i18n="wk_use4">学校校历：教学周次通常以开学第一周为起点，可结合日期间隔工具换算。</li>
+      </ul>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="card faq" aria-labelledby="faq-title">
+      <h2 id="faq-title" data-i18n="wk_faq_title">常见问题</h2>
+      <details open>
+        <summary data-i18n="wk_faq_q1">为什么有些年份有 53 周？</summary>
+        <p data-i18n="wk_faq_a1">ISO 8601 规定，一年有 53 周的条件是：该年为闰年且 1 月 1 日是星期四，或者该年 1 月 1 日是星期三（平年）／星期四（闰年）。常见说法是「1 月 1 日为周四，或闰年 1 月 1 日为周三」。最近 53 周年份有 2015、2020、2026 年。</p>
+      </details>
+      <details>
+        <summary data-i18n="wk_faq_q2">为什么 1 月 1 日有时属于上一年的最后一周？</summary>
+        <p data-i18n="wk_faq_a2">因为 ISO 周以「包含 1 月 4 日的那一周」作为新年第一周。如果 1 月 1 日落在周五、周六或周日，它所在的这一周大部分天数属于上一年，因此会被归入上一年的第 52 或 53 周。</p>
+      </details>
+      <details>
+        <summary data-i18n="wk_faq_q3">ISO 周数和日常说的「第几周」一样吗？</summary>
+        <p data-i18n="wk_faq_a3">不一定。国内很多场合把 1 月 1 日所在的周直接算作第 1 周，这更接近美式周的算法。如果你的场景是考勤、校历等内部口径，建议先确认单位采用哪种规则，工具已并列展示两种结果。</p>
+      </details>
+      <details>
+        <summary data-i18n="wk_faq_q4">支持哪些年份范围？</summary>
+        <p data-i18n="wk_faq_a4">公历支持 1900-01-31 至 2100-12-31，年份模式支持 1900 至 2100 年。</p>
+      </details>
+      <details>
+        <summary data-i18n="wk_faq_q5">结果能用于法律或官方证明吗？</summary>
+        <p data-i18n="wk_faq_a5">不能。本工具仅提供日期换算辅助，不同机构对周数口径可能有不同约定，正式场合请以相关单位的规则为准。</p>
+      </details>
+    </section>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="wk_disclaimer_prefix">免责声明：</strong><span data-i18n="wk_disclaimer_body">本工具仅提供日期计算，计算结果基于用户输入，不构成任何法律或官方证明。周数计算遵循 ISO 8601 标准，不同地区习惯可能存在差异。</span></p>
+    </div>
+
+        <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="wk_related_title">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/age-calculator/">
+          <span class="related-name" data-i18n="wk_rel1_name">年龄计算器</span>
+          <span class="related-desc" data-i18n="wk_rel1_desc">周岁与虚岁 · 生日倒计时</span>
+        </a>
+        <a class="related-item" href="../../tools/date-interval/">
+          <span class="related-name" data-i18n="wk_rel2_name">日期间隔计算器</span>
+          <span class="related-desc" data-i18n="wk_rel2_desc">两个日期之间的天数差</span>
+        </a>
+        <a class="related-item" href="../../tools/countdown/">
+          <span class="related-name" data-i18n="wk_rel3_name">倒数日/纪念日</span>
+          <span class="related-desc" data-i18n="wk_rel3_desc">倒数与已过天数 · 纪念日管理</span>
+        </a>
+        <a class="related-item" href="../../tools/world-clock/">
+          <span class="related-name" data-i18n="wk_rel4_name">世界时钟</span>
+          <span class="related-desc" data-i18n="wk_rel4_desc">World Clock · 多时区实时时间</span>
+        </a>
+        <a class="related-item" href="../../tools/sleep-calculator/">
+          <span class="related-name" data-i18n="wk_rel5_name">睡眠计算器</span>
+          <span class="related-desc" data-i18n="wk_rel5_desc">根据睡眠周期计算最佳就寝与起床时间</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      var DAY_MS = 86400000;
+      var WEEK_CN = t('wk_weekdays').split(',');
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function toISO(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+      function fmtDate(d) { return t('wk_date_fmt').replace('{y}', d.getFullYear()).replace('{m}', d.getMonth() + 1).replace('{d}', d.getDate()); }
+      function fmtMD(d) { return t('wk_md_fmt').replace('{m}', d.getMonth() + 1).replace('{d}', d.getDate()); }
+      function fmtShort(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+      function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+      function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+      function diffDays(a, b) {
+        return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) -
+          Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / DAY_MS);
+      }
+      function fmtNum(n) { return isFinite(n) ? n.toLocaleString('zh-CN') : '—'; }
+
+      function parseISO(v) {
+        if (!v) return null;
+        var p = String(v).split('-');
+        if (p.length !== 3) return null;
+        var y = +p[0], m = +p[1], d = +p[2];
+        if (!y || !m || !d) return null;
+        var dt = new Date(y, m - 1, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+        return dt;
+      }
+
+      /* ============================================================
+       *  ISO 8601 周计算
+       * ============================================================ */
+      function isoWeekInfo(date) {
+        var d = startOfDay(date);
+        var dayNum = (d.getDay() + 6) % 7;           // 周一 = 0
+        var thursday = addDays(d, 3 - dayNum);       // 本周四
+        var isoYear = thursday.getFullYear();
+
+        var jan4 = new Date(isoYear, 0, 4);
+        var jan4DayNum = (jan4.getDay() + 6) % 7;
+        var week1Monday = addDays(jan4, -jan4DayNum);
+
+        var week = Math.floor(diffDays(week1Monday, d) / 7) + 1;
+        var monday = addDays(d, -dayNum);
+
+        return {
+          year: isoYear,
+          week: week,
+          monday: monday,
+          sunday: addDays(monday, 6)
+        };
+      }
+
+      function isoWeeksInYear(y) {
+        return isoWeekInfo(new Date(y, 11, 28)).week;
+      }
+
+      function isoWeekMonday(y, w) {
+        var jan4 = new Date(y, 0, 4);
+        var jan4DayNum = (jan4.getDay() + 6) % 7;
+        var week1Monday = addDays(jan4, -jan4DayNum);
+        return addDays(week1Monday, (w - 1) * 7);
+      }
+
+      /* ============================================================
+       *  美式周计算（周日起始，1 月 1 日所在周为第 1 周）
+       * ============================================================ */
+      function usWeekInfo(date) {
+        var d = startOfDay(date);
+        var y = d.getFullYear();
+        var jan1 = new Date(y, 0, 1);
+        var offset = jan1.getDay();               // 0 = 周日
+        var doy = diffDays(jan1, d);
+        var week = Math.floor((doy + offset) / 7) + 1;
+        var start = addDays(d, -d.getDay());
+        return { year: y, week: week, start: start, end: addDays(start, 6) };
+      }
+
+      /* ============================================================
+       *  模式
+       * ============================================================ */
+      function currentMode() {
+        var el = document.querySelector('input[name="mode"]:checked');
+        return el ? el.value : 'date';
+      }
+
+      function resetOutputs() {
+        $('outTotal').innerHTML = '—<small>' + t('wk_weeks_unit') + '</small>';
+        ['outISOYear', 'outRange', 'outRefDate', 'outWeekday', 'outDayOfYear',
+          'outWeeksInYear', 'outRemainWeeks', 'outProgress',
+          'aPay', 'aInterest', 'aTime', 'bPay', 'bInterest', 'bTime'].forEach(function (id) {
+            $(id).textContent = '—';
+          });
+        $('chartSvg').innerHTML = '';
+        $('amortBody').innerHTML = '<tr class="empty-row"><td colspan="4">' + t('wk_empty_detail') + '</td></tr>';
+      }
+
+      /* ============================================================
+       *  主计算
+       * ============================================================ */
+      function recalc() {
+        var mode = currentMode();
+        var errEl = $('errMsg');
+        var today = startOfDay(new Date());
+        var nowIso = isoWeekInfo(today);
+
+        var isoInfo = null;       // 焦点周信息
+        var refDate = null;       // 参考日期
+        var heroLabel = t('wk_hero_current');
+        var heroValue = '—';
+        var totalWeeks = 0;
+        var focusWeek = -1;       // -1 表示当前视图没有高亮周
+        var y = -1;               // 用于 year 模式的进度计算
+
+        if (mode === 'date') {
+          var q = parseISO($('queryDate').value);
+          if (!q) {
+            resetOutputs();
+            errEl.textContent = t('wk_err_date');
+            return;
+          }
+          isoInfo = isoWeekInfo(q);
+          refDate = startOfDay(q);
+          totalWeeks = isoWeeksInYear(isoInfo.year);
+          heroLabel = t('wk_hero_current');
+          heroValue = isoInfo.week;
+          focusWeek = isoInfo.week;
+
+        } else if (mode === 'year') {
+          y = parseInt($('queryYear').value, 10);
+          if (!y || y < 1900 || y > 2100) {
+            resetOutputs();
+            errEl.textContent = t('wk_err_year');
+            return;
+          }
+          var total = isoWeeksInYear(y);
+          var monday1 = isoWeekMonday(y, 1);
+          isoInfo = { year: y, week: 1, monday: monday1, sunday: addDays(monday1, 6) };
+          refDate = monday1;
+          totalWeeks = total;
+          heroLabel = t('wk_hero_year');
+          heroValue = total;
+          
+          if (y === nowIso.year) {
+            focusWeek = nowIso.week;
+            isoInfo.week = nowIso.week; // 如果是今年，展示真实当前周数
+          } else {
+            focusWeek = -1; // 查询过去或未来年份，不高亮
+          }
+
+        } else {
+          var wy = parseInt($('weekYear').value, 10);
+          var wn = parseInt($('weekNum').value, 10);
+          if (!wy || wy < 1900 || wy > 2100) {
+            resetOutputs();
+            errEl.textContent = t('wk_err_year');
+            return;
+          }
+          var tw = isoWeeksInYear(wy);
+          $('weekNumHint').textContent = t('wk_weeks_total').replace('{n}', tw);
+          if (!wn || wn < 1 || wn > tw) {
+            resetOutputs();
+            errEl.textContent = t('wk_err_week').replace('{y}', wy).replace(/\{n\}/g, tw);
+            return;
+          }
+          var mon = isoWeekMonday(wy, wn);
+          isoInfo = { year: wy, week: wn, monday: mon, sunday: addDays(mon, 6) };
+          refDate = mon;
+          totalWeeks = tw;
+          heroLabel = t('wk_hero_specify');
+          heroValue = wn;
+          focusWeek = wn;
+        }
+
+        errEl.textContent = '';
+
+        var isoYear = isoInfo.year;
+        var week = isoInfo.week;
+        var monday = isoInfo.monday;
+        var sunday = isoInfo.sunday;
+        
+        // 修复 1: 图表中的总结束日期，应为该年最后一周的周日
+        var chartEndDate = addDays(monday, totalWeeks * 7 - 1);
+        
+        var dayOfYear = diffDays(new Date(refDate.getFullYear(), 0, 1), refDate) + 1;
+        
+        // 修复 3: 重新计算进度和剩余周数
+        var progressWeek = 0;
+        if (mode === 'date' || mode === 'week') progressWeek = focusWeek;
+        else if (mode === 'year') {
+            if (y < nowIso.year) progressWeek = totalWeeks;
+            else if (y === nowIso.year) progressWeek = nowIso.week;
+        }
+        
+        var remainWeeks = totalWeeks - progressWeek;
+        var progress = totalWeeks > 0 ? (progressWeek / totalWeeks * 100) : 0;
+
+        /* ---------- 结果面板 ---------- */
+        $('heroLabel').textContent = heroLabel;
+        $('outTotal').innerHTML = heroValue + '<small>' + t('wk_weeks_unit') + '</small>';
+        $('outISOYear').textContent = t('wk_iso_year_val').replace('{y}', isoYear) + (isoYear !== refDate.getFullYear() ? t('wk_cross_year') : '');
+        $('outRange').textContent = fmtShort(monday) + ' ~ ' + fmtShort(sunday);
+        $('outRefDate').textContent = fmtDate(refDate);
+        $('outWeekday').textContent = t('wk_weekday_prefix') + WEEK_CN[refDate.getDay()];
+        $('outDayOfYear').textContent = t('wk_day_of_year_val').replace('{n}', fmtNum(dayOfYear));
+        $('outWeeksInYear').textContent = totalWeeks + ' ' + t('wk_weeks');
+        $('outRemainWeeks').textContent = remainWeeks + ' ' + t('wk_weeks');
+        $('outProgress').textContent = progress.toFixed(1) + '%';
+
+        /* ---------- 对比卡片 ---------- */
+        var us = usWeekInfo(refDate);
+        $('aPay').textContent = t('wk_week_num').replace('{n}', week);
+        $('aInterest').textContent = fmtShort(monday);
+        $('aTime').textContent = fmtShort(sunday);
+
+        $('bPay').textContent = t('wk_week_num').replace('{n}', us.week);
+        $('bInterest').textContent = fmtShort(us.start);
+        $('bTime').textContent = fmtShort(us.end);
+
+        /* ---------- 图表 ---------- */
+        renderChart(isoYear, totalWeeks, focusWeek, monday, chartEndDate);
+
+        /* ---------- 周次表 ---------- */
+        renderTable(isoYear, totalWeeks, focusWeek);
+      }
+
+      /* ============================================================
+       *  图表：全年周次进度轴
+       * ============================================================ */
+      function renderChart(year, total, focusWeek, firstMonday, lastSunday) {
+        var svg = $('chartSvg');
+
+        if (!total) {
+          svg.innerHTML = '<text x="380" y="100" text-anchor="middle" font-size="14" style="fill:var(--ink-mute)">' + t('wk_chart_empty') + '</text>';
+          return;
+        }
+
+        var x0 = 0, x1 = 760, barY = 66, barH = 22, r = barH / 2;
+        var X = function (w) {
+          if (total <= 1) return x0;
+          return x0 + (x1 - x0) * (w - 1) / (total - 1);
+        };
+
+        var p = [];
+        p.push('<text x="0" y="24" font-size="15" font-weight="600" style="fill:var(--ink)">' + t('wk_chart_title_dyn').replace('{y}', year) + '</text>');
+
+        var subTitle = t('wk_chart_total').replace('{n}', total);
+        if (focusWeek > 0) {
+            subTitle += t('wk_chart_current_dyn').replace('{n}', focusWeek);
+        }
+        p.push('<text x="760" y="24" text-anchor="end" font-size="13" style="fill:var(--ink-mute)">' + subTitle + '</text>');
+
+        // 底轨道
+        p.push('<rect x="' + x0 + '" y="' + barY + '" width="' + (x1 - x0) + '" height="' + barH +
+          '" rx="' + r + '" style="fill:var(--chart-grid)"/>');
+
+        // 修复 2: 如果 focusWeek = -1，不绘制进度条和当前标记
+        if (focusWeek > 0) {
+            var curX = X(focusWeek);
+            var w = curX - x0;
+            if (w > 0.5) {
+                p.push('<rect x="' + x0 + '" y="' + barY + '" width="' + w.toFixed(1) + '" height="' + barH +
+                    '" rx="' + r + '" style="fill:var(--chart-principal)"/>');
+            }
+            p.push('<circle cx="' + curX.toFixed(1) + '" cy="' + (barY + barH / 2) + '" r="8" ' +
+              'style="fill:var(--card);stroke:var(--chart-interest)" stroke-width="3"/>');
+
+            var labelX = Math.max(46, Math.min(714, curX));
+            p.push('<text x="' + labelX.toFixed(1) + '" y="' + (barY - 14) +
+              '" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--ink)">' + t('wk_week_num').replace('{n}', focusWeek) + '</text>');
+        }
+
+        // 刻度
+        var ticks = [1, Math.round(total * 0.25), Math.round(total * 0.5), Math.round(total * 0.75), total];
+        var seen = {};
+        ticks.forEach(function (t) {
+          if (t < 1 || t > total || seen[t]) return;
+          seen[t] = true;
+          var tx = X(t);
+          p.push('<line x1="' + tx.toFixed(1) + '" y1="' + (barY + barH + 4) + '" x2="' + tx.toFixed(1) +
+            '" y2="' + (barY + barH + 12) + '" style="stroke:var(--chart-grid)" stroke-width="1.5"/>');
+          p.push('<text x="' + tx.toFixed(1) + '" y="' + (barY + barH + 30) +
+            '" text-anchor="middle" font-size="12" style="fill:var(--ink-mute)">' + t + '</text>');
+        });
+
+        // 首尾说明
+        p.push('<text x="0" y="' + (barY + barH + 62) + '" font-size="12" style="fill:var(--ink-mute)">' +
+          t('wk_chart_first') + fmtDate(firstMonday) + t('wk_chart_start_suffix') + '</text>');
+        p.push('<text x="760" y="' + (barY + barH + 62) + '" text-anchor="end" font-size="12" style="fill:var(--ink-mute)">' +
+          t('wk_chart_last').replace('{n}', total) + fmtDate(lastSunday) + t('wk_chart_end_suffix') + '</text>');
+
+        svg.innerHTML = p.join('');
+      }
+
+      /* ============================================================
+       *  周次表
+       * ============================================================ */
+      function renderTable(year, total, focusWeek) {
+        var body = $('amortBody');
+
+        if (!total) {
+          body.innerHTML = '<tr class="empty-row"><td colspan="4">' + t('wk_table_empty') + '</td></tr>';
+          return;
+        }
+
+        var html = [];
+        for (var w = 1; w <= total; w++) {
+          var mon = isoWeekMonday(year, w);
+          var sun = addDays(mon, 6);
+          var isCur = (w === focusWeek);
+          
+          var statusText = '-';
+          var statusCls = '';
+          if (isCur) {
+              statusText = t('wk_status_current');
+              statusCls = 'st-cur';
+          } else if (focusWeek > 0) {
+              if (w < focusWeek) {
+                  statusText = t('wk_status_past');
+                  statusCls = 'st-past';
+              } else {
+                  statusText = t('wk_status_future');
+                  statusCls = 'st-future';
+              }
+          }
+
+          html.push(
+            '<tr' + (isCur ? ' class="cur-row"' : '') + '>' +
+            '<td>' + t('wk_week_num').replace('{n}', w) + '</td>' +
+            '<td>' + fmtShort(mon) + '</td>' +
+            '<td>' + fmtShort(sun) + '</td>' +
+            '<td class="' + statusCls + '">' + statusText + '</td>' +
+            '</tr>'
+          );
+        }
+        body.innerHTML = html.join('');
+      }
+
+      /* ============================================================
+       *  初始化
+       * ============================================================ */
+      function syncWeekMode() {
+        var y = parseInt($('weekYear').value, 10);
+        if (!y || y < 1900 || y > 2100) {
+          $('weekNumHint').textContent = t('wk_valid_year');
+          return;
+        }
+        var tw = isoWeeksInYear(y);
+        $('weekNumHint').textContent = t('wk_weeks_total').replace('{n}', tw);
+        var wn = parseInt($('weekNum').value, 10);
+        if (!wn || wn < 1) wn = 1;
+        if (wn > tw) wn = tw;
+        $('weekNum').value = String(wn);
+      }
+
+      function init() {
+        var today = startOfDay(new Date());
+        var iso = isoWeekInfo(today);
+
+        // 默认值
+        $('queryDate').value = toISO(today);
+        $('queryYear').value = String(today.getFullYear());
+        $('weekYear').value = String(iso.year);
+        $('weekNum').value = String(iso.week);
+        syncWeekMode();
+
+        $('todayLine').textContent = t('wk_today_prefix') + fmtDate(today) + ' ' + t('wk_weekday_prefix') + WEEK_CN[today.getDay()] +
+          ' · ' + t('wk_week_num').replace('{n}', iso.week);
+
+        // 模式切换
+        document.querySelectorAll('input[name="mode"]').forEach(function (r) {
+          r.addEventListener('change', function () {
+            var m = currentMode();
+            $('modeDate').hidden = m !== 'date';
+            $('modeYear').hidden = m !== 'year';
+            $('modeWeek').hidden = m !== 'week';
+            recalc();
+          });
+        });
+
+        // 日期模式
+        $('queryDate').addEventListener('input', recalc);
+        $('queryDate').addEventListener('change', recalc);
+        $('btnToday').addEventListener('click', function () {
+          $('queryDate').value = toISO(startOfDay(new Date()));
+          recalc();
+        });
+
+        // 年份模式
+        $('queryYear').addEventListener('input', recalc);
+        $('queryYear').addEventListener('change', recalc);
+        $('btnThisYear').addEventListener('click', function () {
+          $('queryYear').value = String(new Date().getFullYear());
+          recalc();
+        });
+
+        // 周数模式
+        $('weekYear').addEventListener('input', function () {
+          syncWeekMode();
+          recalc();
+        });
+        $('weekYear').addEventListener('change', function () {
+          syncWeekMode();
+          recalc();
+        });
+        $('weekNum').addEventListener('input', recalc);
+        $('weekNum').addEventListener('change', recalc);
+        $('btnThisWeek').addEventListener('click', function () {
+          var t = startOfDay(new Date());
+          var info = isoWeekInfo(t);
+          $('weekYear').value = String(info.year);
+          syncWeekMode();
+          $('weekNum').value = String(info.week);
+          recalc();
+        });
+
+        recalc();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('wk_themeDark') : t('wk_themeLight');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

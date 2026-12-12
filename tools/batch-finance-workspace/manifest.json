@@ -1,0 +1,14 @@
+{
+  "name": "财务代账工作区 - Batch Finance Workspace",
+  "short_name": "财务工作区",
+  "description": "本地财务代账工作区：把 OCR、SKU 清洗、对账、利润测算、数据脱敏串成月度流水对账、发票核对、客户汇总、外发脱敏工作流，数据不上传。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#3b82f6",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "../../assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

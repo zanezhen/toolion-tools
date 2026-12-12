@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="index, follow" />
+<meta name="description" content="点灯 - 经典益智游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
+<meta name="keywords" content="点灯, 益智游戏, 经典游戏, 在线游戏, Lights Out" />
+<title data-i18n="glightsTitle">点灯 - 经典益智游戏</title>
+<meta property="og:title" content="点灯 - 经典益智游戏" />
+<meta property="og:description" content="点灯 - 经典益智游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
+<meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+<script src="../../assets/i18n.js"></script>
+<script src="../../assets/theme.js"></script>
+<script src="../../assets/sfx.js"></script>
+<style>
+  /* ============ Toolion 设计变量 ============ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg: #f4f6fa;
+    --card: #fff;
+    --ink: #14213d;
+    --ink-soft: #4a5568;
+    --ink-mute: #718096;
+    --line: #e2e8f0;
+    --line-soft: #eef2f7;
+    --brand: #0f4c81;
+    --brand-soft: #e8f1f9;
+    --accent: #0a7d5a;
+    --accent-soft: #e6f5ef;
+    --accent-border: #bfe6d6;
+    --warn: #b45309;
+    --warn-soft: #fef3e2;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    --surface-soft: #f8fafc;
+    --input-bg: #fff;
+    --btn-bg: #fff;
+    --btn-hover-border: #c7dcee;
+    --focus-ring: rgba(15, 76, 129, .12);
+    --backdrop: rgba(15, 23, 42, 0.5);
+
+    /* 点灯专用 */
+    --lamp-off-bg: #eef2f7;
+    --lamp-off-edge: #cbd5e1;
+    --lamp-off-ink: #94a3b8;
+    --lamp-on: #f59e0b;
+    --lamp-on-soft: #fcd34d;
+    --lamp-glow: rgba(245, 158, 11, 0.42);
+    --hint-glow: rgba(15, 76, 129, 0.45);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --ink: #f8fafc;
+    --ink-soft: #cbd5e1;
+    --ink-mute: #94a3b8;
+    --line: #334155;
+    --line-soft: #26303b;
+    --brand: #38bdf8;
+    --brand-soft: rgba(56, 189, 248, 0.15);
+    --accent: #34d399;
+    --accent-soft: rgba(52, 211, 153, 0.15);
+    --accent-border: #1e5c47;
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.15);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.15);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    --surface-soft: #1a222b;
+    --input-bg: #0f172a;
+    --btn-bg: #182029;
+    --btn-hover-border: #2f4a63;
+    --focus-ring: rgba(56, 189, 248, 0.25);
+    --backdrop: rgba(0, 0, 0, 0.65);
+
+    --lamp-off-bg: #26303b;
+    --lamp-off-edge: #334155;
+    --lamp-off-ink: #64748b;
+    --lamp-on: #fbbf24;
+    --lamp-on-soft: #fde68a;
+    --lamp-glow: rgba(251, 191, 36, 0.5);
+    --hint-glow: rgba(56, 189, 248, 0.55);
+  }
+
+  /* ============ 基础 ============ */
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-mute); }
+
+  /* ============ 顶部导航栏 ============ */
+  .app-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding:  10px max(16px, calc((100% - 1160px) / 2 + 20px));
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    flex: 0 0 auto;
+    min-height: 54px;
+    z-index: 50;
+    position: sticky;
+    top: 0;
+  }
+
+  .nav-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-mute);
+    text-decoration: none;
+    transition: border-color .15s, color .15s, background-color .15s;
+    flex: 0 0 auto;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .nav-back:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+
+  .nav-icon {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--brand-soft);
+    color: var(--brand);
+    flex: 0 0 auto;
+    font-size: 16px;
+  }
+
+  .nav-brand {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .nav-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-subtitle {
+    font-size: 0.7rem;
+    color: var(--ink-mute);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background-color .15s;
+    flex: 0 0 auto;
+    line-height: 1;
+  }
+  .btn-icon:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .btn-icon:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .btn-icon .icon-svg { width: 15px; height: 15px; }
+
+  .btn-icon.sfx-btn[aria-pressed="true"] {
+    color: var(--brand);
+    border-color: var(--accent-border);
+    background: var(--brand-soft);
+  }
+
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: border-color .15s, color .15s, background-color .15s;
+  }
+  .btn-pill:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .btn-pill:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .btn-pill .icon-svg { width: 13px; height: 13px; }
+
+  /* ============ 主内容 ============ */
+  .app-body {
+    flex: 1 0 auto;
+    display: flex;
+    justify-content: center;
+    padding: 20px 16px;
+    padding-bottom: calc(20px + 72px);
+    background: var(--bg);
+  }
+
+  .content-wrap {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ============ 状态卡 ============ */
+  .game-status-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    flex: 0 0 auto;
+  }
+
+  .difficulty-row {
+    display: flex;
+    gap: 6px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface-soft);
+  }
+  .difficulty-btn {
+    flex: 1;
+    padding: 7px 12px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-mute);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+    min-height: 32px;
+  }
+  .difficulty-btn:hover {
+    background: var(--card);
+    color: var(--ink-soft);
+  }
+  .difficulty-btn.active {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .difficulty-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  .score-row {
+    display: flex;
+    gap: 8px;
+  }
+  .score-card {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 6px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    text-align: center;
+  }
+  .score-label {
+    font-size: 11px;
+    color: var(--ink-mute);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .score-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+  #moves  { color: var(--brand); }
+  #lit    { color: var(--warn); }
+  #best   { color: var(--brand); }
+  #timer  { color: var(--accent); }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color .15s, background-color .15s, color .15s, opacity .15s;
+    min-height: 40px;
+    flex: 1;
+  }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+  .btn-primary:active:not(:disabled) { opacity: 0.8; }
+  .btn-secondary {
+    background: var(--btn-bg);
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+  .btn-secondary:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+
+  /* ============ 棋盘 ============ */
+  .board-wrap {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .game-board {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    touch-action: manipulation;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .lamp {
+    width: var(--lamp-size, 56px);
+    height: var(--lamp-size, 56px);
+    border-radius: 50%;
+    border: 2px solid var(--lamp-off-edge);
+    background: radial-gradient(circle at 50% 38%, var(--lamp-off-bg) 0%, var(--lamp-off-bg) 70%);
+    cursor: pointer;
+    position: relative;
+    transition: background .18s ease, box-shadow .18s ease, border-color .18s ease, transform .12s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    outline: none;
+  }
+  .lamp:focus-visible { box-shadow: 0 0 0 3px var(--focus-ring); }
+  .lamp:active { transform: scale(0.93); }
+
+  .lamp.on {
+    border-color: var(--lamp-on);
+    background: radial-gradient(circle at 50% 36%, var(--lamp-on-soft) 0%, var(--lamp-on) 72%);
+    box-shadow: 0 0 14px var(--lamp-glow), inset 0 -3px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .lamp.hinted {
+    animation: hintPulse 0.9s ease-in-out infinite;
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { box-shadow: 0 0 0 0 var(--hint-glow); }
+    50%      { box-shadow: 0 0 0 8px transparent; }
+  }
+
+  .lamp.win { animation: lampPop 0.45s ease; }
+
+  @keyframes lampPop {
+    0%   { transform: scale(1); }
+    45%  { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+
+  /* ============ 操作提示 ============ */
+  .game-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-mute);
+    line-height: 1.6;
+    padding: 4px 8px;
+  }
+
+  /* ============ 帮助面板 ============ */
+  .help-panel {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 16px;
+  }
+  .help-panel.show { display: flex; }
+
+  .help-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+    max-width: 420px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .help-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .help-card h3 .help-emoji { font-size: 18px; }
+
+  .help-card ul { list-style: none; margin: 0 0 18px; padding: 0; }
+  .help-card li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .help-card li:last-child { margin-bottom: 0; }
+  .help-card li .help-dot {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .help-card li b { color: var(--ink); font-weight: 600; }
+
+  .help-close {
+    width: 100%;
+    padding: 9px 16px;
+    min-height: 40px;
+    border: 1px solid var(--brand);
+    border-radius: 9px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .help-close:hover { opacity: 0.9; }
+
+  /* ============ 结束遮罩 ============ */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    backdrop-filter: blur(2px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 150;
+    padding: 16px;
+  }
+  .overlay.show { display: flex; }
+
+  .overlay-inner {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 24px 24px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .overlay h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .overlay p {
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .overlay .controls { display: block; }
+  .overlay .btn { width: 100%; }
+
+  /* ============ 移动端 ============ */
+  @media (max-width: 768px) {
+    .app-header { padding: 8px 12px; gap: 6px; min-height: 52px; }
+    .nav-icon { display: none; }
+    .nav-subtitle { display: none; }
+    .nav-title { font-size: 0.9rem; }
+    .header-actions { gap: 4px; margin-left: auto; }
+
+    .btn-pill .btn-label { display: none; }
+    .btn-pill {
+      width: 34px;
+      min-width: 34px;
+      padding: 0;
+      gap: 0;
+    }
+    .btn-pill .icon-svg { width: 15px; height: 15px; }
+
+    .app-body {
+      padding: 12px;
+      padding-bottom: calc(12px + 72px);
+    }
+    .content-wrap { gap: 12px; }
+
+    .game-status-card { padding: 12px; gap: 10px; }
+    .score-row { gap: 6px; }
+    .score-card { padding: 8px 4px; }
+    .score-value { font-size: 16px; }
+    .score-label { font-size: 10px; letter-spacing: 0; }
+    .controls .btn { min-height: 42px; font-size: 13px; padding: 9px 8px; }
+    .difficulty-btn { padding: 6px 10px; font-size: 12px; min-height: 30px; }
+
+    .game-board { gap: 6px; padding: 8px; }
+
+    .help-card {
+      padding: 18px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      align-self: flex-end;
+      max-height: 90vh;
+      max-width: 100%;
+    }
+    .help-panel, .overlay { align-items: flex-end; padding: 0; }
+    .overlay-inner {
+      border-radius: var(--radius) var(--radius) 0 0;
+      max-width: 100%;
+      padding: 24px 20px 28px;
+    }
+
+    .help-card h3 { font-size: 15px; margin-bottom: 14px; }
+    .help-card li { font-size: 12.5px; margin-bottom: 10px; }
+    .help-close { min-height: 44px; }
+  }
+
+  @media (max-width: 480px) {
+    .score-value { font-size: 14px; }
+    .score-label { font-size: 9.5px; }
+    .score-card { padding: 7px 3px; }
+    .game-hint { font-size: 11px; }
+  }
+
+  @media (max-width: 380px) {
+    .nav-title { font-size: 0.85rem; }
+    .btn-icon { width: 32px; height: 32px; }
+    .btn-pill { width: 32px; min-width: 32px; }
+    .score-value { font-size: 13px; }
+    .score-label { font-size: 9px; }
+    .difficulty-btn { font-size: 11.5px; padding: 5px 8px; }
+    .controls .btn { font-size: 12px; padding: 8px 6px; }
+    .game-board { gap: 5px; padding: 6px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+<style id="related-tools-style">
+.related-section{margin-top:8px}
+.related-section h2{font-size:1.05rem;font-weight:700;color:var(--ink,#14213d);margin:0 0 12px}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.related-item{display:block;padding:12px 14px;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:var(--card,#fff);text-decoration:none;color:var(--ink,#14213d);transition:border-color .15s,background-color .15s;min-width:0;box-shadow:var(--shadow,0 1px 2px rgba(16,24,40,.04))}
+.related-item:hover{border-color:var(--brand,#0f4c81);background:var(--brand-soft,#e8f1f9)}
+.related-name{display:block;font-weight:600;font-size:13.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink,#14213d)}
+.related-desc{display:block;font-size:12px;color:var(--ink-mute,#718096);line-height:1.55}
+@media(max-width:767px){.related-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<header class="app-header">
+  <a class="nav-back" href="../../index.html" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+  <div class="nav-icon">💡</div>
+  <div class="nav-brand">
+    <div class="nav-title" data-i18n="glightsName">点灯</div>
+    <div class="nav-subtitle" data-i18n="glightsSubtitle">点击灯泡切换自己和上下左右，把所有灯关掉</div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn-icon sfx-btn" data-sfx-toggle title="开启音效" data-i18n-title="gsfxOn" aria-label="Toggle sound">🔇</button>
+    <button type="button" id="help-btn" class="btn-icon" data-i18n-title="glightsHelp" title="游戏帮助" aria-label="Help">?</button>
+    <button type="button" id="theme-toggle-btn" class="btn-pill" data-i18n-title="glightsThemeToggle" title="切换主题">
+      <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/>
+        <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/>
+        <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/>
+        <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/>
+        <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/>
+      </svg>
+      <span class="btn-label" id="theme-label" data-i18n="glightsThemeDark">暗色</span>
+    </button>
+    <button type="button" id="lang-switch-btn" class="btn-pill" title="Switch language">
+      <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      <span class="btn-label" id="lang-label" data-i18n="langSwitch">EN</span>
+    </button>
+  </div>
+</header>
+
+<!-- 主内容 -->
+<main class="app-body">
+  <div class="content-wrap">
+
+    <div class="game-status-card">
+      <div class="difficulty-row">
+        <button type="button" class="difficulty-btn active" data-level="easy" data-i18n="glightsEasy">简单</button>
+        <button type="button" class="difficulty-btn" data-level="medium" data-i18n="glightsMedium">中等</button>
+        <button type="button" class="difficulty-btn" data-level="hard" data-i18n="glightsHard">困难</button>
+      </div>
+      <div class="score-row">
+        <div class="score-card">
+          <div class="score-label" data-i18n="glightsMoves">步数</div>
+          <div class="score-value" id="moves">0</div>
+        </div>
+        <div class="score-card">
+          <div class="score-label" data-i18n="glightsLit">亮灯</div>
+          <div class="score-value" id="lit">0/16</div>
+        </div>
+        <div class="score-card">
+          <div class="score-label" data-i18n="glightsBest">最佳</div>
+          <div class="score-value" id="best">-</div>
+        </div>
+        <div class="score-card">
+          <div class="score-label" data-i18n="glightsTime">用时</div>
+          <div class="score-value" id="timer">0:00</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn btn-secondary" id="undo-btn" data-i18n="glightsUndo" onclick="game.undo()">撤销</button>
+        <button type="button" class="btn btn-secondary" id="hint-btn" data-i18n="glightsHint" onclick="game.hint()">提示</button>
+        <button type="button" class="btn btn-primary" data-i18n="glightsNewGame" onclick="game.newGame()">重新开始</button>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="game-board" id="board"></div>
+    </div>
+
+    <p class="game-hint" data-i18n="glightsHintText">电脑 / 手机：点击灯泡即可切换，尝试用最少的步数全部熄灭</p>
+
+  <section class="related-section" aria-labelledby="related-title">
+  <h2 id="related-title">相关应用</h2>
+  <div class="related-grid"></div>
+</section>
+  </div>
+</main>
+
+<!-- 帮助面板 -->
+<div class="help-panel" id="help-panel">
+  <div class="help-card">
+    <h3><span class="help-emoji">💡</span><span data-i18n="glightsHelpTitle">游戏帮助</span></h3>
+    <ul>
+      <li><span class="help-dot">1</span><span data-i18n="glightsHelpRule1">点击一个灯泡会切换<b>它自己以及上下左右</b>四个相邻灯泡的亮灭状态。</span></li>
+      <li><span class="help-dot">2</span><span data-i18n="glightsHelpRule2">目标是把<b>所有灯泡全部关掉</b>，每次点击算一步。</span></li>
+      <li><span class="help-dot">3</span><span data-i18n="glightsHelpRule3">同一个位置点两次等于没点，所以最优解永远不会重复点击同一格。</span></li>
+      <li><span class="help-dot">4</span><span data-i18n="glightsHelpRule4">「撤销」回退上一步，「提示」会高亮一个关键格子。</span></li>
+      <li><span class="help-dot">5</span><span data-i18n="glightsHelpRule5">上方可切换 <b>简单 / 中等 / 困难</b>：网格从 4×4 变到 6×6，最少步数会明显增加。</span></li>
+    </ul>
+    <button type="button" class="help-close" id="help-close" data-i18n="glightsHelpClose">知道了</button>
+  </div>
+</div>
+
+<!-- 结束遮罩 -->
+<div class="overlay" id="overlay">
+  <div class="overlay-inner">
+    <h2 id="overlayTitle" data-i18n="glightsWinTitle">全部熄灭！</h2>
+    <p id="overlayMsg"></p>
+    <div class="controls">
+      <button type="button" class="btn btn-primary" data-i18n="glightsPlayAgain" onclick="game.newGame()">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+  var boardEl, movesEl, litEl, bestEl, timerEl, overlay, overlayTitle, overlayMsg;
+  var undoBtn, hintBtn;
+
+  function byId(id) { return window.document.getElementById(id); }
+
+  function initDom() {
+    boardEl = byId('board');
+    movesEl = byId('moves');
+    litEl = byId('lit');
+    bestEl = byId('best');
+    timerEl = byId('timer');
+    overlay = byId('overlay');
+    overlayTitle = byId('overlayTitle');
+    overlayMsg = byId('overlayMsg');
+    undoBtn = byId('undo-btn');
+    hintBtn = byId('hint-btn');
+  }
+
+  // ---------------------------------------------------------------- board
+  // 每行用一个位掩码表示；点击一个格子会翻转它自己和上下左右四个邻居，
+  // 当所有行都为 0 时游戏结束。
+  var LEVELS = {
+    easy:   { size: 4, min: 4,  max: 7  },
+    medium: { size: 5, min: 8,  max: 12 },
+    hard:   { size: 6, min: 13, max: 18 }
+  };
+
+  var currentLevel = 'easy';
+  var size = 4;
+  var state = [];
+  var moves = 0;
+  var history = [];
+  var optimal = 0;
+  var gameOver = false;
+  var started = false;
+  var startTime = 0;
+  var timerId = null;
+  var hintCell = null;
+
+  function fullMask() { return (1 << size) - 1; }
+
+  // 一行里被点击格子的水平邻居。用 XOR 而不是 OR：
+  // 两个被点击格子中间的格子会被翻转两次而抵消。
+  function shift(mask) {
+    var FULL = fullMask();
+    return (((mask << 1) & FULL) ^ (mask >> 1)) & FULL;
+  }
+
+  // 以给定首行点击为起点的解，最后一行无法全部熄灭时返回 null。
+  function solveWith(stateIn, first) {
+    var FULL = fullMask();
+    var clicks = new Array(size);
+    clicks[0] = first & FULL;
+    for (var r = 1; r < size; r++) {
+      var c = clicks[r - 1];
+      var above = r >= 2 ? clicks[r - 2] : 0;
+      clicks[r] = (stateIn[r - 1] ^ c ^ shift(c) ^ above) & FULL;
+    }
+    var last = clicks[size - 1];
+    var top = size >= 2 ? clicks[size - 2] : 0;
+    if ((stateIn[size - 1] ^ last ^ shift(last) ^ top) & FULL) return null;
+    return clicks;
+  }
+
+  function countClicks(clicks) {
+    var total = 0;
+    for (var i = 0; i < clicks.length; i++) {
+      var v = clicks[i];
+      while (v) { total += v & 1; v >>= 1; }
+    }
+    return total;
+  }
+
+  // 某个点击模式对应的局面。
+  function positionSolvedBy(clicks) {
+    var out = new Array(size);
+    for (var r = 0; r < size; r++) {
+      var c = clicks[r];
+      var above = r > 0 ? clicks[r - 1] : 0;
+      var below = r < size - 1 ? clicks[r + 1] : 0;
+      out[r] = (c ^ shift(c) ^ above ^ below) & fullMask();
+    }
+    return out;
+  }
+
+  function isSolved(st) {
+    for (var i = 0; i < st.length; i++) if (st[i] !== 0) return false;
+    return true;
+  }
+
+  // 当前局面的最短解，若无解返回 null。
+  function optimalSolution(st) {
+    var best = null;
+    for (var first = 0; first <= fullMask(); first++) {
+      var sol = solveWith(st, first);
+      if (!sol) continue;
+      var steps = countClicks(sol);
+      if (!best || steps < best.steps) best = { sol: sol, steps: steps };
+    }
+    return best;
+  }
+
+  // 生成一个保证有解、且最短解步数落在指定区间内的局面。
+  function generateLevel() {
+    var cfg = LEVELS[currentLevel];
+    var FULL = fullMask();
+    for (var attempt = 0; attempt < 2000; attempt++) {
+      var clicks = new Array(size);
+      for (var r = 0; r < size; r++) clicks[r] = Math.floor(Math.random() * (FULL + 1));
+      var st = positionSolvedBy(clicks);
+      if (isSolved(st)) continue;
+      var best = optimalSolution(st);
+      if (!best) continue;
+      if (best.steps < cfg.min || best.steps > cfg.max) continue;
+      return { state: st, steps: best.steps };
+    }
+    // 兜底：任意有解局面
+    for (var a2 = 0; a2 < 2000; a2++) {
+      var cl = new Array(size);
+      for (var r2 = 0; r2 < size; r2++) cl[r2] = Math.floor(Math.random() * (FULL + 1));
+      var st2 = positionSolvedBy(cl);
+      if (isSolved(st2)) continue;
+      var b2 = optimalSolution(st2);
+      if (b2) return { state: st2, steps: b2.steps };
+    }
+    return null;
+  }
+
+  // ------------------------------------------------------------- gameplay
+  function loadBest() {
+    try {
+      var s = localStorage.getItem('lightsout_best_' + size);
+      return s !== null ? (parseInt(s, 10) || 0) : 0;
+    } catch (e) { return 0; }
+  }
+
+  function saveBest(v) {
+    try { localStorage.setItem('lightsout_best_' + size, String(v)); } catch (e) {}
+  }
+
+  function countLit() {
+    var n = 0;
+    for (var i = 0; i < state.length; i++) {
+      var v = state[i];
+      while (v) { n += v & 1; v >>= 1; }
+    }
+    return n;
+  }
+
+  function newGame(level) {
+    if (level) currentLevel = level;
+    var cfg = LEVELS[currentLevel] || LEVELS.easy;
+    size = cfg.size;
+    gameOver = false;
+    started = false;
+    moves = 0;
+    history = [];
+    hintCell = null;
+    stopTimer();
+    timerEl.textContent = '0:00';
+
+    var lvl = generateLevel();
+    if (lvl) {
+      state = lvl.state;
+      optimal = lvl.steps;
+    } else {
+      // 极端兜底：强行点亮左上角一格，保证有解且不会一进来就通关
+      state = new Array(size).fill(0);
+      state[0] = 1; 
+      optimal = 1; 
+    }
+
+    var b = loadBest();
+    bestEl.textContent = b ? String(b) : '-';
+    if (overlay) overlay.classList.remove('show');
+    updateHud();
+    render();
+  }
+
+  function updateHud() {
+    movesEl.textContent = String(moves);
+    litEl.textContent = countLit() + '/' + (size * size);
+    if (undoBtn) undoBtn.disabled = history.length === 0;
+    if (hintBtn) hintBtn.disabled = gameOver;
+  }
+
+  function render() {
+    var gap = window.innerWidth <= 480 ? 6 : 8;
+    var wrap = boardEl.parentElement;
+    var avail = (wrap && wrap.clientWidth ? wrap.clientWidth : window.innerWidth) - 22;
+    var cell = Math.floor((avail - (size - 1) * gap) / size);
+    cell = Math.max(26, Math.min(62, cell));
+
+    boardEl.style.setProperty('--lamp-size', cell + 'px');
+    boardEl.style.gridTemplateColumns = 'repeat(' + size + ', var(--lamp-size, 56px))';
+    boardEl.style.gap = gap + 'px';
+    boardEl.innerHTML = '';
+
+    for (var r = 0; r < size; r++) {
+      for (var c = 0; c < size; c++) {
+        var el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'lamp';
+        el.setAttribute('data-r', String(r));
+        el.setAttribute('data-c', String(c));
+        el.setAttribute('aria-label', 'lamp ' + (r + 1) + '-' + (c + 1));
+        if (state[r] & (1 << c)) el.classList.add('on');
+        if (hintCell && hintCell.r === r && hintCell.c === c) el.classList.add('hinted');
+        boardEl.appendChild(el);
+      }
+    }
+  }
+
+  // 翻转自己以及上下左右四个邻居
+  function toggleCell(r, c) {
+    var bit = 1 << c;
+    state[r] ^= bit;
+    if (r > 0) state[r - 1] ^= bit;
+    if (r < size - 1) state[r + 1] ^= bit;
+    if (c > 0) state[r] ^= 1 << (c - 1);
+    if (c < size - 1) state[r] ^= 1 << (c + 1);
+    for (var i = 0; i < size; i++) state[i] &= fullMask();
+  }
+
+  function toggle(r, c) {
+    if (gameOver) return;
+    if (r < 0 || c < 0 || r >= size || c >= size) return;
+    toggleCell(r, c);
+
+    moves++;
+    history.push({ r: r, c: c });
+    if (hintCell) hintCell = null;
+    if (!started) startTimer();
+    if (window.SFX) window.SFX.play('click');
+
+    render();
+    updateHud();
+
+    if (isSolved(state)) {
+      endGame();
+    }
+  }
+
+  function undo() {
+    if (gameOver || history.length === 0) return;
+    var last = history.pop();
+    // 应用逆操作
+    toggleCell(last.r, last.c);
+    moves = Math.max(0, moves - 1);
+    hintCell = null;
+    if (window.SFX) window.SFX.play('pop');
+    render();
+    updateHud();
+  }
+
+  function hint() {
+    if (gameOver) return;
+    var best = optimalSolution(state);
+    if (!best) return;
+    // 最优解里的任意一格都是有效的下一步
+    var picked = null;
+    for (var r = 0; r < size && !picked; r++) {
+      for (var c = 0; c < size; c++) {
+        if (best.sol[r] & (1 << c)) { picked = { r: r, c: c }; break; }
+      }
+    }
+    if (!picked) return;
+    hintCell = picked;
+    if (window.SFX) window.SFX.play('flip');
+    render();
+  }
+
+  function startTimer() {
+    started = true;
+    startTime = Date.now();
+    stopTimer();
+    timerId = setInterval(function() {
+      timerEl.textContent = formatTime(Math.floor((Date.now() - startTime) / 1000));
+    }, 500);
+  }
+
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+  }
+
+  function formatTime(totalSeconds) {
+    var m = Math.floor(totalSeconds / 60);
+    var s = totalSeconds % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function endGame() {
+    gameOver = true;
+    stopTimer();
+    var elapsed = Math.floor((Date.now() - startTime) / 1000);
+    var b = loadBest();
+    if (!b || moves < b) {
+      saveBest(moves);
+      bestEl.textContent = String(moves);
+    }
+    if (window.ToolionTrack) window.ToolionTrack.action('lights_win');
+    if (window.SFX) window.SFX.play('win');
+
+    var lamps = boardEl.querySelectorAll('.lamp');
+    for (var i = 0; i < lamps.length; i++) {
+      (function(el, delay) {
+        setTimeout(function() { el.classList.add('win'); }, delay);
+      })(lamps[i], i * 22);
+    }
+
+    overlayTitle.textContent = t('glightsWinTitle');
+    var msg = t('glightsWinMsg')
+      .replace('{{moves}}', String(moves))
+      .replace('{{time}}', formatTime(elapsed));
+    if (optimal && moves === optimal) {
+      msg = t('glightsPerfectMsg').replace('{{moves}}', String(moves));
+    }
+    overlayMsg.textContent = msg;
+    setTimeout(function() { if (overlay) overlay.classList.add('show'); }, 420);
+  }
+
+  // ---------------------------------------------------------------- input
+  function bindUi() {
+    boardEl.addEventListener('click', function(e) {
+      var el = e.target && e.target.closest ? e.target.closest('.lamp') : null;
+      if (!el) return;
+      toggle(parseInt(el.getAttribute('data-r'), 10), parseInt(el.getAttribute('data-c'), 10));
+    });
+
+    var themeBtn = byId('theme-toggle-btn');
+    var themeLabel = byId('theme-label');
+    function updateThemeLabel() {
+      if (themeLabel && window.ThemeManager) {
+        themeLabel.textContent = window.ThemeManager.getTheme() === 'light' ? t('glightsThemeDark') : t('glightsThemeLight');
+      }
+    }
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function() {
+        if (window.ThemeManager) { window.ThemeManager.toggleTheme(); updateThemeLabel(); }
+      });
+    }
+    if (window.ThemeManager) {
+      window.addEventListener('theme:changed', updateThemeLabel);
+      updateThemeLabel();
+    }
+
+    var langBtn = byId('lang-switch-btn');
+    if (langBtn && window.I18n) {
+      langBtn.addEventListener('click', function() {
+        window.I18n.toggleLang();
+        window.I18n.applyTranslations();
+        updateThemeLabel();
+      });
+    }
+
+    var diffBtns = document.querySelectorAll('.difficulty-btn');
+    Array.prototype.forEach.call(diffBtns, function(btn) {
+      btn.addEventListener('click', function() {
+        Array.prototype.forEach.call(diffBtns, function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        newGame(btn.dataset.level);
+      });
+    });
+
+    // 点击遮罩背景关闭结果面板
+    if (overlay) {
+      overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) overlay.classList.remove('show');
+      });
+    }
+
+    var helpBtn = byId('help-btn');
+    var helpPanel = byId('help-panel');
+    var helpClose = byId('help-close');
+    function showHelp() { if (helpPanel) helpPanel.classList.add('show'); }
+    function hideHelp() { if (helpPanel) helpPanel.classList.remove('show'); }
+    if (helpBtn) helpBtn.addEventListener('click', showHelp);
+    if (helpClose) helpClose.addEventListener('click', hideHelp);
+    if (helpPanel) {
+      helpPanel.addEventListener('click', function(e) {
+        if (e.target === helpPanel) hideHelp();
+      });
+    }
+    window.document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && helpPanel && helpPanel.classList.contains('show')) hideHelp();
+    });
+
+    var resizeTimer = null;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(render, 150);
+    });
+    window.addEventListener('orientationchange', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(render, 250);
+    });
+  }
+
+  initDom();
+  bindUi();
+  newGame('easy');
+
+  window.game = {
+    newGame: function(level) { newGame(level || currentLevel); },
+    undo: undo,
+    hint: hint,
+    showHelp: function() {
+      var p = byId('help-panel');
+      if (p) p.classList.add('show');
+    }
+  };
+})();
+</script>
+
+<script src="../../assets/footer.js"></script>
+</body>
+</html>

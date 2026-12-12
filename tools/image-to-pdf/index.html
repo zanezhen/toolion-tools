@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图片批量转 PDF | 多图片合并为 PDF 工具</title>
+  <meta name="description"
+    content="图片批量转 PDF 工具，支持多张图片合并为一个 PDF 文件，本地处理无需上传，免费无需登录，转换过程中可随时取消。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        itpdf_back: '返回主页', itpdf_title: '图片批量转 PDF', itpdf_navsub: '多图片合并为 PDF · 本地处理 · 支持取消',
+        itpdf_themeToggle: '切换主题', itpdf_themeDark: '暗色', itpdf_themeLight: '亮色',
+        itpdf_head_sub: '支持 JPG、PNG、WebP 等多种图片格式，可拖拽调整顺序，一键合并生成 PDF 文档，转换过程中可随时取消。',
+        itpdf_add_title: '添加图片', itpdf_upload_hint: '点击或拖拽多张图片到此处（可拖拽排序）',
+        itpdf_page_size: '页面尺寸', itpdf_ps_auto: '自动适应图片', itpdf_ps_a4: 'A4 尺寸', itpdf_ps_letter: 'Letter 尺寸',
+        itpdf_page_margin: '页边距', itpdf_m_0: '无边距', itpdf_m_20: '小边距 (20pt)', itpdf_m_40: '中边距 (40pt)', itpdf_m_60: '大边距 (60pt)',
+        itpdf_generate: '生成 PDF 文件', itpdf_processing: '处理中...', itpdf_cancel: '取消转换',
+        itpdf_result_title: '结果与状态', itpdf_empty: '上传图片并点击生成后，这里将显示结果。',
+        itpdf_res_text: '合并结果', itpdf_res_size: '文件大小', itpdf_download: '下载 PDF 文件',
+        itpdf_disclaimer_prefix: '使用提示与免责声明：',
+        itpdf_disclaimer_body: '本工具所有处理均在您的浏览器本地完成，图片不会上传至任何服务器。支持调整图片顺序，如果图片尺寸不一致，系统会自动按比例缩放并居中放置在页面中。转换过程中可点击“取消转换”随时中断，已占用的内存会自动释放。生成大文件时可能需要数秒等待。',
+        itpdf_related: '相关工具',
+        itpdf_rel1_name: '文档格式转换', itpdf_rel1_desc: '文档格式转换 · docx/html/md ↔ PDF/文本/HTML',
+        itpdf_rel2_name: 'PDF 合并 / 拆分', itpdf_rel2_desc: 'PDF 页面合并与拆分，本地处理',
+        itpdf_rel3_name: 'PDF 压缩', itpdf_rel3_desc: 'PDF 文件体积压缩，本地处理',
+        itpdf_rel4_name: 'PDF 转图片 / 图片转 PDF', itpdf_rel4_desc: 'PDF 与图片互相转换，本地处理',
+        itpdf_rel5_name: '图像处理服务', itpdf_rel5_desc: '自动压缩、格式转换、尺寸调整，支持同步和异步处理模式',
+        itpdf_rel6_name: 'ImageFlow（纯前端版）', itpdf_rel6_desc: '纯前端图像处理，无需上传，全部在浏览器本地完成',
+        itpdf_rel7_name: '批量图片设计工具', itpdf_rel7_desc: '批量水印、滤镜、文字叠加、尺寸模板，打包下载',
+        itpdf_rel8_name: 'ImageCraft（纯前端版）', itpdf_rel8_desc: '纯前端批量图片处理，无需上传，全部在浏览器本地完成',
+        itpdf_rel9_name: '颜色选择器/调色板生成器', itpdf_rel9_desc: '从图片提取主色，生成配色方案',
+        itpdf_rel10_name: '色盲模拟器', itpdf_rel10_desc: '色觉障碍模拟与无障碍设计辅助',
+        itpdf_rel11_name: '对比度检查器', itpdf_rel11_desc: 'WCAG 无障碍标准对比度检测',
+        itpdf_rel12_name: 'CSS 渐变生成器', itpdf_rel12_desc: '生成 CSS 渐变代码，支持多种渐变类型',
+        itpdf_rel13_name: 'QR 艺术解码', itpdf_rel13_desc: '识别二维码/条码，支持艺术二维码解析',
+        itpdf_err_deps: '核心依赖库加载失败：', itpdf_deps_hint: '。请检查网络后刷新页面重试。',
+        itpdf_dur_zero: '0 秒', itpdf_dur_min: ' 分 ', itpdf_dur_sec: ' 秒',
+        itpdf_abort: '用户已取消转换',
+        itpdf_cancelling: '正在取消...', itpdf_cancelling_wait: '正在取消，请稍候...',
+        itpdf_elapsed_zero: '已用 0 秒 · ', itpdf_elapsed_prefix: '已用 ', itpdf_elapsed_suffix: ' · ',
+        itpdf_cancelled: '已取消转换，未生成文件。',
+        itpdf_unknown_err: '未知错误',
+        itpdf_creating: '创建 PDF 文档...',
+        itpdf_processing_img: '正在处理第 {i} / {n} 张图片...', itpdf_done_img: '已完成第 {i} / {n} 张...',
+        itpdf_saving: '保存文档...', itpdf_done: '完成！',
+        itpdf_merge_success: '成功合并 {n} 张图片', itpdf_gen_fail: '生成失败',
+        itpdf_choose_first: '请先生成 PDF 文件', itpdf_remove: '移除',
+        itpdf_img_load_fail: '图片加载失败：{name}（格式可能不受支持）',
+        itpdf_img_timeout: '图片加载超时：{name}',
+        itpdf_jpeg_fail: '图片转换为 JPEG 失败（可能图片过大）：{name}'
+      };
+      var en = {
+        itpdf_back: 'Back to Home', itpdf_title: 'Batch Images to PDF', itpdf_navsub: 'Merge multiple images into a PDF · locally · cancellable',
+        itpdf_themeToggle: 'Toggle theme', itpdf_themeDark: 'Dark', itpdf_themeLight: 'Light',
+        itpdf_head_sub: 'Supports JPG, PNG, WebP and more. Drag to reorder, then merge everything into a PDF in one click. You can cancel at any time during conversion.',
+        itpdf_add_title: 'Add Images', itpdf_upload_hint: 'Click or drag multiple images here (reorder by dragging)',
+        itpdf_page_size: 'Page Size', itpdf_ps_auto: 'Fit to image', itpdf_ps_a4: 'A4', itpdf_ps_letter: 'Letter',
+        itpdf_page_margin: 'Margin', itpdf_m_0: 'None', itpdf_m_20: 'Small (20pt)', itpdf_m_40: 'Medium (40pt)', itpdf_m_60: 'Large (60pt)',
+        itpdf_generate: 'Generate PDF', itpdf_processing: 'Processing...', itpdf_cancel: 'Cancel',
+        itpdf_result_title: 'Result & Status', itpdf_empty: 'Upload images and click generate to see the result here.',
+        itpdf_res_text: 'Result', itpdf_res_size: 'File Size', itpdf_download: 'Download PDF',
+        itpdf_disclaimer_prefix: 'Tips & Disclaimer: ',
+        itpdf_disclaimer_body: 'All processing is done locally in your browser; images are never uploaded to any server. You can reorder images; if sizes differ, they are scaled proportionally and centered on the page. You can click “Cancel” at any time to stop, and the memory in use will be released. Generating large files may take a few seconds.',
+        itpdf_related: 'Related Tools',
+        itpdf_rel1_name: 'Document Format Conversion', itpdf_rel1_desc: 'Convert documents · docx/html/md ↔ PDF/text/HTML',
+        itpdf_rel2_name: 'Merge & Split PDF', itpdf_rel2_desc: 'Merge & split PDF pages, locally',
+        itpdf_rel3_name: 'Compress PDF', itpdf_rel3_desc: 'Reduce PDF file size, locally',
+        itpdf_rel4_name: 'PDF to Image / Image to PDF', itpdf_rel4_desc: 'Convert between PDF and images, locally',
+        itpdf_rel5_name: 'Image Processing Service', itpdf_rel5_desc: 'Auto compress, convert formats, resize, with sync and async modes',
+        itpdf_rel6_name: 'ImageFlow (Pure Frontend)', itpdf_rel6_desc: 'Pure frontend image processing, no upload, all done locally',
+        itpdf_rel7_name: 'Batch Image Design Tool', itpdf_rel7_desc: 'Batch watermark, filters, text overlay, size templates, ZIP download',
+        itpdf_rel8_name: 'ImageCraft (Pure Frontend)', itpdf_rel8_desc: 'Pure frontend batch image processing, no upload, all done locally',
+        itpdf_rel9_name: 'Color Picker / Palette Generator', itpdf_rel9_desc: 'Extract dominant colors from an image and generate palettes',
+        itpdf_rel10_name: 'Color Blindness Simulator', itpdf_rel10_desc: 'Simulate color vision deficiency for accessible design',
+        itpdf_rel11_name: 'Contrast Checker', itpdf_rel11_desc: 'WCAG accessibility contrast checking',
+        itpdf_rel12_name: 'CSS Gradient Generator', itpdf_rel12_desc: 'Generate CSS gradient code with multiple gradient types',
+        itpdf_rel13_name: 'QR Art Decode', itpdf_rel13_desc: 'Recognize QR/bar codes, supports artistic QR parsing',
+        itpdf_err_deps: 'Failed to load core libraries: ', itpdf_deps_hint: '. Please check your network and refresh the page.',
+        itpdf_dur_zero: '0s', itpdf_dur_min: 'm ', itpdf_dur_sec: 's',
+        itpdf_abort: 'Conversion cancelled by user',
+        itpdf_cancelling: 'Cancelling...', itpdf_cancelling_wait: 'Cancelling, please wait...',
+        itpdf_elapsed_zero: 'Elapsed 0s · ', itpdf_elapsed_prefix: 'Elapsed ', itpdf_elapsed_suffix: ' · ',
+        itpdf_cancelled: 'Conversion cancelled; no file was generated.',
+        itpdf_unknown_err: 'Unknown error',
+        itpdf_creating: 'Creating PDF document...',
+        itpdf_processing_img: 'Processing image {i} / {n}...', itpdf_done_img: 'Finished image {i} / {n}...',
+        itpdf_saving: 'Saving document...', itpdf_done: 'Done!',
+        itpdf_merge_success: 'Merged {n} images successfully', itpdf_gen_fail: 'Generation failed',
+        itpdf_choose_first: 'Please generate the PDF file first', itpdf_remove: 'Remove',
+        itpdf_img_load_fail: 'Image failed to load: {name} (format may be unsupported)',
+        itpdf_img_timeout: 'Image load timed out: {name}',
+        itpdf_jpeg_fail: 'Failed to convert image to JPEG (image may be too large): {name}'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<!-- 引入依赖 -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+
+    /* 修复：hidden 属性被 .btn 等 display 覆盖 */
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 20px }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 表单控件与上传区 ---------- */
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .field label { font-size: 13px; color: var(--ink-soft); font-weight: 500; }
+    .field select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 14px;
+      color: var(--ink); background: var(--card); font-family: inherit; transition: border-color .15s;
+    }
+    .field select:focus { outline: none; border-color: var(--brand); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 14px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; width: 100%; }
+    .btn:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover:not(:disabled) { background: #1a6aa8; border-color: #1a6aa8; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #7dd3fc; border-color: #7dd3fc; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .upload-zone {
+      border: 2px dashed var(--line); border-radius: var(--radius); padding: 40px 20px;
+      text-align: center; cursor: pointer; background: var(--surface-2); transition: all .15s; margin-bottom: 20px;
+    }
+    .upload-zone:hover, .upload-zone.dragover { border-color: var(--brand); background: var(--brand-soft); }
+    .upload-zone p { margin: 0; color: var(--ink-mute); font-size: 14px; }
+
+    /* ---------- 文件列表 ---------- */
+    .file-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .file-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface-2);
+      border: 1px solid var(--line); border-radius: 9px; cursor: grab; transition: border-color .15s;
+    }
+    .file-item:active { cursor: grabbing; }
+    .file-item.dragging { opacity: 0.5; border-style: dashed; }
+    .drag-handle { color: var(--ink-mute); font-size: 18px; cursor: grab; user-select: none; }
+    .file-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+    .file-size { font-size: 12px; color: var(--ink-mute); white-space: nowrap; }
+    .del-btn { background: none; border: none; color: var(--ink-mute); cursor: pointer; font-size: 18px; line-height: 1; padding: 4px; border-radius: 4px; }
+    .del-btn:hover { color: #ef4444; background: rgba(239, 68, 68, .1); }
+
+    /* ---------- 进度与状态 ---------- */
+    .progress-wrap { display: none; margin-top: 16px; margin-bottom: 4px; }
+    .progress-text { font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 12px; }
+    .progress-meta { display: inline-flex; gap: 8px; align-items: baseline; white-space: nowrap; }
+    .progress-bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+    .progress-inner { height: 100%; background: var(--brand); width: 0; transition: width .2s ease; }
+
+    .progress-actions { display: flex; justify-content: flex-end; }
+    .btn-cancel {
+      width: auto; margin-top: 10px; padding: 6px 16px; font-size: 13px;
+      color: var(--warn); border-color: var(--warn); background: var(--warn-soft);
+    }
+    .btn-cancel:hover:not(:disabled) { background: var(--warn); border-color: var(--warn); color: #fff; }
+    [data-theme="dark"] .btn-cancel:hover:not(:disabled) { color: #0f172a; }
+
+    /* ---------- 结果区 ---------- */
+    .empty-result { text-align: center; color: var(--ink-mute); padding: 40px 10px; font-size: 14px; }
+    .result-data { display: flex; flex-direction: column; gap: 12px; }
+    .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .stat .k { font-size: 12px; color: var(--ink-mute); margin-bottom: 4px; }
+    .stat .v { font-size: 15px; font-weight: 600; color: var(--ink); }
+
+    /* ---------- 底部免责声明 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    /* ---------- 相关工具 ---------- */
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .wrap { padding: 20px 14px 48px }
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; }
+      .input-panel { order: 1; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="itpdf_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="itpdf_title">图片批量转 PDF</div>
+        <div class="nav-subtitle" data-i18n="itpdf_navsub">多图片合并为 PDF · 本地处理 · 支持取消</div>
+      </div>
+      <a href="https://www.toolion.cn/en/image-to-pdf/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="itpdf_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="itpdf_themeDark" data-i18n-light="itpdf_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="itpdf_title">图片批量转 PDF</h1>
+      <p class="sub" data-i18n="itpdf_head_sub">支持 JPG、PNG、WebP 等多种图片格式，可拖拽调整顺序，一键合并生成 PDF 文档，转换过程中可随时取消。</p>
+    </header>
+
+    <div class="layout">
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="itpdf_add_title">添加图片</h2>
+
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="file-input" accept="image/png, image/jpeg, image/webp, image/gif, image/bmp" multiple hidden>
+          <p data-i18n="itpdf_upload_hint">点击或拖拽多张图片到此处（可拖拽排序）</p>
+        </div>
+
+        <div class="file-list" id="file-list"></div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="field">
+            <label for="page-size" data-i18n="itpdf_page_size">页面尺寸</label>
+            <select id="page-size">
+              <option value="auto" data-i18n="itpdf_ps_auto">自动适应图片</option>
+              <option value="a4" selected data-i18n="itpdf_ps_a4">A4 尺寸</option>
+              <option value="letter" data-i18n="itpdf_ps_letter">Letter 尺寸</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="page-margin" data-i18n="itpdf_page_margin">页边距</label>
+            <select id="page-margin">
+              <option value="0" data-i18n="itpdf_m_0">无边距</option>
+              <option value="20" selected data-i18n="itpdf_m_20">小边距 (20pt)</option>
+              <option value="40" data-i18n="itpdf_m_40">中边距 (40pt)</option>
+              <option value="60" data-i18n="itpdf_m_60">大边距 (60pt)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="generate-btn" disabled data-i18n="itpdf_generate">生成 PDF 文件</button>
+
+        <div class="progress-wrap" id="progress-wrap">
+          <div class="progress-text">
+            <span id="progress-label" data-i18n="itpdf_processing">处理中...</span>
+            <span class="progress-meta">
+              <span id="progress-elapsed"></span>
+              <span id="progress-percent">0%</span>
+            </span>
+          </div>
+          <div class="progress-bar"><div class="progress-inner" id="progress-inner"></div></div>
+          <div class="progress-actions">
+            <button type="button" class="btn btn-cancel" id="btn-cancel" hidden data-i18n="itpdf_cancel">取消转换</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card result-panel" aria-labelledby="result-title">
+        <h2 id="result-title" data-i18n="itpdf_result_title">结果与状态</h2>
+
+        <div id="result-empty" class="empty-result" data-i18n="itpdf_empty">
+          上传图片并点击生成后，这里将显示结果。
+        </div>
+
+        <div id="result-data" class="result-data" hidden>
+          <div class="stat">
+            <div class="k" data-i18n="itpdf_res_text">合并结果</div>
+            <div class="v" id="res-text">—</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="itpdf_res_size">文件大小</div>
+            <div class="v" id="res-size">—</div>
+          </div>
+          <button type="button" class="btn btn-primary" id="download-btn" style="margin-top: 10px;" data-i18n="itpdf_download">下载 PDF 文件</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="itpdf_disclaimer_prefix">使用提示与免责声明：</strong><span data-i18n="itpdf_disclaimer_body">本工具所有处理均在您的浏览器本地完成，图片不会上传至任何服务器。支持调整图片顺序，如果图片尺寸不一致，系统会自动按比例缩放并居中放置在页面中。转换过程中可点击“取消转换”随时中断，已占用的内存会自动释放。生成大文件时可能需要数秒等待。</span></p>
+    </div>
+
+    <!-- ============ 相关工具 ============ -->
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="itpdf_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="https://www.toolion.cn/docconv/">
+          <span class="related-name" data-i18n="itpdf_rel1_name">文档格式转换</span>
+          <span class="related-desc" data-i18n="itpdf_rel1_desc">文档格式转换 · docx/html/md ↔ PDF/文本/HTML</span>
+        </a>
+        <a class="related-item" href="../../tools/pdf-merge-split/">
+          <span class="related-name" data-i18n="itpdf_rel2_name">PDF 合并 / 拆分</span>
+          <span class="related-desc" data-i18n="itpdf_rel2_desc">PDF 页面合并与拆分，本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/pdf-compress/">
+          <span class="related-name" data-i18n="itpdf_rel3_name">PDF 压缩</span>
+          <span class="related-desc" data-i18n="itpdf_rel3_desc">PDF 文件体积压缩，本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/pdf-img-convert/">
+          <span class="related-name" data-i18n="itpdf_rel4_name">PDF 转图片 / 图片转 PDF</span>
+          <span class="related-desc" data-i18n="itpdf_rel4_desc">PDF 与图片互相转换，本地处理</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/imageflow/">
+          <span class="related-name" data-i18n="itpdf_rel5_name">图像处理服务</span>
+          <span class="related-desc" data-i18n="itpdf_rel5_desc">自动压缩、格式转换、尺寸调整，支持同步和异步处理模式</span>
+        </a>
+        <a class="related-item" href="../../tools/imageflow-pure/">
+          <span class="related-name" data-i18n="itpdf_rel6_name">ImageFlow（纯前端版）</span>
+          <span class="related-desc" data-i18n="itpdf_rel6_desc">纯前端图像处理，无需上传，全部在浏览器本地完成</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/imagecraft/">
+          <span class="related-name" data-i18n="itpdf_rel7_name">批量图片设计工具</span>
+          <span class="related-desc" data-i18n="itpdf_rel7_desc">批量水印、滤镜、文字叠加、尺寸模板，打包下载</span>
+        </a>
+        <a class="related-item" href="../../tools/imagecraft-pure/">
+          <span class="related-name" data-i18n="itpdf_rel8_name">ImageCraft（纯前端版）</span>
+          <span class="related-desc" data-i18n="itpdf_rel8_desc">纯前端批量图片处理，无需上传，全部在浏览器本地完成</span>
+        </a>
+        <a class="related-item" href="../../tools/color-picker/">
+          <span class="related-name" data-i18n="itpdf_rel9_name">颜色选择器/调色板生成器</span>
+          <span class="related-desc" data-i18n="itpdf_rel9_desc">从图片提取主色，生成配色方案</span>
+        </a>
+        <a class="related-item" href="../../tools/color-blindness-simulator/">
+          <span class="related-name" data-i18n="itpdf_rel10_name">色盲模拟器</span>
+          <span class="related-desc" data-i18n="itpdf_rel10_desc">色觉障碍模拟与无障碍设计辅助</span>
+        </a>
+        <a class="related-item" href="../../tools/contrast-checker/">
+          <span class="related-name" data-i18n="itpdf_rel11_name">对比度检查器</span>
+          <span class="related-desc" data-i18n="itpdf_rel11_desc">WCAG 无障碍标准对比度检测</span>
+        </a>
+        <a class="related-item" href="../../tools/css-gradient-generator/">
+          <span class="related-name" data-i18n="itpdf_rel12_name">CSS 渐变生成器</span>
+          <span class="related-desc" data-i18n="itpdf_rel12_desc">生成 CSS 渐变代码，支持多种渐变类型</span>
+        </a>
+        <a class="related-item" href="../../tools/qr-art-decode/">
+          <span class="related-name" data-i18n="itpdf_rel13_name">QR 艺术解码</span>
+          <span class="related-desc" data-i18n="itpdf_rel13_desc">识别二维码/条码，支持艺术二维码解析</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
+
+    function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+    /* ============================================================
+     * 依赖检测
+     * ============================================================ */
+    const DEPS = {
+      PDFLib: typeof PDFLib !== 'undefined',
+      saveAs: typeof saveAs !== 'undefined'
+    };
+
+    function ensureDeps(required) {
+      const missing = required.filter(name => !DEPS[name]);
+      if (missing.length > 0) {
+        alert(t('itpdf_err_deps') + missing.join('、') + t('itpdf_deps_hint'));
+        return false;
+      }
+      return true;
+    }
+
+    /* ============================================================
+     * 通用工具
+     * ============================================================ */
+    let files = [];
+    let downloadBlob = null;
+    let downloadName = 'images_merged.pdf';
+    let currentJob = null;
+
+    const uploadZone = $('upload-zone');
+    const fileInput = $('file-input');
+    const fileList = $('file-list');
+    const generateBtn = $('generate-btn');
+
+    function formatSize(bytes) {
+      if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+      return (bytes / 1024).toFixed(1) + ' KB';
+    }
+
+    function formatDuration(ms) {
+      if (ms < 1000) return t('itpdf_dur_zero');
+      const total = Math.floor(ms / 1000);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return m > 0 ? (m + t('itpdf_dur_min') + s + t('itpdf_dur_sec')) : (s + t('itpdf_dur_sec'));
+    }
+
+    function isImageFile(file) {
+      if (file.type && file.type.startsWith('image/')) return true;
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      return ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'].includes(ext);
+    }
+
+    function getExt(file) {
+      return (file.name.split('.').pop() || '').toLowerCase();
+    }
+
+    function isPngFile(file) {
+      return file.type === 'image/png' || getExt(file) === 'png';
+    }
+
+    function isJpegFile(file) {
+      return file.type === 'image/jpeg' || file.type === 'image/jpg' ||
+        getExt(file) === 'jpg' || getExt(file) === 'jpeg';
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[<>&"']/g, function (c) {
+        return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    /* ============================================================
+     * 取消 / 任务生命周期
+     * ============================================================ */
+    function makeAbortError() {
+      const err = new Error(t('itpdf_abort'));
+      err.name = 'AbortError';
+      return err;
+    }
+
+    function isAbortLike(err) {
+      if (!err) return false;
+      return err.name === 'AbortError';
+    }
+
+    function beginJob() {
+      const job = { cancelled: false, hooks: [] };
+      currentJob = job;
+
+      const btn = $('btn-cancel');
+      btn.hidden = false;
+      btn.disabled = false;
+      btn.textContent = t('itpdf_cancel');
+
+      startProgressTimer();
+      return job;
+    }
+
+    function isCancelled(job) {
+      return !job || job.cancelled || currentJob !== job;
+    }
+
+    function runHooks(job) {
+      if (!job || !job.hooks || job.hooks.length === 0) return;
+      const hooks = job.hooks;
+      job.hooks = [];
+      hooks.forEach(fn => { try { fn(); } catch (e) { /* ignore */ } });
+    }
+
+    function cleanupJob(job) {
+      if (!job) return;
+      runHooks(job);
+    }
+
+    function endJob(job) {
+      if (currentJob === job) currentJob = null;
+      const btn = $('btn-cancel');
+      btn.hidden = true;
+      btn.disabled = false;
+      btn.textContent = t('itpdf_cancel');
+      stopProgressTimer();
+    }
+
+    function requestCancel() {
+      if (!currentJob || currentJob.cancelled) return;
+      currentJob.cancelled = true;
+
+      const btn = $('btn-cancel');
+      btn.disabled = true;
+      btn.textContent = t('itpdf_cancelling');
+
+      const label = $('progress-label');
+      if (label) label.textContent = t('itpdf_cancelling_wait');
+
+      runHooks(currentJob);
+    }
+
+    $('btn-cancel').addEventListener('click', requestCancel);
+
+    /* ============================================================
+     * 进度条
+     * ============================================================ */
+    let progressTimer = null;
+    let progressStart = 0;
+
+    function updateProgress(percent, text) {
+      $('progress-wrap').style.display = 'block';
+      $('progress-inner').style.width = percent + '%';
+      $('progress-percent').textContent = Math.round(percent) + '%';
+      if (text) $('progress-label').textContent = text;
+    }
+
+    function hideProgress() {
+      $('progress-wrap').style.display = 'none';
+      stopProgressTimer();
+    }
+
+    function startProgressTimer() {
+      progressStart = Date.now();
+      stopProgressTimer();
+      const el = $('progress-elapsed');
+      if (el) el.textContent = t('itpdf_elapsed_zero');
+      progressTimer = setInterval(() => {
+        const node = $('progress-elapsed');
+        if (node) node.textContent = t('itpdf_elapsed_prefix') + formatDuration(Date.now() - progressStart) + t('itpdf_elapsed_suffix');
+      }, 500);
+    }
+
+    function stopProgressTimer() {
+      if (progressTimer) {
+        clearInterval(progressTimer);
+        progressTimer = null;
+      }
+    }
+
+    /* ============================================================
+     * 结果区
+     * ============================================================ */
+    function resetResult() {
+      $('result-empty').hidden = false;
+      $('result-empty').innerHTML = t('itpdf_empty');
+      $('result-data').hidden = true;
+      downloadBlob = null;
+    }
+
+    function showResult(text, blob, filename, sizeText) {
+      $('result-empty').hidden = true;
+      $('result-data').hidden = false;
+      $('res-text').textContent = text;
+      $('res-size').textContent = sizeText;
+      downloadBlob = blob;
+      downloadName = filename;
+    }
+
+    function showCancelled() {
+      $('result-empty').hidden = false;
+      $('result-empty').textContent = t('itpdf_cancelled');
+      $('result-data').hidden = true;
+      downloadBlob = null;
+    }
+
+    function handleJobError(job, error, prefix) {
+      hideProgress();
+      if (isCancelled(job) || isAbortLike(error)) {
+        showCancelled();
+        return;
+      }
+      console.error(error);
+      alert(prefix + '：' + (error.message || t('itpdf_unknown_err')));
+    }
+
+    function restoreState() {
+      generateBtn.disabled = files.length === 0;
+      uploadZone.style.pointerEvents = 'auto';
+    }
+
+    /* ============================================================
+     * 文件上传与列表
+     * ============================================================ */
+    uploadZone.addEventListener('click', () => {
+      if (currentJob) return;
+      fileInput.click();
+    });
+    uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (currentJob) return;
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (currentJob) return;
+      handleFiles(e.target.files);
+      fileInput.value = '';
+    });
+
+    function handleFiles(fileListObj) {
+      const existingKeys = new Set(files.map(f => `${f.name}_${f.size}_${f.lastModified}`));
+      let added = 0;
+      for (let file of fileListObj) {
+        if (!isImageFile(file)) continue;
+        const key = `${file.name}_${file.size}_${file.lastModified}`;
+        if (existingKeys.has(key)) continue;
+        existingKeys.add(key);
+        files.push(file);
+        added++;
+      }
+      if (added > 0) {
+        renderList();
+        resetResult();
+        hideProgress();
+      }
+    }
+
+    function renderList() {
+      fileList.innerHTML = '';
+      files.forEach((file, index) => {
+        const div = document.createElement('div');
+        div.className = 'file-item';
+        div.draggable = true;
+        div.dataset.index = index;
+
+        div.innerHTML = `
+          <span class="drag-handle">☰</span>
+          <span class="file-name" title="${escapeHtml(file.name)}">${index + 1}. ${escapeHtml(file.name)}</span>
+          <span class="file-size">${formatSize(file.size)}</span>
+          <button type="button" class="del-btn" title="${t('itpdf_remove')}">×</button>
+        `;
+
+        div.querySelector('.del-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          files.splice(index, 1);
+          renderList();
+          if (files.length === 0) resetResult();
+        });
+
+        div.addEventListener('dragstart', (e) => {
+          div.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', index);
+        });
+        div.addEventListener('dragend', () => div.classList.remove('dragging'));
+        div.addEventListener('dragover', (e) => e.preventDefault());
+        div.addEventListener('drop', (e) => {
+          e.preventDefault();
+
+          const data = e.dataTransfer.getData('text/plain');
+          const fromIndex = parseInt(data, 10);
+          const toIndex = index;
+
+          if (!isFinite(fromIndex) || fromIndex < 0 || fromIndex >= files.length) return;
+          if (fromIndex === toIndex) return;
+
+          const item = files.splice(fromIndex, 1)[0];
+          files.splice(toIndex, 0, item);
+          renderList();
+        });
+
+        fileList.appendChild(div);
+      });
+
+      generateBtn.disabled = files.length === 0;
+    }
+
+    /* ============================================================
+     * WebP / GIF / BMP 等格式转 JPEG 并嵌入 PDF
+     * ============================================================ */
+    async function convertToJpegEmbed(pdfDoc, file, job) {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      let settled = false;
+
+      const cancelPromise = new Promise((_, reject) => {
+        job.hooks.push(() => {
+          if (settled) return;
+          settled = true;
+          try { img.onload = img.onerror = null; } catch (e) { /* ignore */ }
+          try { img.src = ''; } catch (e) { /* ignore */ }
+          reject(makeAbortError());
+        });
+      });
+
+      const loadPromise = new Promise((resolve, reject) => {
+        img.onload = () => { settled = true; resolve(); };
+        img.onerror = () => { settled = true; reject(new Error(t('itpdf_img_load_fail').replace('{name}', file.name))); };
+        const timer = setTimeout(() => {
+          // 修复：定时器触发前检查 settled，避免图片已加载成功后产生 unhandled rejection
+          if (settled) return;
+          settled = true;
+          reject(new Error(t('itpdf_img_timeout').replace('{name}', file.name)));
+        }, 15000);
+        job.hooks.push(() => clearTimeout(timer));
+      });
+
+      img.src = url;
+
+      try {
+        await Promise.race([loadPromise, cancelPromise]);
+      } finally {
+        try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
+      }
+
+      if (isCancelled(job)) throw makeAbortError();
+
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+
+      const jpgBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+      canvas.width = 0; canvas.height = 0;
+
+      if (isCancelled(job)) throw makeAbortError();
+      if (!jpgBlob) {
+        throw new Error(t('itpdf_jpeg_fail').replace('{name}', file.name));
+      }
+
+      const jpgBuffer = await jpgBlob.arrayBuffer();
+      if (isCancelled(job)) throw makeAbortError();
+
+      return pdfDoc.embedJpg(jpgBuffer);
+    }
+
+    /* ============================================================
+     * 生成 PDF
+     * ============================================================ */
+    generateBtn.addEventListener('click', async () => {
+      if (files.length === 0) return;
+      if (!ensureDeps(['PDFLib'])) return;
+      if (currentJob) return;
+
+      const job = beginJob();
+      const snapshot = files.slice();
+      generateBtn.disabled = true;
+      uploadZone.style.pointerEvents = 'none';
+      resetResult();
+      updateProgress(0, t('itpdf_creating'));
+
+      const pageSizeMode = $('page-size').value;
+      const margin = parseInt($('page-margin').value, 10) || 0;
+      const total = snapshot.length;
+
+      const SIZES = {
+        a4: { w: 595.28, h: 841.89 },
+        letter: { w: 612, h: 792 }
+      };
+
+      try {
+        const pdfDoc = await PDFLib.PDFDocument.create();
+        if (isCancelled(job)) throw makeAbortError();
+
+        for (let i = 0; i < total; i++) {
+          if (isCancelled(job)) throw makeAbortError();
+          updateProgress(Math.round((i / total) * 100), t('itpdf_processing_img').replace('{i}', i + 1).replace('{n}', total));
+
+          const file = snapshot[i];
+          const arrayBuffer = await file.arrayBuffer();
+          if (isCancelled(job)) throw makeAbortError();
+
+          let image;
+          if (isPngFile(file)) {
+            image = await pdfDoc.embedPng(arrayBuffer);
+          } else if (isJpegFile(file)) {
+            image = await pdfDoc.embedJpg(arrayBuffer);
+          } else {
+            image = await convertToJpegEmbed(pdfDoc, file, job);
+          }
+
+          if (isCancelled(job)) throw makeAbortError();
+
+          const imgW = image.width;
+          const imgH = image.height;
+
+          let pageW, pageH;
+
+          if (pageSizeMode === 'auto') {
+            pageW = imgW + margin * 2;
+            pageH = imgH + margin * 2;
+          } else {
+            pageW = SIZES[pageSizeMode].w;
+            pageH = SIZES[pageSizeMode].h;
+          }
+
+          const page = pdfDoc.addPage([pageW, pageH]);
+
+          const availW = pageW - margin * 2;
+          const availH = pageH - margin * 2;
+
+          const ratio = Math.min(availW / imgW, availH / imgH);
+          const drawW = imgW * ratio;
+          const drawH = imgH * ratio;
+
+          const x = margin + (availW - drawW) / 2;
+          const y = margin + (availH - drawH) / 2;
+
+          page.drawImage(image, {
+            x: x,
+            y: y,
+            width: drawW,
+            height: drawH
+          });
+
+          updateProgress(Math.round(((i + 1) / total) * 100), t('itpdf_done_img').replace('{i}', i + 1).replace('{n}', total));
+
+          await new Promise(r => setTimeout(r, 0));
+        }
+
+        if (isCancelled(job)) throw makeAbortError();
+
+        updateProgress(98, t('itpdf_saving'));
+        const pdfBytes = await pdfDoc.save();
+
+        if (isCancelled(job)) throw makeAbortError();
+
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+
+        updateProgress(100, t('itpdf_done'));
+        hideProgress();
+        showResult(
+          t('itpdf_merge_success').replace('{n}', total),
+          blob,
+          'images_merged.pdf',
+          (blob.size / 1024 / 1024).toFixed(2) + ' MB'
+        );
+
+      } catch (error) {
+        handleJobError(job, error, t('itpdf_gen_fail'));
+      } finally {
+        cleanupJob(job);
+        endJob(job);
+        restoreState();
+      }
+    });
+
+    /* ============================================================
+     * 下载
+     * ============================================================ */
+    $('download-btn').addEventListener('click', () => {
+      if (!downloadBlob) {
+        alert(t('itpdf_choose_first'));
+        return;
+      }
+      if (typeof saveAs === 'undefined') {
+        const url = URL.createObjectURL(downloadBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = downloadName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } else {
+        saveAs(downloadBlob, downloadName);
+      }
+    });
+
+    /* ============================================================
+     * 主题切换
+     * ============================================================ */
+    (function () {
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('itpdf_themeDark') : t('itpdf_themeLight');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

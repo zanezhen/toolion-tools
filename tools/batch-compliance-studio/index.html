@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="电商合规批量预检工作台：纯本地、规则驱动的合规预检。批量扫描禁用词/绝对化用语/医疗功效/时限诱导，核验类目资质（缺失/过期/不匹配），多平台规则对比，导出整改表与规则快照，数据不上传。适用于上架前标题合规检查和批量商品图文违禁词预检。" />
+  <meta name="keywords" content="电商合规,违禁词检测,广告法,绝对化用语,资质核验,类目资质,多平台规则,合规预检,数据不上传,Batch Compliance Studio" />
+  <link rel="stylesheet" href="../../assets/scene-module.css">
+  <title>电商合规批量预检工作台 - 本地规则驱动的合规扫描 | Batch Compliance Studio - 上架前合规预检 / 禁用词扫描</title>
+  <meta property="og:title" content="电商合规批量预检工作台 - Batch Compliance Studio" />
+  <meta property="og:description" content="纯本地规则驱动合规预检：禁用词/绝对化用语/医疗功效扫描、类目资质核验、多平台规则对比，导出整改表，数据不上传。" />
+  <meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+<script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        bcs_back: '返回主页', bcs_title: '电商合规批量预检工作台', bcs_navsub: 'Batch Compliance Studio · 本地规则驱动的合规扫描',
+        bcs_themeToggle: '切换主题', bcs_themeDark: '暗色', bcs_themeLight: '亮色',
+        bcs_h1: '电商合规批量预检工作台：上架前，本地一次性扫清合规风险',
+        bcs_head_sub: '把平台规则与自身资质配置成规则集（JSON），导入商品表或粘贴文案，浏览器本地逐行扫描，输出「禁用词命中、绝对化用语、医疗功效、时限诱导、类目资质缺失/过期/不匹配」等问题，并给出可替换建议与整改清单。规则驱动、结果确定、可复核；商品文案与资质台账全程不上传、不落盘。',
+        bcs_privacy: '文案与资质不外传 · 全部本地扫描',
+        bcs_sceneTitle: '🎯 典型场景', bcs_sceneSub: '搜这些问题的人，通常就是在这个场景里用它的。',
+        bcs_scene1t: '🔍 上架前扫标题', bcs_scene1d: '绝对化用语、医疗功效、时限诱导，逐行标记并给出可替换建议。',
+        bcs_scene2t: '🚫 批量商品图文预检', bcs_scene2d: '多平台规则对比，导出整改清单与规则快照。',
+        bcs_sceneUsers: '典型用户：', bcs_chip1: '电商运营', bcs_chip2: '合规岗',
+        bcs_cta1: '试试合规预检 →', bcs_cta2: '了解完整上新流程 →', bcs_cta3: '了解搬店流程 →',
+        bcs_step1: '规则集', bcs_editJson: '编辑/导入 JSON', bcs_copyJson: '复制规则 JSON', bcs_exportJson: '导出规则 JSON',
+        bcs_resetRules: '恢复默认', bcs_resetRulesTitle: '恢复默认规则集',
+        bcs_platform: '平台规则', bcs_checkItems: '检查项（勾选启用）',
+        bcs_ruleHint: '规则与引擎分离：平台规则更新时只改 JSON，不改代码。同一份数据 + 同一份规则，命中结果完全一致。',
+        bcs_step2: '待检数据', bcs_prodTable: '商品表（CSV / Excel）',
+        bcs_uzProdHint: '拖入商品表 / 点击选择', bcs_uzProdSub: '含 标题 / 卖点 / 详情 / 类目 列',
+        bcs_hdrRow: '表头所在行', bcs_notImported: '未导入',
+        bcs_pasteTitle: '直接粘贴文案（每行一条）', bcs_pastePh: '每行一条标题/卖点，例如：全网最低价，第一品牌，治疗痘痘',
+        bcs_pasteAdd: '按行加入待检', bcs_ledgerTitle: '资质台账（CSV / Excel）',
+        bcs_uzLedgerHint: '拖入资质台账 / 点击选择', bcs_uzLedgerSub: '含 资质名称 / 证书编号 / 有效期 / 覆盖类目',
+        bcs_ledgerNotImported: '未导入（资质核验需要）', bcs_colMap: '列映射（商品表 → 标准字段）',
+        bcs_step3: '类目-资质映射', bcs_copyMapping: '复制映射 JSON',
+        bcs_mapHint: '商品类目命中关键字 → 需要哪些资质。可编辑 JSON 扩展。',
+        bcs_disclaimer: '本工具为发布前预检辅助，不构成法律意见；资质真伪与实际经营范围仍需人工核实，最终以平台审核和监管认定为准。',
+        bcs_step4: '扫描结果', bcs_exportCsv: '导出整改表 CSV', bcs_exportXlsx: '导出 Excel', bcs_runBtn: '🚀 执行扫描',
+        bcs_kpiRows: '待检行数', bcs_kpiRowsSub: '商品/文案行', bcs_kpiHits: '命中问题',
+        bcs_kpiHigh: '高风险', bcs_kpiHighSub: '法律/平台明确禁用', bcs_kpiQual: '资质问题',
+        bcs_resultHint: '点击任意行查看证据上下文、命中规则与依据（法条/平台规则标签）。',
+        bcs_resultDisclaimer: '结果页提示：本工具为发布前预检辅助，不构成法律意见，最终以平台审核和监管认定为准。',
+        bcs_step5: '多平台规则对比',
+        bcs_compareHint: '同一批文案分别按各平台规则扫描，格内为风险等级；「—」表示该平台未禁用。解决「淘宝能过、抖音被限」的漏检。',
+        bcs_howto: '怎么用？',
+        bcs_howto1s: '配置规则集', bcs_howto1t: '：选平台、勾选检查项，可「编辑/导入 JSON」维护团队规则。',
+        bcs_howto2s: '导入待检数据', bcs_howto2t: '：拖入商品表（或粘贴文案）；资质核验再导入资质台账，确认列映射与类目-资质映射。',
+        bcs_howto3s: '执行与导出', bcs_howto3t: '：一键扫描，按风险查看问题清单、下钻证据；导出整改表（原文/命中词/依据/建议替换）与规则快照。',
+        bcs_faq: '常见问题',
+        bcs_faq1q: '文案和资质会上传或落盘吗？', bcs_faq1a: '不会。扫描与比对全在浏览器内存中完成，不请求后端、不写 IndexedDB。',
+        bcs_faq2q: '「最后」会被「最」误杀吗？', bcs_faq2a: '不会。规则支持「排除短语/白名单」，如绝对化用语默认排除「最后/最近/最初」。',
+        bcs_faq3q: '结果能复现吗？', bcs_faq3a: '能。规则集可序列化为 JSON，同一份文本 + 同一份规则命中完全一致；导出规则快照便于复核。',
+        bcs_faq4q: '资质核验会判断真伪吗？', bcs_faq4a: '不会。只做结构化比对（缺失/过期/类目不匹配/无法判断），真伪与经营范围需人工核实。',
+        bcs_faq5q: '断网能用吗？', bcs_faq5a: '首次加载后 PWA 缓存页面壳，断网仍可扫描与导出。',
+        bcs_faq6q: '合规预检能覆盖哪些平台的违禁词？', bcs_faq6a: '内置通用广告法，以及淘宝、拼多多、抖音、快手、小红书的平台规则，检查项含绝对化用语、医疗功效、时限诱导、类目资质缺失 / 过期 / 不匹配，规则为可编辑 JSON。',
+        bcs_related: '相关工具',
+        bcs_rel1n: '批量文案生成与多平台适配', bcs_rel1d: '本地模板批量生成多平台文案',
+        bcs_rel2n: '电商主图批量处理工作台', bcs_rel2d: '自然语言下规则，本地批量处理主图',
+        bcs_rel3n: '多平台财务账单对账', bcs_rel3d: '本地零上传对账引擎',
+        bcs_rel4n: 'SKU 批量清洗与映射', bcs_rel4d: '清洗表格、表头映射',
+        bcs_rel5n: '电商利润批量测算', bcs_rel5d: '算清每个 SKU 真实利润',
+        bcs_modalTitle: '证据下钻',
+        bcs_noscriptTitle: '需要启用 JavaScript', bcs_noscriptBody: '本工具的合规扫描依赖浏览器本地计算，需要启用 JavaScript。数据不会上传服务器。',
+        bcs_excelLibMissing: 'Excel 解析库未加载', bcs_excelExportMissing: 'Excel 导出库未加载',
+        bcs_parseFail: ' 解析失败：', bcs_noData: '没有可解析的数据',
+        bcs_imported: '商品表已导入 {n} 行{paste}', bcs_pasteSuffix: '（保留粘贴 {n} 行）',
+        bcs_upstreamSkip: '已有本地导入数据，上游数据未覆盖', bcs_autoFill: '已自动填充上游数据（{n} 行）',
+        bcs_metaImported: '已导入 {r} 行 · {c} 列{paste}',
+        bcs_firstImport: '先导入商品表', bcs_noMap: '（不映射）',
+        bcs_totalRows: '共 {n} 行', bcs_tableRows: '（表格 {n}', bcs_pasteRows: '粘贴 {n}）',
+        bcs_pasteFirst: '请先粘贴文案', bcs_pasteAdded: '已加入 {n} 行文案',
+        bcs_ledgerMeta: '已导入 {n} 条资质', bcs_ledgerImported: '资质台账已导入 {n} 条',
+        bcs_noMapping: '无映射',
+        bcs_needData: '请先导入商品表或粘贴文案', bcs_scanning: '扫描中…', bcs_needCat: '请至少勾选一个检查项',
+        bcs_scanDone: '扫描完成：命中 {n} 处，资质问题 {q} 行（{ms}ms）', bcs_scanFail: '扫描失败：',
+        bcs_wfSummary: '合规扫描完成，命中 {n} 处，资质问题 {q} 行',
+        bcs_wfTh1: '行', bcs_wfTh2: '字段', bcs_wfTh3: '命中词', bcs_wfTh4: '风险', bcs_wfTh5: '类别', bcs_wfTh6: '依据', bcs_wfTh7: '建议',
+        bcs_coveredRows: '覆盖 {n} 行', bcs_unknownRows: '{n} 行无法判断', bcs_rowCount: '（{n} 行）',
+        bcs_tabAll: '全部', bcs_tabHigh: '高风险', bcs_tabQual: '资质问题',
+        bcs_qh1: '行', bcs_qh2: '类目', bcs_qh3: '资质', bcs_qh4: '问题', bcs_qh5: '风险', bcs_qh6: '依据', bcs_qh7: '建议',
+        bcs_hh1: '行', bcs_hh2: '字段', bcs_hh3: '命中/问题', bcs_hh4: '风险', bcs_hh5: '类别', bcs_hh6: '依据', bcs_hh7: '建议',
+        bcs_high: '高', bcs_qualCheck: '资质核验', bcs_qualAdvice: '补交/更新资质或调整类目',
+        bcs_noDataRow: '暂无数据',
+        bcs_row: '行', bcs_category: '类目', bcs_issue: '问题', bcs_requiredQual: '所需资质',
+        bcs_hitTerm: '命中词', bcs_riskLevel: '风险等级', bcs_charPos: '字符位置', bcs_ruleBasis: '规则依据', bcs_suggestReplace: '建议替换',
+        bcs_none: '（无）', bcs_qualDisclaimer: '资质核验仅做结构化比对，真伪与经营范围需人工核实。', bcs_rowField: '行 / 字段',
+        bcs_eh1: '行', bcs_eh2: '字段/类目', bcs_eh3: '原文/命中', bcs_eh4: '风险', bcs_eh5: '类别/资质', bcs_eh6: '规则依据', bcs_eh7: '建议替换',
+        bcs_exportedCsv: '已导出整改表 CSV', bcs_sheetFix: '整改表', bcs_ruleSnapshot: '规则快照 JSON', bcs_sheetRuleSnap: '规则快照',
+        bcs_exportedXlsx: '已导出 Excel（整改表 + 规则快照）',
+        bcs_firstData: '先导入待检数据', bcs_selectPlatform: '请选择至少一个平台',
+        bcs_platformFail: '平台 {p} 扫描失败：', bcs_thHit: '命中词', bcs_noHits: '各平台均无命中',
+        bcs_sevHigh: '高', bcs_sevMedium: '中', bcs_sevLow: '低',
+        bcs_editJsonPrompt: '编辑当前平台规则集 JSON（确定后覆盖）：', bcs_noCategories: '缺少 categories',
+        bcs_rulesUpdated: '规则集已更新', bcs_jsonFail: 'JSON 解析失败：',
+        bcs_confirmReset: '恢复默认规则集？（将清除你自定义的规则）', bcs_resetDone: '已恢复默认规则集',
+        bcs_rulesCopied: '规则 JSON 已复制', bcs_mappingCopied: '类目-资质映射 JSON 已复制', bcs_exportedJson: '已导出规则 JSON',
+        bcs_copyPrompt: '复制：', bcs_emptyRules: '该平台规则集为空，请导入 JSON', bcs_wordCount: '{n} 词',
+        bcs_f_title: '标题', bcs_f_selling: '卖点', bcs_f_detail: '详情', bcs_f_category: '类目',
+        bcs_pasteRowLabel: '粘贴{n}', bcs_rowLabel: '行{n}', bcs_categoryMapping: '类目-资质映射'
+      };
+      var en = {
+        bcs_back: 'Back to Home', bcs_title: 'E-commerce Compliance Pre-check Studio', bcs_navsub: 'Batch Compliance Studio · local rule-driven compliance scan',
+        bcs_themeToggle: 'Toggle theme', bcs_themeDark: 'Dark', bcs_themeLight: 'Light',
+        bcs_h1: 'E-commerce compliance pre-check studio: clear compliance risks locally in one pass before listing',
+        bcs_head_sub: 'Configure platform rules and your own qualifications into a rule set (JSON), import a product table or paste copy, and scan line by line locally in the browser; it flags issues like banned-word hits, absolute terms, medical claims, time-pressure inducement, and missing/expired/mismatched category qualifications, with replacement suggestions and a remediation list. Rule-driven, deterministic, reviewable; product copy and qualification ledgers are never uploaded or written to disk.',
+        bcs_privacy: 'Copy and qualifications never leave · all scanned locally',
+        bcs_sceneTitle: '🎯 Typical Scenarios', bcs_sceneSub: 'People searching these questions are usually using it in this scenario.',
+        bcs_scene1t: '🔍 Scan titles before listing', bcs_scene1d: 'Absolute terms, medical claims, time-pressure inducement flagged line by line with replacement suggestions.',
+        bcs_scene2t: '🚫 Batch product image/copy pre-check', bcs_scene2d: 'Compare rules across platforms, export remediation lists and rule snapshots.',
+        bcs_sceneUsers: 'Typical users: ', bcs_chip1: 'E-commerce ops', bcs_chip2: 'Compliance',
+        bcs_cta1: 'Try compliance pre-check →', bcs_cta2: 'See the full launch flow →', bcs_cta3: 'See the store-move flow →',
+        bcs_step1: 'Rule Set', bcs_editJson: 'Edit/Import JSON', bcs_copyJson: 'Copy Rule JSON', bcs_exportJson: 'Export Rule JSON',
+        bcs_resetRules: 'Reset', bcs_resetRulesTitle: 'Restore default rule set',
+        bcs_platform: 'Platform rules', bcs_checkItems: 'Check items (check to enable)',
+        bcs_ruleHint: 'Rules are separated from the engine: when platform rules change, edit only the JSON, not the code. Same data + same rules → identical hits.',
+        bcs_step2: 'Data to Check', bcs_prodTable: 'Product table (CSV / Excel)',
+        bcs_uzProdHint: 'Drop a product table / click to select', bcs_uzProdSub: 'Columns: title / selling points / details / category',
+        bcs_hdrRow: 'Header row', bcs_notImported: 'Not imported',
+        bcs_pasteTitle: 'Or paste copy (one per line)', bcs_pastePh: 'One title/selling point per line, e.g. lowest price online, No.1 brand, treats acne',
+        bcs_pasteAdd: 'Add lines to check', bcs_ledgerTitle: 'Qualification ledger (CSV / Excel)',
+        bcs_uzLedgerHint: 'Drop a qualification ledger / click to select', bcs_uzLedgerSub: 'Columns: qualification name / certificate no. / validity / covered categories',
+        bcs_ledgerNotImported: 'Not imported (needed for qualification check)', bcs_colMap: 'Column mapping (product table → standard fields)',
+        bcs_step3: 'Category-Qualification Mapping', bcs_copyMapping: 'Copy Mapping JSON',
+        bcs_mapHint: 'Product category matches keyword → required qualifications. Edit JSON to extend.',
+        bcs_disclaimer: 'This tool is a pre-publish aid and not legal advice; qualification authenticity and actual business scope still require manual verification; final decisions rest with platform review and regulators.',
+        bcs_step4: 'Scan Results', bcs_exportCsv: 'Export Remediation CSV', bcs_exportXlsx: 'Export Excel', bcs_runBtn: '🚀 Run Scan',
+        bcs_kpiRows: 'Rows to check', bcs_kpiRowsSub: 'Product/copy rows', bcs_kpiHits: 'Issues hit',
+        bcs_kpiHigh: 'High risk', bcs_kpiHighSub: 'Explicitly banned by law/platform', bcs_kpiQual: 'Qualification issues',
+        bcs_resultHint: 'Click any row to view evidence context, matched rule and basis (law/platform rule tag).',
+        bcs_resultDisclaimer: 'Note: this tool is a pre-publish aid and not legal advice; final decisions rest with platform review and regulators.',
+        bcs_step5: 'Multi-Platform Rule Comparison',
+        bcs_compareHint: 'The same batch of copy is scanned by each platform\'s rules; cells show risk level; "—" means not banned on that platform. Catches misses like "passes on Taobao, limited on Douyin".',
+        bcs_howto: 'How to use?',
+        bcs_howto1s: 'Configure rule set', bcs_howto1t: ': pick platform, check items, use "Edit/Import JSON" to maintain team rules.',
+        bcs_howto2s: 'Import data', bcs_howto2t: ': drop a product table (or paste copy); for qualification checks import the ledger and confirm column/category mapping.',
+        bcs_howto3s: 'Run and export', bcs_howto3t: ': one-click scan, review issues by risk, drill into evidence; export remediation table (original/hit/basis/suggested replacement) and rule snapshot.',
+        bcs_faq: 'FAQ',
+        bcs_faq1q: 'Will copy and qualifications be uploaded or written to disk?', bcs_faq1a: 'No. Scanning and comparison run entirely in browser memory; no backend requests, no IndexedDB writes.',
+        bcs_faq2q: 'Will "最后" (last) be wrongly hit by "最" (most)?', bcs_faq2a: 'No. Rules support "exclude phrases/whitelist"; absolute terms exclude "最后/最近/最初" by default.',
+        bcs_faq3q: 'Are results reproducible?', bcs_faq3a: 'Yes. The rule set serializes to JSON; same text + same rules → identical hits; export a rule snapshot for review.',
+        bcs_faq4q: 'Does the qualification check judge authenticity?', bcs_faq4a: 'No. It only does structural comparison (missing/expired/category mismatch/undetermined); authenticity and scope require manual verification.',
+        bcs_faq5q: 'Does it work offline?', bcs_faq5a: 'After first load, the PWA caches the app shell, so scanning and export still work offline.',
+        bcs_faq6q: 'Which platforms\' banned words does the compliance pre-check cover?', bcs_faq6a: 'Built-in general advertising law plus platform rules for Taobao, Pinduoduo, Douyin, Kuaishou and Xiaohongshu; checks include absolute terms, medical claims, time-pressure inducement, and missing/expired/mismatched category qualifications; rules are editable JSON.',
+        bcs_related: 'Related Tools',
+        bcs_rel1n: 'Batch Copy Studio & Multi-Platform', bcs_rel1d: 'Local templates, batch multi-platform copy',
+        bcs_rel2n: 'E-commerce Main Image Batch Studio', bcs_rel2d: 'Natural-language rules, local batch image processing',
+        bcs_rel3n: 'Multi-Platform Bill Reconciliation', bcs_rel3d: 'Local zero-upload reconciliation engine',
+        bcs_rel4n: 'SKU Batch Cleaning & Mapping', bcs_rel4d: 'Clean tables, header mapping',
+        bcs_rel5n: 'E-commerce Profit Batch Calc', bcs_rel5d: 'Compute true profit per SKU',
+        bcs_modalTitle: 'Evidence Drill-down',
+        bcs_noscriptTitle: 'JavaScript required', bcs_noscriptBody: 'This tool needs browser-local computation and requires JavaScript. Data is never uploaded.',
+        bcs_excelLibMissing: 'Excel parsing library not loaded', bcs_excelExportMissing: 'Excel export library not loaded',
+        bcs_parseFail: ' parse failed: ', bcs_noData: 'No parseable data',
+        bcs_imported: 'Imported {n} product rows{paste}', bcs_pasteSuffix: ' (kept {n} pasted rows)',
+        bcs_upstreamSkip: 'Local data already imported; upstream data not applied', bcs_autoFill: 'Auto-filled upstream data ({n} rows)',
+        bcs_metaImported: 'Imported {r} rows · {c} cols{paste}',
+        bcs_firstImport: 'Import a product table first', bcs_noMap: '(no mapping)',
+        bcs_totalRows: '{n} rows total', bcs_tableRows: ' (table {n}', bcs_pasteRows: 'paste {n})',
+        bcs_pasteFirst: 'Please paste copy first', bcs_pasteAdded: 'Added {n} rows of copy',
+        bcs_ledgerMeta: 'Imported {n} qualifications', bcs_ledgerImported: 'Imported {n} qualifications from the ledger',
+        bcs_noMapping: 'No mapping',
+        bcs_needData: 'Import a product table or paste copy first', bcs_scanning: 'Scanning…', bcs_needCat: 'Check at least one item',
+        bcs_scanDone: 'Scan done: {n} hits, qualification issues in {q} rows ({ms}ms)', bcs_scanFail: 'Scan failed: ',
+        bcs_wfSummary: 'Compliance scan done, {n} hits, qualification issues in {q} rows',
+        bcs_wfTh1: 'Row', bcs_wfTh2: 'Field', bcs_wfTh3: 'Hit', bcs_wfTh4: 'Risk', bcs_wfTh5: 'Category', bcs_wfTh6: 'Basis', bcs_wfTh7: 'Suggestion',
+        bcs_coveredRows: 'Covers {n} rows', bcs_unknownRows: '{n} rows undetermined', bcs_rowCount: ' ({n} rows)',
+        bcs_tabAll: 'All', bcs_tabHigh: 'High risk', bcs_tabQual: 'Qualification issues',
+        bcs_qh1: 'Row', bcs_qh2: 'Category', bcs_qh3: 'Qualification', bcs_qh4: 'Issue', bcs_qh5: 'Risk', bcs_qh6: 'Basis', bcs_qh7: 'Suggestion',
+        bcs_hh1: 'Row', bcs_hh2: 'Field', bcs_hh3: 'Hit/Issue', bcs_hh4: 'Risk', bcs_hh5: 'Category', bcs_hh6: 'Basis', bcs_hh7: 'Suggestion',
+        bcs_high: 'High', bcs_qualCheck: 'Qualification check', bcs_qualAdvice: 'Submit/update qualification or adjust category',
+        bcs_noDataRow: 'No data',
+        bcs_row: 'Row', bcs_category: 'Category', bcs_issue: 'Issue', bcs_requiredQual: 'Required qualifications',
+        bcs_hitTerm: 'Hit term', bcs_riskLevel: 'Risk level', bcs_charPos: 'Character position', bcs_ruleBasis: 'Rule basis', bcs_suggestReplace: 'Suggested replacement',
+        bcs_none: '(none)', bcs_qualDisclaimer: 'Qualification check is a structural comparison only; authenticity and business scope require manual verification.', bcs_rowField: 'Row / Field',
+        bcs_eh1: 'Row', bcs_eh2: 'Field/Category', bcs_eh3: 'Original/Hit', bcs_eh4: 'Risk', bcs_eh5: 'Category/Qualification', bcs_eh6: 'Rule basis', bcs_eh7: 'Suggested replacement',
+        bcs_exportedCsv: 'Exported remediation CSV', bcs_sheetFix: 'Remediation', bcs_ruleSnapshot: 'Rule Snapshot JSON', bcs_sheetRuleSnap: 'Rule Snapshot',
+        bcs_exportedXlsx: 'Exported Excel (remediation + rule snapshot)',
+        bcs_firstData: 'Import data to check first', bcs_selectPlatform: 'Select at least one platform',
+        bcs_platformFail: 'Platform {p} scan failed: ', bcs_thHit: 'Hit term', bcs_noHits: 'No hits on any platform',
+        bcs_sevHigh: 'High', bcs_sevMedium: 'Medium', bcs_sevLow: 'Low',
+        bcs_editJsonPrompt: 'Edit current platform rule set JSON (overwrite on confirm): ', bcs_noCategories: 'Missing categories',
+        bcs_rulesUpdated: 'Rule set updated', bcs_jsonFail: 'JSON parse failed: ',
+        bcs_confirmReset: 'Restore default rule set? (This clears your custom rules)', bcs_resetDone: 'Default rule set restored',
+        bcs_rulesCopied: 'Rule JSON copied', bcs_mappingCopied: 'Category-qualification mapping JSON copied', bcs_exportedJson: 'Exported rule JSON',
+        bcs_copyPrompt: 'Copy: ', bcs_emptyRules: 'This platform\'s rule set is empty; please import JSON', bcs_wordCount: '{n} terms',
+        bcs_f_title: 'Title', bcs_f_selling: 'Selling points', bcs_f_detail: 'Details', bcs_f_category: 'Category',
+        bcs_pasteRowLabel: 'Paste {n}', bcs_rowLabel: 'Row {n}', bcs_categoryMapping: 'Category-qualification mapping'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+
+  <style>
+    /* 样式与原文件完全一致，省略 */
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;}
+    [data-theme="dark"]{--bg:#0f172a;--surface:#1e293b;--surface-elev:#334155;--text:#f8fafc;--text-muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-hover:#3b82f6;--accent-light:#1e3a8a;--success:#4ade80;--warning:#fbbf24;--danger:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--shadow-md:0 4px 6px -1px rgb(0 0 0/.4);--ring-focus:rgba(96,165,250,.35);}
+    html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+    body{min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 10% 20%,rgba(59,130,246,.06) 0%,transparent 40%),radial-gradient(circle at 90% 80%,rgba(139,92,246,.04) 0%,transparent 40%);}
+    .navbar{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+    .navbar-inner{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;}
+    .nav-back{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);text-decoration:none;cursor:pointer;transition:var(--transition);flex-shrink:0;}
+    .nav-back:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .nav-icon{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+    .nav-icon img{width:20px;height:20px;border-radius:4px;}
+    .nav-brand{flex:1;min-width:0;display:flex;flex-direction:column;}
+    .nav-title{font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .nav-subtitle{font-size:.72rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .theme-toggle-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition);background:var(--surface);border:1px solid var(--border);color:var(--text-muted);font-family:inherit;white-space:nowrap;flex-shrink:0;}
+    .theme-toggle-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .theme-toggle-btn svg{width:15px;height:15px;}
+    .wrap{width:100%;max-width:1280px;margin:0 auto;padding:28px 20px 40px;position:relative;z-index:1;flex:1 1 auto;}
+    .page-head{margin-bottom:22px;}
+    .page-head h1{font-size:clamp(1.35rem,2.6vw,1.9rem);line-height:1.3;margin:0 0 8px;letter-spacing:-.01em;}
+    .page-head .sub{margin:0;color:var(--text-muted);font-size:15px;line-height:1.65;}
+    .privacy-pill{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent-light);color:var(--accent);border:1px solid var(--border);}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0;}
+    .card+.card{margin-top:20px;}
+    .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+    .card-title{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+    .card-title .step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;}
+    .card-title .count{font-size:14px;font-weight:500;color:var(--text-muted);}
+    .head-actions{display:flex;gap:6px;flex-wrap:wrap;}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:9px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;border:1px solid transparent;transition:var(--transition);white-space:nowrap;}
+    .btn:disabled{opacity:.45;cursor:not-allowed;}
+    .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .btn-primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);}
+    .btn-secondary{background:var(--surface-elev);color:var(--text);border-color:var(--border);}
+    .btn-secondary:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .btn-ghost{background:transparent;color:var(--text-muted);border-color:transparent;}
+    .btn-ghost:hover:not(:disabled){color:var(--accent);background:var(--accent-light);}
+    .btn-sm{padding:6px 12px;font-size:12.5px;border-radius:8px;}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+    .field>label{font-size:12px;font-weight:600;color:var(--text-muted);display:flex;justify-content:space-between;gap:6px;}
+    .form-input,.form-select{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:var(--transition);}
+    .form-input:focus,.form-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring-focus);background:var(--surface);}
+    select option{background:var(--surface);color:var(--text);}
+    .section-sub{font-size:13px;font-weight:700;color:var(--text);margin:14px 0 8px;display:flex;align-items:center;gap:8px;}
+    .section-sub:first-child{margin-top:0;}
+    .hint{font-size:12px;color:var(--text-muted);}
+    .chip-row{display:flex;gap:8px;flex-wrap:wrap;}
+    .chip{padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition);font-family:inherit;}
+    .chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .chip.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .cat-list{display:flex;flex-direction:column;gap:6px;}
+    .cat-item{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface-elev);}
+    .cat-item input{width:16px;height:16px;}
+    .sev{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:5px;}
+    .sev.high{background:rgba(239,68,68,.16);color:var(--danger);}
+    .sev.medium{background:rgba(245,158,11,.18);color:var(--warning);}
+    .sev.low{background:rgba(59,130,246,.14);color:var(--accent);}
+    .upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:20px 14px;text-align:center;cursor:pointer;background:var(--surface-elev);transition:var(--transition);touch-action:manipulation;}
+    .upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);background:var(--accent-light);}
+    .upload-zone .uz-hint{font-weight:700;}
+    .upload-zone .uz-sub{font-size:.76rem;color:var(--text-muted);margin-top:4px;}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+    .kpi{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface-elev);}
+    .kpi .k{font-size:12px;color:var(--text-muted);font-weight:600;}
+    .kpi .v{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;}
+    .kpi .v.neg{color:var(--danger);} .kpi .v.warn{color:var(--warning);}
+    .kpi .s{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+    .tab{padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition);font-family:inherit;}
+    .tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .tab .n{opacity:.7;font-size:11px;margin-left:4px;}
+    .vt-wrap{border:1px solid var(--border);border-radius:10px;overflow:auto;height:380px;background:var(--surface);}
+    table.vt{border-collapse:collapse;width:max-content;min-width:100%;font-size:12px;}
+    table.vt th,table.vt td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:0 8px;height:28px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;}
+    table.vt th{position:sticky;top:0;background:var(--surface-elev);font-weight:700;z-index:2;}
+    table.vt td{background:var(--surface);}
+    table.vt tr.clickable{cursor:pointer;}
+    table.vt tr.clickable:hover td{background:var(--accent-light);}
+    .neg{color:var(--danger);} .pos{color:var(--success);}
+    .modal-overlay{position:fixed;inset:0;z-index:1500;background:rgba(2,6,23,.8);display:none;align-items:center;justify-content:center;padding:20px;}
+    .modal-overlay.show{display:flex;}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:720px;width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:var(--shadow-md);}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);}
+    .modal-head h3{font-size:15px;font-weight:700;}
+    .modal-close{background:transparent;border:none;font-size:18px;cursor:pointer;color:var(--text-muted);}
+    .modal-body{padding:14px 18px;overflow:auto;font-size:13px;line-height:1.7;}
+    .modal-body .kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--border);}
+    .modal-body .kv span:first-child{color:var(--text-muted);}
+    .context{background:var(--surface-elev);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:6px 0;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;}
+    .context mark{background:rgba(239,68,68,.25);color:var(--danger);font-weight:700;border-radius:3px;padding:0 2px;}
+    .disclaimer{margin-top:10px;font-size:12px;color:var(--warning);background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);border-radius:9px;padding:8px 12px;}
+    .toast-container{position:fixed;right:16px;bottom:16px;z-index:2000;display:flex;flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px));pointer-events:none;}
+    .toast{padding:10px 16px;border-radius:10px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);box-shadow:var(--shadow-md);font-size:13px;font-weight:500;animation:toastIn .25s ease-out;word-break:break-word;}
+    .toast.success{border-left-color:var(--success);} .toast.error{border-left-color:var(--danger);} .toast.info{border-left-color:var(--accent);}
+    @keyframes toastIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+    .empty-tip{text-align:center;color:var(--text-muted);font-size:13px;padding:16px 0 4px;}
+    .info-section h2{font-size:1.1rem;font-weight:700;margin-bottom:14px;}
+    .steps{margin:0;padding-left:20px;color:var(--text-muted);font-size:14px;line-height:1.75;}
+    .steps li{margin-bottom:8px;} .steps li:last-child{margin-bottom:0;} .steps strong{color:var(--text);}
+    .faq-item{border:1px solid var(--border);border-radius:10px;background:var(--surface-elev);padding:12px 14px;margin-bottom:10px;}
+    .faq-item:last-child{margin-bottom:0;}
+    .faq-q{font-size:13.5px;font-weight:700;margin-bottom:4px;}
+    .faq-a{font-size:13px;color:var(--text-muted);line-height:1.7;}
+    .related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
+    .related-item{display:block;padding:13px 15px;border:1px solid var(--border);border-radius:10px;background:var(--surface-elev);text-decoration:none;color:var(--text);transition:var(--transition);min-width:0;}
+    .related-item:hover{border-color:var(--accent);background:var(--accent-light);}
+    .related-name{display:block;font-weight:600;font-size:13.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .related-desc{display:block;font-size:12px;color:var(--text-muted);line-height:1.55;}
+    @media(max-width:980px){.kpis{grid-template-columns:1fr 1fr;}}
+    @media(max-width:767px){.navbar-inner{padding:8px 14px;gap:10px;}.nav-title{font-size:.92rem;}.nav-subtitle{font-size:.68rem;}.nav-icon{width:32px;height:32px;}.theme-toggle-btn span{display:none;}.wrap{padding:18px 14px 28px;}.page-head h1{font-size:1.2rem;}.page-head .sub{font-size:13.5px;}.card{padding:14px;}.grid2,.kpis{grid-template-columns:1fr;}.related-grid{grid-template-columns:1fr;}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}html{scroll-behavior:auto;}}
+    /* 滚动条暗色适配 */
+    :root{color-scheme:light dark;}
+    [data-theme="dark"]{color-scheme:dark;}
+    [data-theme="light"]{color-scheme:light;}
+    *{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+    *::-webkit-scrollbar{width:10px;height:10px;}
+    *::-webkit-scrollbar-track{background:transparent;}
+    *::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;border:2px solid var(--surface);}
+    *::-webkit-scrollbar-thumb:hover{background:var(--text-muted);}
+    *::-webkit-scrollbar-corner{background:transparent;}
+      [data-theme="dark"] .tab.active { color: #0f172a; }
+  </style>
+
+</head>
+<body>
+  <!-- 所有 HTML 结构与原文件一致，不重复粘贴，仅替换下方脚本 -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bcs_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="bcs_title">电商合规批量预检工作台</div>
+        <div class="nav-subtitle" data-i18n="bcs_navsub">Batch Compliance Studio · 本地规则驱动的合规扫描</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bcs_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
+        <span id="theme-label" data-i18n-dark="bcs_themeDark" data-i18n-light="bcs_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="bcs_h1">电商合规批量预检工作台：上架前，本地一次性扫清合规风险</h1>
+      <p class="sub" data-i18n="bcs_head_sub">把平台规则与自身资质配置成规则集（JSON），导入商品表或粘贴文案，浏览器本地逐行扫描，输出「禁用词命中、绝对化用语、医疗功效、时限诱导、类目资质缺失/过期/不匹配」等问题，并给出可替换建议与整改清单。规则驱动、结果确定、可复核；商品文案与资质台账全程不上传、不落盘。</p>
+      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span data-i18n="bcs_privacy">文案与资质不外传 · 全部本地扫描</span></span>
+    </header>
+    <section class="card scene-module" aria-labelledby="scene-module-title">
+      <h2 class="scene-title" id="scene-module-title" data-i18n="bcs_sceneTitle">🎯 典型场景</h2>
+      <p class="scene-sub" data-i18n="bcs_sceneSub">搜这些问题的人，通常就是在这个场景里用它的。</p>
+      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🔍</span><span data-i18n="bcs_scene1t">上架前扫标题</span></div><p class="scene-card-d" data-i18n="bcs_scene1d">绝对化用语、医疗功效、时限诱导，逐行标记并给出可替换建议。</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🚫</span><span data-i18n="bcs_scene2t">批量商品图文预检</span></div><p class="scene-card-d" data-i18n="bcs_scene2d">多平台规则对比，导出整改清单与规则快照。</p></div></div>
+      <div class="scene-users"><span data-i18n="bcs_sceneUsers">典型用户：</span><span class="scene-chip" data-i18n="bcs_chip1">电商运营</span><span class="scene-chip" data-i18n="bcs_chip2">合规岗</span></div>
+      <div class="scene-ctas"><a class="scene-cta primary" href="../../tools/batch-compliance-studio/" data-i18n="bcs_cta1">试试合规预检 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/ecommerce-new-product/" data-i18n="bcs_cta2">了解完整上新流程 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/store-move/" data-i18n="bcs_cta3">了解搬店流程 →</a></div>
+    </section>
+
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">1</span> <span data-i18n="bcs_step1">规则集</span></div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-json" data-i18n="bcs_editJson">编辑/导入 JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-json" data-i18n="bcs_copyJson">复制规则 JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-export-json" data-i18n="bcs_exportJson">导出规则 JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-rules" title="恢复默认规则集" data-i18n-title="bcs_resetRulesTitle" data-i18n="bcs_resetRules">恢复默认</button>
+        </div>
+      </div>
+      <div class="field" style="max-width:320px;"><label data-i18n="bcs_platform">平台规则</label><select class="form-select" id="platform"></select></div>
+      <div class="section-sub" data-i18n="bcs_checkItems">检查项（勾选启用）</div>
+      <div class="cat-list" id="cat-list"></div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bcs_ruleHint">规则与引擎分离：平台规则更新时只改 JSON，不改代码。同一份数据 + 同一份规则，命中结果完全一致。</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div class="card-title"><span class="step">2</span> <span data-i18n="bcs_step2">待检数据</span></div></div>
+      <div class="grid2">
+        <div>
+          <div class="section-sub" data-i18n="bcs_prodTable">商品表（CSV / Excel）</div>
+          <div class="upload-zone" id="zone-product" role="button" tabindex="0">
+            <div class="uz-hint" data-i18n="bcs_uzProdHint">拖入商品表 / 点击选择</div>
+            <div class="uz-sub" data-i18n="bcs_uzProdSub">含 标题 / 卖点 / 详情 / 类目 列</div>
+            <input type="file" id="file-product" accept=".csv,.xlsx,.xls" multiple hidden>
+          </div>
+          <div class="hint" id="meta-product" style="margin-top:6px;" data-i18n="bcs_notImported">未导入</div>
+          <div class="field" style="margin-top:8px;"><label data-i18n="bcs_hdrRow">表头所在行</label><input type="number" class="form-input" id="hdr-product" min="1" value="1"></div>
+        </div>
+        <div>
+          <div class="section-sub" data-i18n="bcs_pasteTitle">直接粘贴文案（每行一条）</div>
+          <textarea class="form-input" id="paste-text" rows="5" placeholder="每行一条标题/卖点，例如：全网最低价，第一品牌，治疗痘痘" data-i18n-placeholder="bcs_pastePh"></textarea>
+          <div style="margin-top:8px;"><button type="button" class="btn btn-secondary btn-sm" id="btn-paste-add" data-i18n="bcs_pasteAdd">按行加入待检</button></div>
+          <div class="section-sub" data-i18n="bcs_ledgerTitle">资质台账（CSV / Excel）</div>
+          <div class="upload-zone" id="zone-ledger" role="button" tabindex="0">
+            <div class="uz-hint" data-i18n="bcs_uzLedgerHint">拖入资质台账 / 点击选择</div>
+            <div class="uz-sub" data-i18n="bcs_uzLedgerSub">含 资质名称 / 证书编号 / 有效期 / 覆盖类目</div>
+            <input type="file" id="file-ledger" accept=".csv,.xlsx,.xls" hidden>
+          </div>
+          <div class="hint" id="meta-ledger" style="margin-top:6px;" data-i18n="bcs_ledgerNotImported">未导入（资质核验需要）</div>
+        </div>
+      </div>
+      <div class="section-sub" data-i18n="bcs_colMap">列映射（商品表 → 标准字段）</div>
+      <div class="map-grid" id="map-product" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">3</span> <span data-i18n="bcs_step3">类目-资质映射</span></div>
+        <div class="head-actions"><button type="button" class="btn btn-ghost btn-sm" id="btn-copy-mapping" data-i18n="bcs_copyMapping">复制映射 JSON</button></div>
+      </div>
+      <div class="hint" style="margin-bottom:8px;" data-i18n="bcs_mapHint">商品类目命中关键字 → 需要哪些资质。可编辑 JSON 扩展。</div>
+      <div class="cat-list" id="mapping-list"></div>
+      <div class="disclaimer" data-i18n="bcs_disclaimer">本工具为发布前预检辅助，不构成法律意见；资质真伪与实际经营范围仍需人工核实，最终以平台审核和监管认定为准。</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">4</span> <span data-i18n="bcs_step4">扫描结果</span> <span class="count" id="result-count"></span></div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv" disabled data-i18n="bcs_exportCsv">导出整改表 CSV</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled data-i18n="bcs_exportXlsx">导出 Excel</button>
+        </div>
+      </div>
+      <div style="margin-bottom:14px;"><button type="button" class="btn btn-primary" id="btn-run" data-i18n="bcs_runBtn">🚀 执行扫描</button></div>
+      <div class="kpis">
+        <div class="kpi"><div class="k" data-i18n="bcs_kpiRows">待检行数</div><div class="v" id="kpi-rows">0</div><div class="s" data-i18n="bcs_kpiRowsSub">商品/文案行</div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs_kpiHits">命中问题</div><div class="v neg" id="kpi-hits">0</div><div class="s" id="kpi-hits-sub"></div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs_kpiHigh">高风险</div><div class="v neg" id="kpi-high">0</div><div class="s" data-i18n="bcs_kpiHighSub">法律/平台明确禁用</div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs_kpiQual">资质问题</div><div class="v warn" id="kpi-qual">0</div><div class="s" id="kpi-qual-sub"></div></div>
+      </div>
+      <div class="tabs" style="margin-top:14px;" id="tabs"></div>
+      <div class="vt-wrap" id="result-vt"></div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bcs_resultHint">点击任意行查看证据上下文、命中规则与依据（法条/平台规则标签）。</div>
+      <div class="disclaimer" data-i18n="bcs_resultDisclaimer">结果页提示：本工具为发布前预检辅助，不构成法律意见，最终以平台审核和监管认定为准。</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div class="card-title"><span class="step">5</span> <span data-i18n="bcs_step5">多平台规则对比</span></div></div>
+      <div class="chip-row" id="compare-chips" style="margin-bottom:10px;"></div>
+      <div class="vt-wrap" id="compare-vt" style="height:auto;max-height:360px;"></div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bcs_compareHint">同一批文案分别按各平台规则扫描，格内为风险等级；「—」表示该平台未禁用。解决「淘宝能过、抖音被限」的漏检。</div>
+    </section>
+
+    <section class="card info-section">
+      <h2 data-i18n="bcs_howto">怎么用？</h2>
+      <ol class="steps">
+        <li><strong data-i18n="bcs_howto1s">配置规则集</strong><span data-i18n="bcs_howto1t">：选平台、勾选检查项，可「编辑/导入 JSON」维护团队规则。</span></li>
+        <li><strong data-i18n="bcs_howto2s">导入待检数据</strong><span data-i18n="bcs_howto2t">：拖入商品表（或粘贴文案）；资质核验再导入资质台账，确认列映射与类目-资质映射。</span></li>
+        <li><strong data-i18n="bcs_howto3s">执行与导出</strong><span data-i18n="bcs_howto3t">：一键扫描，按风险查看问题清单、下钻证据；导出整改表（原文/命中词/依据/建议替换）与规则快照。</span></li>
+      </ol>
+    </section>
+
+    <section class="card info-section">
+      <h2 data-i18n="bcs_faq">常见问题</h2>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq1q">文案和资质会上传或落盘吗？</div><div class="faq-a" data-i18n="bcs_faq1a">不会。扫描与比对全在浏览器内存中完成，不请求后端、不写 IndexedDB。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq2q">「最后」会被「最」误杀吗？</div><div class="faq-a" data-i18n="bcs_faq2a">不会。规则支持「排除短语/白名单」，如绝对化用语默认排除「最后/最近/最初」。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq3q">结果能复现吗？</div><div class="faq-a" data-i18n="bcs_faq3a">能。规则集可序列化为 JSON，同一份文本 + 同一份规则命中完全一致；导出规则快照便于复核。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq4q">资质核验会判断真伪吗？</div><div class="faq-a" data-i18n="bcs_faq4a">不会。只做结构化比对（缺失/过期/类目不匹配/无法判断），真伪与经营范围需人工核实。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq5q">断网能用吗？</div><div class="faq-a" data-i18n="bcs_faq5a">首次加载后 PWA 缓存页面壳，断网仍可扫描与导出。</div></div>
+    
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs_faq6q">合规预检能覆盖哪些平台的违禁词？</div><div class="faq-a" data-i18n="bcs_faq6a">内置通用广告法，以及淘宝、拼多多、抖音、快手、小红书的平台规则，检查项含绝对化用语、医疗功效、时限诱导、类目资质缺失 / 过期 / 不匹配，规则为可编辑 JSON。</div></div>
+    </section>
+
+    <section class="card info-section related-section">
+      <h2 data-i18n="bcs_related">相关工具</h2>
+      <div class="related-grid">
+        <a href="../../tools/batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel1n">批量文案生成与多平台适配</span><span class="related-desc" data-i18n="bcs_rel1d">本地模板批量生成多平台文案</span></a>
+        <a href="../../tools/batch-image-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel2n">电商主图批量处理工作台</span><span class="related-desc" data-i18n="bcs_rel2d">自然语言下规则，本地批量处理主图</span></a>
+        <a href="../../tools/batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel3n">多平台财务账单对账</span><span class="related-desc" data-i18n="bcs_rel3d">本地零上传对账引擎</span></a>
+        <a href="../../tools/batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel4n">SKU 批量清洗与映射</span><span class="related-desc" data-i18n="bcs_rel4d">清洗表格、表头映射</span></a>
+        <a href="../../tools/batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bcs_rel5n">电商利润批量测算</span><span class="related-desc" data-i18n="bcs_rel5d">算清每个 SKU 真实利润</span></a>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-overlay" id="modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><h3 id="modal-title" data-i18n="bcs_modalTitle">证据下钻</h3><button type="button" class="modal-close" id="modal-close">✕</button></div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bcs_noscriptTitle">需要启用 JavaScript</h2><p data-i18n="bcs_noscriptBody">本工具的合规扫描依赖浏览器本地计算，需要启用 JavaScript。数据不会上传服务器。</p></div></noscript>
+
+  <script src="../../assets/theme.js"></script>
+  <script>
+  (function(){
+    'use strict';
+    var $=function(id){return document.getElementById(id);};
+    function t(k){return (window.I18n&&window.I18n.t)?window.I18n.t(k):k;}
+    function mergeSheets(wb, opts){ var names=wb.SheetNames||[]; var merged=null; for(var i=0;i<names.length;i++){ var arr=XLSX.utils.sheet_to_json(wb.Sheets[names[i]], opts); if(!arr||!arr.length) continue; var first=arr[0].map(function(c){return String(c==null?'':c);}).join('|'); if(/说明|填写说明|封面|目录|注意事项/.test(first)) continue; if(!merged){ merged=[arr[0].concat(['来源sheet'])]; } for(var r=1;r<arr.length;r++){ merged.push(arr[r].concat([names[i]])); } } return merged||[]; }
+    function pickSheet(wb){ var names=wb.SheetNames||[]; for(var i=0;i<names.length;i++){ var arr=XLSX.utils.sheet_to_json(wb.Sheets[names[i]],{header:1,defval:''}); if(!arr||!arr.length) continue; var first=arr[0].map(function(c){return String(c==null?'':c);}).join('|'); if(/说明|填写说明|封面|目录|注意事项/.test(first)) continue; return wb.Sheets[names[i]]; } return wb.Sheets[names[0]]; }
+
+
+    /* ============ 默认规则集 ============ */
+    function cat(id,label,severity,patterns,basis,suggestion,exclude,mode){ return {id:id,label:label,severity:severity,patterns:patterns,basis:basis,suggestion:suggestion,excludePhrases:exclude||[],mode:mode||'substring'}; }
+    var GENERAL=[
+      cat('absolute_terms','绝对化用语','high',['最','第一','国家级','顶级','极致','最佳','最优','全网最低','第一品牌'],'《广告法》第九条；平台规则：滥用极限用语','改为具体事实描述或删除极限词',['最后','最近','最初']),
+      cat('medical_claim','医疗功效暗示','high',['治疗','消炎','根治','防脱','祛斑','抗癌','杀菌'],'普通化妆品/食品不得宣称医疗作用','删除功效承诺或改为合规的感官描述',[]),
+      cat('authority_claim','权威性禁用','medium',['国家级','权威认证','官方指定','央视推荐','免检'],'《广告法》禁止虚假权威背书','删除无依据的权威背书',[]),
+      cat('false_time','时限诱导','medium',['限时秒杀','仅剩','马上涨价','错过再等一年'],'制造虚假紧迫感','改为真实活动时间',[])
+    ];
+    function clone(arr){ return JSON.parse(JSON.stringify(arr)); }
+    function withExtra(base,extra){ var r=clone(base); r.push(cat('platform_extra','平台特有禁用','high',extra,'平台规则：平台特有违禁词','按平台规则替换或删除',[])); return r; }
+    var DEFAULT_RULESETS={
+      '通用广告法':{platform:'通用广告法',categories:clone(GENERAL)},
+      '淘宝':{platform:'淘宝',categories:clone(GENERAL)},
+      '拼多多':{platform:'拼多多',categories:withExtra(GENERAL,['全网最低价','史上最低','亏本','血亏'])},
+      '抖音':{platform:'抖音',categories:withExtra(GENERAL,['首个','首选','独家','冠军','爆款'])},
+      '快手':{platform:'快手',categories:withExtra(GENERAL,['全网最低','秒杀','双击'])},
+      '小红书':{platform:'小红书',categories:withExtra(GENERAL,['宝藏','独家','神仙','绝了'])}
+    };
+    var DEFAULT_MAPPING={
+      '食品':['食品经营许可证','食品生产许可证','预包装食品备案凭证'],
+      '化妆品':['化妆品备案证','化妆品注册证','化妆品生产许可证'],
+      '医疗器械':['第二类医疗器械经营备案凭证','第三类医疗器械经营许可证','医疗器械网络销售备案'],
+      '保健食品':['保健食品注册证书','保健食品备案凭证'],
+      'CCC':['CCC认证证书']
+    };
+
+    var state={
+      rulesets:loadRulesets(),
+      platform:'抖音',
+      enabled:{},
+      rows:[],            // 包含商品表行 + 粘贴行
+      productRows:[],     // 纯商品表行（不含粘贴）
+      pasteRows:[],       // 粘贴行
+      productHeaders:[], productRaw:[],
+      map:{title:'标题',selling:'卖点',detail:'详情',category:'类目'},
+      ledger:[], ledgerHeaders:[],
+      mapping:loadMapping(),
+      result:null,
+      tab:'all',
+      compareLoading:false,
+      currentTable:null
+    };
+    function loadRulesets(){ try{ var s=localStorage.getItem('bcs.rulesets'); if(s) return JSON.parse(s); }catch(e){} return JSON.parse(JSON.stringify(DEFAULT_RULESETS)); }
+    function saveRulesets(){ try{ localStorage.setItem('bcs.rulesets',JSON.stringify(state.rulesets)); }catch(e){} }
+    function loadMapping(){ try{ var s=localStorage.getItem('bcs.mapping'); if(s) return JSON.parse(s); }catch(e){} return JSON.parse(JSON.stringify(DEFAULT_MAPPING)); }
+    function saveMapping(){ try{ localStorage.setItem('bcs.mapping',JSON.stringify(state.mapping)); }catch(e){} }
+
+    /* ============ 工具 ============ */
+    function escapeHtml(s){ return String(s==null?'':s).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];}); }
+    function stamp(){ var d=new Date();function p(n){return n<10?'0'+n:''+n;} return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds()); }
+    function toast(m,t){ var c=$('toast-container'); if(!c)return; var el=document.createElement('div'); el.className='toast '+(t||'info'); el.textContent=m; c.appendChild(el); setTimeout(function(){el.style.transition='opacity .25s,transform .25s';el.style.opacity='0';el.style.transform='translateY(8px)';setTimeout(function(){el.remove();},260);},3200); }
+    function downloadBlob(blob,name){ var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url;a.download=name;a.rel='noopener';a.style.display='none'; document.body.appendChild(a);a.click();document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(url);},5000); }
+    function csvCell(v){ v=v==null?'':String(v); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+    function toCSV(aoa){ return aoa.map(function(r){return r.map(csvCell).join(',');}).join('\r\n'); }
+
+    /* ============ CSV 解析（离线） ============ */
+    function detectDelim(text){ var line=text.slice(0,2000).split(/\r?\n/)[0]||''; var c={',':(line.match(/,/g)||[]).length,'\t':(line.match(/\t/g)||[]).length,';':(line.match(/;/g)||[]).length}; var best=',',max=-1; for(var k in c){if(c[k]>max){max=c[k];best=k;}} return best; }
+    function parseCSV(text){ text=text.replace(/^\uFEFF/,''); var delim=detectDelim(text); var rows=[],row=[],field='',i=0,inQ=false,ch; while(i<text.length){ ch=text[i]; if(inQ){ if(ch==='"'){ if(text[i+1]==='"'){field+='"';i+=2;continue;} inQ=false;i++;continue;} field+=ch;i++;continue;} if(ch==='"'){inQ=true;i++;continue;} if(ch===delim){row.push(field);field='';i++;continue;} if(ch==='\r'){i++;continue;} if(ch==='\n'){row.push(field);rows.push(row);row=[];field='';i++;continue;} field+=ch;i++; } if(field.length||row.length){row.push(field);rows.push(row);} return rows; }
+
+    /* ============ 扫描引擎（自包含，注入 Worker） ============ */
+    function scanEngine(payload){
+      function dayStart(ms){ var d=new Date(ms); d.setHours(0,0,0,0); return d.getTime(); }
+      // 仅正向匹配：台账资质名包含所需资质名称即视为同一资质（不再反向包含）
+      function matchQual(en,name){
+        en=String(en==null?'':en).trim(); name=String(name==null?'':name).trim();
+        if(!en||!name) return false;
+        return en===name || en.indexOf(name)>=0;
+      }
+      // 修复：支持中文日期
+      function parseDate(v){
+        if(v==null) return null;
+        var s=String(v).trim();
+        if(!s) return null;
+        s=s.replace(/年/g,'-').replace(/月/g,'-').replace(/日/g,'').replace(/\./g,'-');
+        var t=Date.parse(s);
+        return isNaN(t)?null:t;
+      }
+      var SEV={high:3,medium:2,low:1};
+      function isExcluded(text,pos,len,excludes){
+        if(!excludes||!excludes.length) return false;
+        for(var e=0;e<excludes.length;e++){
+          var ex=excludes[e]; if(!ex) continue; var from=0,idx;
+          while((idx=text.indexOf(ex,from))>=0){ if(pos<idx+ex.length && pos+len>idx) return true; from=idx+1; }
+        }
+        return false;
+      }
+      function scanText(text,ruleSet,enabled){
+        text=String(text==null?'':text);
+        var hits=[]; var seen={};
+        var cats=ruleSet.categories||[];
+        for(var c=0;c<cats.length;c++){
+          var cat=cats[c];
+          if(enabled && enabled.length>0 && enabled.indexOf(cat.id)<0) continue;
+          // 修复：如果 enabled 明确传了空数组，表示用户没勾选任何类别，不扫描
+          if(enabled && enabled.length===0) continue;
+          var pats=cat.patterns||[];
+          for(var p=0;p<pats.length;p++){
+            var pat=pats[p]; if(!pat) continue;
+            var positions=[];
+            if(cat.mode==='regex'){
+              try{
+                var re=new RegExp(pat,'g'); var m;
+                while((m=re.exec(text))!==null){
+                  positions.push({pos:m.index,len:m[0].length,term:m[0]});
+                  if(m.index===re.lastIndex) re.lastIndex++;
+                }
+              }catch(e){ /* 修复：非法正则跳过，不阻塞 */ }
+            } else {
+              var from=0,idx;
+              while((idx=text.indexOf(pat,from))>=0){ positions.push({pos:idx,len:pat.length,term:pat}); from=idx+1; }
+            }
+            for(var k=0;k<positions.length;k++){
+              var pp=positions[k];
+              if(isExcluded(text,pp.pos,pp.len,cat.excludePhrases)) continue;
+              var dedup=pp.term+'|'+pp.pos;
+              if(seen[dedup]) continue; seen[dedup]=1;
+              hits.push({ term:pp.term, pos:pp.pos, len:pp.len, context:text.slice(Math.max(0,pp.pos-8),pp.pos+pp.len+8),
+                categoryId:cat.id, label:cat.label, severity:cat.severity, basis:cat.basis, suggestion:cat.suggestion });
+            }
+          }
+        }
+        return hits;
+      }
+      function qualStates(product,ledger,mapping){
+        var cat=String(product.category||'').trim();
+        var items=[]; var seen={};
+        for(var key in mapping){
+          if(cat===key || cat.indexOf(key)>=0){
+            // 若存在更长的、同样命中的类目关键字且包含本关键字（如「保健食品」包含「食品」），则跳过短关键字，避免食品资质掩盖保健食品要求
+            var covered=false;
+            for(var k2 in mapping){ if(k2!==key && k2.length>key.length && (cat===k2||cat.indexOf(k2)>=0) && k2.indexOf(key)>=0){ covered=true; break; } }
+            if(covered) continue;
+            mapping[key].forEach(function(n){ if(!seen[n]){ seen[n]=1; items.push({name:n,group:key}); } });
+          }
+        }
+        var req=items.map(function(x){return x.name;});
+        var res={cat:cat,req:req,per:[]};
+        if(!req.length){ res.empty='noReq'; return res; }
+        if(!ledger||!ledger.length){ res.empty='noLedger'; return res; }
+        var todayStart=dayStart(Date.now());
+        for(var q=0;q<items.length;q++){
+          var name=items[q].name, group=items[q].group;
+          // 仅正向匹配，避免「食品」误命中「食品经营许可证」造成漏报
+          var found=ledger.filter(function(e){ return matchQual(e.name,name); });
+          if(!found.length){ res.per.push({name:name,state:'missing',group:group}); continue; }
+          var covOk=found.filter(function(e){
+            var cov=String(e.coverage||'').trim();
+            if(!cov || cov==='通用' || cov==='全部') return true;
+            return cat.indexOf(cov)>=0 || cov.indexOf(cat)>=0;
+          });
+          if(!covOk.length){ res.per.push({name:name,state:'mismatch',group:group}); continue; }
+          // 按自然日比较，避免「当天到期」被误判过期
+          var valid=covOk.some(function(e){ var t=parseDate(e.exp); return t==null || dayStart(t)>=todayStart; });
+          res.per.push({name:name,state:valid?'ok':'expired',group:group});
+        }
+        return res;
+      }
+      // 组内任一资质满足即通过（与 PRD「食品需经营许可证或备案」一致）
+      function checkQual(product,ledger,mapping){
+        var st=qualStates(product,ledger,mapping);
+        var req=st.req||[];
+        if(st.empty==='noReq') return {status:'unknown',issues:[],required:[],msg:'类目未匹配到资质要求或商品无类目'};
+        if(st.empty==='noLedger') return {status:'unknown',issues:[],required:req,msg:'资质台账为空，无法判断'};
+        var per=st.per||[]; var issues=[];
+        // 每个命中的类目关键字视为独立一组，所有组都需满足（如「保健食品」需同时满足食品组与保健食品组）
+        var groups={}; per.forEach(function(p){ (groups[p.group]=groups[p.group]||[]).push(p); });
+        Object.keys(groups).forEach(function(g){
+          var arr=groups[g];
+          if(arr.some(function(p){return p.state==='ok';})) return;
+          var exp=arr.filter(function(p){return p.state==='expired';}).map(function(p){return p.name;});
+          var mis=arr.filter(function(p){return p.state==='mismatch';}).map(function(p){return p.name;});
+          var miss=arr.filter(function(p){return p.state==='missing';}).map(function(p){return p.name;});
+          if(exp.length) issues.push({type:'expired',qual:exp.join('、'),msg:'资质已过期：'+exp.join('、')});
+          if(mis.length) issues.push({type:'mismatch',qual:mis.join('、'),msg:'资质类目不匹配：'+mis.join('、')});
+          if(miss.length) issues.push({type:'missing',qual:miss.join('、'),msg:'缺少资质（'+g+'组，同类任一即可）：'+miss.join('、')});
+        });
+        return {status:issues.length?'fail':'pass',issues:issues,required:req,matrix:per};
+      }
+      var rows=payload.rows||[];
+      var ruleSet=payload.ruleSet||{categories:[]};
+      var enabled=payload.enabled||null;
+      var ledger=payload.ledger||[]; var mapping=payload.mapping||{}; var doQual=!!payload.doQual;
+      var allHits=[]; var quals=[]; var rowSummaries=[];
+      for(var i=0;i<rows.length;i++){
+        var r=rows[i]; var rowHits=[];
+        ['title','selling','detail'].forEach(function(f){
+          if(r[f]){ var hs=scanText(r[f],ruleSet,enabled); hs.forEach(function(h){ h.field=f; h.rowIndex=i; h.rowLabel=r._label||('行'+(i+1)); rowHits.push(h); }); }
+        });
+        allHits=allHits.concat(rowHits);
+        var q=null;
+        if(doQual){ q=checkQual(r,ledger,mapping); q.rowIndex=i; q.rowLabel=r._label||('行'+(i+1)); q.category=r.category||''; quals.push(q); }
+        rowSummaries.push({index:i,hits:rowHits.length,qual:q?q.status:null});
+      }
+      allHits.sort(function(a,b){ return (SEV[b.severity]-SEV[a.severity]) || (a.rowIndex-b.rowIndex); });
+      return { hits:allHits, quals:quals, rowCount:rows.length, rowSummaries:rowSummaries };
+    }
+
+    var worker=null, scanSeq=0, scanPending={};
+    function runScan(payload){
+      return new Promise(function(resolve,reject){
+        try{
+          if(!worker){
+            var src='var scanEngine='+scanEngine.toString()+';self.onmessage=function(e){var d=e.data||{};var id=d.__id;try{var r=scanEngine(d);self.postMessage({id:id,ok:true,res:r});}catch(err){self.postMessage({id:id,ok:false,error:String(err&&err.message||err)});}};';
+            worker=new Worker(URL.createObjectURL(new Blob([src],{type:'application/javascript'})));
+            worker.onmessage=function(ev){ var d=ev.data||{}; var p=scanPending[d.id]; if(!p)return; delete scanPending[d.id]; if(d.ok)p.resolve(d.res); else p.reject(new Error(d.error)); };
+          }
+          var id=++scanSeq; scanPending[id]={resolve:resolve,reject:reject}; payload.__id=id;
+          worker.postMessage(payload);
+        }catch(e){ reject(e); }
+      });
+    }
+
+    /* ============ 规则集渲染 ============ */
+    function currentRuleSet(){ return state.rulesets[state.platform]||{platform:state.platform,categories:[]}; }
+    function renderPlatforms(){
+      var sel=$('platform');
+      sel.innerHTML=Object.keys(state.rulesets).map(function(n){return '<option value="'+escapeHtml(n)+'"'+(n===state.platform?' selected':'')+'>'+escapeHtml(n)+'</option>';}).join('');
+      renderCats(); renderCompareChips();
+    }
+    function renderCats(){
+      var rs=currentRuleSet();
+      $('cat-list').innerHTML=rs.categories.map(function(c){
+        var on=state.enabled[c.id]!==false;
+        return '<div class="cat-item"><input type="checkbox" data-cat="'+escapeHtml(c.id)+'"'+(on?' checked':'')+'><span style="flex:1">'+escapeHtml(c.label)+'</span><span class="sev '+escapeHtml(c.severity||'')+'">'+sevLabel(c.severity)+'</span><span class="hint" style="flex:0 0 auto;">'+t('bcs_wordCount').replace('{n}',(c.patterns||[]).length)+'</span></div>';
+      }).join('')||'<div class="hint">'+t('bcs_emptyRules')+'</div>';
+      $('cat-list').querySelectorAll('input').forEach(function(cb){ cb.addEventListener('change',function(){ state.enabled[cb.dataset.cat]=cb.checked; }); });
+    }
+    function sevLabel(s){ return {high:t('bcs_sevHigh'),medium:t('bcs_sevMedium'),low:t('bcs_sevLow')}[s]||s; }
+
+    /* ============ 商品导入 ============ */
+    var PROD_FIELDS=[{key:'title',label:'标题'},{key:'selling',label:'卖点'},{key:'detail',label:'详情'},{key:'category',label:'类目'}];
+    var PROD_LABEL={title:'bcs_f_title',selling:'bcs_f_selling',detail:'bcs_f_detail',category:'bcs_f_category'};
+    // 多文件合并时按列名对齐到首个文件的表头，避免列序不同导致串列
+    function alignSheet(baseRaw,parsed){
+      if(!baseRaw.length) return parsed.slice();
+      var baseH=(baseRaw[0]||[]).map(function(x){return String(x==null?'':x).trim();});
+      var h=(parsed[0]||[]).map(function(x){return String(x==null?'':x).trim();});
+      var same=h.length===baseH.length && h.every(function(x,i){return x===baseH[i];});
+      if(same) return parsed.slice();
+      var out=[];
+      for(var r=1;r<parsed.length;r++){ var src=parsed[r]||[]; var row=[];
+        for(var c=0;c<baseH.length;c++){ var si=h.indexOf(baseH[c]); row.push(si>=0?(src[si]==null?'':src[si]):''); }
+        out.push(row);
+      }
+      return out;
+    }
+    async function addProduct(list){
+      var files=Array.prototype.slice.call(list||[]); if(!files.length)return;
+      var allRaw=[];
+      for(var f=0;f<files.length;f++){ var file=files[f]; var ext=(file.name.split('.').pop()||'').toLowerCase();
+        try{ var parsed; if(ext==='csv'||file.type==='text/csv') parsed=parseCSV(await file.text()); else { if(typeof XLSX==='undefined') throw new Error(t('bcs_excelLibMissing')); var wb=XLSX.read(await file.arrayBuffer(),{type:'array'}); parsed=mergeSheets(wb, {header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd HH:MM:SS'}); } if(parsed&&parsed.length) allRaw=allRaw.concat(alignSheet(allRaw,parsed)); }
+        catch(e){ toast(file.name+t('bcs_parseFail')+(e&&e.message?e.message:''),'error'); }
+      }
+      if(!allRaw.length){ toast(t('bcs_noData'),'error'); return; }
+      state.productRaw=allRaw; applyProductHeader(); autoMapProduct(); applyProductHeader(); renderProduct(); mergeRows();
+      toast(t('bcs_imported').replace('{n}',state.productRows.length).replace('{paste}',state.pasteRows.length?t('bcs_pasteSuffix').replace('{n}',state.pasteRows.length):''),'success');
+    }
+
+    /* 工作流上游数据自动填充（不覆盖已有手动导入） */
+    function loadUpstreamCompliance(payload){
+      if(!payload || !payload.headers || !payload.rows) return;
+      if(state.productRaw && state.productRaw.length>0){ toast(t('bcs_upstreamSkip'),'info'); return; }
+      state.productRaw = [payload.headers.slice()].concat(payload.rows.map(function(r){ return r.slice(); }));
+      applyProductHeader();
+      autoMapProduct(); renderProduct(); mergeRows();
+      toast(t('bcs_autoFill').replace('{n}',state.productRows.length),'success');
+    }
+    function applyProductHeader(){
+      var n=Math.max(1,parseInt($('hdr-product').value,10)||1); var idx=n-1;
+      state.productHeaders=(state.productRaw[idx]||[]).map(function(h){return String(h==null?'':h).trim();});
+      var rows=[];
+      for(var i=idx+1;i<state.productRaw.length;i++){ var r=state.productRaw[i]; if(!r||!r.length) continue; if(r.every(function(c){return c==null||String(c).trim()==='';})) continue; rows.push(r); }
+      var w=state.productHeaders.length;
+      state.productRows=rows.map(function(r,i){ var a=r.slice(); while(a.length<w)a.push(''); var o={_raw:a,_label:t('bcs_rowLabel').replace('{n}',i+1)}; PROD_FIELDS.forEach(function(f){ var hi=state.productHeaders.indexOf(state.map[f.key]); o[f.key]=hi>=0?String(a[hi]||''):''; }); return o; });
+      $('meta-product').textContent=state.productHeaders.length?(t('bcs_metaImported').replace('{r}',state.productRows.length).replace('{c}',state.productHeaders.length).replace('{paste}',state.pasteRows.length?(' · '+t('bcs_pasteRows').replace('{n}',state.pasteRows.length)):'')):t('bcs_notImported');
+    }
+    function autoMapProduct(){
+      var syn={title:['标题','商品名称','name','title'],selling:['卖点','短描述','副标题','selling'],detail:['详情','描述','正文','detail','description'],category:['类目','分类','category','cat']};
+      var map={};
+      PROD_FIELDS.forEach(function(f){ for(var i=0;i<state.productHeaders.length;i++){ var h=state.productHeaders[i]; if(syn[f.key].some(function(s){return h.toLowerCase().indexOf(s.toLowerCase())>=0;})){ map[f.key]=h; break; } } });
+      state.map=map;
+    }
+    function renderProduct(){
+      var box=$('map-product');
+      if(!state.productHeaders.length){ box.innerHTML='<div class="hint">'+t('bcs_firstImport')+'</div>'; return; }
+      box.innerHTML=PROD_FIELDS.map(function(f){
+        var opts='<option value="">'+t('bcs_noMap')+'</option>'+state.productHeaders.map(function(h){return '<option value="'+escapeHtml(h)+'"'+(state.map[f.key]===h?' selected':'')+'>'+escapeHtml(h)+'</option>';}).join('');
+        return '<div class="field"><label>'+t(PROD_LABEL[f.key]||f.label)+'</label><select class="form-select" data-pf="'+f.key+'">'+opts+'</select></div>';
+      }).join('');
+      box.querySelectorAll('select').forEach(function(s){ s.addEventListener('change',function(){ state.map[s.dataset.pf]=s.value; applyProductHeader(); mergeRows(); }); });
+    }
+    // 修复：合并商品表行 + 粘贴行，不再互相覆盖
+    function mergeRows(){
+      state.rows = state.productRows.concat(state.pasteRows);
+      $('meta-product').textContent = state.rows.length
+        ? (t('bcs_totalRows').replace('{n}',state.rows.length) + (state.productRows.length?t('bcs_tableRows').replace('{n}',state.productRows.length):'') + (state.pasteRows.length?(state.productRows.length?' · ':'(')+t('bcs_pasteRows').replace('{n}',state.pasteRows.length)+')':(state.productRows.length?')':'')))
+        : t('bcs_notImported');
+    }
+    function addPaste(){
+      var lines=($('paste-text').value||'').split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
+      if(!lines.length){ toast(t('bcs_pasteFirst'),'error'); return; }
+      var start=state.pasteRows.length;
+      lines.forEach(function(line,i){ state.pasteRows.push({title:line,selling:'',detail:'',category:'',_raw:[line],_label:t('bcs_pasteRowLabel').replace('{n}',start+i+1)}); });
+      mergeRows();
+      renderCompareTable();
+      toast(t('bcs_pasteAdded').replace('{n}',lines.length),'success');
+    }
+
+    /* ============ 资质台账 ============ */
+    async function addLedger(list){
+      var files=Array.prototype.slice.call(list||[]); if(!files.length)return;
+      var allRaw=[];
+      for(var f=0;f<files.length;f++){ var file=files[f]; var ext=(file.name.split('.').pop()||'').toLowerCase();
+        try{ var parsed; if(ext==='csv'||file.type==='text/csv') parsed=parseCSV(await file.text()); else { if(typeof XLSX==='undefined') throw new Error(t('bcs_excelLibMissing')); var wb=XLSX.read(await file.arrayBuffer(),{type:'array'}); parsed=mergeSheets(wb, {header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd HH:MM:SS'}); } if(parsed&&parsed.length) allRaw=allRaw.concat(alignSheet(allRaw,parsed)); }
+        catch(e){ toast(file.name+t('bcs_parseFail')+(e&&e.message?e.message:''),'error'); }
+      }
+      if(!allRaw.length){ toast(t('bcs_noData'),'error'); return; }
+      state.ledgerHeaders=allRaw[0].map(function(h){return String(h==null?'':h).trim();});
+      function col(names){ for(var i=0;i<state.ledgerHeaders.length;i++){ var h=state.ledgerHeaders[i]; if(names.some(function(n){return h.indexOf(n)>=0;})) return i; } return -1; }
+      var ci=col(['资质名称','资质','证书名称','name']), cn=col(['证书编号','编号','no']), ce=col(['有效期','到期','exp','有效期至']), cc=col(['覆盖类目','类目','coverage','category']);
+      state.ledger=[];
+      for(var r=1;r<allRaw.length;r++){ var row=allRaw[r]; if(!row||!row.length) continue; var name=ci>=0?String(row[ci]||'').trim():''; if(!name) continue;
+        var cov = cc>=0?String(row[cc]||'').trim():'';
+        // 修复：coverage 为空时给个「通用」提示
+        if(!cov){ cov='通用'; }
+        state.ledger.push({name:name,no:cn>=0?String(row[cn]||''):'',exp:ce>=0?String(row[ce]||''):'',coverage:cov});
+      }
+      $('meta-ledger').textContent=t('bcs_ledgerMeta').replace('{n}',state.ledger.length);
+      toast(t('bcs_ledgerImported').replace('{n}',state.ledger.length),'success');
+    }
+
+    /* ============ 类目-资质映射渲染 ============ */
+    function renderMapping(){
+      var box=$('mapping-list');
+      box.innerHTML=Object.keys(state.mapping).map(function(k){
+        return '<div class="cat-item"><span style="flex:0 0 90px;font-weight:600">'+escapeHtml(k)+'</span><span class="hint" style="flex:1;">'+state.mapping[k].map(escapeHtml).join(' / ')+'</span></div>';
+      }).join('')||'<div class="hint">'+t('bcs_noMapping')+'</div>';
+    }
+
+    /* ============ 执行 ============ */
+    async function run(){
+      if(!state.rows.length){ toast(t('bcs_needData'),'error'); return; }
+      var t0=Date.now();
+      $('btn-run').disabled=true; $('btn-run').textContent=t('bcs_scanning');
+      try{
+        var rs=currentRuleSet();
+        var enabled=rs.categories.filter(function(c){return state.enabled[c.id]!==false;}).map(function(c){return c.id;});
+        if(!enabled.length){ toast(t('bcs_needCat'),'error'); return; }
+        var payload={ rows:state.rows, ruleSet:rs, enabled:enabled, ledger:state.ledger, mapping:state.mapping, doQual:state.ledger.length>0 };
+        var res=await runScan(payload);
+        state.result=res; state.tab='all'; state.currentTable=null;
+        renderResult(); renderCompareTable();
+        state.insights = (window.ComplianceInsights ? ComplianceInsights.render(res) : []);
+        var qCount=res.quals.filter(function(q){return q.issues.length;}).length;
+        toast(t('bcs_scanDone').replace('{n}',res.hits.length).replace('{q}',qCount).replace('{ms}',Date.now()-t0), res.hits.length?'info':'success');
+        // 工作流回传：整改表结构化数据
+        var rows=[];
+        res.hits.forEach(function(h){ rows.push([h.rowLabel,h.field,h.term,sevLabel(h.severity),h.label,h.basis,h.suggestion]); });
+        res.quals.forEach(function(q){ if(!q.issues.length)return; q.issues.forEach(function(is){ rows.push([q.rowLabel,q.category,is.qual,t('bcs_high'),t('bcs_qualCheck'),t('bcs_categoryMapping'),t('bcs_qualAdvice')]); }); });
+        notifyWorkflow({ summary: t('bcs_wfSummary').replace('{n}',res.hits.length).replace('{q}',qCount), headers: [t('bcs_wfTh1'),t('bcs_wfTh2'),t('bcs_wfTh3'),t('bcs_wfTh4'),t('bcs_wfTh5'),t('bcs_wfTh6'),t('bcs_wfTh7')], rows: rows, insights: (state.insights || []) });
+      }catch(e){ toast(t('bcs_scanFail')+(e&&e.message?e.message:''),'error'); }
+      finally{ $('btn-run').disabled=false; $('btn-run').textContent=t('bcs_runBtn'); }
+    }
+
+    /* ============ 结果渲染 ============ */
+    function renderResult(){
+      var r=state.result; if(!r)return;
+      var high=r.hits.filter(function(h){return h.severity==='high';}).length;
+      var qualFail=r.quals.filter(function(q){return q.issues.length;}).length;
+      $('kpi-rows').textContent=r.rowCount;
+      $('kpi-hits').textContent=r.hits.length;
+      $('kpi-hits-sub').textContent=t('bcs_coveredRows').replace('{n}',new Set(r.hits.map(function(h){return h.rowIndex;})).size);
+      $('kpi-high').textContent=high;
+      $('kpi-qual').textContent=qualFail;
+      $('kpi-qual-sub').textContent=t('bcs_unknownRows').replace('{n}',r.quals.filter(function(q){return q.status==='unknown';}).length);
+      $('result-count').textContent=t('bcs_rowCount').replace('{n}',r.rowCount);
+      var tabs=[{id:'all',label:t('bcs_tabAll'),n:r.hits.length+qualFail},{id:'high',label:t('bcs_tabHigh'),n:high},{id:'qual',label:t('bcs_tabQual'),n:qualFail}];
+      $('tabs').innerHTML=tabs.map(function(t){return '<button type="button" class="tab'+(state.tab===t.id?' active':'')+'" data-tab="'+t.id+'">'+t.label+'<span class="n">'+t.n+'</span></button>';}).join('');
+      $('tabs').querySelectorAll('.tab').forEach(function(b){ b.addEventListener('click',function(){ state.tab=b.dataset.tab; state.currentTable=null; renderResult(); }); });
+      renderTable();
+      var has=r.hits.length||qualFail; $('btn-export-csv').disabled=!has; $('btn-export-xlsx').disabled=!has;
+    }
+    function buildRows(){
+      var r=state.result; var rows=[];
+      if(state.tab==='qual'){
+        r.quals.forEach(function(q){ if(!q.issues.length) return; q.issues.forEach(function(is){ rows.push({kind:'qual',cells:[q.rowLabel,q.category,is.qual,is.msg,t('bcs_high'),t('bcs_qualCheck'),t('bcs_qualAdvice')],raw:{q:q,issue:is}}); }); });
+        return {headers:[t('bcs_qh1'),t('bcs_qh2'),t('bcs_qh3'),t('bcs_qh4'),t('bcs_qh5'),t('bcs_qh6'),t('bcs_qh7')],rows:rows};
+      }
+      var hits=r.hits.filter(function(h){ return state.tab!=='high'||h.severity==='high'; });
+      hits.forEach(function(h){ rows.push({kind:'hit',cells:[h.rowLabel,h.field,h.term,sevLabel(h.severity),h.label,h.basis,h.suggestion],raw:h}); });
+      if(state.tab==='all'){ r.quals.forEach(function(q){ if(!q.issues.length)return; q.issues.forEach(function(is){ rows.push({kind:'qual',cells:[q.rowLabel,q.category,is.qual,is.msg,t('bcs_high'),t('bcs_qualCheck'),t('bcs_qualAdvice')],raw:{q:q,issue:is}}); }); }); }
+      return {headers:[t('bcs_hh1'),t('bcs_hh2'),t('bcs_hh3'),t('bcs_hh4'),t('bcs_hh5'),t('bcs_hh6'),t('bcs_hh7')],rows:rows};
+    }
+    var vt=null;
+    function renderTable(){
+      var t = state.currentTable || (state.currentTable = buildRows());
+      function renderRow(i){ var r=t.rows[i]; return '<tr class="clickable">'+r.cells.map(function(c){return '<td>'+escapeHtml(c)+'</td>';}).join('')+'</tr>'; }
+      if(!vt){ vt=createVirtual($('result-vt'),function(){return t.headers;},function(){return t.rows;},renderRow,onRow); vt.draw(); }
+      else vt.update(t.headers,t.rows,renderRow);
+    }
+    function onRow(i){ var t = state.currentTable || (state.currentTable = buildRows()); var r=t.rows[i]; if(!r)return; openDrill(r.raw); }
+    function createVirtual(el,getH,getR,renderRow,onClick){
+      var ROW=28,OVER=6,st=0,raf=0,H=getH,R=getR,RR=renderRow;
+      function draw(){ var headers=H(),rows=R(); var h=el.clientHeight||380; var total=rows.length; var start=Math.max(0,Math.floor(st/ROW)-OVER); var end=Math.min(total,start+Math.ceil(h/ROW)+OVER*2);
+        var html='<table class="vt"><thead><tr>'+headers.map(function(x){return '<th>'+escapeHtml(x)+'</th>';}).join('')+'</tr></thead><tbody>';
+        if(start>0) html+='<tr style="height:'+(start*ROW)+'px"><td colspan="'+Math.max(1,headers.length)+'"></td></tr>';
+        for(var i=start;i<end;i++) html+=RR(i);
+        if(end<total) html+='<tr style="height:'+((total-end)*ROW)+'px"><td colspan="'+Math.max(1,headers.length)+'"></td></tr>';
+        html+='</tbody></table>'; el.innerHTML=html||'<div style="padding:20px;color:var(--text-muted);text-align:center;">'+t('bcs_noDataRow')+'</div>';
+        if(onClick){ var trs=el.querySelectorAll('tbody tr.clickable'); for(var k=0;k<trs.length;k++){ (function(idx){trs[k].addEventListener('click',function(){onClick(idx);});})(start+k); } }
+      }
+      el.addEventListener('scroll',function(){ st=el.scrollTop; if(!raf)raf=requestAnimationFrame(function(){raf=0;draw();}); },{passive:true});
+      return {draw:draw,update:function(h,r,rr){H=function(){return h;};R=function(){return r;};RR=rr;st=0;el.scrollTop=0;draw();}};
+    }
+
+    /* ============ 下钻 ============ */
+    function openDrill(raw){
+      if(!raw)return;
+      var body=$('modal-body');
+      if(raw.q){
+        var q=raw.q, is=raw.issue;
+        body.innerHTML='<div class="kv"><span>'+t('bcs_row')+'</span><span>'+escapeHtml(q.rowLabel)+'</span></div>'+
+          '<div class="kv"><span>'+t('bcs_category')+'</span><span>'+escapeHtml(q.category||t('bcs_none'))+'</span></div>'+
+          '<div class="kv"><span>'+t('bcs_issue')+'</span><span>'+escapeHtml(is.msg)+'</span></div>'+
+          '<div class="kv"><span>'+t('bcs_requiredQual')+'</span><span>'+escapeHtml((q.required||[]).join('、'))+'</span></div>'+
+          '<div class="disclaimer">'+t('bcs_qualDisclaimer')+'</div>';
+      } else {
+        var h=raw;
+        var ctx=h.context||'';
+        var idx=h.term?ctx.indexOf(h.term):-1;
+        var html=idx>=0?escapeHtml(ctx.slice(0,idx))+'<mark>'+escapeHtml(h.term)+'</mark>'+escapeHtml(ctx.slice(idx+h.term.length)):escapeHtml(ctx);
+        body.innerHTML='<div class="kv"><span>'+t('bcs_rowField')+'</span><span>'+escapeHtml(h.rowLabel)+' / '+escapeHtml(h.field)+'</span></div>'+
+          '<div class="kv"><span>'+t('bcs_hitTerm')+'</span><span>'+escapeHtml(h.term)+'</span></div>'+
+          '<div class="kv"><span>'+t('bcs_riskLevel')+'</span><span>'+sevLabel(h.severity)+'</span></div>'+
+          '<div class="kv"><span>'+t('bcs_category')+'</span><span>'+escapeHtml(h.label)+'</span></div>'+
+          '<div class="kv"><span>'+t('bcs_charPos')+'</span><span>'+h.pos+'</span></div>'+
+          '<div class="context">…'+html+'…</div>'+
+          '<div class="kv"><span>'+t('bcs_ruleBasis')+'</span><span>'+escapeHtml(h.basis)+'</span></div>'+
+          '<div class="kv"><span>'+t('bcs_suggestReplace')+'</span><span>'+escapeHtml(h.suggestion)+'</span></div>';
+      }
+      $('modal').classList.add('show');
+    }
+
+    /* ============ 导出 ============ */
+    function exportAOA(){
+      var r=state.result; var aoa=[[t('bcs_eh1'),t('bcs_eh2'),t('bcs_eh3'),t('bcs_eh4'),t('bcs_eh5'),t('bcs_eh6'),t('bcs_eh7')]];
+      r.hits.forEach(function(h){ aoa.push([h.rowLabel,h.field,h.term,sevLabel(h.severity),h.label,h.basis,h.suggestion]); });
+      r.quals.forEach(function(q){ if(!q.issues.length)return; q.issues.forEach(function(is){ aoa.push([q.rowLabel,q.category,is.qual,t('bcs_high'),t('bcs_qualCheck'),t('bcs_categoryMapping'),t('bcs_qualAdvice')]); }); });
+      return aoa;
+    }
+    function exportCSV(){ if(!state.result)return; downloadBlob(new Blob(['\ufeff'+toCSV(exportAOA())],{type:'text/csv;charset=utf-8'}),'合规整改表-'+stamp()+'.csv'); toast(t('bcs_exportedCsv'),'success'); }
+    function exportXLSX(){
+      if(!state.result)return; if(typeof XLSX==='undefined'){ toast(t('bcs_excelExportMissing'),'error'); return; }
+      var wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(exportAOA()),t('bcs_sheetFix'));
+      var ruleSnap=[[t('bcs_ruleSnapshot')],[JSON.stringify({platform:state.platform,ruleSet:currentRuleSet(),enabled:state.enabled,mapping:state.mapping},null,2)]];
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ruleSnap),t('bcs_sheetRuleSnap'));
+      var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+      downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'合规预检-'+stamp()+'.xlsx');
+      toast(t('bcs_exportedXlsx'),'success');
+    }
+
+    /* ============ 多平台对比 ============ */
+    var comparePlatforms=['淘宝','抖音','拼多多'];
+    function renderCompareChips(){
+      var box=$('compare-chips');
+      box.innerHTML=Object.keys(state.rulesets).map(function(n){ var on=comparePlatforms.indexOf(n)>=0; return '<button type="button" class="chip'+(on?' active':'')+'" data-cp="'+escapeHtml(n)+'">'+escapeHtml(n)+'</button>'; }).join('');
+      box.querySelectorAll('.chip').forEach(function(c){ c.addEventListener('click',function(){ var n=c.dataset.cp; var i=comparePlatforms.indexOf(n); if(i>=0)comparePlatforms.splice(i,1); else comparePlatforms.push(n); renderCompareChips(); }); });
+      renderCompareTable();
+    }
+    async function renderCompareTable(){
+      var el=$('compare-vt');
+      if(!state.rows.length){ el.innerHTML='<div class="empty-tip">'+t('bcs_firstData')+'</div>'; return; }
+      if(!comparePlatforms.length){ el.innerHTML='<div class="empty-tip">'+t('bcs_selectPlatform')+'</div>'; return; }
+      if(state.compareLoading){ return; } // 修复：防止并发
+      state.compareLoading=true;
+      try{
+        var results={};
+        for(var i=0;i<comparePlatforms.length;i++){
+          var pf=comparePlatforms[i]; var rs=state.rulesets[pf]; if(!rs) continue;
+          var enabled=rs.categories.map(function(c){return c.id;});
+          try{ var res=await runScan({rows:state.rows, ruleSet:rs, enabled:enabled, ledger:[],mapping:{},doQual:false}); results[pf]=res.hits; }
+          catch(e){ results[pf]=[]; toast(t('bcs_platformFail').replace('{p}',pf)+(e&&e.message?e.message:''),'error'); }
+        }
+        var map={}; var order=[];
+        Object.keys(results).forEach(function(pf){ results[pf].forEach(function(h){ var key=h.term; if(!map[key]){ map[key]={}; order.push(key); } if(!map[key][pf]||sevRank(h.severity)>sevRank(map[key][pf])) map[key][pf]=h.severity; }); });
+        order.sort(function(a,b){ var sa=maxSev(map[a]), sb=maxSev(map[b]); return sb-sa; });
+        var headers=[t('bcs_thHit')].concat(comparePlatforms);
+        var rows=order.map(function(term){ var cells=[term]; comparePlatforms.forEach(function(pf){ cells.push(map[term][pf]?sevLabel(map[term][pf]):'—'); }); return cells; });
+        el.innerHTML='<table class="vt"><thead><tr>'+headers.map(function(h){return '<th>'+escapeHtml(h)+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+escapeHtml(c)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>'+(rows.length?'':'<div class="empty-tip">'+t('bcs_noHits')+'</div>');
+      } finally { state.compareLoading=false; }
+    }
+    function sevRank(s){ return {high:3,medium:2,low:1}[s]||0; }
+    function maxSev(o){ var m=0; for(var k in o) m=Math.max(m,sevRank(o[k])); return m; }
+
+    /* ============ 规则 JSON 编辑 ============ */
+    function editJSON(){
+      var rs=currentRuleSet();
+      var txt=prompt(t('bcs_editJsonPrompt'), JSON.stringify(rs,null,2));
+      if(!txt) return;
+      try{ var o=JSON.parse(txt); if(!o.categories) throw new Error(t('bcs_noCategories')); o.platform=o.platform||state.platform; state.rulesets[state.platform]=o; saveRulesets(); renderCats(); toast(t('bcs_rulesUpdated'),'success'); }
+      catch(e){ toast(t('bcs_jsonFail')+(e&&e.message?e.message:''),'error'); }
+    }
+    function resetRules(){ if(!confirm(t('bcs_confirmReset'))) return; state.rulesets=JSON.parse(JSON.stringify(DEFAULT_RULESETS)); saveRulesets(); renderPlatforms(); toast(t('bcs_resetDone'),'success'); }
+
+    /* ============ 主题 / 绑定 / 初始化 ============ */
+    function initTheme(){ var label=$('theme-label'); function sync(){var th=document.documentElement.getAttribute('data-theme')||'dark'; if(label)label.textContent=th==='dark'?t('bcs_themeLight'):t('bcs_themeDark');} sync(); window.addEventListener('theme:changed',sync); var b=$('theme-toggle-btn'); if(b)b.addEventListener('click',function(){if(window.ThemeManager)window.ThemeManager.toggleTheme();}); }
+    function bind(){
+      $('platform').addEventListener('change',function(){ state.platform=this.value; renderCats(); });
+      var zp=$('zone-product'), fp=$('file-product');
+      zp.addEventListener('click',function(){fp.click();}); zp.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fp.click();}});
+      ['dragenter','dragover'].forEach(function(ev){zp.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();zp.classList.add('dragover');});});
+      ['dragleave','drop'].forEach(function(ev){zp.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();zp.classList.remove('dragover');});});
+      zp.addEventListener('drop',function(e){var dt=e.dataTransfer; if(dt&&dt.files&&dt.files.length)addProduct(dt.files);}); fp.addEventListener('change',function(){addProduct(fp.files); fp.value='';});
+      $('hdr-product').addEventListener('change',function(){ if(state.productRaw.length){ applyProductHeader(); renderProduct(); mergeRows(); } });
+      $('btn-paste-add').addEventListener('click',addPaste);
+      var zl=$('zone-ledger'), fl=$('file-ledger');
+      zl.addEventListener('click',function(){fl.click();}); zl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fl.click();}});
+      ['dragenter','dragover'].forEach(function(ev){zl.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();zl.classList.add('dragover');});});
+      ['dragleave','drop'].forEach(function(ev){zl.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();zl.classList.remove('dragover');});});
+      zl.addEventListener('drop',function(e){var dt=e.dataTransfer; if(dt&&dt.files&&dt.files.length)addLedger(dt.files);}); fl.addEventListener('change',function(){addLedger(fl.files); fl.value='';});
+      $('btn-run').addEventListener('click',run);
+      $('btn-export-csv').addEventListener('click',exportCSV);
+      $('btn-export-xlsx').addEventListener('click',exportXLSX);
+      $('btn-edit-json').addEventListener('click',editJSON);
+      $('btn-copy-json').addEventListener('click',function(){ copyText(JSON.stringify(currentRuleSet(),null,2),t('bcs_rulesCopied')); });
+      $('btn-export-json').addEventListener('click',function(){ downloadBlob(new Blob([JSON.stringify(currentRuleSet(),null,2)],{type:'application/json'}),'规则集-'+state.platform+'-'+stamp()+'.json'); toast(t('bcs_exportedJson'),'success'); });
+      $('btn-copy-mapping').addEventListener('click',function(){ copyText(JSON.stringify(state.mapping,null,2),t('bcs_mappingCopied')); });
+      $('btn-reset-rules').addEventListener('click',resetRules);
+      $('modal-close').addEventListener('click',function(){$('modal').classList.remove('show');});
+      $('modal').addEventListener('click',function(e){ if(e.target===$('modal')) $('modal').classList.remove('show'); });
+    }
+    function copyText(txt,msg){ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){toast(msg,'success');},function(){prompt(t('bcs_copyPrompt'),txt);}); else prompt(t('bcs_copyPrompt'),txt); }
+
+    function init(){
+      initTheme(); renderPlatforms(); renderProduct(); renderMapping(); bind();
+      WorkflowBridge.init({ tool: 'compliance-studio' });
+      WorkflowBridge.onDataReceived(function(payload){ loadUpstreamCompliance(payload); });
+      if('serviceWorker' in navigator && location.protocol==='https:'){
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('/batch-compliance-studio/sw.js',{scope:'/batch-compliance-studio/'}).catch(function(){}); });
+      }
+    }
+
+    /* ============ 对外 API ============ */
+    window.BatchComplianceStudio={
+      version:'1.0.2',
+      scan:function(text,ruleSet){
+        return scanEngine({ rows:[{title:String(text||''),_label:'输入'}], ruleSet:ruleSet||{categories:[]}, enabled:(ruleSet&&ruleSet.categories||[]).map(function(c){return c.id;}), ledger:[],mapping:{},doQual:false });
+      },
+      checkQualification:function(product,ledger,mapping){
+        var res=scanEngine({ rows:[product], ruleSet:{categories:[]}, enabled:[], ledger:ledger||[], mapping:mapping||DEFAULT_MAPPING, doQual:true });
+        return res.quals[0]||{status:'unknown',issues:[],required:[]};
+      },
+      defaultRuleSets:DEFAULT_RULESETS,
+      defaultMapping:DEFAULT_MAPPING,
+      _engine:scanEngine
+    };
+
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  })();
+  </script>
+
+  <script src="../../assets/footer.js"></script>
+  <script src="../batch-workspace/assets/workflow-bridge.js"></script>
+  <script src="../batch-workspace/demo-loader.js"></script>
+  <script src="insights.js"></script>
+  <script src="share-card-templates.js"></script>
+  <script src="share-card.js"></script>
+  <script src="share-text.js"></script>
+  <script src="share-ui.js"></script>
+</body>
+</html>

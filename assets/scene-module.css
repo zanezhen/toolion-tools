@@ -1,0 +1,74 @@
+/* ============================================================
+ * Toolion 工具页「典型场景」模块样式（新增独立文件，被各工具页 <link> 引用）
+ * ------------------------------------------------------------
+ * - 复用工具页已有的 CSS 变量（--surface/--border/--accent/--text 等），
+ *   自动跟随亮色 / 暗色主题，不引入任何新变量、不改动工具原有样式。
+ * - 仅作用于 .scene-module 内部，避免与页面其它卡片冲突。
+ * ============================================================ */
+
+.scene-module { position: relative; overflow: hidden; }
+.scene-module::before {
+  content: "";
+  position: absolute; inset: 0 0 auto 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent) 0%, #8b5cf6 100%);
+}
+.scene-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 1.05rem; font-weight: 700; margin: 0 0 4px;
+}
+.scene-sub { margin: 0 0 16px; color: var(--text-muted); font-size: 13px; line-height: 1.6; }
+
+.scene-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.scene-card {
+  border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; background: var(--surface-elev);
+  transition: border-color .16s ease, transform .16s ease;
+}
+.scene-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.scene-card-t { font-size: .95rem; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 7px; }
+.scene-card-t .scene-ico { font-size: 1rem; line-height: 1; }
+.scene-card-d { font-size: 13px; line-height: 1.7; color: var(--text-muted); margin: 0; }
+
+.scene-users {
+  margin: 16px 0 0; font-size: 13px; color: var(--text-muted);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.scene-users b { color: var(--text); font-weight: 700; }
+.scene-users .scene-chip {
+  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+  background: var(--accent-light); color: var(--accent); font-weight: 600; font-size: 12.5px;
+  border: 1px solid var(--border);
+}
+
+.scene-ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.scene-cta {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 600;
+  text-decoration: none; cursor: pointer; transition: var(--transition, all .16s ease);
+  border: 1px solid transparent;
+}
+.scene-cta.primary { background: var(--accent); color: #fff; box-shadow: 0 6px 16px -8px var(--accent); }
+.scene-cta.primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.scene-cta.ghost { background: transparent; color: var(--accent); border-color: var(--border); }
+.scene-cta.ghost:hover { border-color: var(--accent); background: var(--accent-light); }
+
+.scene-more {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 14px; font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 600;
+}
+.scene-more:hover { text-decoration: underline; }
+
+@media (max-width: 720px) {
+  .scene-cards { grid-template-columns: 1fr; }
+  .scene-ctas { flex-direction: column; }
+  .scene-cta { justify-content: center; }
+}
+
+/* ------------------------------------------------------------
+ * 对比度修复：场景(解决方案)模块的 chip 标签与 step 序号徽章
+ * 浅色下原 accent 色配 accent-light 底仅 2.54；暗色下同步加深
+ * ------------------------------------------------------------ */
+.scene-users .scene-chip { color: #475569; background: #f1f5f9; }
+[data-theme="dark"] .scene-users .scene-chip { color: #94a3b8; background: #1e293b; }
+.step, .chip { color: #475569; background: #f1f5f9; }
+[data-theme="dark"] .step, [data-theme="dark"] .chip { color: #94a3b8; background: #1e293b; }

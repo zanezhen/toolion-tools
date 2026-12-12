@@ -1,0 +1,24 @@
+{
+  "name": "toolion-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "89 free, privacy-first, browser-based utilities that run entirely on the client side.",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 .",
+    "index": "node scripts/list-tools.mjs"
+  },
+  "keywords": [
+    "tools",
+    "utilities",
+    "privacy",
+    "offline",
+    "static",
+    "calculator",
+    "converter",
+    "pdf",
+    "image"
+  ],
+  "license": "MIT",
+  "author": "Toolion",
+  "homepage": "https://www.toolion.cn"
+}

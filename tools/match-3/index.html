@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="index, follow" />
+<meta name="description" content="消消乐 - 经典三消游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
+<meta name="keywords" content="消消乐, 三消游戏, 益智游戏, 经典游戏, 在线游戏, Match 3" />
+<title data-i18n="gmatch3Title">消消乐 - 经典三消游戏</title>
+<meta property="og:title" content="消消乐 - 经典三消游戏" />
+<meta property="og:description" content="消消乐 - 经典三消游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
+<meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+<script src="../../assets/i18n.js"></script>
+<script src="../../assets/theme.js"></script>
+<script src="../../assets/sfx.js"></script>
+<style>
+  /* ============ Toolion 设计变量 ============ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg: #f4f6fa;
+    --card: #fff;
+    --ink: #14213d;
+    --ink-soft: #4a5568;
+    --ink-mute: #718096;
+    --line: #e2e8f0;
+    --line-soft: #eef2f7;
+    --brand: #0f4c81;
+    --brand-soft: #e8f1f9;
+    --accent: #0a7d5a;
+    --accent-soft: #e6f5ef;
+    --accent-border: #bfe6d6;
+    --warn: #b45309;
+    --warn-soft: #fef3e2;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    --surface-soft: #f8fafc;
+    --input-bg: #fff;
+    --btn-bg: #fff;
+    --btn-hover-border: #c7dcee;
+    --focus-ring: rgba(15, 76, 129, .12);
+    --backdrop: rgba(15, 23, 42, 0.5);
+
+    /* 消消乐专用 */
+    --gem-tile-bg: #fff;
+    --gem-tile-border: #e2e8f0;
+    --gem-tile-hover-bg: #f8fafc;
+    --gem-tile-hover-border: #c7dcee;
+    --gem-glow: rgba(15, 76, 129, 0.55);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --ink: #f8fafc;
+    --ink-soft: #cbd5e1;
+    --ink-mute: #94a3b8;
+    --line: #334155;
+    --line-soft: #26303b;
+    --brand: #38bdf8;
+    --brand-soft: rgba(56, 189, 248, 0.15);
+    --accent: #34d399;
+    --accent-soft: rgba(52, 211, 153, 0.15);
+    --accent-border: #1e5c47;
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.15);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.15);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    --surface-soft: #1a222b;
+    --input-bg: #0f172a;
+    --btn-bg: #182029;
+    --btn-hover-border: #2f4a63;
+    --focus-ring: rgba(56, 189, 248, 0.25);
+    --backdrop: rgba(0, 0, 0, 0.65);
+
+    --gem-tile-bg: #0f172a;
+    --gem-tile-border: #334155;
+    --gem-tile-hover-bg: #1a222b;
+    --gem-tile-hover-border: #2f4a63;
+    --gem-glow: rgba(56, 189, 248, 0.65);
+  }
+
+  /* ============ 基础 ============ */
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-mute); }
+
+  /* ============ 顶部导航栏 ============ */
+  .app-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding:  10px max(16px, calc((100% - 1160px) / 2 + 20px));
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    flex: 0 0 auto;
+    min-height: 54px;
+    z-index: 50;
+    position: sticky;
+    top: 0;
+  }
+
+  .nav-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-mute);
+    text-decoration: none;
+    transition: border-color .15s, color .15s, background-color .15s;
+    flex: 0 0 auto;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .nav-back:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+
+  .nav-icon {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--brand-soft);
+    color: var(--brand);
+    flex: 0 0 auto;
+    font-size: 16px;
+  }
+
+  .nav-brand {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .nav-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-subtitle {
+    font-size: 0.7rem;
+    color: var(--ink-mute);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background-color .15s;
+    flex: 0 0 auto;
+    line-height: 1;
+  }
+  .btn-icon:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .btn-icon:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .btn-icon .icon-svg { width: 15px; height: 15px; }
+
+  .btn-icon.sfx-btn[aria-pressed="true"] {
+    color: var(--brand);
+    border-color: var(--accent-border);
+    background: var(--brand-soft);
+  }
+
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: border-color .15s, color .15s, background-color .15s;
+  }
+  .btn-pill:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .btn-pill:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .btn-pill .icon-svg { width: 13px; height: 13px; }
+
+  /* ============ 主内容 ============ */
+  .app-body {
+    flex: 1 0 auto;
+    display: flex;
+    justify-content: center;
+    padding: 20px 16px;
+    padding-bottom: calc(20px + 72px);
+    background: var(--bg);
+  }
+
+  .content-wrap {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ============ 状态卡 ============ */
+  .game-status-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    flex: 0 0 auto;
+  }
+
+  .difficulty-row {
+    display: flex;
+    gap: 6px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface-soft);
+  }
+  .difficulty-btn {
+    flex: 1;
+    padding: 7px 12px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-mute);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+    min-height: 32px;
+  }
+  .difficulty-btn:hover {
+    background: var(--card);
+    color: var(--ink-soft);
+  }
+  .difficulty-btn.active {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .difficulty-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  .score-row {
+    display: flex;
+    gap: 8px;
+  }
+  .score-card {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 8px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    text-align: center;
+  }
+  .score-label {
+    font-size: 11px;
+    color: var(--ink-mute);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .score-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+  #score  { color: var(--brand); }
+  #moves  { color: var(--ink); }
+  #timer  { color: var(--accent); }
+  #best   { color: var(--brand); }
+
+  .progress-wrap {
+    width: 100%;
+    margin: 0;
+  }
+  .progress-bar {
+    height: 8px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--brand), var(--accent));
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color .15s, background-color .15s, color .15s, opacity .15s;
+    min-height: 40px;
+    flex: 1;
+  }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .btn-primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { opacity: 0.8; }
+  .btn-secondary {
+    background: var(--btn-bg);
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+  .btn-secondary:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+
+  /* ============ 棋盘 ============ */
+  .board-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .game-board {
+    display: grid;
+    gap: var(--gem-gap, 3px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 5px;
+    box-shadow: var(--shadow);
+    touch-action: manipulation;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .gem {
+    width: var(--gem-size, 40px);
+    height: var(--gem-size, 40px);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--gem-size, 40px) * 0.58);
+    line-height: 1;
+    cursor: pointer;
+    background: var(--gem-tile-bg);
+    border: 1px solid var(--gem-tile-border);
+    transition: transform 0.12s, background-color 0.12s, border-color 0.12s, box-shadow 0.12s;
+    user-select: none;
+    -webkit-user-select: none;
+    position: relative;
+  }
+  .gem:hover {
+    background: var(--gem-tile-hover-bg);
+    border-color: var(--gem-tile-hover-border);
+  }
+  .gem:active { transform: scale(0.9); }
+
+  .gem.sel {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 2px var(--brand);
+  }
+
+  .gem.nope { animation: gemNope 0.3s ease; }
+  @keyframes gemNope {
+    0%, 100% { transform: translateX(0); }
+    25%      { transform: translateX(-4px); }
+    75%      { transform: translateX(4px); }
+  }
+
+  .gem.pop { animation: gemPop 0.28s ease forwards; }
+  @keyframes gemPop {
+    0%   { transform: scale(1); opacity: 1; }
+    45%  { transform: scale(1.25); opacity: 1; }
+    100% { transform: scale(0); opacity: 0; }
+  }
+
+  .gem.special { position: relative; }
+  .gem.special::after {
+    content: '';
+    position: absolute;
+    inset: 20%;
+    border-radius: 50%;
+    background: var(--gem-glow);
+    box-shadow: 0 0 8px var(--gem-glow);
+    pointer-events: none;
+  }
+  .gem.special.row::after { inset: 40% 10%; border-radius: 4px; }
+  .gem.special.col::after { inset: 10% 40%; border-radius: 4px; }
+
+  /* ============ 操作提示 ============ */
+  .game-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-mute);
+    line-height: 1.6;
+    padding: 4px 8px;
+  }
+
+  /* ============ Toast ============ */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 70;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ============ 帮助面板 ============ */
+  .help-panel {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 16px;
+  }
+  .help-panel.show { display: flex; }
+
+  .help-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+    max-width: 420px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .help-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .help-card h3 .help-emoji { font-size: 18px; }
+
+  .help-card ul { list-style: none; margin: 0 0 18px; padding: 0; }
+  .help-card li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .help-card li:last-child { margin-bottom: 0; }
+  .help-card li .help-dot {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .help-card li b { color: var(--ink); font-weight: 600; }
+
+  .help-close {
+    width: 100%;
+    padding: 9px 16px;
+    min-height: 40px;
+    border: 1px solid var(--brand);
+    border-radius: 9px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .help-close:hover { opacity: 0.9; }
+
+  /* ============ 结束遮罩 ============ */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    backdrop-filter: blur(2px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 150;
+    padding: 16px;
+  }
+  .overlay.show { display: flex; }
+
+  .overlay-inner {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 24px 24px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .overlay h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .overlay p {
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .overlay .controls { display: block; }
+  .overlay .btn { width: 100%; }
+
+  /* ============ 移动端 ============ */
+  @media (max-width: 768px) {
+    .app-header { padding: 8px 12px; gap: 6px; min-height: 52px; }
+    .nav-icon { display: none; }
+    .nav-subtitle { display: none; }
+    .nav-title { font-size: 0.9rem; }
+    .header-actions { gap: 4px; margin-left: auto; }
+
+    .btn-pill .btn-label { display: none; }
+    .btn-pill {
+      width: 34px;
+      min-width: 34px;
+      padding: 0;
+      gap: 0;
+    }
+    .btn-pill .icon-svg { width: 15px; height: 15px; }
+
+    .app-body {
+      padding: 12px;
+      padding-bottom: calc(12px + 72px);
+    }
+    .content-wrap { gap: 12px; }
+
+    .game-status-card { padding: 12px; gap: 10px; }
+    .score-row { gap: 6px; }
+    .score-card { padding: 8px 6px; }
+    .score-value { font-size: 17px; }
+    .score-label { font-size: 10.5px; letter-spacing: 0; }
+    .controls .btn { min-height: 42px; font-size: 13px; padding: 9px 10px; }
+    .difficulty-btn { padding: 6px 10px; font-size: 12px; min-height: 30px; }
+
+    .game-board { padding: 5px; }
+    .gem { border-radius: 6px; }
+
+    .help-card {
+      padding: 18px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      align-self: flex-end;
+      max-height: 90vh;
+      max-width: 100%;
+    }
+    .help-panel, .overlay { align-items: flex-end; padding: 0; }
+    .overlay-inner {
+      border-radius: var(--radius) var(--radius) 0 0;
+      max-width: 100%;
+      padding: 24px 20px 28px;
+    }
+
+    .help-card h3 { font-size: 15px; margin-bottom: 14px; }
+    .help-card li { font-size: 12.5px; margin-bottom: 10px; }
+    .help-close { min-height: 44px; }
+  }
+
+  @media (max-width: 480px) {
+    .score-value { font-size: 15px; }
+    .score-label { font-size: 10px; }
+    .score-card { padding: 7px 4px; }
+    .game-hint { font-size: 11px; }
+  }
+
+  @media (max-width: 380px) {
+    .nav-title { font-size: 0.85rem; }
+    .btn-icon { width: 32px; height: 32px; }
+    .btn-pill { width: 32px; min-width: 32px; }
+    .score-value { font-size: 14px; }
+    .score-label { font-size: 9.5px; }
+    .difficulty-btn { font-size: 11.5px; padding: 5px 8px; }
+    .gem { border-radius: 5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+<style id="related-tools-style">
+.related-section{margin-top:8px}
+.related-section h2{font-size:1.05rem;font-weight:700;color:var(--ink,#14213d);margin:0 0 12px}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.related-item{display:block;padding:12px 14px;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:var(--card,#fff);text-decoration:none;color:var(--ink,#14213d);transition:border-color .15s,background-color .15s;min-width:0;box-shadow:var(--shadow,0 1px 2px rgba(16,24,40,.04))}
+.related-item:hover{border-color:var(--brand,#0f4c81);background:var(--brand-soft,#e8f1f9)}
+.related-name{display:block;font-weight:600;font-size:13.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink,#14213d)}
+.related-desc{display:block;font-size:12px;color:var(--ink-mute,#718096);line-height:1.55}
+@media(max-width:767px){.related-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<header class="app-header">
+  <a class="nav-back" href="../../index.html" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+  <div class="nav-icon">💥</div>
+  <div class="nav-brand">
+    <div class="nav-title" data-i18n="gmatch3Name">消消乐</div>
+    <div class="nav-subtitle" data-i18n="gmatch3Subtitle">点击 3 个及以上相连的同色方块即可消除</div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn-icon sfx-btn" data-sfx-toggle title="开启音效" data-i18n-title="gsfxOn" aria-label="Toggle sound">🔇</button>
+    <button type="button" id="help-btn" class="btn-icon" data-i18n-title="gmatch3Help" title="游戏帮助" aria-label="Help">?</button>
+    <button type="button" id="theme-toggle-btn" class="btn-pill" data-i18n-title="gmatch3ThemeToggle" title="切换主题">
+      <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/>
+        <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/>
+        <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/>
+        <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/>
+        <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/>
+      </svg>
+      <span class="btn-label" id="theme-label" data-i18n="gmatch3ThemeDark">暗色</span>
+    </button>
+    <button type="button" id="lang-switch-btn" class="btn-pill" title="Switch language">
+      <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      <span class="btn-label" id="lang-label" data-i18n="langSwitch">EN</span>
+    </button>
+  </div>
+</header>
+
+<!-- 主内容 -->
+<main class="app-body">
+  <div class="content-wrap">
+
+    <div class="game-status-card">
+      <div class="difficulty-row">
+        <button type="button" class="difficulty-btn active" data-level="easy" data-i18n="gmatch3Easy">简单</button>
+        <button type="button" class="difficulty-btn" data-level="medium" data-i18n="gmatch3Medium">中等</button>
+        <button type="button" class="difficulty-btn" data-level="hard" data-i18n="gmatch3Hard">困难</button>
+      </div>
+      <div class="score-row">
+        <div class="score-card">
+          <div class="score-label" data-i18n="gmatch3Score">得分</div>
+          <div class="score-value" id="score">0</div>
+        </div>
+        <div class="score-card">
+          <div class="score-label" data-i18n="gmatch3Moves">步数</div>
+          <div class="score-value" id="moves">0</div>
+        </div>
+        <div class="score-card">
+          <div class="score-label" data-i18n="gmatch3Time">用时</div>
+          <div class="score-value" id="timer">0:00</div>
+        </div>
+        <div class="score-card">
+          <div class="score-label" data-i18n="gmatch3Best">最高分</div>
+          <div class="score-value" id="best">-</div>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn btn-primary" data-i18n="gmatch3NewGame" onclick="game.newGame()">重新开始</button>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="game-board" id="board"></div>
+    </div>
+
+    <p class="game-hint" data-i18n="gmatch3Hint">电脑 / 手机：点击同色方块进行消除</p>
+
+  <section class="related-section" aria-labelledby="related-title">
+  <h2 id="related-title">相关应用</h2>
+  <div class="related-grid"></div>
+</section>
+  </div>
+</main>
+
+<!-- 帮助面板 -->
+<div class="help-panel" id="help-panel">
+  <div class="help-card">
+    <h3><span class="help-emoji">💥</span><span data-i18n="gmatch3HelpTitle">游戏帮助</span></h3>
+    <ul>
+      <li><span class="help-dot">1</span><span data-i18n="gmatch3HelpRule1">点击一个方块，若它与上下左右相连的同色方块数量达到 3 个及以上，就会被一起消除。</span></li>
+      <li><span class="help-dot">2</span><span data-i18n="gmatch3HelpRule3">消除后上方方块会自动下落，并在顶部补充新方块。</span></li>
+      <li><span class="help-dot">3</span><span data-i18n="gmatch3HelpRule4">一次消除 4 个会留下直线炸弹（横/竖），一次消除 5 个及以上会留下全屏炸弹。</span></li>
+      <li><span class="help-dot">4</span><span data-i18n="gmatch3HelpRule5">直线炸弹可炸掉整行或整列，全屏炸弹可炸掉所有同色方块。</span></li>
+      <li><span class="help-dot">5</span><span data-i18n="gmatch3HelpRule2">在步数用完前达到目标分数即通关；目标进度会显示在进度条上。</span></li>
+    </ul>
+    <button type="button" class="help-close" id="help-close" data-i18n="gmatch3HelpClose">知道了</button>
+  </div>
+</div>
+
+<!-- 结束遮罩 -->
+<div class="overlay" id="overlay">
+  <div class="overlay-inner">
+    <h2 id="overlayTitle" data-i18n="gmatch3GameOver">游戏结束</h2>
+    <p id="overlayMsg"></p>
+    <div class="controls">
+      <button type="button" class="btn btn-primary" data-i18n="gmatch3PlayAgain" onclick="game.newGame()">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+  var TYPES = ['A','B','C','D','E','F'];
+  var ICONS = { A:'🍎', B:'🍋', C:'🍇', D:'🍏', E:'🥝', F:'🍑' };
+
+  var LEVELS = {
+    easy:   { cols: 8, rows: 8, types: 4, target: 1500, moveLimit: 30 },
+    medium: { cols: 9, rows: 9, types: 5, target: 3000, moveLimit: 30 },
+    hard:   { cols: 10, rows: 10, types: 6, target: 5000, moveLimit: 32 }
+  };
+
+  var GEM_GAP = 3;
+  var BOARD_PADDING = 5;
+  var BOARD_BORDER = 1;
+  var MAX_GEM = 40;
+
+  var boardEl, scoreEl, movesEl, timerEl, bestEl, progressEl, overlay, overlayTitle, overlayMsg;
+
+  var rows, cols, typeCount, target, moveLimit;
+  var grid = [];
+  var score = 0;
+  var moves = 0;
+  var bestScore = 0;
+  var gameOver = false;
+  var busy = false;
+  var started = false;
+  var startTime = 0;
+  var timerId = null;
+  var currentLevel = 'easy';
+
+  function byId(id) { return window.document.getElementById(id); }
+
+  function initDom() {
+    boardEl = byId('board');
+    scoreEl = byId('score');
+    movesEl = byId('moves');
+    timerEl = byId('timer');
+    bestEl = byId('best');
+    progressEl = byId('progressFill');
+    overlay = byId('overlay');
+    overlayTitle = byId('overlayTitle');
+    overlayMsg = byId('overlayMsg');
+  }
+
+  function randType() {
+    return TYPES[Math.floor(Math.random() * typeCount)];
+  }
+
+  function shuffleArray(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function formatTime(totalSeconds) {
+    var m = Math.floor(totalSeconds / 60);
+    var s = totalSeconds % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  // ---- Match detection ----
+  function collectGroup(sr, sc) {
+    var type = grid[sr][sc].type;
+    var seen = {};
+    var stack = [[sr, sc]];
+    var group = [];
+    while (stack.length) {
+      var cur = stack.pop();
+      var r = cur[0], c = cur[1];
+      var key = r * cols + c;
+      if (seen[key]) continue;
+      seen[key] = true;
+      if (!grid[r][c] || grid[r][c].type !== type) continue;
+      group.push([r, c]);
+      var dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+      for (var i = 0; i < dirs.length; i++) {
+        var nr = r + dirs[i][0], nc = c + dirs[i][1];
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+        stack.push([nr, nc]);
+      }
+    }
+    return group;
+  }
+
+  // Longest horizontal run in a group, as [r,c] pairs
+  function longestRowRun(group) {
+    var byRow = {};
+    var best = null;
+    for (var i = 0; i < group.length; i++) {
+      var r = group[i][0], c = group[i][1];
+      if (!byRow[r]) byRow[r] = [];
+      byRow[r].push(c);
+    }
+    for (var rr in byRow) {
+      var row = Number(rr);
+      var colsArr = byRow[rr].sort(function(a, b) { return a - b; });
+      var run = [colsArr[0]];
+      var consider = function() {
+        var cells = run.map(function(c) { return [row, c]; });
+        if (!best || cells.length > best.length) best = cells;
+      };
+      for (var k = 1; k < colsArr.length; k++) {
+        if (colsArr[k] === colsArr[k - 1] + 1) run.push(colsArr[k]);
+        else { consider(); run = [colsArr[k]]; }
+      }
+      consider();
+    }
+    return best;
+  }
+
+  // Longest vertical run in a group, as [r,c] pairs
+  function longestColRun(group) {
+    var byCol = {};
+    var best = null;
+    for (var i = 0; i < group.length; i++) {
+      var r = group[i][0], c = group[i][1];
+      if (!byCol[c]) byCol[c] = [];
+      byCol[c].push(r);
+    }
+    for (var cc in byCol) {
+      var col = Number(cc);
+      var rowsArr = byCol[cc].sort(function(a, b) { return a - b; });
+      var run = [rowsArr[0]];
+      var consider = function() {
+        var cells = run.map(function(r) { return [r, col]; });
+        if (!best || cells.length > best.length) best = cells;
+      };
+      for (var k = 1; k < rowsArr.length; k++) {
+        if (rowsArr[k] === rowsArr[k - 1] + 1) run.push(rowsArr[k]);
+        else { consider(); run = [rowsArr[k]]; }
+      }
+      consider();
+    }
+    return best;
+  }
+
+  // A group of 3+ exists iff some cell has at least 2 same-colour neighbours
+  function hasAnyMatch() {
+    var dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        if (!grid[r][c]) continue;
+        var type = grid[r][c].type;
+        var count = 0;
+        for (var i = 0; i < dirs.length; i++) {
+          var nr = r + dirs[i][0], nc = c + dirs[i][1];
+          if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+          if (grid[nr][nc] && grid[nr][nc].type === type) count++;
+        }
+        if (count >= 2) return true;
+      }
+    }
+    return false;
+  }
+
+  function decideSpecial(group) {
+    if (group.length >= 5) return { kind: 'bomb', pos: group[0] };
+    var rowRun = longestRowRun(group);
+    if (rowRun && rowRun.length >= 4) {
+      return { kind: 'row', pos: rowRun[Math.floor(rowRun.length / 2)] };
+    }
+    var colRun = longestColRun(group);
+    if (colRun && colRun.length >= 4) {
+      return { kind: 'col', pos: colRun[Math.floor(colRun.length / 2)] };
+    }
+    return null;
+  }
+
+  // ---- Game flow ----
+  function newGame(level) {
+    if (level) currentLevel = level;
+    var cfg = LEVELS[currentLevel] || LEVELS.easy;
+    rows = cfg.rows;
+    cols = cfg.cols;
+    typeCount = cfg.types;
+    target = cfg.target;
+    moveLimit = cfg.moveLimit;
+
+    score = 0;
+    moves = 0;
+    gameOver = false;
+    busy = false;
+    started = false;
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    startTime = 0;
+
+    scoreEl.textContent = '0';
+    movesEl.textContent = '0';
+    timerEl.textContent = '0:00';
+    updateProgress();
+    if (overlay) overlay.classList.remove('show');
+
+    bestScore = 0;
+    try {
+      var stored = localStorage.getItem('match3_best_' + currentLevel);
+      if (stored !== null) bestScore = parseInt(stored, 10) || 0;
+    } catch (e) {}
+    bestEl.textContent = bestScore ? bestScore : '-';
+
+    grid = [];
+    for (var r = 0; r < rows; r++) {
+      grid[r] = [];
+      for (var c = 0; c < cols; c++) {
+        grid[r][c] = { type: randType(), special: null };
+      }
+    }
+    // Make sure the player always has something to clear on the first move
+    var guard = 0;
+    while (!hasAnyMatch() && guard < 200) {
+      var types = [];
+      for (var r2 = 0; r2 < rows; r2++)
+        for (var c2 = 0; c2 < cols; c2++) types.push(grid[r2][c2].type);
+      shuffleArray(types);
+      var k = 0;
+      for (var r3 = 0; r3 < rows; r3++)
+        for (var c3 = 0; c3 < cols; c3++) grid[r3][c3].type = types[k++];
+      guard++;
+    }
+    render();
+  }
+
+  function onGemClick(r, c) {
+    if (gameOver || busy) return;
+    var gem = grid[r][c];
+    if (!gem) return;
+
+    if (!started) {
+      started = true;
+      startTime = Date.now();
+      timerId = setInterval(function() {
+        timerEl.textContent = formatTime(Math.floor((Date.now() - startTime) / 1000));
+      }, 500);
+    }
+
+    // Special bomb: trigger directly
+    if (gem.special) {
+      triggerSpecial(r, c);
+      return;
+    }
+
+    // Classic match-3: one tap clears the whole connected same-colour group
+    var group = collectGroup(r, c);
+    if (group.length < 3) {
+      flashInvalid(r, c);
+      return;
+    }
+    resolve(group);
+  }
+
+  // Small shake feedback for a tap that cannot clear anything
+  function flashInvalid(r, c) {
+    var el = boardEl.querySelector('.gem[data-r="' + r + '"][data-c="' + c + '"]');
+    if (!el) return;
+    el.classList.add('nope');
+    setTimeout(function() { el.classList.remove('nope'); }, 320);
+  }
+
+  function resolve(cells) {
+    busy = true;
+    moves++;
+    movesEl.textContent = String(moves);
+
+    var groupType = TYPES[0];
+    for (var i = 0; i < cells.length; i++) {
+      if (grid[cells[i][0]] && grid[cells[i][0]][cells[i][1]]) {
+        groupType = grid[cells[i][0]][cells[i][1]].type;
+        break;
+      }
+    }
+
+    var toRemove = {};
+    var queue = cells.slice();
+    while (queue.length) {
+      var cur = queue.pop();
+      var r = cur[0], c = cur[1];
+      var key = r * cols + c;
+      if (toRemove[key]) continue;
+      if (!grid[r][c]) continue;
+      toRemove[key] = true;
+      var sp = grid[r][c].special;
+      if (sp === 'row') {
+        for (var cc = 0; cc < cols; cc++) if (!toRemove[r * cols + cc]) queue.push([r, cc]);
+      } else if (sp === 'col') {
+        for (var rr = 0; rr < rows; rr++) if (!toRemove[rr * cols + c]) queue.push([rr, c]);
+      } else if (sp === 'bomb') {
+        var ty = grid[r][c].type;
+        for (var rr2 = 0; rr2 < rows; rr2++)
+          for (var cc2 = 0; cc2 < cols; cc2++)
+            if (grid[rr2][cc2] && grid[rr2][cc2].type === ty && !toRemove[rr2 * cols + cc2]) queue.push([rr2, cc2]);
+      }
+    }
+
+    var list = [];
+    for (var k2 in toRemove) {
+      var kr = Math.floor(k2 / cols);
+      var kc = k2 % cols;
+      list.push([kr, kc]);
+    }
+
+    var special = decideSpecial(list);
+    var gain = list.length * list.length * 10;
+    score += gain;
+    scoreEl.textContent = String(score);
+    updateProgress();
+
+    list.forEach(function(p) {
+      var el = boardEl.querySelector('.gem[data-r="' + p[0] + '"][data-c="' + p[1] + '"]');
+      if (el) el.classList.add('pop');
+    });
+
+    if (window.SFX) window.SFX.play('pop');
+
+    setTimeout(function() {
+      list.forEach(function(p) { grid[p[0]][p[1]] = null; });
+
+      if (special) {
+        var sr = special.pos[0], sc = special.pos[1];
+        if (grid[sr] && grid[sr][sc] === null) {
+          grid[sr][sc] = { type: groupType, special: special.kind };
+        }
+      }
+
+      collapse();
+      render();
+      busy = false;
+
+      if (score >= target) { win(); return; }
+      if (moves >= moveLimit) { endGame(false); return; }
+      // No group of 3 left: re-arrange the board instead of ending the game
+      if (!hasAnyMatch()) {
+        reshuffle();
+        render();
+        showToast(t('gmatch3Reshuffle'));
+      }
+    }, 280);
+  }
+
+  function collapse() {
+    for (var c = 0; c < cols; c++) {
+      var write = rows - 1;
+      for (var r = rows - 1; r >= 0; r--) {
+        if (grid[r][c]) {
+          if (write !== r) grid[write][c] = grid[r][c];
+          write--;
+        }
+      }
+      for (var r2 = write; r2 >= 0; r2--) grid[r2][c] = { type: randType(), special: null };
+    }
+  }
+
+  // Re-arrange the remaining tiles when no match is possible any more
+  function reshuffle() {
+    var remaining = [];
+    for (var r = 0; r < rows; r++)
+      for (var c = 0; c < cols; c++)
+        if (grid[r][c]) remaining.push(grid[r][c].type);
+
+    var guard = 0;
+    while (!hasAnyMatch() && guard < 200) {
+      shuffleArray(remaining);
+      var k = 0;
+      for (var r2 = 0; r2 < rows; r2++)
+        for (var c2 = 0; c2 < cols; c2++)
+          if (grid[r2][c2]) grid[r2][c2].type = remaining[k++];
+      guard++;
+    }
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = byId('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2200);
+  }
+
+  function triggerSpecial(r, c) {
+    var gem = grid[r][c];
+    if (!gem || !gem.special) return;
+    var cells = [[r, c]];
+    if (gem.special === 'row') {
+      for (var cc = 0; cc < cols; cc++) cells.push([r, cc]);
+    } else if (gem.special === 'col') {
+      for (var rr = 0; rr < rows; rr++) cells.push([rr, c]);
+    } else if (gem.special === 'bomb') {
+      for (var rr2 = 0; rr2 < rows; rr2++)
+        for (var cc2 = 0; cc2 < cols; cc2++)
+          if (grid[rr2][cc2] && grid[rr2][cc2].type === gem.type) cells.push([rr2, cc2]);
+    }
+    resolve(cells);
+  }
+
+  // ---- Rendering ----
+  function calcGemSize() {
+    // 以 app-body 的实际可用宽度为准，避免与 fit-content 的棋盘互相依赖
+    var appBody = window.document.querySelector('.app-body');
+    var avail;
+    if (appBody) {
+      var cs = window.getComputedStyle(appBody);
+      avail = appBody.clientWidth
+        - (parseFloat(cs.paddingLeft) || 0)
+        - (parseFloat(cs.paddingRight) || 0);
+    } else {
+      avail = window.document.documentElement.clientWidth || window.innerWidth;
+    }
+    avail = Math.min(avail, 560);
+
+    var gap = avail < 420 ? 2 : GEM_GAP;
+    var chrome = (BOARD_PADDING + BOARD_BORDER) * 2;
+    var totalGap = (cols - 1) * gap;
+    var size = Math.floor((avail - chrome - totalGap) / cols);
+    return Math.max(22, Math.min(MAX_GEM, size));
+  }
+
+  function calcGap() {
+    var appBody = window.document.querySelector('.app-body');
+    var avail;
+    if (appBody) {
+      var cs = window.getComputedStyle(appBody);
+      avail = appBody.clientWidth
+        - (parseFloat(cs.paddingLeft) || 0)
+        - (parseFloat(cs.paddingRight) || 0);
+    } else {
+      avail = window.document.documentElement.clientWidth || window.innerWidth;
+    }
+    return avail < 420 ? 2 : GEM_GAP;
+  }
+
+  function render() {
+    boardEl.innerHTML = '';
+    var size = calcGemSize();
+    var gap = calcGap();
+    boardEl.style.setProperty('--gem-size', size + 'px');
+    boardEl.style.setProperty('--gem-gap', gap + 'px');
+    boardEl.style.gridTemplateColumns = 'repeat(' + cols + ', var(--gem-size, 40px))';
+
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var gem = grid[r][c];
+        var el = window.document.createElement('div');
+        el.className = 'gem';
+        el.dataset.r = r;
+        el.dataset.c = c;
+        if (gem) {
+          el.classList.add(gem.type);
+          el.textContent = ICONS[gem.type] || '';
+          if (gem.special) {
+            el.classList.add('special');
+            if (gem.special === 'row') el.classList.add('row');
+            else if (gem.special === 'col') el.classList.add('col');
+          }
+        }
+        el.addEventListener('click', (function(rr, cc) {
+          return function() { onGemClick(rr, cc); };
+        })(r, c));
+        boardEl.appendChild(el);
+      }
+    }
+  }
+
+  function updateProgress() {
+    var pct = Math.min(100, Math.round((score / target) * 100));
+    progressEl.style.width = pct + '%';
+  }
+
+  function win() {
+    if (window.SFX) window.SFX.play('win');
+    gameOver = true;
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    if (score > bestScore) {
+      bestScore = score;
+      try { localStorage.setItem('match3_best_' + currentLevel, String(bestScore)); } catch (e) {}
+      bestEl.textContent = String(bestScore);
+    }
+    if (window.ToolionTrack) window.ToolionTrack.action('match3_win');
+    overlayTitle.textContent = t('gmatch3WinTitle');
+    overlayMsg.textContent = t('gmatch3WinMsg').replace('{{score}}', String(score));
+    overlay.classList.add('show');
+  }
+
+  function endGame(success) {
+    gameOver = true;
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    if (success) return;
+    if (score > bestScore) {
+      bestScore = score;
+      try { localStorage.setItem('match3_best_' + currentLevel, String(bestScore)); } catch (e) {}
+      bestEl.textContent = String(bestScore);
+    }
+    if (window.ToolionTrack) window.ToolionTrack.action('match3_over');
+    overlayTitle.textContent = t('gmatch3GameOver');
+    overlayMsg.textContent = t('gmatch3OverMsg')
+      .replace('{{score}}', String(score))
+      .replace('{{moves}}', String(moves));
+    overlay.classList.add('show');
+  }
+
+  // ---- Input bindings ----
+  function bindUi() {
+    var themeBtn = byId('theme-toggle-btn');
+    var themeLabel = byId('theme-label');
+    function updateThemeLabel() {
+      if (themeLabel && window.ThemeManager) {
+        themeLabel.textContent = window.ThemeManager.getTheme() === 'light' ? t('gmatch3ThemeDark') : t('gmatch3ThemeLight');
+      }
+    }
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function() {
+        if (window.ThemeManager) { window.ThemeManager.toggleTheme(); updateThemeLabel(); }
+      });
+    }
+    if (window.ThemeManager) {
+      window.addEventListener('theme:changed', updateThemeLabel);
+      updateThemeLabel();
+    }
+
+    var langBtn = byId('lang-switch-btn');
+    if (langBtn && window.I18n) {
+      langBtn.addEventListener('click', function() {
+        window.I18n.toggleLang();
+        window.I18n.applyTranslations();
+        updateThemeLabel();
+      });
+    }
+
+    var diffBtns = window.document.querySelectorAll('.difficulty-btn');
+    for (var i = 0; i < diffBtns.length; i++) {
+      (function(btn) {
+        btn.addEventListener('click', function() {
+          for (var j = 0; j < diffBtns.length; j++) diffBtns[j].classList.remove('active');
+          btn.classList.add('active');
+          newGame(btn.getAttribute('data-level'));
+        });
+      })(diffBtns[i]);
+    }
+
+    var helpBtn = byId('help-btn');
+    var helpPanel = byId('help-panel');
+    var helpClose = byId('help-close');
+    function showHelp() { if (helpPanel) helpPanel.classList.add('show'); }
+    function hideHelp() { if (helpPanel) helpPanel.classList.remove('show'); }
+    if (helpBtn) helpBtn.addEventListener('click', showHelp);
+    if (helpClose) helpClose.addEventListener('click', hideHelp);
+    if (helpPanel) {
+      helpPanel.addEventListener('click', function(e) {
+        if (e.target === helpPanel) hideHelp();
+      });
+    }
+    window.document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && helpPanel && helpPanel.classList.contains('show')) hideHelp();
+    });
+
+    var resizeTimer = null;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(render, 150);
+    });
+    window.addEventListener('orientationchange', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(render, 250);
+    });
+  }
+
+  window.game = {
+    newGame: function(level) { newGame(level || currentLevel); },
+    showHelp: function() {
+      var p = byId('help-panel');
+      if (p) p.classList.add('show');
+    }
+  };
+
+  initDom();
+  bindUi();
+  newGame(currentLevel);
+})();
+</script>
+
+<script src="../../assets/footer.js"></script>
+</body>
+</html>

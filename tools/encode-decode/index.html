@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>全能加密/解密工具箱 | 哈希、对称加密与编码</title>
+  <meta name="description"
+    content="全能加密/解密工具箱，支持 MD5、SHA、HMAC、AES、DES、RC4、Rabbit、Base64 等常见算法，本地处理无需上传，免费无需登录。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        enc_back: '返回主页', enc_title: '全能加密/解密工具箱', enc_navsub: '哈希、对称加密与各种编码互转 · 本地处理',
+        enc_themeToggle: '切换主题', enc_themeDark: '暗色', enc_themeLight: '亮色',
+        enc_head_sub: '支持 MD5、SHA 全系列、HMAC、AES、DES、RC4、Rabbit、Base64/URL 等多种算法，采用业界标准算法库在本地计算，安全可靠。',
+        enc_cfg: '操作配置', enc_algo: '选择算法 / 编码',
+        enc_grp_hash: '哈希 / 摘要 (单向不可逆)', enc_grp_sym: '对称加密 / 解密 (双向可逆)', enc_grp_enc: '常用编码',
+        enc_opt_hmac: 'HMAC (基于密钥的哈希)', enc_opt_aes: 'AES (高级加密标准)', enc_opt_url: 'URL 编码', enc_opt_hex: '十六进制 (Hex)', enc_opt_js: 'JS 轻度混淆',
+        enc_mode_enc: '加密 / 编码', enc_mode_dec: '解密 / 解码',
+        enc_lower: '小写', enc_upper: '大写', enc_32: '32 位', enc_16: '16 位',
+        enc_hmac_key: 'HMAC 密钥', enc_ph_key: '输入密钥...', enc_hmac_algo: '底层哈希算法',
+        enc_sym_key: '加密密钥 (Key)', enc_ph_symkey: '输入密码/密钥...', enc_iv: '偏移量 (IV)', enc_iv_hint: '(ECB模式不需要)', enc_ph_iv: '输入偏移量...', enc_mode: '加密模式 (Mode)',
+        enc_input: '待处理内容', enc_ph_input: '在此输入要处理的内容...',
+        enc_clear: '清空', enc_run: '立即执行',
+        enc_output: '输出结果', enc_result: '处理结果', enc_ph_output: '执行结果将在这里显示...',
+        enc_copy: '复制结果', enc_swap: '结果转为输入',
+        enc_disclaimer_prefix: '免责声明：', enc_disclaimer_body: '本工具仅在本地处理数据，不会上传任何数据。使用的算法库为 CryptoJS，由于对称加密（如 AES）的前端实现受限于浏览器环境，仅建议用于基础数据混淆。需要高安全性场景请使用后端或专业工具。',
+        enc_related: '相关工具',
+        enc_rel1_name: 'JSON 格式化 / 压缩 / 转义', enc_rel1_desc: 'JSON 格式化美化 · 压缩 · 转义',
+        enc_rel2_name: 'JSON ↔ YAML ↔ CSV 互转', enc_rel2_desc: 'JSON/YAML/CSV 互相转换',
+        enc_rel3_name: 'JSON Diff（对比两个 JSON 的差异）', enc_rel3_desc: 'JSON 差异对比 · 本地处理',
+        enc_rel4_name: 'Cron 表达式可视化生成器', enc_rel4_desc: 'Cron 表达式生成与解析 · 本地处理',
+        enc_rel5_name: 'API 调试辅助：Mock 数据生成器', enc_rel5_desc: 'JSON Schema / TS 类型生成 Mock 数据 · 本地处理',
+        enc_rel6_name: '正则表达式测试器 / 解释器', enc_rel6_desc: '正则表达式测试与解释 · 本地处理',
+        enc_rel7_name: '.gitignore 生成器（按语言/框架勾选）', enc_rel7_desc: '按语言/框架勾选生成 .gitignore',
+        enc_rel8_name: 'Git 命令速查 / 交互式解释器', enc_rel8_desc: 'Git 命令查询与交互式解释',
+        enc_rel9_name: 'Conventional Commits 提交信息生成器', enc_rel9_desc: 'Commit Message 生成工具 · 本地处理',
+        enc_rel10_name: '随机密码/用户名/API Key 生成器', enc_rel10_desc: '随机字符串生成工具',
+        enc_rel11_name: '开源项目健康度检测', enc_rel11_desc: '开源项目活跃度、安全性和维护状况评估',
+        enc_rel12_name: '开源许可证合规检测', enc_rel12_desc: '自动检测依赖许可证合规性',
+        enc_lib_fail: '加密库加载失败，请检查网络后刷新页面。',
+        enc_need_iv: '该模式需要偏移量 (IV)', enc_need_input: '请输入待处理的内容。',
+        enc_hmac_need_key: 'HMAC 需要输入密钥', enc_need_symkey: '请填写加密密钥',
+        enc_dec_fail: '解密失败，请检查密钥、偏移量或密文格式',
+        enc_need_hex: '请输入十六进制字符串', enc_hex_even: 'Hex 字符串长度必须是偶数',
+        enc_bad_obf: '无法识别该混淆格式，请确保是本工具生成的格式。',
+        enc_ok: '执行成功', enc_fail: '执行失败：{m}',
+        enc_copied: '已复制！', enc_copy_fail: '复制失败，请手动选择复制'
+      };
+      var en = {
+        enc_back: 'Back to Home', enc_title: 'All-in-One Encrypt / Decrypt Toolbox', enc_navsub: 'Hashing, symmetric encryption and encoding conversion · processed locally',
+        enc_themeToggle: 'Toggle theme', enc_themeDark: 'Dark', enc_themeLight: 'Light',
+        enc_head_sub: 'Supports MD5, the SHA family, HMAC, AES, DES, RC4, Rabbit, Base64/URL and more, computed locally with industry-standard algorithm libraries for security and reliability.',
+        enc_cfg: 'Operation Settings', enc_algo: 'Select algorithm / encoding',
+        enc_grp_hash: 'Hash / Digest (one-way, irreversible)', enc_grp_sym: 'Symmetric encryption / decryption (two-way, reversible)', enc_grp_enc: 'Common encodings',
+        enc_opt_hmac: 'HMAC (keyed hash)', enc_opt_aes: 'AES (Advanced Encryption Standard)', enc_opt_url: 'URL encoding', enc_opt_hex: 'Hexadecimal (Hex)', enc_opt_js: 'JS light obfuscation',
+        enc_mode_enc: 'Encrypt / Encode', enc_mode_dec: 'Decrypt / Decode',
+        enc_lower: 'Lowercase', enc_upper: 'Uppercase', enc_32: '32 chars', enc_16: '16 chars',
+        enc_hmac_key: 'HMAC key', enc_ph_key: 'Enter a key...', enc_hmac_algo: 'Underlying hash algorithm',
+        enc_sym_key: 'Encryption key', enc_ph_symkey: 'Enter a password/key...', enc_iv: 'Initialization Vector (IV)', enc_iv_hint: '(not needed for ECB mode)', enc_ph_iv: 'Enter an IV...', enc_mode: 'Encryption mode',
+        enc_input: 'Content to process', enc_ph_input: 'Enter the content to process here...',
+        enc_clear: 'Clear', enc_run: 'Run',
+        enc_output: 'Output Result', enc_result: 'Result', enc_ph_output: 'The result will appear here...',
+        enc_copy: 'Copy Result', enc_swap: 'Use result as input',
+        enc_disclaimer_prefix: 'Disclaimer: ', enc_disclaimer_body: 'This tool processes data locally only and never uploads any data. It uses the CryptoJS library; because front-end implementations of symmetric encryption (such as AES) are limited by the browser environment, it is recommended only for basic data obfuscation. For high-security scenarios, please use a backend or professional tools.',
+        enc_related: 'Related Tools',
+        enc_rel1_name: 'JSON Format / Compress / Escape', enc_rel1_desc: 'JSON beautify · compress · escape',
+        enc_rel2_name: 'JSON ↔ YAML ↔ CSV Converter', enc_rel2_desc: 'Convert between JSON, YAML and CSV',
+        enc_rel3_name: 'JSON Diff (compare two JSON documents)', enc_rel3_desc: 'JSON diff comparison · processed locally',
+        enc_rel4_name: 'Cron Expression Visual Generator', enc_rel4_desc: 'Generate and parse Cron expressions · processed locally',
+        enc_rel5_name: 'API Debugging Helper: Mock Data Generator', enc_rel5_desc: 'Generate mock data from JSON Schema / TS types · processed locally',
+        enc_rel6_name: 'Regex Tester / Interpreter', enc_rel6_desc: 'Test and explain regular expressions · processed locally',
+        enc_rel7_name: '.gitignore Generator (by language/framework)', enc_rel7_desc: 'Generate .gitignore by selecting language/framework',
+        enc_rel8_name: 'Git Command Cheatsheet / Interpreter', enc_rel8_desc: 'Look up and interactively interpret Git commands',
+        enc_rel9_name: 'Conventional Commits Message Generator', enc_rel9_desc: 'Commit message generator tool · processed locally',
+        enc_rel10_name: 'Random Password / Username / API Key Generator', enc_rel10_desc: 'Random string generator tool',
+        enc_rel11_name: 'Open Source Project Health Check', enc_rel11_desc: 'Assess activity, security and maintenance of open source projects',
+        enc_rel12_name: 'Open Source License Compliance Check', enc_rel12_desc: 'Automatically detect dependency license compliance',
+        enc_lib_fail: 'The encryption library failed to load. Please check your network and refresh the page.',
+        enc_need_iv: 'This mode requires an initialization vector (IV)', enc_need_input: 'Please enter the content to process.',
+        enc_hmac_need_key: 'HMAC requires a key', enc_need_symkey: 'Please enter an encryption key',
+        enc_dec_fail: 'Decryption failed. Please check the key, IV or ciphertext format',
+        enc_need_hex: 'Please enter a hexadecimal string', enc_hex_even: 'The Hex string length must be even',
+        enc_bad_obf: 'Unrecognized obfuscation format. Please make sure it was generated by this tool.',
+        enc_ok: 'Done', enc_fail: 'Failed: {m}',
+        enc_copied: '✓ Copied!', enc_copy_fail: 'Copy failed, please copy manually.'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<!-- 引入 CryptoJS 核心库 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 布局 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start }
+    .input-panel, .result-panel { padding: 22px; display: flex; flex-direction: column; }
+    .result-panel { position: sticky; top: 20px; }
+
+    /* ---------- 表单控件 ---------- */
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--ink-soft); display: flex; justify-content: space-between; }
+    
+    input[type="text"], select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px;
+      font-family: inherit; font-size: 14px; color: var(--ink); background: var(--surface-2);
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--brand); background: var(--card); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12);
+    }
+    select option { background: var(--card); color: var(--ink); }
+    
+    .radio-group { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+    .radio-label { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink-soft); cursor: pointer; }
+    .radio-label input { accent-color: var(--brand); width: 15px; height: 15px; cursor: pointer; }
+
+    textarea {
+      width: 100%; min-height: 250px; padding: 14px; border: 1px solid var(--line); border-radius: 9px;
+      font-family: 'SF Mono', 'Consolas', 'Monaco', 'Menlo', monospace; font-size: 14px; line-height: 1.5;
+      color: var(--ink); background: var(--surface-2); resize: vertical; outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12); }
+    textarea[readonly] { background: var(--card); cursor: default; }
+
+    .action-bar { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 14px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; flex: 1; white-space: nowrap; }
+    .btn:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover:not(:disabled) { background: #1a6aa8; border-color: #1a6aa8; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #7dd3fc; border-color: #7dd3fc; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* ---------- 状态提示 ---------- */
+    .status-msg { margin-top: 12px; font-size: 13px; font-weight: 500; text-align: center; min-height: 20px; }
+    .status-msg.error { color: var(--danger); }
+    .status-msg.success { color: var(--accent); }
+    .status-msg.warn { color: var(--warn); }
+
+    /* 动态参数组 */
+    .param-group { display: none; background: var(--surface-2); border: 1px dashed var(--line); padding: 16px; border-radius: 9px; margin-bottom: 16px; }
+    .param-group.active { display: block; }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; }
+      .input-panel { order: 1; }
+      .wrap { padding: 20px 14px 48px }
+      textarea { min-height: 180px; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="enc_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="enc_title">全能加密/解密工具箱</div>
+        <div class="nav-subtitle" data-i18n="enc_navsub">哈希、对称加密与各种编码互转 · 本地处理</div>
+      </div>
+      <a href="https://www.toolion.cn/en/encode-decode/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="enc_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="enc_themeDark" data-i18n-light="enc_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="enc_title">全能加密/解密工具箱</h1>
+      <p class="sub" data-i18n="enc_head_sub">支持 MD5、SHA 全系列、HMAC、AES、DES、RC4、Rabbit、Base64/URL 等多种算法，采用业界标准算法库在本地计算，安全可靠。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧配置面板 -->
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" style="display:none;" data-i18n="enc_cfg">操作配置</h2>
+
+        <!-- 算法选择 -->
+        <div class="field">
+          <label data-i18n="enc_algo">选择算法 / 编码</label>
+          <select id="algo-select">
+            <optgroup id="og-hash" label="哈希 / 摘要 (单向不可逆)">
+              <option value="md5">MD5</option>
+              <option value="sha1">SHA1</option>
+              <option value="sha256">SHA256</option>
+              <option value="sha512">SHA512</option>
+              <option value="sha3">SHA3</option>
+              <option value="ripemd160">RIPEMD160</option>
+              <option value="hmac" data-i18n="enc_opt_hmac">HMAC (基于密钥的哈希)</option>
+            </optgroup>
+            <optgroup id="og-sym" label="对称加密 / 解密 (双向可逆)">
+              <option value="aes" data-i18n="enc_opt_aes">AES (高级加密标准)</option>
+              <option value="des">DES / 3DES</option>
+              <option value="rc4">RC4</option>
+              <option value="rabbit">Rabbit</option>
+            </optgroup>
+            <optgroup id="og-enc" label="常用编码">
+              <option value="base64">Base64</option>
+              <option value="url" data-i18n="enc_opt_url">URL 编码</option>
+              <option value="hex" data-i18n="enc_opt_hex">十六进制 (Hex)</option>
+              <option value="js_obfuscate" data-i18n="enc_opt_js">JS 轻度混淆</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <!-- 模式切换 (仅加密/解密类显示) -->
+        <div class="radio-group" id="mode-group" style="display:none;">
+          <label class="radio-label"><input type="radio" name="crypto-mode" value="encrypt" checked> <span data-i18n="enc_mode_enc">加密 / 编码</span></label>
+          <label class="radio-label"><input type="radio" name="crypto-mode" value="decrypt"> <span data-i18n="enc_mode_dec">解密 / 解码</span></label>
+        </div>
+
+        <!-- MD5 专属参数 -->
+        <div class="param-group" id="group-md5">
+          <div class="radio-group" style="margin-bottom:0;">
+            <label class="radio-label"><input type="radio" name="md5-case" value="lower" checked> <span data-i18n="enc_lower">小写</span></label>
+            <label class="radio-label"><input type="radio" name="md5-case" value="upper"> <span data-i18n="enc_upper">大写</span></label>
+            <label class="radio-label"><input type="radio" name="md5-len" value="32" checked> <span data-i18n="enc_32">32 位</span></label>
+            <label class="radio-label"><input type="radio" name="md5-len" value="16"> <span data-i18n="enc_16">16 位</span></label>
+          </div>
+        </div>
+
+        <!-- HMAC 专属参数 -->
+        <div class="param-group" id="group-hmac">
+          <div class="field">
+            <label data-i18n="enc_hmac_key">HMAC 密钥</label>
+            <input type="text" id="hmac-key" placeholder="输入密钥..." data-i18n-placeholder="enc_ph_key">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label data-i18n="enc_hmac_algo">底层哈希算法</label>
+            <select id="hmac-type">
+              <option value="md5">MD5</option>
+              <option value="sha1">SHA1</option>
+              <option value="sha256" selected>SHA256</option>
+              <option value="sha512">SHA512</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 对称加密专属参数 (AES/DES/Rabbit) -->
+        <div class="param-group" id="group-sym">
+          <div class="field">
+            <label data-i18n="enc_sym_key">加密密钥 (Key)</label>
+            <input type="text" id="sym-key" placeholder="输入密码/密钥..." data-i18n-placeholder="enc_ph_symkey">
+          </div>
+          <div class="field" id="sym-iv-field">
+            <label><span data-i18n="enc_iv">偏移量 (IV)</span> <span style="font-weight:400;font-size:12px;color:var(--ink-mute);" data-i18n="enc_iv_hint">(ECB模式不需要)</span></label>
+            <input type="text" id="sym-iv" placeholder="输入偏移量..." data-i18n-placeholder="enc_ph_iv">
+          </div>
+          <div class="field" id="sym-mode-field" style="margin-bottom:0;">
+            <label data-i18n="enc_mode">加密模式 (Mode)</label>
+            <select id="sym-mode">
+              <option value="CBC" selected>CBC</option>
+              <option value="ECB">ECB</option>
+              <option value="CFB">CFB</option>
+              <option value="OFB">OFB</option>
+              <option value="CTR">CTR</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 待处理数据 -->
+        <div class="field">
+          <label data-i18n="enc_input">待处理内容</label>
+          <textarea id="input-data" placeholder="在此输入要处理的内容..." data-i18n-placeholder="enc_ph_input"></textarea>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn" id="btn-clear" data-i18n="enc_clear">清空</button>
+          <button type="button" class="btn btn-primary" id="btn-run" data-i18n="enc_run">立即执行</button>
+        </div>
+        
+        <div class="status-msg" id="input-status"></div>
+      </section>
+
+      <!-- 右侧结果面板 -->
+      <aside class="card result-panel" aria-labelledby="result-title">
+        <h2 id="result-title" style="display:none;" data-i18n="enc_output">输出结果</h2>
+        
+        <div class="field">
+          <label data-i18n="enc_result">处理结果</label>
+          <textarea id="output-data" readonly placeholder="执行结果将在这里显示..." data-i18n-placeholder="enc_ph_output"></textarea>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" id="btn-copy" data-i18n="enc_copy">复制结果</button>
+          <button type="button" class="btn" id="btn-swap" data-i18n="enc_swap">结果转为输入</button>
+        </div>
+
+        <div class="status-msg" id="output-status"></div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="enc_disclaimer_prefix">免责声明：</strong><span data-i18n="enc_disclaimer_body">本工具仅在本地处理数据，不会上传任何数据。使用的算法库为 CryptoJS，由于对称加密（如 AES）的前端实现受限于浏览器环境，仅建议用于基础数据混淆。需要高安全性场景请使用后端或专业工具。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="enc_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/json-format/">
+          <span class="related-name" data-i18n="enc_rel1_name">JSON 格式化 / 压缩 / 转义</span>
+          <span class="related-desc" data-i18n="enc_rel1_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        </a>
+        <a class="related-item" href="../../tools/json-convert/">
+          <span class="related-name" data-i18n="enc_rel2_name">JSON ↔ YAML ↔ CSV 互转</span>
+          <span class="related-desc" data-i18n="enc_rel2_desc">JSON/YAML/CSV 互相转换</span>
+        </a>
+        <a class="related-item" href="../../tools/json-diff/">
+          <span class="related-name" data-i18n="enc_rel3_name">JSON Diff（对比两个 JSON 的差异）</span>
+          <span class="related-desc" data-i18n="enc_rel3_desc">JSON 差异对比 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/cron-expression/">
+          <span class="related-name" data-i18n="enc_rel4_name">Cron 表达式可视化生成器</span>
+          <span class="related-desc" data-i18n="enc_rel4_desc">Cron 表达式生成与解析 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/mock-data-generator/">
+          <span class="related-name" data-i18n="enc_rel5_name">API 调试辅助：Mock 数据生成器</span>
+          <span class="related-desc" data-i18n="enc_rel5_desc">JSON Schema / TS 类型生成 Mock 数据 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/regex-tester/">
+          <span class="related-name" data-i18n="enc_rel6_name">正则表达式测试器 / 解释器</span>
+          <span class="related-desc" data-i18n="enc_rel6_desc">正则表达式测试与解释 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/gitignore-generator/">
+          <span class="related-name" data-i18n="enc_rel7_name">.gitignore 生成器（按语言/框架勾选）</span>
+          <span class="related-desc" data-i18n="enc_rel7_desc">按语言/框架勾选生成 .gitignore</span>
+        </a>
+        <a class="related-item" href="../../tools/git-cheatsheet/">
+          <span class="related-name" data-i18n="enc_rel8_name">Git 命令速查 / 交互式解释器</span>
+          <span class="related-desc" data-i18n="enc_rel8_desc">Git 命令查询与交互式解释</span>
+        </a>
+        <a class="related-item" href="../../tools/conventional-commits/">
+          <span class="related-name" data-i18n="enc_rel9_name">Conventional Commits 提交信息生成器</span>
+          <span class="related-desc" data-i18n="enc_rel9_desc">Commit Message 生成工具 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/random-generator/">
+          <span class="related-name" data-i18n="enc_rel10_name">随机密码/用户名/API Key 生成器</span>
+          <span class="related-desc" data-i18n="enc_rel10_desc">随机字符串生成工具</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/oss-health/">
+          <span class="related-name" data-i18n="enc_rel11_name">开源项目健康度检测</span>
+          <span class="related-desc" data-i18n="enc_rel11_desc">开源项目活跃度、安全性和维护状况评估</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/licscan/">
+          <span class="related-name" data-i18n="enc_rel12_name">开源许可证合规检测</span>
+          <span class="related-desc" data-i18n="enc_rel12_desc">自动检测依赖许可证合规性</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      const algoSelect = document.getElementById('algo-select');
+      const modeGroup = document.getElementById('mode-group');
+      const inputData = document.getElementById('input-data');
+      const outputData = document.getElementById('output-data');
+      const btnRun = document.getElementById('btn-run');
+      const btnCopy = document.getElementById('btn-copy');
+      const btnClear = document.getElementById('btn-clear');
+      const btnSwap = document.getElementById('btn-swap');
+      const inputStatus = document.getElementById('input-status');
+      const outputStatus = document.getElementById('output-status');
+
+      // 动态 UI 元素
+      const groupMd5 = document.getElementById('group-md5');
+      const groupHmac = document.getElementById('group-hmac');
+      const groupSym = document.getElementById('group-sym');
+      const symIvField = document.getElementById('sym-iv-field');
+      const symModeField = document.getElementById('sym-mode-field');
+
+      // optgroup 的 label 属性用 JS 本地化（i18n.js 不处理 label 属性）
+      document.getElementById('og-hash').setAttribute('label', t('enc_grp_hash'));
+      document.getElementById('og-sym').setAttribute('label', t('enc_grp_sym'));
+      document.getElementById('og-enc').setAttribute('label', t('enc_grp_enc'));
+
+      // 修复：CryptoJS 从 CDN 加载，若加载失败整个工具不可用，提前给出明确提示
+      if (typeof CryptoJS === 'undefined') {
+        btnRun.disabled = true;
+        inputStatus.textContent = t('enc_lib_fail');
+        inputStatus.className = 'status-msg error';
+        return;
+      }
+
+      // 根据算法切换界面显示状态
+      function updateUI() {
+        const algo = algoSelect.value;
+        
+        // 隐藏所有参数组和模式开关
+        groupMd5.classList.remove('active');
+        groupHmac.classList.remove('active');
+        groupSym.classList.remove('active');
+        modeGroup.style.display = 'none';
+
+        inputStatus.textContent = '';
+        outputStatus.textContent = '';
+
+        if (algo === 'md5') {
+          groupMd5.classList.add('active');
+        } else if (algo === 'hmac') {
+          groupHmac.classList.add('active');
+        } else if (['aes', 'des', 'rc4', 'rabbit'].includes(algo)) {
+          modeGroup.style.display = 'flex';
+          groupSym.classList.add('active');
+          
+          if (algo === 'rc4') {
+            symIvField.style.display = 'none';
+            symModeField.style.display = 'none';
+          } else if (algo === 'rabbit') {
+            symIvField.style.display = 'block';
+            symModeField.style.display = 'none';
+          } else {
+            symIvField.style.display = 'block';
+            symModeField.style.display = 'block';
+            toggleIvField();
+          }
+        } else if (['base64', 'url', 'hex', 'js_obfuscate'].includes(algo)) {
+          modeGroup.style.display = 'flex';
+        }
+      }
+
+      // 当 AES/DES 模式为 ECB 时，隐藏 IV 输入
+      function toggleIvField() {
+        const mode = document.getElementById('sym-mode').value;
+        symIvField.style.display = mode === 'ECB' ? 'none' : 'block';
+      }
+      document.getElementById('sym-mode').addEventListener('change', toggleIvField);
+      algoSelect.addEventListener('change', updateUI);
+
+      // --- 工具函数（修复：删除未使用的 htmlEncode/htmlDecode；用 TextEncoder 替代已废弃的 unescape/escape） ---
+      function b64Encode(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function b64Decode(b64) {
+        const bin = atob(b64.replace(/\s/g, ''));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+      
+      function getCryptoJSAlgo(algo) {
+        if (algo === 'aes') return CryptoJS.AES;
+        if (algo === 'des') return CryptoJS.TripleDES;
+        if (algo === 'rc4') return CryptoJS.RC4;
+        if (algo === 'rabbit') return CryptoJS.Rabbit;
+        return null;
+      }
+
+      // 构建对称加密选项（加密与解密共用，避免重复代码）
+      function buildSymOptions(algo) {
+        const options = {};
+        if (algo === 'aes' || algo === 'des') {
+          const modeVal = document.getElementById('sym-mode').value;
+          options.mode = CryptoJS.mode[modeVal];
+          if (modeVal !== 'ECB') {
+            const iv = document.getElementById('sym-iv').value;
+            if (!iv) throw new Error(t('enc_need_iv'));
+            options.iv = CryptoJS.enc.Utf8.parse(iv);
+          }
+        } else if (algo === 'rabbit') {
+          const iv = document.getElementById('sym-iv').value;
+          if (iv) options.iv = CryptoJS.enc.Utf8.parse(iv);
+        }
+        return options;
+      }
+
+      // --- 主执行逻辑 ---
+      function execute() {
+        const algo = algoSelect.value;
+        const text = inputData.value;
+        const modeRadio = document.querySelector('input[name="crypto-mode"]:checked');
+        const isDecrypt = modeRadio ? modeRadio.value === 'decrypt' : false;
+        
+        inputStatus.textContent = '';
+        outputStatus.textContent = '';
+        outputData.value = '';
+
+        if (!text) {
+          outputStatus.textContent = t('enc_need_input');
+          outputStatus.className = 'status-msg error';
+          return;
+        }
+
+        try {
+          // 1. MD5
+          if (algo === 'md5') {
+            let hash = CryptoJS.MD5(text).toString();
+            if (document.querySelector('input[name="md5-len"]:checked').value === '16') {
+              hash = hash.substring(8, 24);
+            }
+            if (document.querySelector('input[name="md5-case"]:checked').value === 'upper') {
+              hash = hash.toUpperCase();
+            }
+            outputData.value = hash;
+          } 
+          // 2. SHA / RIPEMD160
+          else if (['sha1', 'sha256', 'sha512', 'sha3', 'ripemd160'].includes(algo)) {
+            const hashFn = algo === 'sha3' ? CryptoJS.SHA3 : CryptoJS[algo.toUpperCase()];
+            outputData.value = hashFn(text).toString();
+          }
+          // 3. HMAC
+          else if (algo === 'hmac') {
+            const key = document.getElementById('hmac-key').value;
+            const type = document.getElementById('hmac-type').value;
+            if (!key) throw new Error(t('enc_hmac_need_key'));
+            let hashFn = CryptoJS.HmacSHA256;
+            if (type === 'md5') hashFn = CryptoJS.HmacMD5;
+            else if (type === 'sha1') hashFn = CryptoJS.HmacSHA1;
+            else if (type === 'sha512') hashFn = CryptoJS.HmacSHA512;
+            
+            outputData.value = hashFn(text, key).toString();
+          }
+          // 4. 对称加密 (AES/DES/RC4/Rabbit)
+          else if (['aes', 'des', 'rc4', 'rabbit'].includes(algo)) {
+            const key = document.getElementById('sym-key').value;
+            if (!key) throw new Error(t('enc_need_symkey'));
+            
+            const Cipher = getCryptoJSAlgo(algo);
+            const options = buildSymOptions(algo);
+
+            if (!isDecrypt) {
+              const encrypted = Cipher.encrypt(text, CryptoJS.enc.Utf8.parse(key), options);
+              outputData.value = encrypted.toString();
+            } else {
+              const decrypted = Cipher.decrypt(text, CryptoJS.enc.Utf8.parse(key), options);
+              const resultStr = decrypted.toString(CryptoJS.enc.Utf8);
+              if (!resultStr) throw new Error(t('enc_dec_fail'));
+              outputData.value = resultStr;
+            }
+          }
+          // 5. 编码系列 (Base64/URL/Hex)
+          else if (algo === 'base64') {
+            outputData.value = isDecrypt ? b64Decode(text) : b64Encode(text);
+          } 
+          else if (algo === 'url') {
+            outputData.value = isDecrypt ? decodeURIComponent(text) : encodeURIComponent(text);
+          }
+          else if (algo === 'hex') {
+            if (!isDecrypt) {
+              outputData.value = Array.from(new TextEncoder().encode(text))
+                .map(b => b.toString(16).padStart(2, '0')).join('');
+            } else {
+              const hex = text.replace(/[^0-9a-fA-F]/g, '');
+              if (hex.length === 0) throw new Error(t('enc_need_hex'));
+              if (hex.length % 2 !== 0) throw new Error(t('enc_hex_even'));
+              const bytes = new Uint8Array(hex.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+              outputData.value = new TextDecoder().decode(bytes);
+            }
+          }
+          // 6. JS 轻度混淆（演示）
+          else if (algo === 'js_obfuscate') {
+            if (!isDecrypt) {
+              const encoded = b64Encode(text);
+              outputData.value = `eval(decodeURIComponent(escape(atob("${encoded}"))));`;
+            } else {
+              const match = text.match(/atob\("([^"]+)"\)/);
+              if (match && match[1]) {
+                outputData.value = b64Decode(match[1]);
+              } else {
+                throw new Error(t('enc_bad_obf'));
+              }
+            }
+          }
+
+          outputStatus.textContent = t('enc_ok');
+          outputStatus.className = 'status-msg success';
+        } catch (e) {
+          console.error(e);
+          outputStatus.textContent = t('enc_fail').replace('{m}', e.message);
+          outputStatus.className = 'status-msg error';
+        }
+      }
+
+      // --- 事件绑定 ---
+      btnRun.addEventListener('click', execute);
+      
+      // 修复：algo-select 已经单独绑定了 execute，querySelectorAll 再绑一次会重复执行
+      document.querySelectorAll('input, select').forEach(function (el) {
+        if (el.id === 'input-data' || el.id === 'algo-select') return;
+        el.addEventListener('change', execute);
+      });
+
+      // 修复：runTimer 改为 IIFE 局部变量，避免污染 window
+      let runTimer = null;
+      inputData.addEventListener('input', function () {
+        clearTimeout(runTimer);
+        runTimer = setTimeout(execute, 300);
+      });
+
+      // 清空
+      btnClear.addEventListener('click', function () {
+        inputData.value = '';
+        outputData.value = '';
+        inputStatus.textContent = '';
+        outputStatus.textContent = '';
+        inputData.focus();
+      });
+
+      // 复制
+      btnCopy.addEventListener('click', function () {
+        const text = outputData.value;
+        if (!text) return;
+
+        const done = function () {
+          btnCopy.textContent = t('enc_copied');
+          setTimeout(function () { btnCopy.textContent = t('enc_copy'); }, 1500);
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+          // 修复：writeText 失败时降级，原代码没有 catch 分支
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            fallbackCopy(text, done);
+          });
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+
+      function fallbackCopy(text, done) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) done();
+          else outputStatus.textContent = t('enc_copy_fail');
+        } catch (e) {
+          outputStatus.textContent = t('enc_copy_fail');
+        }
+      }
+
+      // 结果转为输入
+      btnSwap.addEventListener('click', function () {
+        if (!outputData.value) return;
+        inputData.value = outputData.value;
+        
+        // 自动切换模式
+        if (modeGroup.style.display !== 'none') {
+          const modeRadio = document.querySelector('input[name="crypto-mode"]:checked');
+          const newMode = modeRadio && modeRadio.value === 'encrypt' ? 'decrypt' : 'encrypt';
+          const target = document.querySelector('input[name="crypto-mode"][value="' + newMode + '"]');
+          if (target) target.checked = true;
+        }
+        
+        execute();
+      });
+
+      // 初始化
+      updateUI();
+      execute();
+
+      // 主题切换
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('enc_themeLight') : t('enc_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

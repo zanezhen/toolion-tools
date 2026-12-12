@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>正则表达式测试器 / 解释器 | 在线正则表达式调试工具</title>
+  <meta name="description"
+    content="正则表达式测试器 / 解释器，支持在线测试正则表达式、查看匹配结果、解释正则语法，本地处理无需上传，免费无需登录。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        regex_back: '返回主页', regex_title: '正则表达式测试器 / 解释器', regex_navsub: '正则表达式测试与解释 · 本地处理',
+        regex_themeToggle: '切换主题', regex_themeDark: '暗色', regex_themeLight: '亮色',
+        regex_head_sub: '正则表达式测试器 / 解释器，支持在线测试正则表达式、查看匹配结果、解释正则语法，本地处理无需上传，免费无需登录。',
+        regex_input: '正则测试', regex_regex_ph: '输入正则表达式...',
+        regex_flag_g: 'g (全局匹配)', regex_flag_i: 'i (忽略大小写)', regex_flag_m: 'm (多行模式)', regex_flag_s: 's (点号匹配换行)',
+        regex_test: '测试文本', regex_test_ph: '在此粘贴需要匹配的文本...', regex_sample: '我的电话是 123-4567，备用电话是 987-6543。',
+        regex_result: '匹配结果', regex_waiting: '等待匹配...', regex_details: '匹配详情', regex_no_match: '暂无匹配项',
+        regex_explain: '语法解释',
+        regex_disclaimer_prefix: '免责声明：', regex_disclaimer_body: '本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。解释器基于常见正则语法规则提供参考说明。',
+        regex_related: '相关工具',
+        regex_rel1_name: 'JSON 格式化 / 压缩 / 转义', regex_rel1_desc: 'JSON 格式化美化 · 压缩 · 转义',
+        regex_rel2_name: 'JSON ↔ YAML ↔ CSV 互转', regex_rel2_desc: 'JSON/YAML/CSV 互相转换',
+        regex_rel3_name: 'JSON Diff（对比两个 JSON 的差异）', regex_rel3_desc: 'JSON 差异对比 · 本地处理',
+        regex_rel4_name: 'Cron 表达式可视化生成器', regex_rel4_desc: 'Cron 表达式生成与解析 · 本地处理',
+        regex_rel5_name: 'API 调试辅助：Mock 数据生成器', regex_rel5_desc: 'JSON Schema / TS 类型生成 Mock 数据 · 本地处理',
+        regex_rel6_name: '.gitignore 生成器（按语言/框架勾选）', regex_rel6_desc: '按语言/框架勾选生成 .gitignore',
+        regex_rel7_name: 'Git 命令速查 / 交互式解释器', regex_rel7_desc: 'Git 命令查询与交互式解释',
+        regex_rel8_name: 'Conventional Commits 提交信息生成器', regex_rel8_desc: 'Commit Message 生成工具 · 本地处理',
+        regex_rel9_name: '随机密码/用户名/API Key 生成器', regex_rel9_desc: '随机字符串生成工具',
+        regex_rel10_name: '全能加密/解密工具箱', regex_rel10_desc: 'Base64 / URL / HTML / 十六进制 / Unicode 互转',
+        regex_rel11_name: '开源项目健康度检测', regex_rel11_desc: '开源项目活跃度、安全性和维护状况评估',
+        regex_rel12_name: '开源许可证合规检测', regex_rel12_desc: '自动检测依赖许可证合规性',
+        regex_ref: '反向引用：匹配之前第 {n} 个捕获组的内容',
+        regex_d: '匹配任意数字 (0-9)', regex_D: '匹配任意非数字字符',
+        regex_w: '匹配字母、数字或下划线', regex_W: '匹配非字母、数字或下划线',
+        regex_s: '匹配任意空白字符 (空格、制表符、换行等)', regex_S: '匹配任意非空白字符',
+        regex_b: '匹配单词边界', regex_B: '匹配非单词边界',
+        regex_n: '匹配换行符', regex_t: '匹配制表符', regex_r: '匹配回车符', regex_f: '匹配换页符', regex_v: '匹配垂直制表符', regex_0: '匹配 NUL 字符',
+        regex_hex: '十六进制转义：匹配代码为 0x{h} 的字符', regex_unicode: 'Unicode 转义：匹配 U+{h} 的字符',
+        regex_escape: '转义字符 (匹配 "{c}")',
+        regex_dot: '匹配除换行符以外的任意字符', regex_caret: '匹配字符串或行的开头', regex_dollar: '匹配字符串或行的结尾',
+        regex_star: '量词：前面的字符出现 0 次或多次', regex_plus: '量词：前面的字符出现 1 次或多次', regex_quest: '量词：前面的字符出现 0 次或 1 次',
+        regex_ungreedy: '（非贪婪）',
+        regex_quant: '量词：按指定的次数范围匹配前面的字符', regex_lit_lbrace: '匹配字面量 "{"',
+        regex_cc_any: '字符集合 [^]：匹配任意字符（含换行）', regex_cc_empty: '空字符集合：匹配失败',
+        regex_cc_neg: '字符集合：匹配不在括号内的任意字符', regex_cc_pos: '字符集合：匹配括号内的任意字符',
+        regex_grp_nc: '非捕获组：仅分组不捕获', regex_lookbehind_pos: '正向后顾：前面必须匹配，但不消耗字符', regex_lookbehind_neg: '负向后顾：前面不能匹配',
+        regex_lookahead_pos: '正向前瞻：后面必须匹配，但不消耗字符', regex_lookahead_neg: '负向前瞻：后面不能匹配',
+        regex_grp_named: '命名捕获组："{n}"', regex_grp_special: '特殊分组 / 断言', regex_grp_cap: '捕获组：将括号内的内容作为一个整体，并捕获匹配结果',
+        regex_grp_end: '分组结束', regex_or: '或：匹配左右两边任意一个表达式',
+        regex_lit: '匹配字面量 "{c}"', regex_str: '匹配字符串 "{s}"',
+        regex_need_pattern: '请输入正则表达式以查看解释', regex_need_pattern2: '请输入正则表达式',
+        regex_found: '共找到 {n} 个匹配', regex_none: '无匹配项',
+        regex_group: '组 {n}: ', regex_match: '匹配 {n}', regex_index: '索引: {n}', regex_empty_match: '(空匹配)',
+        regex_err: '正则表达式有误: {e}', regex_cannot_parse: '无法解析'
+      };
+      var en = {
+        regex_back: 'Back to Home', regex_title: 'Regex Tester / Interpreter', regex_navsub: 'Test and explain regular expressions · processed locally',
+        regex_themeToggle: 'Toggle theme', regex_themeDark: 'Dark', regex_themeLight: 'Light',
+        regex_head_sub: 'Test regular expressions online, view match results and explain regex syntax, all processed locally with no upload, free and no login required.',
+        regex_input: 'Regex Test', regex_regex_ph: 'Enter a regular expression...',
+        regex_flag_g: 'g (global)', regex_flag_i: 'i (ignore case)', regex_flag_m: 'm (multiline)', regex_flag_s: 's (dot matches newline)',
+        regex_test: 'Test Text', regex_test_ph: 'Paste the text to match here...', regex_sample: 'My phone is 123-4567, backup phone is 987-6543.',
+        regex_result: 'Match Result', regex_waiting: 'Waiting to match...', regex_details: 'Match Details', regex_no_match: 'No matches yet',
+        regex_explain: 'Syntax Explanation',
+        regex_disclaimer_prefix: 'Disclaimer: ', regex_disclaimer_body: 'This tool processes data locally only; content is never uploaded to a server, so use it with confidence. The interpreter provides reference explanations based on common regex syntax rules.',
+        regex_related: 'Related Tools',
+        regex_rel1_name: 'JSON Format / Compress / Escape', regex_rel1_desc: 'JSON beautify · compress · escape',
+        regex_rel2_name: 'JSON ↔ YAML ↔ CSV Converter', regex_rel2_desc: 'Convert between JSON, YAML and CSV',
+        regex_rel3_name: 'JSON Diff (compare two JSON documents)', regex_rel3_desc: 'JSON diff comparison · processed locally',
+        regex_rel4_name: 'Cron Expression Visual Generator', regex_rel4_desc: 'Generate and parse Cron expressions · processed locally',
+        regex_rel5_name: 'API Debugging Helper: Mock Data Generator', regex_rel5_desc: 'Generate mock data from JSON Schema / TS types · processed locally',
+        regex_rel6_name: '.gitignore Generator (by language/framework)', regex_rel6_desc: 'Generate .gitignore by selecting language/framework',
+        regex_rel7_name: 'Git Command Cheatsheet / Interpreter', regex_rel7_desc: 'Look up and interactively interpret Git commands',
+        regex_rel8_name: 'Conventional Commits Message Generator', regex_rel8_desc: 'Commit message generator tool · processed locally',
+        regex_rel9_name: 'Random Password / Username / API Key Generator', regex_rel9_desc: 'Random string generator tool',
+        regex_rel10_name: 'All-in-One Encrypt / Decrypt Toolbox', regex_rel10_desc: 'Base64 / URL / HTML / Hex / Unicode conversion',
+        regex_rel11_name: 'Open Source Project Health Check', regex_rel11_desc: 'Assess activity, security and maintenance of open source projects',
+        regex_rel12_name: 'Open Source License Compliance Check', regex_rel12_desc: 'Automatically detect dependency license compliance',
+        regex_ref: 'Backreference: matches the content of the {n}th capture group before it',
+        regex_d: 'Matches any digit (0-9)', regex_D: 'Matches any non-digit character',
+        regex_w: 'Matches letters, digits or underscore', regex_W: 'Matches non-letter, non-digit or non-underscore',
+        regex_s: 'Matches any whitespace character (space, tab, newline, etc.)', regex_S: 'Matches any non-whitespace character',
+        regex_b: 'Matches a word boundary', regex_B: 'Matches a non-word boundary',
+        regex_n: 'Matches a newline character', regex_t: 'Matches a tab character', regex_r: 'Matches a carriage return', regex_f: 'Matches a form feed', regex_v: 'Matches a vertical tab', regex_0: 'Matches a NUL character',
+        regex_hex: 'Hex escape: matches the character with code 0x{h}', regex_unicode: 'Unicode escape: matches the character U+{h}',
+        regex_escape: 'Escape character (matches "{c}")',
+        regex_dot: 'Matches any character except newline', regex_caret: 'Matches the start of the string or line', regex_dollar: 'Matches the end of the string or line',
+        regex_star: 'Quantifier: the preceding character appears 0 or more times', regex_plus: 'Quantifier: the preceding character appears 1 or more times', regex_quest: 'Quantifier: the preceding character appears 0 or 1 time',
+        regex_ungreedy: ' (lazy)',
+        regex_quant: 'Quantifier: matches the preceding character a specified number of times', regex_lit_lbrace: 'Matches the literal "{"',
+        regex_cc_any: 'Character class [^]: matches any character (including newline)', regex_cc_empty: 'Empty character class: match fails',
+        regex_cc_neg: 'Character class: matches any character not in the brackets', regex_cc_pos: 'Character class: matches any character in the brackets',
+        regex_grp_nc: 'Non-capturing group: groups only, does not capture', regex_lookbehind_pos: 'Positive lookbehind: the preceding part must match but is not consumed', regex_lookbehind_neg: 'Negative lookbehind: the preceding part must not match',
+        regex_lookahead_pos: 'Positive lookahead: the following part must match but is not consumed', regex_lookahead_neg: 'Negative lookahead: the following part must not match',
+        regex_grp_named: 'Named capture group: "{n}"', regex_grp_special: 'Special group / assertion', regex_grp_cap: 'Capturing group: groups the content in parentheses as a whole and captures the match',
+        regex_grp_end: 'End of group', regex_or: 'Alternation: matches either expression on the left or right',
+        regex_lit: 'Matches the literal "{c}"', regex_str: 'Matches the string "{s}"',
+        regex_need_pattern: 'Enter a regular expression to see the explanation', regex_need_pattern2: 'Enter a regular expression',
+        regex_found: 'Found {n} matches', regex_none: 'No matches',
+        regex_group: 'Group {n}: ', regex_match: 'Match {n}', regex_index: 'Index: {n}', regex_empty_match: '(empty match)',
+        regex_err: 'Invalid regular expression: {e}', regex_cannot_parse: 'Cannot parse'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      
+      --highlight-bg: #ffe58f;
+      --highlight-text: #000;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      
+      --highlight-bg: rgba(56, 189, 248, 0.3);
+      --highlight-text: #fff;
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 布局 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start }
+    .input-panel, .result-panel { padding: 22px; display: flex; flex-direction: column; }
+    .result-panel { position: sticky; top: 20px; }
+
+    /* ---------- 表单控件 ---------- */
+    .regex-bar {
+      display: flex; align-items: center; gap: 0; background: var(--surface-2); border: 1px solid var(--line);
+      border-radius: 9px; padding: 0 12px; margin-bottom: 12px; font-family: 'SF Mono', monospace; font-size: 15px;
+    }
+    .regex-bar input {
+      flex: 1; border: none; background: transparent; padding: 12px 0; color: var(--brand); font-size: 15px;
+      font-family: 'SF Mono', monospace; outline: none; min-width: 0;
+    }
+    .regex-bar .slash { color: var(--ink-mute); font-weight: bold; }
+    
+    .flags-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .flags-row label { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ink-soft); cursor: pointer; font-family: 'SF Mono', monospace; }
+    .flags-row input[type="checkbox"] { accent-color: var(--brand); width: 14px; height: 14px; cursor: pointer; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+    textarea {
+      width: 100%; min-height: 200px; padding: 12px; border: 1px solid var(--line); border-radius: 9px;
+      font-family: 'SF Mono', 'Consolas', monospace; font-size: 13.5px; line-height: 1.5;
+      color: var(--ink); background: var(--surface-2); resize: vertical; outline: none;
+      transition: border-color .15s;
+    }
+    textarea:focus { border-color: var(--brand); }
+
+    /* ---------- 结果展示与高亮 ---------- */
+    .highlight-box {
+      min-height: 200px; padding: 12px; border: 1px solid var(--line); border-radius: 9px;
+      background: var(--surface-2); font-family: 'SF Mono', 'Consolas', monospace; font-size: 13.5px;
+      line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; overflow-y: auto; margin-bottom: 16px;
+      max-height: 400px;
+    }
+    .highlight-box mark {
+      background: var(--highlight-bg); color: var(--highlight-text); border-radius: 3px; padding: 0 2px;
+    }
+    /* 修复：零宽匹配的 <mark> 宽度为 0，用户完全看不到。改为显示为一条细竖线 */
+    .highlight-box mark:empty {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      min-height: 14px;
+      background: var(--danger);
+      padding: 0;
+      vertical-align: middle;
+      border-radius: 1px;
+    }
+
+    .match-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 9px; max-height: 250px; overflow-y: auto; }
+    .match-item { padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+    .match-item:last-child { border-bottom: none; }
+    .match-header { display: flex; justify-content: space-between; font-family: 'SF Mono', monospace; color: var(--ink-soft); gap: 8px; flex-wrap: wrap; }
+    .match-text { color: var(--brand); font-weight: 600; font-family: 'SF Mono', monospace; word-break: break-all; }
+    .match-group { font-size: 12px; color: var(--ink-mute); padding-left: 12px; word-break: break-all; }
+
+    /* ---------- 语法解释区 ---------- */
+    .explain-panel { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); overflow: hidden; }
+    .explain-title { font-size: 14px; font-weight: 600; padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--line); color: var(--ink); }
+    .explain-list { list-style: none; margin: 0; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .explain-item { display: flex; gap: 12px; font-size: 13px; align-items: flex-start; }
+    .explain-token { font-family: 'SF Mono', monospace; color: var(--brand); background: var(--brand-soft); padding: 2px 6px; border-radius: 4px; white-space: nowrap; min-width: 50px; text-align: center; flex-shrink: 0; }
+    .explain-desc { color: var(--ink-soft); word-break: break-all; }
+
+    /* ---------- 状态提示 ---------- */
+    .status-msg { font-size: 13px; font-weight: 500; text-align: center; min-height: 20px; margin-bottom: 10px; }
+    .status-msg.error { color: var(--danger); }
+    .status-msg.success { color: var(--accent); }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; }
+      .input-panel { order: 1; }
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="regex_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="regex_title">正则表达式测试器 / 解释器</div>
+        <div class="nav-subtitle" data-i18n="regex_navsub">正则表达式测试与解释 · 本地处理</div>
+      </div>
+      <a href="https://www.toolion.cn/en/regex-tester/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="regex_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="regex_themeDark" data-i18n-light="regex_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="regex_title">正则表达式测试器 / 解释器</h1>
+      <p class="sub" data-i18n="regex_head_sub">正则表达式测试器 / 解释器，支持在线测试正则表达式、查看匹配结果、解释正则语法，本地处理无需上传，免费无需登录。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧输入面板 -->
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="regex_input">正则测试</h2>
+        
+        <div class="regex-bar">
+          <span class="slash">/</span>
+          <input type="text" id="regex-input" placeholder="输入正则表达式..." data-i18n-placeholder="regex_regex_ph" value="\d{3}-\d{4}">
+          <span class="slash">/</span>
+        </div>
+
+        <div class="flags-row">
+          <label><input type="checkbox" id="flag-g" checked> <span data-i18n="regex_flag_g">g (全局匹配)</span></label>
+          <label><input type="checkbox" id="flag-i"> <span data-i18n="regex_flag_i">i (忽略大小写)</span></label>
+          <label><input type="checkbox" id="flag-m"> <span data-i18n="regex_flag_m">m (多行模式)</span></label>
+          <label><input type="checkbox" id="flag-s"> <span data-i18n="regex_flag_s">s (点号匹配换行)</span></label>
+        </div>
+
+        <div class="field">
+          <label for="test-text" data-i18n="regex_test">测试文本</label>
+          <textarea id="test-text" placeholder="在此粘贴需要匹配的文本..." data-i18n-placeholder="regex_test_ph">我的电话是 123-4567，备用电话是 987-6543。</textarea>
+        </div>
+        
+        <div class="status-msg" id="status-msg"></div>
+      </section>
+
+      <!-- 右侧结果面板 -->
+      <aside class="card result-panel" aria-labelledby="result-title">
+        <h2 id="result-title" data-i18n="regex_result">匹配结果</h2>
+        
+        <div class="highlight-box" id="highlight-box" data-i18n="regex_waiting">等待匹配...</div>
+        
+        <h2 style="margin-top: 16px;" data-i18n="regex_details">匹配详情</h2>
+        <ul class="match-list" id="match-list">
+          <li style="padding: 10px; color: var(--ink-mute); text-align: center;" data-i18n="regex_no_match">暂无匹配项</li>
+        </ul>
+
+        <div class="explain-panel">
+          <div class="explain-title" data-i18n="regex_explain">语法解释</div>
+          <ul class="explain-list" id="explain-list">
+            <!-- 解释列表动态生成 -->
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="regex_disclaimer_prefix">免责声明：</strong><span data-i18n="regex_disclaimer_body">本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。解释器基于常见正则语法规则提供参考说明。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="regex_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/json-format/">
+          <span class="related-name" data-i18n="regex_rel1_name">JSON 格式化 / 压缩 / 转义</span>
+          <span class="related-desc" data-i18n="regex_rel1_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        </a>
+        <a class="related-item" href="../../tools/json-convert/">
+          <span class="related-name" data-i18n="regex_rel2_name">JSON ↔ YAML ↔ CSV 互转</span>
+          <span class="related-desc" data-i18n="regex_rel2_desc">JSON/YAML/CSV 互相转换</span>
+        </a>
+        <a class="related-item" href="../../tools/json-diff/">
+          <span class="related-name" data-i18n="regex_rel3_name">JSON Diff（对比两个 JSON 的差异）</span>
+          <span class="related-desc" data-i18n="regex_rel3_desc">JSON 差异对比 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/cron-expression/">
+          <span class="related-name" data-i18n="regex_rel4_name">Cron 表达式可视化生成器</span>
+          <span class="related-desc" data-i18n="regex_rel4_desc">Cron 表达式生成与解析 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/mock-data-generator/">
+          <span class="related-name" data-i18n="regex_rel5_name">API 调试辅助：Mock 数据生成器</span>
+          <span class="related-desc" data-i18n="regex_rel5_desc">JSON Schema / TS 类型生成 Mock 数据 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/gitignore-generator/">
+          <span class="related-name" data-i18n="regex_rel6_name">.gitignore 生成器（按语言/框架勾选）</span>
+          <span class="related-desc" data-i18n="regex_rel6_desc">按语言/框架勾选生成 .gitignore</span>
+        </a>
+        <a class="related-item" href="../../tools/git-cheatsheet/">
+          <span class="related-name" data-i18n="regex_rel7_name">Git 命令速查 / 交互式解释器</span>
+          <span class="related-desc" data-i18n="regex_rel7_desc">Git 命令查询与交互式解释</span>
+        </a>
+        <a class="related-item" href="../../tools/conventional-commits/">
+          <span class="related-name" data-i18n="regex_rel8_name">Conventional Commits 提交信息生成器</span>
+          <span class="related-desc" data-i18n="regex_rel8_desc">Commit Message 生成工具 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/random-generator/">
+          <span class="related-name" data-i18n="regex_rel9_name">随机密码/用户名/API Key 生成器</span>
+          <span class="related-desc" data-i18n="regex_rel9_desc">随机字符串生成工具</span>
+        </a>
+        <a class="related-item" href="../../tools/encode-decode/">
+          <span class="related-name" data-i18n="regex_rel10_name">全能加密/解密工具箱</span>
+          <span class="related-desc" data-i18n="regex_rel10_desc">Base64 / URL / HTML / 十六进制 / Unicode 互转</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/oss-health/">
+          <span class="related-name" data-i18n="regex_rel11_name">开源项目健康度检测</span>
+          <span class="related-desc" data-i18n="regex_rel11_desc">开源项目活跃度、安全性和维护状况评估</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/licscan/">
+          <span class="related-name" data-i18n="regex_rel12_name">开源许可证合规检测</span>
+          <span class="related-desc" data-i18n="regex_rel12_desc">自动检测依赖许可证合规性</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      const regexInput = document.getElementById('regex-input');
+      const testText = document.getElementById('test-text');
+      const flagG = document.getElementById('flag-g');
+      const flagI = document.getElementById('flag-i');
+      const flagM = document.getElementById('flag-m');
+      const flagS = document.getElementById('flag-s');
+      
+      const highlightBox = document.getElementById('highlight-box');
+      const matchList = document.getElementById('match-list');
+      const explainList = document.getElementById('explain-list');
+      const statusMsg = document.getElementById('status-msg');
+
+      // 默认示例文本按当前语言本地化（zh 时与原值一致）
+      if (testText.value === '我的电话是 123-4567，备用电话是 987-6543。') testText.value = t('regex_sample');
+
+      // 1. 正则语法解释器
+      // 修复点：
+      //  - 字符类 [\]] 中 \] 是转义字符，原 indexOf(']') 会提前截断 → 按索引扫描并跳过 \x
+      //  - \1 \2 等反向引用被原代码当作「转义字符（匹配 \1）」→ 新增反向引用识别
+      //  - \n \t \r \f \v \0 被原代码当作「转义字符（匹配 n）」→ 新增控制字符识别
+      //  - a+? / a*? / a?? / {n,m}? 中的 ? 是非贪婪修饰符，原代码当作独立「0 或 1 次」量词
+      //  - (?= (?! (?<= (?<! (?<name> 未专门处理 → 新增专门分支
+      //  - \xHH / \uHHHH 十六进制、Unicode 转义未识别
+      function explainRegex(pattern) {
+        const explanations = [];
+        let i = 0;
+        
+        while (i < pattern.length) {
+          const char = pattern[i];
+          
+          // 转义字符
+          if (char === '\\') {
+            const next = pattern[i + 1];
+            if (next === undefined) { i++; continue; }
+
+            // 反向引用 \1-\9 及后续数字
+            if (next >= '1' && next <= '9') {
+              let end = i + 2;
+              while (end < pattern.length && /[0-9]/.test(pattern[end])) end++;
+              const ref = pattern.substring(i, end);
+              explanations.push({
+                token: ref,
+                desc: t('regex_ref').replace('{n}', next)
+              });
+              i = end;
+              continue;
+            }
+
+            if (next === 'd') { explanations.push({ token: '\\d', desc: t('regex_d') }); i += 2; }
+            else if (next === 'D') { explanations.push({ token: '\\D', desc: t('regex_D') }); i += 2; }
+            else if (next === 'w') { explanations.push({ token: '\\w', desc: t('regex_w') }); i += 2; }
+            else if (next === 'W') { explanations.push({ token: '\\W', desc: t('regex_W') }); i += 2; }
+            else if (next === 's') { explanations.push({ token: '\\s', desc: t('regex_s') }); i += 2; }
+            else if (next === 'S') { explanations.push({ token: '\\S', desc: t('regex_S') }); i += 2; }
+            else if (next === 'b') { explanations.push({ token: '\\b', desc: t('regex_b') }); i += 2; }
+            else if (next === 'B') { explanations.push({ token: '\\B', desc: t('regex_B') }); i += 2; }
+            else if (next === 'n') { explanations.push({ token: '\\n', desc: t('regex_n') }); i += 2; }
+            else if (next === 't') { explanations.push({ token: '\\t', desc: t('regex_t') }); i += 2; }
+            else if (next === 'r') { explanations.push({ token: '\\r', desc: t('regex_r') }); i += 2; }
+            else if (next === 'f') { explanations.push({ token: '\\f', desc: t('regex_f') }); i += 2; }
+            else if (next === 'v') { explanations.push({ token: '\\v', desc: t('regex_v') }); i += 2; }
+            else if (next === '0') { explanations.push({ token: '\\0', desc: t('regex_0') }); i += 2; }
+            else if (next === 'x' && /^[0-9a-fA-F]{2}$/.test(pattern.substr(i + 2, 2))) {
+              const hex2 = pattern.substr(i + 2, 2);
+              explanations.push({ token: pattern.substr(i, 4), desc: t('regex_hex').replace('{h}', hex2) });
+              i += 4;
+            }
+            else if (next === 'u' && /^[0-9a-fA-F]{4}$/.test(pattern.substr(i + 2, 4))) {
+              const hex4 = pattern.substr(i + 2, 4);
+              explanations.push({ token: pattern.substr(i, 6), desc: t('regex_unicode').replace('{h}', hex4) });
+              i += 6;
+            }
+            else {
+              explanations.push({ token: '\\' + next, desc: t('regex_escape').replace('{c}', next) });
+              i += 2;
+            }
+          }
+          else if (char === '.') { explanations.push({ token: '.', desc: t('regex_dot') }); i++; }
+          else if (char === '^') { explanations.push({ token: '^', desc: t('regex_caret') }); i++; }
+          else if (char === '$') { explanations.push({ token: '$', desc: t('regex_dollar') }); i++; }
+          else if (char === '*') { explanations.push({ token: '*', desc: t('regex_star') }); i++; }
+          else if (char === '+') { explanations.push({ token: '+', desc: t('regex_plus') }); i++; }
+          // ? 单独处理：如果前一项是量词，合并为非贪婪修饰符
+          else if (char === '?') {
+            if (explanations.length > 0) {
+              const last = explanations[explanations.length - 1];
+              const isQuant = /^[*+?]/.test(last.token) || /^\{/.test(last.token);
+              if (isQuant && last.token.charAt(last.token.length - 1) !== '?') {
+                last.token += '?';
+                last.desc += t('regex_ungreedy');
+                i++;
+                continue;
+              }
+            }
+            explanations.push({ token: '?', desc: t('regex_quest') });
+            i++;
+          }
+          else if (char === '{') {
+            const end = pattern.indexOf('}', i);
+            if (end !== -1) {
+              const quantifier = pattern.substring(i, end + 1);
+              explanations.push({ token: quantifier, desc: t('regex_quant') });
+              i = end + 1;
+              // {n,m}? 非贪婪修饰符
+              if (pattern[i] === '?') {
+                explanations[explanations.length - 1].token += '?';
+                explanations[explanations.length - 1].desc += t('regex_ungreedy');
+                i++;
+              }
+            } else {
+              explanations.push({ token: '{', desc: t('regex_lit_lbrace') });
+              i++;
+            }
+          }
+          // 字符类 [ ... ]，需要正确跳过 \x 转义
+          else if (char === '[') {
+            let end = i + 1;
+            if (pattern[end] === '^') end++;
+            if (pattern[end] === ']') {
+              // 空字符类 [] 或否定空字符类 [^]
+              end++;
+            } else {
+              while (end < pattern.length) {
+                if (pattern[end] === '\\') { end += 2; continue; }
+                if (pattern[end] === ']') { end++; break; }
+                end++;
+              }
+            }
+            const charClass = pattern.substring(i, end);
+            const inner = charClass.slice(1, charClass.endsWith(']') ? -1 : charClass.length);
+            let desc;
+            if (inner === '' || inner === '^') {
+              desc = inner === '^' ? t('regex_cc_any') : t('regex_cc_empty');
+            } else if (inner.charAt(0) === '^') {
+              desc = t('regex_cc_neg');
+            } else {
+              desc = t('regex_cc_pos');
+            }
+            explanations.push({ token: charClass, desc: desc });
+            i = end;
+          }
+          else if (char === '(') {
+            if (pattern.startsWith('(?:', i)) {
+              explanations.push({ token: '(?:', desc: t('regex_grp_nc') });
+              i += 3;
+            } else if (pattern.startsWith('(?<=', i)) {
+              explanations.push({ token: '(?<=', desc: t('regex_lookbehind_pos') });
+              i += 4;
+            } else if (pattern.startsWith('(?<!', i)) {
+              explanations.push({ token: '(?<!', desc: t('regex_lookbehind_neg') });
+              i += 4;
+            } else if (pattern.startsWith('(?=', i)) {
+              explanations.push({ token: '(?=', desc: t('regex_lookahead_pos') });
+              i += 3;
+            } else if (pattern.startsWith('(?!', i)) {
+              explanations.push({ token: '(?!', desc: t('regex_lookahead_neg') });
+              i += 3;
+            } else if (pattern.startsWith('(?<', i)) {
+              const nameEnd = pattern.indexOf('>', i);
+              if (nameEnd !== -1) {
+                const groupName = pattern.substring(i + 3, nameEnd);
+                explanations.push({ token: '(?<' + groupName + '>', desc: t('regex_grp_named').replace('{n}', groupName) });
+                i = nameEnd + 1;
+              } else {
+                explanations.push({ token: '(?', desc: t('regex_grp_special') });
+                i += 2;
+              }
+            } else if (pattern.startsWith('(?', i)) {
+              explanations.push({ token: '(?', desc: t('regex_grp_special') });
+              i += 2;
+            } else {
+              explanations.push({ token: '(', desc: t('regex_grp_cap') });
+              i++;
+            }
+          }
+          else if (char === ')') { explanations.push({ token: ')', desc: t('regex_grp_end') }); i++; }
+          else if (char === '|') { explanations.push({ token: '|', desc: t('regex_or') }); i++; }
+          else {
+            explanations.push({ token: char, desc: t('regex_lit').replace('{c}', char) });
+            i++;
+          }
+        }
+        
+        // 合并连续的普通字符，使解释更简洁
+        const merged = [];
+        const SPECIALS = '\\^$*+?.()[]{}|';
+        for (let k = 0; k < explanations.length; k++) {
+          const item = explanations[k];
+          const prev = merged[merged.length - 1];
+          if (item.token.length === 1 &&
+              SPECIALS.indexOf(item.token) === -1 &&
+              prev &&
+              prev.token.length === 1 &&
+              SPECIALS.indexOf(prev.token) === -1) {
+            prev.token += item.token;
+            prev.desc = t('regex_str').replace('{s}', prev.token);
+          } else {
+            merged.push(item);
+          }
+        }
+
+        return merged;
+      }
+
+      // 2. 渲染解释列表
+      function renderExplanation() {
+        const pattern = regexInput.value;
+        if (!pattern) {
+          explainList.innerHTML = '<li style="color:var(--ink-mute);font-size:13px;padding:10px;">' + t('regex_need_pattern') + '</li>';
+          return;
+        }
+
+        const explanations = explainRegex(pattern);
+        explainList.innerHTML = explanations.map(function (item) {
+          return '<li class="explain-item">' +
+            '<span class="explain-token">' + escapeHtml(item.token) + '</span>' +
+            '<span class="explain-desc">' + escapeHtml(item.desc) + '</span>' +
+            '</li>';
+        }).join('');
+      }
+
+      // 3. 渲染高亮和匹配详情
+      function renderMatch() {
+        const pattern = regexInput.value;
+        const text = testText.value;
+        
+        if (!pattern) {
+          highlightBox.textContent = text || t('regex_need_pattern2');
+          matchList.innerHTML = '<li style="padding: 10px; color: var(--ink-mute); text-align: center;">' + t('regex_no_match') + '</li>';
+          statusMsg.textContent = '';
+          statusMsg.className = 'status-msg';
+          return;
+        }
+
+        let flags = '';
+        if (flagG.checked) flags += 'g';
+        if (flagI.checked) flags += 'i';
+        if (flagM.checked) flags += 'm';
+        if (flagS.checked) flags += 's';
+
+        try {
+          const regex = new RegExp(pattern, flags);
+          
+          let matches = [];
+          if (flagG.checked) {
+            matches = Array.from(text.matchAll(regex));
+          } else {
+            const m = text.match(regex);
+            if (m) matches = [m];
+          }
+
+          statusMsg.textContent = t('regex_found').replace('{n}', matches.length);
+          statusMsg.className = 'status-msg success';
+
+          if (matches.length === 0) {
+            highlightBox.textContent = text;
+            matchList.innerHTML = '<li style="padding: 10px; color: var(--ink-mute); text-align: center;">' + t('regex_none') + '</li>';
+          } else {
+            let html = '';
+            let lastIndex = 0;
+            
+            for (let k = 0; k < matches.length; k++) {
+              const m = matches[k];
+              // 修复：m.index 理论上永远存在，但加防御避免 NaN
+              const start = (typeof m.index === 'number') ? m.index : lastIndex;
+              const end = start + m[0].length;
+              
+              if (start > lastIndex) {
+                html += escapeHtml(text.slice(lastIndex, start));
+              }
+              if (m[0].length === 0) {
+                html += '<mark></mark>';
+              } else {
+                html += '<mark>' + escapeHtml(m[0]) + '</mark>';
+              }
+              lastIndex = end;
+            }
+            if (lastIndex < text.length) {
+              html += escapeHtml(text.slice(lastIndex));
+            }
+            highlightBox.innerHTML = html;
+
+            // 渲染匹配列表
+            matchList.innerHTML = matches.map(function (m, idx) {
+              let groupsHtml = '';
+              if (m.length > 1) {
+                for (let gi = 1; gi < m.length; gi++) {
+                  groupsHtml += '<div class="match-group">' + t('regex_group').replace('{n}', gi) + ' ' +
+                    (m[gi] !== undefined ? escapeHtml(m[gi]) : '<em style="color:var(--ink-mute)">undefined</em>') +
+                    '</div>';
+                }
+              }
+              return '<li class="match-item">' +
+                '<div class="match-header">' +
+                '<span>' + t('regex_match').replace('{n}', idx + 1) + '</span>' +
+                '<span>' + t('regex_index').replace('{n}', (typeof m.index === 'number' ? m.index : '-')) + '</span>' +
+                '</div>' +
+                '<div class="match-text">' + (m[0] ? escapeHtml(m[0]) : '<em style="color:var(--ink-mute)">' + t('regex_empty_match') + '</em>') + '</div>' +
+                groupsHtml +
+                '</li>';
+            }).join('');
+          }
+
+        } catch (e) {
+          statusMsg.textContent = t('regex_err').replace('{e}', (e.message || e));
+          statusMsg.className = 'status-msg error';
+          highlightBox.textContent = text;
+          matchList.innerHTML = '<li style="padding: 10px; color: var(--danger); text-align: center;">' + t('regex_cannot_parse') + '</li>';
+        }
+      }
+
+      // 4. 防抖更新
+      function debounce(fn, delay) {
+        let timer;
+        return function () {
+          clearTimeout(timer);
+          timer = setTimeout(fn, delay);
+        };
+      }
+
+      function updateAll() {
+        renderExplanation();
+        renderMatch();
+      }
+
+      const debouncedUpdate = debounce(updateAll, 200);
+
+      // 绑定事件
+      regexInput.addEventListener('input', debouncedUpdate);
+      testText.addEventListener('input', debouncedUpdate);
+      flagG.addEventListener('change', updateAll);
+      flagI.addEventListener('change', updateAll);
+      flagM.addEventListener('change', updateAll);
+      flagS.addEventListener('change', updateAll);
+
+      // HTML 转义
+      function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // 初始化
+      updateAll();
+
+      // 主题切换
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('regex_themeLight') : t('regex_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

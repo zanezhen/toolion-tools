@@ -1,0 +1,21 @@
+{
+  "tool": "profit-studio",
+  "version": "1.0.0",
+  "description": "利润洞察阈值配置。insights.js 内置同名默认值；用户在结果页「⚙ 阈值」中调整后保存到 localStorage（key: toolion.profit.insight.thresholds）。本文件为默认值清单，可作为阈值导出/导入的参照模板。",
+  "thresholds": {
+    "topSkuMinCount": 3,
+    "distributionMinCount": 10,
+    "lowMarginThreshold": 0.1,
+    "topMarginThreshold": 0.3
+  },
+  "rules": [
+    { "id": "profit_overview", "level": "success", "trigger": "ok > 0" },
+    { "id": "profit_loss_alert", "level": "danger", "trigger": "loss > 0" },
+    { "id": "profit_top_skus", "level": "info", "trigger": "ok >= topSkuMinCount" },
+    { "id": "profit_distribution", "level": "info", "trigger": "ok >= distributionMinCount" },
+    { "id": "profit_low_margin", "level": "warning", "trigger": "存在 0 <= netMargin < lowMarginThreshold" },
+    { "id": "profit_data_incomplete", "level": "warning", "trigger": "bad > 0" },
+    { "id": "profit_tail_pending", "level": "warning", "trigger": "存在 tailPending" },
+    { "id": "profit_negative_everywhere", "level": "danger", "trigger": "ok > 0 && loss >= ok" }
+  ]
+}

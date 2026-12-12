@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>灵活就业社保回本计算器 | 社保缴费与养老金回收年限模拟</title>
+  <meta name="description"
+    content="模拟灵活就业人员社保缴费后的养老金回本年限，对比不同缴费档次与缴费年限的回收时间，帮你评估社保缴费是否划算。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+<style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      --chart-principal: #0f4c81;
+      --chart-interest: #d97706;
+      --chart-grid: #e2e8f0;
+      
+      --scrollbar-track: #f4f6fa;
+      --scrollbar-thumb: #cbd5e1;
+      --scrollbar-thumb-hover: #94a3b8;
+      --table-head-bg: #f8fafc;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      --chart-principal: #38bdf8;
+      --chart-interest: #fbbf24;
+      --chart-grid: #334155;
+      
+      --scrollbar-track: #0f172a;
+      --scrollbar-thumb: #334155;
+      --scrollbar-thumb-hover: #475569;
+      --table-head-bg: #1e293b;
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+    h3 { font-size: 1rem; margin: 0 0 10px }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 20px }
+
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px }
+    .field { display: flex; flex-direction: column; gap: 6px }
+    .field label { font-size: 13px; color: var(--ink-soft); font-weight: 500 }
+    .field .hint { font-size: 12px; color: var(--ink-mute); font-weight: 400 }
+    .affix { position: relative; display: flex; align-items: center }
+    .affix input { padding-right: 38px }
+    .affix .unit { position: absolute; right: 12px; font-size: 13px; color: var(--ink-mute); pointer-events: none }
+    
+    input[type=number] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 15px;
+      font-variant-numeric: tabular-nums; color: var(--ink); background: #fff; transition: border-color .15s, box-shadow .15s
+    }
+    input[type=number]:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12) }
+    
+    [data-theme="dark"] input[type=number] {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink);
+    }
+    [data-theme="dark"] input[type=number]:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+    input[type=number]:disabled {
+      background: #f1f5f9;
+      color: var(--ink-mute);
+      cursor: not-allowed;
+    }
+    [data-theme="dark"] input[type=number]:disabled {
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--ink-mute);
+    }
+
+    fieldset { border: none; padding: 0; margin: 20px 0 0 }
+    legend { font-size: 13px; font-weight: 600; color: var(--brand); padding: 0; margin-bottom: 10px; letter-spacing: .02em; text-transform: uppercase }
+    .divider { height: 1px; background: var(--line); margin: 20px 0 0 }
+
+    .form-note { margin: 16px 0 0; font-size: 12px; color: var(--ink-mute); min-height: 0; line-height: 1.6; }
+    .form-note:empty { display: none }
+
+    .result-hero { background: linear-gradient(135deg, #0f4c81, #1a6aa8); color: #fff; border-radius: 11px; padding: 18px 20px; margin-bottom: 16px; transition: background 0.3s; }
+    .result-hero.good { background: linear-gradient(135deg, #0a7d5a, #12946d); }
+    .result-hero.neutral { background: linear-gradient(135deg, #475569, #64748b); }
+    .result-hero .label { font-size: 13px; opacity: .85; margin-bottom: 4px }
+    .result-hero .value { font-size: clamp(1.4rem, 4vw, 1.8rem); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height:1.2; }
+    .result-hero .value small { font-size: .5em; font-weight: 500; opacity: .8; margin-left: 4px }
+
+    .breakdown { list-style: none; margin: 0 0 16px; padding: 0; font-size: 14px }
+    .breakdown li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--line) }
+    .breakdown li:last-child { border-bottom: none }
+    .breakdown .k { color: var(--ink-soft) }
+    .breakdown .v { font-variant-numeric: tabular-nums; font-weight: 500 }
+    .breakdown .v.save { color: var(--accent); font-weight: 600; }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px }
+    .stat { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px }
+    .stat .k { font-size: 12px; color: var(--ink-mute) }
+    .stat .v { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px }
+
+    .compare { padding: 22px }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+    .strategy { border: 1px solid var(--line); border-radius: 11px; padding: 16px 16px 14px; background: #fcfdff; transition: all 0.2s; position: relative; }
+    .strategy.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+    .strategy h3 { display: flex; align-items: center; justify-content: space-between; font-size: .98rem; margin-bottom: 12px; }
+    .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--line); color: var(--ink-soft) }
+    .strategy.active .tag { background: var(--accent); color: #fff; }
+    .srow { display: flex; justify-content: space-between; padding: 7px 0; font-size: 14px; border-bottom: 1px dashed var(--line) }
+    .srow:last-child { border-bottom: none }
+    .srow .k { color: var(--ink-soft) }
+    .srow .v { font-variant-numeric: tabular-nums; font-weight: 600 }
+    .srow .v.save { color: var(--accent) }
+
+    .chart { padding: 22px }
+    .chart-legend { display: flex; gap: 18px; margin-bottom: 10px; font-size: 13px; color: var(--ink-soft); flex-wrap: wrap }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 6px }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block }
+    .swatch.p { background: var(--chart-principal) }
+    .swatch.i { background: var(--chart-interest) }
+    .chart-figure { margin: 0 }
+    .chart-svg { width: 100%; height: auto; display: block; overflow: visible }
+    .chart figcaption { font-size: 12px; color: var(--ink-mute); margin-top: 10px; line-height: 1.6 }
+
+    .amort { padding: 22px }
+    .table-scroll { 
+      overflow: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 11px; max-height: 560px;
+      scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+    .table-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .table-scroll::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 4px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+    .table-scroll::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+    .table-scroll::-webkit-scrollbar-corner { background: var(--scrollbar-track); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px }
+    thead th { background: var(--table-head-bg); text-align: right; padding: 10px 12px; font-weight: 600; color: var(--ink-soft); border-bottom: 1px solid var(--line); white-space: nowrap; font-size: 12.5px; position: sticky; top: 0; z-index: 1; }
+    thead th:first-child { text-align: left }
+    tbody td { padding: 9px 12px; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #eef2f7; white-space: nowrap }
+    tbody td:first-child { text-align: left; color: var(--ink-soft) }
+    tbody tr:nth-child(even) { background: #fbfcfe }
+    tbody tr.highlight-row td { background: var(--warn-soft); color: var(--warn); font-weight: 600; border-bottom: 1px solid var(--line) }
+
+    .content { padding: 22px }
+    .content h2 { margin-top: 26px }
+    .content h2:first-of-type { margin-top: 0 }
+    .content p { margin: 0 0 12px; color: var(--ink-soft) }
+    .content ul { margin: 0 0 12px; padding-left: 20px; color: var(--ink-soft); font-size: 14px; }
+    .content li { margin-bottom: 6px; }
+    .content strong { color: var(--ink) }
+    
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: #f8fafc; transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    .site-footer { margin-top: 40px; padding: 24px 20px; border-top: 1px solid var(--line); background: var(--card); color: var(--ink-mute); font-size: 13px; text-align: center }
+    .site-footer a { color: var(--ink); text-decoration: none; margin: 0 6px }
+    .site-footer a:hover { color: var(--brand); text-decoration: underline }
+
+    [data-theme="dark"] .segmented,
+    [data-theme="dark"] .stat,
+    [data-theme="dark"] .strategy,
+    [data-theme="dark"] .related-item,
+    [data-theme="dark"] .disclaimer,
+    [data-theme="dark"] tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    [data-theme="dark"] .strategy.active { background: var(--accent-soft); }
+    [data-theme="dark"] thead th { background: var(--table-head-bg); border-bottom-color: var(--line); }
+    [data-theme="dark"] tbody td { border-bottom-color: rgba(255, 255, 255, .06); }
+
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2 }
+      .input-panel { order: 1 }
+      .compare-grid { grid-template-columns: 1fr }
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (max-width:420px) {
+      .stat-grid { grid-template-columns: 1fr }
+      .field-grid { grid-template-columns: 1fr }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title">灵活就业社保回本计算器</div>
+        <div class="nav-subtitle">缴费档次与回本年限模拟</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1>灵活就业社保回本计算器</h1>
+      <p class="sub">输入缴费基数、缴费档次与个人缴费比例，模拟养老金回本年限与累计收支，评估灵活就业社保缴费是否划算。</p>
+    </header>
+
+    <div class="layout">
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title">社保缴费信息</h2>
+        <form id="ssForm" novalidate autocomplete="off">
+          <fieldset>
+            <legend>基础参数</legend>
+            <div class="field-grid">
+              <div class="field">
+                <label for="avgSalary">当地全口径社平工资</label>
+                <div class="affix">
+                  <input id="avgSalary" type="number" min="0" step="100" value="8000" inputmode="decimal">
+                  <span class="unit">元/月</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="retireAge">预计退休年龄</label>
+                <div class="affix">
+                  <input id="retireAge" type="number" min="50" step="1" value="60" inputmode="numeric">
+                  <span class="unit">岁</span>
+                </div>
+                <span class="hint">50岁 / 55岁 / 60岁</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>缴费方案 A（自定义）</legend>
+            <div class="field-grid">
+              <div class="field">
+                <label for="payRatioA">缴费档次</label>
+                <div class="affix">
+                  <input id="payRatioA" type="number" min="60" max="300" step="1" value="60" inputmode="decimal">
+                  <span class="unit">%</span>
+                </div>
+                <span class="hint">60% ~ 300%</span>
+              </div>
+              <div class="field">
+                <label for="payYearsA">计划缴费年限</label>
+                <div class="affix">
+                  <input id="payYearsA" type="number" min="15" step="1" value="15" inputmode="numeric">
+                  <span class="unit">年</span>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>缴费方案 B（默认100%档）</legend>
+            <div class="field-grid">
+              <div class="field">
+                <label>缴费档次</label>
+                <div class="affix">
+                  <input type="number" value="100" disabled>
+                  <span class="unit">%</span>
+                </div>
+                <span class="hint">固定 100%</span>
+              </div>
+              <div class="field">
+                <label for="payYearsB">计划缴费年限</label>
+                <div class="affix">
+                  <input id="payYearsB" type="number" min="15" step="1" value="15" inputmode="numeric">
+                  <span class="unit">年</span>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <p class="form-note">
+            * 灵活就业人员按缴费基数的 20% 缴纳，其中 8% 进入个人账户，12% 进入统筹账户。
+          </p>
+        </form>
+      </section>
+
+      <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">计算结果</h2>
+        <div class="result-hero" id="heroBanner">
+          <div class="label" id="heroLabel">方案 A 预计回本年限</div>
+          <div class="value" id="outTotal">—<small>年</small></div>
+        </div>
+        <ul class="breakdown">
+          <li><span class="k">方案 A 月缴费</span><span class="v" id="outPI">—</span></li>
+          <li><span class="k">方案 A 预计月养老金</span><span class="v" id="outInterest">—</span></li>
+          <li><span class="k">方案 A 累计缴费</span><span class="v" id="outPayoff">—</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <section class="card compare" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">缴费档次对比</h2>
+      <div class="compare-grid">
+        <article class="strategy" id="cardA">
+          <h3>方案 A <span class="tag" id="tagA">60% 档</span></h3>
+          <div class="srow"><span class="k">月缴费</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k">回本年限</span><span class="v" id="aInterest">—</span></div>
+          <div class="srow"><span class="k">累计缴费</span><span class="v" id="aTime">—</span></div>
+          <div class="srow"><span class="k">预计月养老金</span><span class="v save" id="aPension">—</span></div>
+        </article>
+        <article class="strategy" id="cardB">
+          <h3>方案 B <span class="tag">100% 档</span></h3>
+          <div class="srow"><span class="k">月缴费</span><span class="v" id="bPay">—</span></div>
+          <div class="srow"><span class="k">回本年限</span><span class="v" id="bInterest">—</span></div>
+          <div class="srow"><span class="k">累计缴费</span><span class="v" id="bTime">—</span></div>
+          <div class="srow"><span class="k">预计月养老金</span><span class="v save" id="bPension">—</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="card chart" aria-labelledby="chart-title">
+      <h2 id="chart-title">累计收支曲线（退休后）</h2>
+      <div class="chart-legend">
+        <span><i class="swatch p"></i>方案 A 净收益</span>
+        <span><i class="swatch i"></i>方案 B 净收益</span>
+      </div>
+      <figure class="chart-figure">
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="退休后累计净收益曲线"></svg>
+        <figcaption>曲线穿过 0 轴的位置即为“回本点”。退休后累计领取的养老金减去退休前累计缴纳的总费用，即为净收益。</figcaption>
+      </figure>
+    </section>
+
+    <section class="card amort" aria-labelledby="amort-title">
+      <h2 id="amort-title">逐年收支明细（方案 A）</h2>
+      <div class="table-scroll">
+        <table id="amortTable">
+          <thead>
+            <tr><th>参保年份</th><th>累计缴费</th><th>累计领取</th><th>净收支</th></tr>
+          </thead>
+          <tbody id="amortBody"><tr><td colspan="4">—</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card content" aria-labelledby="content-title">
+      <h2 id="content-title">灵活就业社保，到底划不划算？</h2>
+      <p>灵活就业人员缴纳职工社保，费用完全由个人承担（通常养老保险比例为 20%）。很多人犹豫“自己全额交到底亏不亏”，核心看两点：<strong>回本年限</strong>和<strong>身故保障</strong>。</p>
+      <p>从计算可以看出，<strong>缴费档次越低（如按 60% 下限），回本速度越快</strong>。这是因为基础养老金计算公式中有“（1 + 缴费指数）/ 2”的调节机制，具有“控高保低”的再分配性质，低档次缴费的性价比更高。</p>
+      <p>此外，养老保险个人账户余额（总缴费的 40%）在参保人去世时可以依法继承；如果退休后不久去世，统筹账户部分也会发放丧葬费和抚恤金。因此，从底线思维来看，社保是一笔“保底”的稳健投资。</p>
+
+      <h2>计算口径说明</h2>
+      <ul>
+        <li>基础养老金 = (社平工资 + 本人指数化月平均缴费工资) ÷ 2 × 缴费年限 × 1%。</li>
+        <li>个人账户养老金 = 个人账户累计储存额 ÷ 计发月数（50岁195，55岁170，60岁139）。</li>
+        <li>本工具未考虑个人账户记账利息、通货膨胀以及未来社平工资的增长，按当前静态数据测算。</li>
+      </ul>
+    </section>
+
+    <div class="disclaimer">
+      <p><strong>免责声明：</strong>本工具仅提供数学模拟，计算结果基于用户输入及当前社保政策，不构成社保或理财建议。实际缴费基数、档次、比例及养老金计算以当地社保经办机构规定为准。</p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title">相关工具</h2>
+            <div class="related-grid">
+        <a class="related-item" href="../../tools/loan-calculator/">
+          <span class="related-name">房贷计算器</span>
+          <span class="related-desc">PITI 月供、等额本息/等额本金、商业/公积金/组合贷与逐月摊销表</span>
+        </a>
+        <a class="related-item" href="../../tools/prepayment-calculator/">
+          <span class="related-name">提前还款计算器</span>
+          <span class="related-desc">提前还一笔钱，对比缩短年限与减少月供的利息节省</span>
+        </a>
+        <a class="related-item" href="../../tools/loan-compare/">
+          <span class="related-name">贷款方案对比</span>
+          <span class="related-desc">并排比较两家银行或两种利率方案的总成本差异</span>
+        </a>
+        <a class="related-item" href="../../tools/apr-calculator/">
+          <span class="related-name">APR 真实年化计算器</span>
+          <span class="related-desc">输入手续费与评估费，反解贷款的真实年化成本</span>
+        </a>
+        <a class="related-item" href="../../tools/amortization-table/">
+          <span class="related-name">摊销表查询</span>
+          <span class="related-desc">按年份查看任意一笔贷款的剩余本金与已付利息</span>
+        </a>
+        <a class="related-item" href="../../tools/prepayment-strategy/">
+          <span class="related-name">提前还款策略对比器</span>
+          <span class="related-desc">对比多种提前还款策略的利息节省与还清时间</span>
+        </a>
+        <a class="related-item" href="../../tools/lpr-repricing/">
+          <span class="related-name">LPR 重定价模拟器</span>
+          <span class="related-desc">模拟 LPR 基点调整后的贷款月供与总利息变化</span>
+        </a>
+        <a class="related-item" href="../../tools/combo-loan-payoff/">
+          <span class="related-name">组合贷先还哪一笔</span>
+          <span class="related-desc">商贷与公积金贷提前还款优先级模拟</span>
+        </a>
+        <a class="related-item" href="../../tools/irr-calculator/">
+          <span class="related-name">车贷/消费贷真实年化（IRR）反算器</span>
+          <span class="related-desc">输入贷款金额、月供、期数与前期费用，反解贷款的真实年化利率</span>
+        </a>
+        <a class="related-item" href="../../tools/bonus-tax/">
+          <span class="related-name">年终奖“二选一”对比计算器</span>
+          <span class="related-desc">对比单独计税与并入综合所得的个税差异，含跳档预警</span>
+        </a>
+        <a class="related-item" href="../../tools/deposit-compare/">
+          <span class="related-name">存款“平替”收益对比器</span>
+          <span class="related-desc">对比存款与理财产品预期收益</span>
+        </a>
+        <a class="related-item" href="../../tools/pension-account/">
+          <span class="related-name">个人养老金账户节税与收益计算器</span>
+          <span class="related-desc">每年12000元缴纳的节税效果与账户收益</span>
+        </a>
+              <a class="related-item" href="../../tools/bookkeeping/">
+          <span class="related-name">记账（轻量版）</span>
+          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+        </a>
+</div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var fmt = function (n, d) {
+        d = d || 0;
+        if (!isFinite(n)) return '—';
+        return n.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+      };
+      
+      // 修复 1：输入框为空时返回 null，避免瞬间回填旧值导致无法输入
+      var getVal = function (id) {
+        var el = document.getElementById(id);
+        if (!el) return null;
+        var v = el.value.trim();
+        if (v === '') return null;
+        var n = parseFloat(v);
+        return isNaN(n) ? null : n;
+      };
+      
+      var yuan = function (n, d) {
+        if (!isFinite(n)) return '—';
+        if (n === 0) return '¥0';
+        return '¥' + fmt(n, d == null ? 0 : d);
+      };
+      
+      var fmtShort = function (v) {
+        if (!isFinite(v)) return '—';
+        if (Math.abs(v) >= 10000) {
+          var w = v / 10000;
+          return (Math.abs(w) >= 100 ? w.toFixed(0) : w.toFixed(1)) + ' 万';
+        }
+        return v.toFixed(0);
+      };
+
+      function getMonths(age) {
+        if (age <= 50) return 195;
+        if (age <= 55) return 170;
+        if (age <= 60) return 139;
+        return 101; 
+      }
+
+      function niceCeil(v) {
+        if (!isFinite(v) || v <= 0) return 1;
+        var exp = Math.floor(Math.log10(v));
+        var base = Math.pow(10, exp);
+        var f = v / base;
+        var nf;
+        if (f <= 1) nf = 1;
+        else if (f <= 2) nf = 2;
+        else if (f <= 2.5) nf = 2.5;
+        else if (f <= 5) nf = 5;
+        else nf = 10;
+        return nf * base;
+      }
+
+      var lastCalc = null;
+
+      function drawChart(data) {
+        var svg = document.getElementById('chartSvg');
+        if (!svg) return;
+        
+        // 修复 2：空数据时清空图表
+        if (!data || !data.curves || data.curves.length === 0) {
+            svg.innerHTML = '';
+            return;
+        }
+        
+        var W = 760, H = 260;
+        var padL = 74, padR = 24, padT = 34, padB = 54;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+        var yBase = padT + plotH;
+        
+        var minV = 0, maxV = 0;
+        data.curves.forEach(function(c) {
+          c.points.forEach(function(p) {
+            if (p.y > maxV) maxV = p.y;
+            if (p.y < minV) minV = p.y;
+          });
+        });
+        
+        maxV = niceCeil(maxV * 1.15);
+        if (minV < 0) minV = -niceCeil(Math.abs(minV) * 1.15);
+        
+        var range = maxV - minV;
+        if (range === 0) range = 1;
+
+        var out = '';
+        var zeroY = yBase - (0 - minV) / range * plotH;
+        // 修复 3：确保零线在绘图区域内
+        if (zeroY < padT) zeroY = padT;
+        if (zeroY > yBase) zeroY = yBase;
+        
+        out += '<line x1="' + padL + '" y1="' + zeroY + '" x2="' + (W - padR) + '" y2="' + zeroY + '" style="stroke: var(--ink-mute); stroke-width: 1.5; stroke-dasharray: 4,4;" />';
+        
+        for (var i = 0; i <= 4; i++) {
+          var val = minV + range * i / 4;
+          var y = yBase - (val - minV) / range * plotH;
+          out += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" style="stroke: var(--chart-grid); stroke-width:1" />';
+          out += '<text x="' + (padL - 10) + '" y="' + (y + 4) + '" text-anchor="end" style="fill: var(--ink-mute); font-size:12px">' + fmtShort(val) + '</text>';
+        }
+
+        var maxYear = data.maxYear;
+        var stepX = plotW / maxYear;
+
+        for (var x = 0; x <= maxYear; x += 5) {
+          var cx = padL + x * stepX;
+          out += '<line x1="' + cx + '" y1="' + padT + '" x2="' + cx + '" y2="' + yBase + '" style="stroke: var(--chart-grid); stroke-width:1" />';
+          out += '<text x="' + cx + '" y="' + (yBase + 20) + '" text-anchor="middle" style="fill: var(--ink-mute); font-size:12px">' + x + '年</text>';
+        }
+
+        data.curves.forEach(function(c, idx) {
+          var color = idx === 0 ? 'var(--chart-principal)' : 'var(--chart-interest)';
+          var path = '';
+          c.points.forEach(function(p) {
+            var px = padL + p.x * stepX;
+            var py = yBase - (p.y - minV) / range * plotH;
+            if (path === '') path = 'M' + px + ',' + py;
+            else path += ' L' + px + ',' + py;
+          });
+          out += '<path d="' + path + '" fill="none" style="stroke: ' + color + '; stroke-width: 3; stroke-linejoin: round;" />';
+        });
+
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        svg.innerHTML = out;
+      }
+
+      function renderAmort() {
+        var body = document.getElementById('amortBody');
+        if (!body) return;
+        var d = lastCalc;
+        if (!d) {
+          body.innerHTML = '<tr><td colspan="4">—</td></tr>';
+          return;
+        }
+        
+        var html = '';
+        var totalPay = d.totalPayA;
+        var yearlyPension = d.pensionA * 12;
+        var paybackYear = d.paybackA;
+        
+        // 高亮行：缴费期结束 + 回本年限
+        var highlightRow = Math.ceil(d.payYearsA + paybackYear);
+        
+        for (var i = 1; i <= 35; i++) {
+          var accPay = i <= d.payYearsA ? totalPay * (i / d.payYearsA) : totalPay;
+          var accGet = i > d.payYearsA ? yearlyPension * (i - d.payYearsA) : 0;
+          var net = accGet - accPay;
+          
+          var cls = (i === highlightRow) ? ' class="highlight-row"' : '';
+          var phase = i <= d.payYearsA ? '缴费中' : '已退休';
+          
+          html += '<tr' + cls + '><td>第 ' + i + ' 年 (' + phase + ')</td><td>' + 
+            fmt(accPay, 0) + '</td><td>' + 
+            fmt(accGet, 0) + '</td><td>' + 
+            fmt(net, 0) + '</td></tr>';
+        }
+        
+        body.innerHTML = html;
+      }
+
+      // 修复 4：增加统一重置函数
+      function resetOutputs() {
+        document.getElementById('outTotal').innerHTML = '—<small>年</small>';
+        document.getElementById('outPI').textContent = '—';
+        document.getElementById('outInterest').textContent = '—';
+        document.getElementById('outPayoff').textContent = '—';
+        
+        document.getElementById('cardA').classList.remove('active');
+        document.getElementById('cardB').classList.remove('active');
+        document.getElementById('aPay').textContent = '—';
+        document.getElementById('aInterest').textContent = '—';
+        document.getElementById('aTime').textContent = '—';
+        document.getElementById('aPension').textContent = '—';
+        document.getElementById('bPay').textContent = '—';
+        document.getElementById('bInterest').textContent = '—';
+        document.getElementById('bTime').textContent = '—';
+        document.getElementById('bPension').textContent = '—';
+        
+        document.getElementById('chartSvg').innerHTML = '';
+        document.getElementById('amortBody').innerHTML = '<tr><td colspan="4">—</td></tr>';
+      }
+
+      function calculate() {
+        var form = document.getElementById('ssForm');
+        if (!form) return;
+        var note = document.getElementById('formNote');
+        if (note) note.textContent = '';
+
+        var W = getVal('avgSalary');
+        var age = getVal('retireAge');
+        var cAPct = getVal('payRatioA');
+        var yA = getVal('payYearsA');
+        var yB = getVal('payYearsB');
+
+        // 修复 4：异常输入拦截与提示
+        if (W === null || W <= 0) {
+          if (note) note.textContent = '请输入大于 0 的社平工资。';
+          lastCalc = null;
+          resetOutputs();
+          return;
+        }
+        if (age === null) {
+          if (note) note.textContent = '请输入有效的退休年龄。';
+          lastCalc = null;
+          resetOutputs();
+          return;
+        }
+        if (cAPct === null || cAPct < 60 || cAPct > 300) {
+          if (note) note.textContent = '方案 A 的缴费档次应在 60% ~ 300% 之间。';
+          lastCalc = null;
+          resetOutputs();
+          return;
+        }
+        if (yA === null || yA < 15) {
+          if (note) note.textContent = '方案 A 的缴费年限不能低于 15 年。';
+          lastCalc = null;
+          resetOutputs();
+          return;
+        }
+        if (yB === null || yB < 15) {
+          if (note) note.textContent = '方案 B 的缴费年限不能低于 15 年。';
+          lastCalc = null;
+          resetOutputs();
+          return;
+        }
+
+        var cA = cAPct / 100;
+        var cB = 1.0; 
+        var M = getMonths(age);
+
+        // 方案 A
+        var baseA = W * cA;
+        var payMonthA = baseA * 0.20;
+        var totalPayA = payMonthA * 12 * yA;
+        var accA = baseA * 0.08 * 12 * yA;
+        var basePensionA = W * (1 + cA) / 2 * yA * 0.01;
+        var accPensionA = accA / M;
+        var pensionA = basePensionA + accPensionA;
+        var paybackA = totalPayA / (pensionA * 12);
+
+        // 方案 B
+        var baseB = W * cB;
+        var payMonthB = baseB * 0.20;
+        var totalPayB = payMonthB * 12 * yB;
+        var accB = baseB * 0.08 * 12 * yB;
+        var basePensionB = W * (1 + cB) / 2 * yB * 0.01;
+        var accPensionB = accB / M;
+        var pensionB = basePensionB + accPensionB;
+        var paybackB = totalPayB / (pensionB * 12);
+
+        var maxYear = 30;
+        var curveA = [], curveB = [];
+        for (var i = 0; i <= maxYear; i++) {
+          curveA.push({ x: i, y: -totalPayA + (pensionA * 12 * i) });
+          curveB.push({ x: i, y: -totalPayB + (pensionB * 12 * i) });
+        }
+
+        lastCalc = {
+          W: W,
+          totalPayA: totalPayA, 
+          pensionA: pensionA, 
+          paybackA: paybackA, 
+          payYearsA: yA,
+          totalPayB: totalPayB, 
+          pensionB: pensionB, 
+          paybackB: paybackB, 
+          payYearsB: yB,
+          chartData: {
+            curves: [
+              { name: '方案 A', points: curveA },
+              { name: '方案 B', points: curveB }
+            ],
+            maxYear: maxYear
+          }
+        };
+
+        renderResult();
+        renderAmort();
+        drawChart(lastCalc.chartData);
+      }
+
+      function renderResult() {
+        var d = lastCalc;
+        if (!d) return;
+
+        var outTotal = document.getElementById('outTotal');
+        if (outTotal && isFinite(d.paybackA)) outTotal.innerHTML = d.paybackA.toFixed(1) + '<small>年</small>';
+        
+        var outPI = document.getElementById('outPI');
+        if (outPI) outPI.textContent = yuan(d.totalPayA / (d.payYearsA * 12));
+        
+        var outInterest = document.getElementById('outInterest');
+        if (outInterest) outInterest.textContent = yuan(d.pensionA);
+        
+        var outPayoff = document.getElementById('outPayoff');
+        if (outPayoff) outPayoff.textContent = yuan(d.totalPayA);
+
+        var actualRatioA = Math.round((d.totalPayA / (d.payYearsA * 12)) / (d.W * 0.2) * 100);
+        var tagA = document.getElementById('tagA');
+        if (tagA) tagA.textContent = actualRatioA + '% 档';
+        
+        var aPay = document.getElementById('aPay');
+        if (aPay) aPay.textContent = yuan(d.totalPayA / (d.payYearsA * 12));
+        
+        var aInterest = document.getElementById('aInterest');
+        if (aInterest && isFinite(d.paybackA)) aInterest.textContent = d.paybackA.toFixed(1) + ' 年';
+        
+        var aTime = document.getElementById('aTime');
+        if (aTime) aTime.textContent = yuan(d.totalPayA);
+        
+        var aPension = document.getElementById('aPension');
+        if (aPension) aPension.textContent = yuan(d.pensionA);
+
+        var bPay = document.getElementById('bPay');
+        if (bPay) bPay.textContent = yuan(d.totalPayB / (d.payYearsB * 12));
+        
+        var bInterest = document.getElementById('bInterest');
+        if (bInterest && isFinite(d.paybackB)) bInterest.textContent = d.paybackB.toFixed(1) + ' 年';
+        
+        var bTime = document.getElementById('bTime');
+        if (bTime) bTime.textContent = yuan(d.totalPayB);
+        
+        var bPension = document.getElementById('bPension');
+        if (bPension) bPension.textContent = yuan(d.pensionB);
+
+        // 比较高亮逻辑
+        var cardA = document.getElementById('cardA');
+        var cardB = document.getElementById('cardB');
+        if (cardA && cardB) {
+          if (d.paybackA < d.paybackB) {
+            cardA.classList.add('active');
+            cardB.classList.remove('active');
+          } else {
+            cardB.classList.add('active');
+            cardA.classList.remove('active');
+          }
+        }
+      }
+
+      var timer = null;
+      function scheduleCalc() {
+        clearTimeout(timer);
+        timer = setTimeout(calculate, 150);
+      }
+
+      var form = document.getElementById('ssForm');
+      if (form) {
+        form.addEventListener('input', scheduleCalc);
+        form.addEventListener('change', scheduleCalc);
+      }
+
+      window.addEventListener('theme:changed', function () {
+        if (lastCalc) drawChart(lastCalc.chartData);
+      });
+
+      calculate();
+    })();
+  </script>
+  <script>
+    (function () {
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () { window.ThemeManager.toggleTheme(); });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel) updateThemeLabel(window.ThemeManager.getTheme());
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

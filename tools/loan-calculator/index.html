@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>房贷计算器 | 等额本息/等额本金 · 商业/公积金/组合贷 · APR与提前还款对比</title>
+  <meta name="description"
+    content="支持等额本息与等额本金、商业贷款/公积金/组合贷款，计算含税费保险的 PITI 月供与真实年化利率（APR），对比缩短年限与减少月供两种提前还款策略，查看本金利息年度分布图与逐月摊销表。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      --chart-principal: #0f4c81;
+      --chart-interest: #d97706;
+      --chart-grid: #e2e8f0;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      --chart-principal: #38bdf8;
+      --chart-interest: #fbbf24;
+      --chart-grid: #334155;
+    }
+
+    [data-theme="dark"] .result-hero {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+    }
+
+    [data-theme="dark"] .cta {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    [data-theme="dark"] .cta:hover {
+      background: rgba(52, 211, 153, 0.25);
+    }
+
+    [data-theme="dark"] .note {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    [data-theme="dark"] tbody tr:nth-child(even) {
+      background: #0f172a;
+    }
+
+    [data-theme="dark"] thead th {
+      background: #1e293b;
+      color: var(--ink-soft);
+    }
+
+    [data-theme="dark"] .stat,
+    [data-theme="dark"] .apr-box,
+    [data-theme="dark"] .related-item,
+    [data-theme="dark"] .disclaimer {
+      background: #1e293b;
+    }
+
+    [data-theme="dark"] .example {
+      background: #1e293b;
+    }
+
+    [data-theme="dark"] .strategy {
+      background: #1e293b;
+    }
+
+    [data-theme="dark"] .strategy.best {
+      background: var(--accent-soft);
+    }
+
+    [data-theme="dark"] .tag {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    [data-theme="dark"] .tag.good {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+
+    [data-theme="dark"] input[type=number] {
+      background: #0f172a;
+      border-color: #334155;
+      color: var(--ink);
+    }
+
+    [data-theme="dark"] input[type=number]:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    [data-theme="dark"] .btn {
+      background: #1e293b;
+      border-color: #334155;
+      color: var(--ink);
+    }
+
+    [data-theme="dark"] .btn:hover {
+      background: #334155;
+      border-color: var(--brand);
+    }
+
+    [data-theme="dark"] .segmented {
+      background: #0f172a;
+      border-color: #334155;
+    }
+
+    [data-theme="dark"] .segmented label {
+      color: var(--ink-soft);
+    }
+
+    [data-theme="dark"] .segmented input:checked+span {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    [data-theme="dark"] .rate-mode {
+      background: #0f172a;
+    }
+
+    [data-theme="dark"] .rate-mode-btn.active {
+      background: #1e293b;
+      color: var(--brand);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 40px
+    }
+
+    header.page-head {
+      margin-bottom: 22px
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+      line-height: 1.3;
+      margin: 0 0 8px;
+      letter-spacing: -.01em
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 15px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow)
+    }
+
+    section {
+      margin-top: 26px
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 0 0 14px;
+      letter-spacing: -.005em
+    }
+
+    h3 {
+      font-size: 1rem;
+      margin: 0 0 10px
+    }
+
+    /* ---------- 主布局 ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start
+    }
+
+    .input-panel {
+      padding: 22px
+    }
+
+    .result-panel {
+      padding: 22px;
+      position: sticky;
+      top: 20px
+    }
+
+    /* ---------- 还款方式 / 贷款类型切换 ---------- */
+    .segmented {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .segmented label {
+      flex: 1;
+      position: relative;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+
+    .segmented input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .segmented span {
+      display: block;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-weight: 600;
+      transition: background-color .15s, color .15s;
+    }
+
+    .segmented input:checked+span {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .segmented input:focus-visible+span {
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, .12);
+    }
+
+    .mode-note {
+      font-size: 12px;
+      color: var(--ink-mute);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* ---------- 利率输入方式 ---------- */
+    .rate-mode {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      background: #f1f5f9;
+      border-radius: 7px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .rate-mode-btn {
+      padding: 3px 9px;
+      border: none;
+      background: transparent;
+      border-radius: 5px;
+      cursor: pointer;
+      color: var(--ink-mute);
+      font-weight: 500;
+      font-family: inherit;
+      font-size: 12px;
+      transition: background-color .15s, color .15s;
+    }
+
+    .rate-mode-btn.active {
+      background: #fff;
+      color: var(--brand);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+    }
+
+    .lpr-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* ---------- 表单 ---------- */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-weight: 500
+    }
+
+    .field .hint {
+      font-size: 12px;
+      color: var(--ink-mute);
+      font-weight: 400
+    }
+
+    .affix {
+      position: relative;
+      display: flex;
+      align-items: center
+    }
+
+    .affix input {
+      padding-right: 38px
+    }
+
+    .affix .unit {
+      position: absolute;
+      right: 12px;
+      font-size: 13px;
+      color: var(--ink-mute);
+      pointer-events: none
+    }
+
+    input[type=number] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    input[type=number]:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, .12)
+    }
+
+    fieldset {
+      border: none;
+      padding: 0;
+      margin: 20px 0 0
+    }
+
+    legend {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--brand);
+      padding: 0;
+      margin-bottom: 10px;
+      letter-spacing: .02em;
+      text-transform: uppercase
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 20px 0 0
+    }
+
+    /* ---------- 结果面板 ---------- */
+    .result-hero {
+      background: linear-gradient(135deg, #0f4c81, #1a6aa8);
+      color: #fff;
+      border-radius: 11px;
+      padding: 18px 20px;
+      margin-bottom: 16px
+    }
+
+    .result-hero .label {
+      font-size: 13px;
+      opacity: .85;
+      margin-bottom: 4px
+    }
+
+    .result-hero .value {
+      font-size: clamp(1.7rem, 4vw, 2.15rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.02em
+    }
+
+    .result-hero .value small {
+      font-size: .5em;
+      font-weight: 500;
+      opacity: .8;
+      margin-left: 4px
+    }
+
+    .result-hero .hero-sub {
+      font-size: 12px;
+      opacity: .85;
+      margin-top: 6px
+    }
+
+    .breakdown {
+      list-style: none;
+      margin: 0 0 16px;
+      padding: 0;
+      font-size: 14px
+    }
+
+    .breakdown li {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--line)
+    }
+
+    .breakdown li:last-child {
+      border-bottom: none
+    }
+
+    .breakdown .k {
+      color: var(--ink-soft)
+    }
+
+    .breakdown .v {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px
+    }
+
+    .stat {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px
+    }
+
+    .stat .k {
+      font-size: 12px;
+      color: var(--ink-mute)
+    }
+
+    .stat .v {
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px
+    }
+
+    /* ---------- APR 框 ---------- */
+    .apr-box {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .apr-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .apr-k {
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .apr-v {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--brand);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .apr-desc {
+      font-size: 12px;
+      color: var(--ink-mute);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #bfe6d6;
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .cta:hover {
+      background: #d9f0e6
+    }
+
+    .cta .arrow {
+      font-size: 18px;
+      line-height: 1
+    }
+
+    .cta-note {
+      font-size: 11px;
+      color: var(--ink-mute);
+      margin-top: 6px
+    }
+
+    /* ---------- 对比区 ---------- */
+    .compare {
+      padding: 22px
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px
+    }
+
+    .strategy {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 16px 16px 14px;
+      background: #fcfdff
+    }
+
+    .strategy.best {
+      border-color: #bfe6d6;
+      background: var(--accent-soft)
+    }
+
+    .strategy h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .98rem
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand)
+    }
+
+    .tag.good {
+      background: #cdeede;
+      color: #075e43
+    }
+
+    .srow {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      font-size: 14px;
+      border-bottom: 1px dashed var(--line)
+    }
+
+    .srow:last-child {
+      border-bottom: none
+    }
+
+    .srow .k {
+      color: var(--ink-soft)
+    }
+
+    .srow .v {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600
+    }
+
+    .srow .v.save {
+      color: var(--accent)
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--warn);
+      background: var(--warn-soft);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 10px;
+      line-height: 1.5
+    }
+
+    /* ---------- 图表 ---------- */
+    .chart {
+      padding: 22px
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      flex-wrap: wrap
+    }
+
+    .chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block
+    }
+
+    .swatch.p {
+      background: var(--chart-principal)
+    }
+
+    .swatch.i {
+      background: var(--chart-interest)
+    }
+
+    .chart-figure {
+      margin: 0
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible
+    }
+
+    .chart figcaption {
+      font-size: 12px;
+      color: var(--ink-mute);
+      margin-top: 10px;
+      line-height: 1.6
+    }
+
+    /* ---------- 摊销表 ---------- */
+    .amort {
+      padding: 22px
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--line);
+      border-radius: 11px
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      min-width: 560px
+    }
+
+    thead th {
+      background: #f8fafc;
+      text-align: right;
+      padding: 10px 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+      font-size: 12.5px;
+    }
+
+    thead th:first-child {
+      text-align: left
+    }
+
+    tbody td {
+      padding: 9px 12px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      border-bottom: 1px solid #eef2f7;
+      white-space: nowrap
+    }
+
+    tbody td:first-child {
+      text-align: left;
+      color: var(--ink-soft)
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fbfcfe
+    }
+
+    tbody tr.highlight {
+      background: var(--brand-soft)
+    }
+
+    tbody tr.empty-row td {
+      text-align: center;
+      color: var(--ink-mute);
+      padding: 20px
+    }
+
+    .btn {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 9px;
+      font-size: 14px;
+      color: var(--brand);
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: var(--brand-soft);
+      border-color: #c7dcee
+    }
+
+    /* ---------- 支撑内容 ---------- */
+    .content {
+      padding: 22px
+    }
+
+    .content h2 {
+      margin-top: 26px
+    }
+
+    .content h2:first-of-type {
+      margin-top: 0
+    }
+
+    .content p {
+      margin: 0 0 12px;
+      color: var(--ink-soft)
+    }
+
+    .content strong {
+      color: var(--ink)
+    }
+
+    .example {
+      background: #f8fafc;
+      border-left: 3px solid var(--brand);
+      border-radius: 0 8px 8px 0;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      margin: 0 0 14px
+    }
+
+    .example b {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums
+    }
+
+    /* ---------- FAQ ---------- */
+    .faq {
+      padding: 22px
+    }
+
+    details {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0
+    }
+
+    details:last-of-type {
+      border-bottom: none
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14.5px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px
+    }
+
+    summary::-webkit-details-marker {
+      display: none
+    }
+
+    summary::after {
+      content: "+";
+      color: var(--brand);
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 1
+    }
+
+    details[open] summary::after {
+      content: "−"
+    }
+
+    details p {
+      margin: 8px 0 0;
+      color: var(--ink-soft);
+      font-size: 14px
+    }
+
+    /* ---------- 免责声明 ---------- */
+    .disclaimer {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 12.5px;
+      color: var(--ink-mute);
+      line-height: 1.6;
+    }
+
+    .disclaimer strong {
+      color: var(--ink-soft);
+    }
+
+    /* ---------- 相关工具 ---------- */
+    .related-tools {
+      padding: 22px
+    }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .related-item {
+      display: block;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      background: #f8fafc;
+      transition: border-color .15s, background-color .15s;
+    }
+
+    .related-item:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .related-name {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .related-desc {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-mute);
+    }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-back {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink-mute);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .nav-back:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    [data-theme="dark"] .nav-back {
+      background: #1e293b;
+      border-color: #334155;
+      color: var(--ink-mute);
+    }
+
+    [data-theme="dark"] .nav-back:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .nav-brand {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nav-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-subtitle {
+      font-size: 0.72rem;
+      color: var(--ink-mute);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-icon {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+
+    .nav-icon svg {
+      width: 20px;
+      height: 20px;
+      color: var(--ink);
+    }
+
+    .theme-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--ink-mute);
+      transition: all .15s;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .theme-toggle-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* ---------- 页脚 ---------- */
+    .site-footer {
+      margin-top: 40px;
+      padding: 24px 20px;
+      border-top: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink-mute);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .site-footer a {
+      color: var(--ink);
+      text-decoration: none;
+      margin: 0 6px;
+    }
+
+    .site-footer a:hover {
+      color: var(--brand);
+      text-decoration: underline;
+    }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout {
+        grid-template-columns: 1fr
+      }
+
+      .result-panel {
+        position: static;
+        order: 2
+      }
+
+      .input-panel {
+        order: 1
+      }
+
+      .compare-grid {
+        grid-template-columns: 1fr
+      }
+
+      .wrap {
+        padding: 20px 14px 48px
+      }
+    }
+
+    @media (max-width:420px) {
+      .stat-grid {
+        grid-template-columns: 1fr
+      }
+
+      .field-grid {
+        grid-template-columns: 1fr
+      }
+
+      .lpr-row {
+        grid-template-columns: 1fr
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important
+      }
+    }
+  </style>
+  <script src="../../assets/theme.js"></script>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title">房贷计算器</div>
+        <div class="nav-subtitle">等额本息/等额本金 · 商业/公积金/组合 · APR · 提前还款对比</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path
+            d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path
+            d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path
+            d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+
+    <header class="page-head">
+      <h1>房贷计算器：等额本息/等额本金 · 商业/公积金/组合贷 · 含税费保险、APR 与提前还款对比</h1>
+      <p class="sub">支持两种还款方式与三种贷款类型，实时查看真实月供（PITI）、真实年化利率（APR）、两种提前还款策略的利息差异，以及逐月摊销明细。输入会自动同步到地址栏，可直接复制分享。</p>
+    </header>
+
+    <div class="layout">
+
+      <!-- ============ 输入面板 ============ -->
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title">贷款信息</h2>
+
+        <fieldset style="margin-top:0">
+          <legend>贷款类型</legend>
+          <div class="segmented" role="radiogroup" aria-label="贷款类型">
+            <label>
+              <input type="radio" name="loanType" value="commercial" checked>
+              <span>商业贷款</span>
+            </label>
+            <label>
+              <input type="radio" name="loanType" value="fund">
+              <span>公积金</span>
+            </label>
+            <label>
+              <input type="radio" name="loanType" value="combined">
+              <span>组合贷款</span>
+            </label>
+          </div>
+          <p class="mode-note" id="loanTypeNote">商业贷款：利率以 LPR 加点方式定价，实际利率以银行为准。</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>还款方式</legend>
+          <div class="segmented" role="radiogroup" aria-label="还款方式">
+            <label>
+              <input type="radio" name="repayMode" value="equal-payment" checked>
+              <span>等额本息</span>
+            </label>
+            <label>
+              <input type="radio" name="repayMode" value="equal-principal">
+              <span>等额本金</span>
+            </label>
+          </div>
+          <p class="mode-note" id="modeNote">等额本息：每月月供固定，前期利息占比高，总利息较高，月供可预期。</p>
+        </fieldset>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="principal" id="principalLabel">贷款金额 <span class="hint">本金</span></label>
+            <div class="affix"><input id="principal" name="principal" type="number" min="0" step="10000" value="1000000"
+                inputmode="numeric"><span class="unit">元</span></div>
+          </div>
+          <div class="field">
+            <label for="rate" id="rateLabel">年利率 <span class="hint">年化名义利率</span></label>
+            <div class="rate-mode" id="rateModeToggle" role="group" aria-label="利率输入方式">
+              <button type="button" class="rate-mode-btn active" data-rate-mode="direct">直接填</button>
+              <button type="button" class="rate-mode-btn" data-rate-mode="lpr">LPR + 基点</button>
+            </div>
+            <div class="affix" id="rateDirectWrap"><input id="rate" name="rate" type="number" min="0" max="30"
+                step="0.05" value="3.5" inputmode="decimal"><span class="unit">%</span></div>
+            <div class="lpr-row" id="lprWrap" hidden>
+              <div class="affix"><input id="lpr" name="lpr" type="number" min="0" max="10" step="0.05" value="2.85"
+                  inputmode="decimal"><span class="unit">% LPR</span></div>
+              <div class="affix"><input id="lprPoints" name="lprPoints" type="number" step="1" value="0"
+                  inputmode="numeric"><span class="unit">BP</span></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="years">贷款年限</label>
+            <div class="affix"><input id="years" name="years" type="number" min="1" max="40" step="1" value="30"
+                inputmode="numeric"><span class="unit">年</span></div>
+          </div>
+        </div>
+
+        <div class="field-grid" id="fundExtraWrap" hidden style="margin-top:14px">
+          <div class="field">
+            <label for="fundPrincipal">公积金贷款金额</label>
+            <div class="affix"><input id="fundPrincipal" name="fundPrincipal" type="number" min="0" step="10000"
+                value="400000" inputmode="numeric"><span class="unit">元</span></div>
+          </div>
+          <div class="field">
+            <label for="fundRate">公积金利率</label>
+            <div class="affix"><input id="fundRate" name="fundRate" type="number" min="0" max="20" step="0.05"
+                value="2.85" inputmode="decimal"><span class="unit">%</span></div>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>PITI 明细（可选）</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="tax">年房产税</label>
+              <div class="affix"><input id="tax" name="tax" type="number" min="0" step="500" value="12000"
+                  inputmode="numeric"><span class="unit">元/年</span></div>
+            </div>
+            <div class="field">
+              <label for="insurance">年保险费</label>
+              <div class="affix"><input id="insurance" name="insurance" type="number" min="0" step="500" value="3000"
+                  inputmode="numeric"><span class="unit">元/年</span></div>
+            </div>
+            <div class="field">
+              <label for="hoa">月物业费 HOA</label>
+              <div class="affix"><input id="hoa" name="hoa" type="number" min="0" step="50" value="0"
+                  inputmode="numeric"><span class="unit">元/月</span></div>
+            </div>
+            <div class="field">
+              <label for="pmi">月 PMI 保险</label>
+              <div class="affix"><input id="pmi" name="pmi" type="number" min="0" step="50" value="0"
+                  inputmode="numeric"><span class="unit">元/月</span></div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>提前还款（可选）</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="extra">每月额外还款 <span class="hint">改为 0 可看无提前还款效果</span></label>
+              <div class="affix"><input id="extra" name="extra" type="number" min="0" step="100" value="500"
+                  inputmode="numeric"><span class="unit">元/月</span></div>
+            </div>
+            <div class="field">
+              <label for="lump">一次性还款 <span class="hint">首期扣除，组合贷优先冲抵商贷</span></label>
+              <div class="affix"><input id="lump" name="lump" type="number" min="0" step="10000" value="0"
+                  inputmode="numeric"><span class="unit">元</span></div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>前期费用（可选，用于计算真实年化）</legend>
+          <div class="field-grid">
+            <div class="field">
+              <label for="fee">手续费</label>
+              <div class="affix"><input id="fee" name="fee" type="number" min="0" step="1000" value="0"
+                  inputmode="numeric"><span class="unit">元</span></div>
+            </div>
+            <div class="field">
+              <label for="appraisal">评估费</label>
+              <div class="affix"><input id="appraisal" name="appraisal" type="number" min="0" step="500" value="0"
+                  inputmode="numeric"><span class="unit">元</span></div>
+            </div>
+            <div class="field">
+              <label for="otherFee">其他费用</label>
+              <div class="affix"><input id="otherFee" name="otherFee" type="number" min="0" step="500" value="0"
+                  inputmode="numeric"><span class="unit">元</span></div>
+            </div>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- ============ 结果面板 ============ -->
+      <aside class="card result-panel" aria-labelledby="result-title" aria-live="polite">
+        <h2 id="result-title" class="sr-only" style="position:absolute;left:-9999px">计算结果</h2>
+
+        <div class="result-hero">
+          <div class="label" id="outTotalLabel">月供合计（PITI）</div>
+          <div class="value" id="outTotal">—<small>元/月</small></div>
+          <div class="hero-sub" id="outHeroSub" hidden></div>
+        </div>
+
+        <ul class="breakdown">
+          <li><span class="k" id="outPILabel">本金 + 利息</span><span class="v" id="outPI">—</span></li>
+          <li><span class="k">月房产税</span><span class="v" id="outTax">—</span></li>
+          <li><span class="k">月保险费</span><span class="v" id="outIns">—</span></li>
+          <li><span class="k">HOA 物业费</span><span class="v" id="outHoa">—</span></li>
+          <li><span class="k">PMI 保险</span><span class="v" id="outPmi">—</span></li>
+        </ul>
+
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="k">贷款总利息</div>
+            <div class="v" id="outInterest">—</div>
+          </div>
+          <div class="stat">
+            <div class="k">贷款总还款</div>
+            <div class="v" id="outRepay">—</div>
+          </div>
+          <div class="stat">
+            <div class="k">预计还清时间</div>
+            <div class="v" id="outPayoff">—</div>
+          </div>
+          <div class="stat">
+            <div class="k">还款期数</div>
+            <div class="v" id="outMonths">—</div>
+          </div>
+        </div>
+
+        <div class="apr-box" id="aprBox" hidden>
+          <div class="apr-head">
+            <span class="apr-k">真实年化利率（APR）</span>
+            <span class="apr-v" id="outAPR">—</span>
+          </div>
+          <div class="apr-desc" id="aprDesc"></div>
+        </div>
+
+        <a class="cta" href="#compare" aria-label="对比两种提前还款策略">
+          <span>对比两种提前还款策略</span><span class="arrow">→</span>
+        </a>
+        <p class="cta-note">当前为站内跳转。面向国内用户时，金融产品营销链接须指向持牌机构自营平台，接入前请确认合规路径。</p>
+      </aside>
+
+    </div>
+
+    <!-- ============ 提前还款对比 ============ -->
+    <section class="card compare" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">提前还款对比：缩短年限 vs 减少月供</h2>
+      <div class="compare-grid">
+
+        <article class="strategy" id="cardA">
+          <h3>策略 A：缩短年限 <span class="tag">期限缩短</span></h3>
+          <div class="srow"><span class="k" id="aPayLabel">新月供（含额外还款）</span><span class="v" id="aPay">—</span></div>
+          <div class="srow"><span class="k">还清时间</span><span class="v" id="aTime">—</span></div>
+          <div class="srow"><span class="k">还款期数</span><span class="v" id="aMonths">—</span></div>
+          <div class="srow"><span class="k">节省利息</span><span class="v save" id="aSave">—</span></div>
+          <div class="srow"><span class="k">总利息</span><span class="v" id="aInterest">—</span></div>
+        </article>
+
+        <article class="strategy" id="cardB">
+          <h3>策略 B：减少月供 <span class="tag">期限不变</span></h3>
+          <div class="srow"><span class="k" id="bPayLabel">新月供（本金利息）</span><span class="v" id="bPay">—</span></div>
+          <div class="srow"><span class="k">还清时间</span><span class="v" id="bTime">—</span></div>
+          <div class="srow"><span class="k">还款期数</span><span class="v" id="bMonths">—</span></div>
+          <div class="srow"><span class="k">节省利息</span><span class="v save" id="bSave">—</span></div>
+          <div class="srow"><span class="k">总利息</span><span class="v" id="bInterest">—</span></div>
+          <div class="note" id="bNote" hidden></div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============ 本金/利息分布图 ============ -->
+    <section class="card chart" aria-labelledby="chart-title">
+      <h2 id="chart-title">本金与利息的年度分布</h2>
+      <div class="chart-legend">
+        <span><i class="swatch p"></i>本金</span>
+        <span><i class="swatch i"></i>利息</span>
+      </div>
+      <figure class="chart-figure">
+        <svg id="chartSvg" class="chart-svg" viewBox="0 0 760 240" role="img" aria-label="按年展示本金与利息分布的堆叠柱状图"></svg>
+        <figcaption id="chartCaption">每根柱子代表一年的还款额，下段为本金、上段为利息。等额本息下还款前期利息占绝大比例，随着余额下降，本金占比逐年上升。图表跟随上方输入实时更新。
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ 摊销表 ============ -->
+    <section class="card amort" aria-labelledby="amort-title">
+      <h2 id="amort-title">逐月摊销表</h2>
+      <div class="table-scroll">
+        <table id="amortTable">
+          <thead>
+            <tr>
+              <th>期数</th>
+              <th>月供</th>
+              <th>本金</th>
+              <th>利息</th>
+              <th>剩余余额</th>
+            </tr>
+          </thead>
+          <tbody id="amortBody">
+            <!-- 清理掉原有的硬编码假数据 -->
+            <tr class="empty-row"><td colspan="5">正在计算...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="btn" id="toggleAll" type="button" aria-expanded="false">展开全部 <span id="totalCount">360</span>
+        期</button>
+    </section>
+
+    <!-- ============ 支撑内容 ============ -->
+    <section class="card content" aria-labelledby="content-title">
+      <h2 id="content-title">计算说明与解读</h2>
+
+      <h2>等额本息和等额本金，怎么选？</h2>
+      <p>
+        <strong>等额本息</strong>每月还款额固定，前期利息占比高、本金占比低，总利息较高，但月供可预期，适合收入稳定、希望每月支出固定的人。<strong>等额本金</strong>每月偿还的本金固定，利息随剩余本金下降而减少，月供逐月递减，总利息较低，但前期月供压力较大，适合当前收入较高、希望少付利息的人。
+      </p>
+      <div class="example">示例：贷款 <b>100 万元</b>、<b>3.5%</b>、<b>30 年</b>。等额本息月供约 <b>4,490.45 元</b>，总利息约 <b>616,561
+          元</b>；等额本金首月月供约 <b>5,694.44 元</b>，逐月递减至末月约 <b>2,786.81 元</b>，总利息约 <b>526,458 元</b>。等额本金比等额本息少付约 <b>9
+          万元</b>利息，代价是前几年月供更高。</div>
+
+      <h2>商业贷款、公积金贷款和组合贷款怎么选？</h2>
+      <p>
+        公积金贷款利率通常明显低于商业贷款，但额度有上限；商业贷款额度灵活、放款快；组合贷款是公积金额度不足时，剩余部分用商业贷款补足，兼顾低利率与额度需求，但办理流程相对复杂。选择时以当地公积金中心的可贷额度和银行的实际报价为准。
+      </p>
+      <div class="example">示例：总贷款 <b>140 万元</b>、<b>30 年</b>、等额本息。纯商业贷（<b>3.5%</b>）月供约 <b>6,286.63 元</b>；若拆成公积金 <b>40
+          万元</b>（<b>2.85%</b>）+ 商贷 <b>100 万元</b>（<b>3.5%</b>），月供约 <b>6,144.69 元</b>，每月少还约 <b>142 元</b>，30 年合计少付约 <b>5.1
+          万元</b>。</div>
+
+      <h2>真实年化利率（APR）和名义利率有什么区别？</h2>
+      <p>名义利率是合同上标注的利率，只反映利息成本；<strong>APR（Annual Percentage Rate）</strong>把手续费、评估费等前期费用计入，反映贷款的实际年化成本。例如名义利率
+        <b>3.5%</b>、收取 <b>1%</b> 手续费，APR 会高于 3.5%。用 APR 对比不同银行的报价，比只比名义利率更公平。</p>
+      <div class="example">示例：贷款 <b>100 万元</b>、<b>3.5%</b>、<b>30 年</b>、等额本息，手续费 <b>1 万元</b>。名义月供 <b>4,490.45
+          元</b>不变，但实际到手 <b>99 万元</b>，用 IRR 反解得到的 APR 约 <b>3.58%</b>，比名义利率高约 <b>0.08 个百分点</b>。费用越高、期限越短，APR 与名义利率的差距越明显。
+      </div>
+
+      <h2>PITI 是什么？为什么月供 ≠ 本金 + 利息</h2>
+      <p>PITI
+        是<strong>本金（Principal）、利息（Interest）、房产税（Taxes）、房屋保险（Insurance）</strong>四项的缩写。只按本金加利息估算月供，会系统性低估每月真实负担。实际支出还应加上
+        HOA 物业费和 PMI 私人抵押贷款保险（首付低于 20% 时通常需要）。</p>
+      <div class="example">示例（等额本息）：贷款 <b>100 万元</b>、年利率 <b>3.5%</b>、<b>30 年</b>，本金利息月供约 <b>4,490.45 元</b>；若年房产税
+        <b>12,000 元</b>、年保险 <b>3,000 元</b>，则月均税费保险 <b>1,250 元</b>，PITI 合计约 <b>5,740.45 元</b>，比纯月供高约 <b>28%</b>。
+      </div>
+
+      <h2>摊销表怎么看？本金与利息的比例如何随时间变化</h2>
+      <p>
+        摊销表逐月列出月供、本金、利息与剩余余额。等额本息下，<strong>还款初期利息占比高、本金占比低</strong>；随着余额下降，利息逐月减少、本金逐月增加。等额本金下，<strong>每月本金固定</strong>，利息逐月减少，月供逐月递减。查看“剩余余额”列，可以判断在任一时点提前还款的实际效果——余额越高，提前还款节省的利息越多。上方的年度分布图把这一趋势可视化。
+      </p>
+      <div class="example">示例（等额本息，以无提前还款为基准）：贷款 <b>100 万元</b>、<b>3.5%</b>、<b>30 年</b>，第 <b>1 期</b>利息 <b>2,916.67
+          元</b>、本金仅
+        <b>1,573.87 元</b>；到第 <b>180 期</b>（第 15 年），利息降至约 <b>1,850 元</b>、本金升至约 <b>2,640 元</b>。前 15 年偿还的利息约占总利息的
+        <b>65%</b>。
+      </div>
+
+      <h2>提前还款选“缩短年限”还是“减少月供”？</h2>
+      <p>
+        <strong>缩短年限</strong>：月供不变，额外还款全部冲抵本金，还清时间提前，总利息节省最多，适合现金流稳定、希望尽快无债的人。<strong>减少月供</strong>：一次性还一部分本金后，按剩余期限重算月供，每月压力下降，但总利息节省较少，适合收入波动或希望保留现金流的人。两种还款方式、三种贷款类型下，这一选择逻辑一致。
+      </p>
+      <div class="example">示例（等额本息）：贷款 <b>100 万元</b>、<b>3.5%</b>、<b>30 年</b>，每月额外还款 <b>500 元</b>。策略 A 可将还清时间提前约 <b>3
+          年</b>，节省利息约 <b>11 万元</b>；若改为一次性还款 <b>10 万元</b>，策略 B 月供可降至约 <b>4,041 元</b>，总利息节省约 <b>7 万元</b>。具体数值以页面上方实时计算为准。
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="card faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">常见问题</h2>
+
+      <details open>
+        <summary>等额本息和等额本金有什么区别？</summary>
+        <p>
+          等额本息每月还款额固定，前期利息占比高、本金占比低，总利息较高，适合收入稳定、希望月供可预期的人。等额本金每月偿还的本金固定，利息随剩余本金下降而减少，月供逐月递减，总利息较低，但前期月供压力较大，适合当前收入较高、希望少付利息的人。
+        </p>
+      </details>
+
+      <details>
+        <summary>PITI 包含哪些费用？</summary>
+        <p>PITI 是本金（Principal）、利息（Interest）、房产税（Taxes）、房屋保险（Insurance）四项的缩写。实际月供还应考虑 HOA 物业费和 PMI
+          私人抵押贷款保险。只按本金加利息估算，会系统性低估每月真实负担。</p>
+      </details>
+
+      <details>
+        <summary>真实年化利率（APR）和名义利率有什么区别？</summary>
+        <p>名义利率是合同上标注的利率，只反映利息成本；APR 把手续费、评估费等前期费用计入，反映贷款的实际年化成本。例如名义利率 3.5%、收取 1%
+          手续费，APR 会高于 3.5%。用 APR 对比不同银行的报价更公平。</p>
+      </details>
+
+      <details>
+        <summary>商业贷款、公积金贷款和组合贷款怎么选？</summary>
+        <p>公积金贷款利率通常明显低于商业贷款，但额度有上限。商业贷款额度灵活、放款快。组合贷款是公积金贷款额度不足时，剩余部分用商业贷款补足，兼顾低利率与额度需求，但办理流程相对复杂。</p>
+      </details>
+
+      <details>
+        <summary>提前还款选“缩短年限”还是“减少月供”？</summary>
+        <p>
+          缩短年限指月供不变、额外还款全部冲抵本金，还清时间提前、总利息节省最多，适合现金流稳定、希望尽快无债的人。减少月供指一次性还一部分本金后按剩余期限重算月供，每月压力下降但总利息节省较少，适合收入波动或希望保留现金流的人。
+        </p>
+      </details>
+
+      <details>
+        <summary>摊销表怎么看？</summary>
+        <p>
+          摊销表逐月列出月供、本金、利息与剩余余额。等额本息下还款初期利息占比高、本金占比低，随着余额下降，利息逐月减少、本金逐月增加；等额本金下每月本金固定，利息逐月减少，月供逐月递减。查看“剩余余额”列可以判断在任一时点提前还款的实际效果。
+        </p>
+      </details>
+
+      <details>
+        <summary>月供占收入多少算合理？</summary>
+        <p>常见的审慎标准是月供不超过税后月收入的 28%–35%。若超过 40%，遇到利率上行或收入波动时还款压力会显著放大。建议用本工具的 PITI
+          合计而非仅本金利息月供来评估。等额本金前期月供较高，评估时以首年月供为准更稳妥。</p>
+      </details>
+
+      <details>
+        <summary>页面用的是年化利率还是月利率？</summary>
+        <p>输入的年利率为年化名义利率，工具内部按月复利换算为月利率（年利率 ÷ 12）进行摊销计算，与国内银行房贷的算法一致。</p>
+      </details>
+    </section>
+
+    <div class="disclaimer">
+      <p>
+        <strong>免责声明：</strong>本工具仅提供数学计算，计算结果基于用户输入，不构成贷款建议或产品推荐，不代表任何金融机构的实际报价。页面不包含贷款产品的营销或转接链接。实际贷款条件、利率、费用与额度以持牌金融机构的合同及当地公积金中心政策为准。
+      </p>
+    </div>
+
+    <!-- ============ 相关工具 ============ -->
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title">相关工具</h2>
+            <div class="related-grid">
+        <a class="related-item" href="../../tools/prepayment-calculator/">
+          <span class="related-name">提前还款计算器</span>
+          <span class="related-desc">提前还一笔钱，对比缩短年限与减少月供的利息节省</span>
+        </a>
+        <a class="related-item" href="../../tools/loan-compare/">
+          <span class="related-name">贷款方案对比</span>
+          <span class="related-desc">并排比较两家银行或两种利率方案的总成本差异</span>
+        </a>
+        <a class="related-item" href="../../tools/apr-calculator/">
+          <span class="related-name">APR 真实年化计算器</span>
+          <span class="related-desc">输入手续费与评估费，反解贷款的真实年化成本</span>
+        </a>
+        <a class="related-item" href="../../tools/amortization-table/">
+          <span class="related-name">摊销表查询</span>
+          <span class="related-desc">按年份查看任意一笔贷款的剩余本金与已付利息</span>
+        </a>
+        <a class="related-item" href="../../tools/prepayment-strategy/">
+          <span class="related-name">提前还款策略对比器</span>
+          <span class="related-desc">对比多种提前还款策略的利息节省与还清时间</span>
+        </a>
+        <a class="related-item" href="../../tools/lpr-repricing/">
+          <span class="related-name">LPR 重定价模拟器</span>
+          <span class="related-desc">模拟 LPR 基点调整后的贷款月供与总利息变化</span>
+        </a>
+        <a class="related-item" href="../../tools/combo-loan-payoff/">
+          <span class="related-name">组合贷先还哪一笔</span>
+          <span class="related-desc">商贷与公积金贷提前还款优先级模拟</span>
+        </a>
+        <a class="related-item" href="../../tools/irr-calculator/">
+          <span class="related-name">车贷/消费贷真实年化（IRR）反算器</span>
+          <span class="related-desc">输入贷款金额、月供、期数与前期费用，反解贷款的真实年化利率</span>
+        </a>
+        <a class="related-item" href="../../tools/bonus-tax/">
+          <span class="related-name">年终奖“二选一”对比计算器</span>
+          <span class="related-desc">对比单独计税与并入综合所得的个税差异，含跳档预警</span>
+        </a>
+        <a class="related-item" href="../../tools/flexible-employment-social-security/">
+          <span class="related-name">灵活就业社保回本计算器</span>
+          <span class="related-desc">模拟社保缴费后的养老金回收年限</span>
+        </a>
+        <a class="related-item" href="../../tools/deposit-compare/">
+          <span class="related-name">存款“平替”收益对比器</span>
+          <span class="related-desc">对比存款与理财产品预期收益</span>
+        </a>
+        <a class="related-item" href="../../tools/pension-account/">
+          <span class="related-name">个人养老金账户节税与收益计算器</span>
+          <span class="related-desc">每年12000元缴纳的节税效果与账户收益</span>
+        </a>
+              <a class="related-item" href="../../tools/bookkeeping/">
+          <span class="related-name">记账（轻量版）</span>
+          <span class="related-desc">极简收支记账，月度统计与趋势图表</span>
+        </a>
+</div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------- 工具函数 ---------- */
+      var fmt = function (n, d) {
+        d = d || 0;
+        if (!isFinite(n)) return '—';
+        return n.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+      };
+      var num = function (v, fallback) {
+        var n = parseFloat(v);
+        return isFinite(n) && n >= 0 ? n : (fallback || 0);
+      };
+      var signedNum = function (v, fallback) {
+        var n = parseFloat(v);
+        return isFinite(n) ? n : (fallback || 0);
+      };
+      var addMonths = function (months) {
+        var d = new Date();
+        d.setDate(1);
+        d.setMonth(d.getMonth() + months);
+        return d.getFullYear() + '年' + (d.getMonth() + 1) + '月';
+      };
+      var shortNum = function (v) {
+        if (!isFinite(v)) return '—';
+        if (v >= 10000) {
+          var w = v / 10000;
+          return (Math.abs(w - Math.round(w)) < 0.05 ? Math.round(w) : w.toFixed(1)) + '万';
+        }
+        return Math.round(v).toString();
+      };
+      var niceStep = function (v) {
+        if (!isFinite(v) || v <= 0) return 1;
+        var exp = Math.floor(Math.log10(v));
+        var base = Math.pow(10, exp);
+        var m = v / base;
+        var nice = m <= 1 ? 1 : (m <= 2 ? 2 : (m <= 5 ? 5 : 10));
+        return nice * base;
+      };
+
+      /* ---------- 计算核心：等额本息 ---------- */
+      function calcPayment(P, i, n) {
+        if (n <= 0) return 0;
+        if (P <= 0) return 0;
+        if (i === 0) return P / n;
+        var f = Math.pow(1 + i, n);
+        // 修复：防止极端利率导致 Infinity
+        if (!isFinite(f)) return P * i; 
+        return P * i * f / (f - 1);
+      }
+
+      function buildScheduleEqualPayment(P, i, N, monthlyPayment, extraMonthly, lumpSum) {
+        var rows = [];
+        var balance = Math.max(0, P - lumpSum);
+        var totalInterest = 0;
+        var totalPaid = lumpSum;
+        var month = 0;
+        var cap = N + 600;
+
+        while (balance > 0.005 && month < cap) {
+          month++;
+          var interest = balance * i;
+          var principalPaid = monthlyPayment + extraMonthly - interest;
+          var payment = monthlyPayment + extraMonthly;
+
+          if (principalPaid >= balance) {
+            principalPaid = balance;
+            payment = balance + interest;
+            balance = 0;
+          } else {
+            balance -= principalPaid;
+          }
+
+          totalInterest += interest;
+          totalPaid += payment;
+
+          // 修复：第一期时，把 lumpSum 合并到月供和本金中，保证明细对账
+          var rowPayment = payment;
+          var rowPrincipal = principalPaid;
+          if (month === 1 && lumpSum > 0) {
+            rowPayment += lumpSum;
+            rowPrincipal += lumpSum;
+          }
+
+          rows.push({ month: month, payment: rowPayment, principal: rowPrincipal, interest: interest, balance: balance });
+        }
+        return { rows: rows, totalInterest: totalInterest, totalPaid: totalPaid, months: month };
+      }
+
+      /* ---------- 计算核心：等额本金 ---------- */
+      function buildScheduleEqualPrincipal(P, i, N, extraMonthly, lumpSum, shortenTerm) {
+        var rows = [];
+        var balance = Math.max(0, P - lumpSum);
+        var basePrincipal = shortenTerm ? (P / N) : (balance / N);
+        var monthlyPrincipal = basePrincipal + (shortenTerm ? extraMonthly : 0);
+        var totalInterest = 0;
+        var totalPaid = lumpSum;
+        var month = 0;
+        var cap = N + 600;
+
+        while (balance > 0.005 && month < cap) {
+          month++;
+          var interest = balance * i;
+          var principalPaid = Math.min(monthlyPrincipal, balance);
+          var payment = principalPaid + interest;
+
+          balance -= principalPaid;
+          totalInterest += interest;
+          totalPaid += payment;
+
+          // 修复：第一期时，把 lumpSum 合并到月供和本金中，保证明细对账
+          var rowPayment = payment;
+          var rowPrincipal = principalPaid;
+          if (month === 1 && lumpSum > 0) {
+            rowPayment += lumpSum;
+            rowPrincipal += lumpSum;
+          }
+
+          rows.push({ month: month, payment: rowPayment, principal: rowPrincipal, interest: interest, balance: balance });
+        }
+        return { rows: rows, totalInterest: totalInterest, totalPaid: totalPaid, months: month };
+      }
+
+      /* ---------- 多段合并 ---------- */
+      function mergeSchedules(schedules) {
+        var maxN = 0;
+        schedules.forEach(function (s) { if (s.rows.length > maxN) maxN = s.rows.length; });
+        var rows = [];
+        for (var t = 0; t < maxN; t++) {
+          var payment = 0, principal = 0, interest = 0, balance = 0;
+          schedules.forEach(function (sch) {
+            if (t < sch.rows.length) {
+              payment += sch.rows[t].payment;
+              principal += sch.rows[t].principal;
+              interest += sch.rows[t].interest;
+              balance += sch.rows[t].balance;
+            }
+          });
+          if (payment > 0.005 || balance > 0.005) {
+            rows.push({ month: t + 1, payment: payment, principal: principal, interest: interest, balance: balance });
+          }
+        }
+        var totalInterest = 0, totalPaid = 0;
+        schedules.forEach(function (s) { totalInterest += s.totalInterest; totalPaid += s.totalPaid; });
+        return { rows: rows, totalInterest: totalInterest, totalPaid: totalPaid, months: rows.length };
+      }
+
+      /* ---------- 场景计算（支持组合贷） ---------- */
+      /**
+       * @param segments [{P, i, N}]，第一段为主段（商贷），应用 extra/lump
+       * @param extraMonthly 每月额外还款
+       * @param lumpSum 一次性还款
+       * @param mode 'equal-payment' | 'equal-principal'
+       * @param strategy 'base' | 'A' | 'B'
+       */
+      function computeScenario(segments, extraMonthly, lumpSum, mode, strategy) {
+        var validSegs = segments.filter(function (s) { return s.P > 0.005 && s.N > 0; });
+        if (validSegs.length === 0) {
+          return { rows: [], totalInterest: 0, totalPaid: 0, months: 0 };
+        }
+
+        var schedules = validSegs.map(function (seg, idx) {
+          var isMain = idx === 0;
+          var extra = isMain ? extraMonthly : 0;
+          var lump = isMain ? lumpSum : 0;
+
+          if (mode === 'equal-payment') {
+            var m = calcPayment(seg.P, seg.i, seg.N);
+            if (strategy === 'base') {
+              return buildScheduleEqualPayment(seg.P, seg.i, seg.N, m, 0, 0);
+            } else if (strategy === 'A') {
+              return buildScheduleEqualPayment(seg.P, seg.i, seg.N, m, extra, lump);
+            } else {
+              var remainP = Math.max(0, seg.P - lump);
+              var newM = calcPayment(remainP, seg.i, seg.N);
+              return buildScheduleEqualPayment(seg.P, seg.i, seg.N, newM, 0, lump);
+            }
+          } else {
+            if (strategy === 'base') {
+              return buildScheduleEqualPrincipal(seg.P, seg.i, seg.N, 0, 0, true);
+            } else if (strategy === 'A') {
+              return buildScheduleEqualPrincipal(seg.P, seg.i, seg.N, extra, lump, true);
+            } else {
+              return buildScheduleEqualPrincipal(seg.P, seg.i, seg.N, 0, lump, false);
+            }
+          }
+        });
+
+        return schedules.length === 1 ? schedules[0] : mergeSchedules(schedules);
+      }
+
+      /* ---------- APR（IRR 二分法） ---------- */
+      function computeAPR(loanAmount, fees, schedule) {
+        if (fees <= 0 || loanAmount <= 0) return null;
+        var netProceeds = loanAmount - fees;
+        if (netProceeds <= 0) return null;
+        if (!schedule.rows.length) return null;
+
+        var lo = 0, hi = 1.0;
+        for (var iter = 0; iter < 100; iter++) {
+          var mid = (lo + hi) / 2;
+          var pv = 0;
+          for (var t = 0; t < schedule.rows.length; t++) {
+            pv += schedule.rows[t].payment / Math.pow(1 + mid, t + 1);
+          }
+          if (pv > netProceeds) lo = mid; else hi = mid;
+        }
+        var monthlyRate = (lo + hi) / 2;
+        return monthlyRate * 12 * 100;
+      }
+
+      /* ---------- DOM ---------- */
+      var $ = function (id) { return document.getElementById(id); };
+      var inputs = {
+        principal: $('principal'), rate: $('rate'), years: $('years'),
+        tax: $('tax'), insurance: $('insurance'), hoa: $('hoa'), pmi: $('pmi'),
+        extra: $('extra'), lump: $('lump'),
+        lpr: $('lpr'), lprPoints: $('lprPoints'),
+        fundPrincipal: $('fundPrincipal'), fundRate: $('fundRate'),
+        fee: $('fee'), appraisal: $('appraisal'), otherFee: $('otherFee')
+      };
+      var modeRadios = document.querySelectorAll('input[name="repayMode"]');
+      var loanTypeRadios = document.querySelectorAll('input[name="loanType"]');
+      var modeNote = $('modeNote');
+      var loanTypeNote = $('loanTypeNote');
+      var principalLabel = $('principalLabel');
+      var rateLabel = $('rateLabel');
+      var rateModeToggle = $('rateModeToggle');
+      var rateDirectWrap = $('rateDirectWrap');
+      var lprWrap = $('lprWrap');
+      var fundExtraWrap = $('fundExtraWrap');
+      var aprBox = $('aprBox');
+
+      var out = {
+        totalLabel: $('outTotalLabel'), total: $('outTotal'), heroSub: $('outHeroSub'),
+        piLabel: $('outPILabel'), pi: $('outPI'), tax: $('outTax'), ins: $('outIns'),
+        hoa: $('outHoa'), pmi: $('outPmi'), interest: $('outInterest'),
+        repay: $('outRepay'), payoff: $('outPayoff'), months: $('outMonths'),
+        apr: $('outAPR'), aprDesc: $('aprDesc')
+      };
+      var cmp = {
+        aPayLabel: $('aPayLabel'), aPay: $('aPay'), aTime: $('aTime'), aMonths: $('aMonths'), aSave: $('aSave'), aInterest: $('aInterest'),
+        bPayLabel: $('bPayLabel'), bPay: $('bPay'), bTime: $('bTime'), bMonths: $('bMonths'), bSave: $('bSave'), bInterest: $('bInterest'),
+        bNote: $('bNote'), cardA: $('cardA'), cardB: $('cardB')
+      };
+      var amortBody = $('amortBody');
+      var toggleBtn = $('toggleAll');
+      var totalCount = $('totalCount');
+      var chartSvg = $('chartSvg');
+      var chartCaption = $('chartCaption');
+
+      var expanded = false;
+      var visibleCount = 12;
+      var lastSchedule = [];
+
+      /* ---------- 状态 ---------- */
+      var state = {
+        loanType: 'commercial',
+        rateMode: 'direct'
+      };
+      var RATE_DEFAULTS = { commercial: 3.5, fund: 2.85, combined: 3.5 };
+      var FUND_RATE_DEFAULT = 2.85;
+      var currentDefaultRate = 3.5;
+
+      var MODE_TEXT = {
+        'equal-payment': {
+          note: '等额本息：每月月供固定，前期利息占比高，总利息较高，月供可预期。',
+          totalLabel: '月供合计（PITI）',
+          piLabel: '本金 + 利息',
+          aPayLabel: '新月供（含额外还款）',
+          bPayLabel: '新月供（本金利息）',
+          chartCaption: '每根柱子代表一年的还款额，下段为本金、上段为利息。等额本息下还款前期利息占绝大比例，随着余额下降，本金占比逐年上升。图表跟随上方输入实时更新。'
+        },
+        'equal-principal': {
+          note: '等额本金：每月偿还本金固定，利息逐月减少，月供逐月递减，总利息较低，但前期月供压力较大。',
+          totalLabel: '首月月供（PITI）',
+          piLabel: '首月本金 + 利息',
+          aPayLabel: '首月月供（含额外还款）',
+          bPayLabel: '首月月供（本金利息）',
+          chartCaption: '每根柱子代表一年的还款额，下段为本金、上段为利息。等额本金下每年偿还的本金基本固定，利息逐年下降，柱子总高度逐年降低。图表跟随上方输入实时更新。'
+        }
+      };
+
+      function currentMode() {
+        for (var k = 0; k < modeRadios.length; k++) {
+          if (modeRadios[k].checked) return modeRadios[k].value;
+        }
+        return 'equal-payment';
+      }
+
+      function currentLoanType() {
+        for (var k = 0; k < loanTypeRadios.length; k++) {
+          if (loanTypeRadios[k].checked) return loanTypeRadios[k].value;
+        }
+        return 'commercial';
+      }
+
+      function getEffectiveRate() {
+        if (state.rateMode === 'lpr') {
+          var lpr = num(inputs.lpr.value, 0);
+          var points = signedNum(inputs.lprPoints.value, 0);
+          return lpr + points / 100;
+        }
+        return num(inputs.rate.value, 0);
+      }
+
+      function getSegments() {
+        var loanType = state.loanType;
+        var years = num(inputs.years.value, 1);
+        var N = Math.max(1, Math.round(years * 12));
+        var P = num(inputs.principal.value, 0);
+        var rate = getEffectiveRate();
+
+        if (loanType === 'combined') {
+          var fundP = num(inputs.fundPrincipal.value, 0);
+          var fundRate = num(inputs.fundRate.value, 0);
+          var segs = [];
+          if (P > 0) segs.push({ P: P, i: rate / 100 / 12, N: N, label: '商贷' });
+          if (fundP > 0) segs.push({ P: fundP, i: fundRate / 100 / 12, N: N, label: '公积金' });
+          return segs;
+        }
+        if (P <= 0) return [];
+        return [{ P: P, i: rate / 100 / 12, N: N, label: loanType === 'fund' ? '公积金' : '商贷' }];
+      }
+
+      function totalPrincipal(segments) {
+        var t = 0;
+        segments.forEach(function (s) { t += s.P; });
+        return t;
+      }
+
+      function totalFees() {
+        return num(inputs.fee.value, 0) + num(inputs.appraisal.value, 0) + num(inputs.otherFee.value, 0);
+      }
+
+      /* ---------- URL 参数同步 ---------- */
+      var urlNumKeys = ['principal', 'rate', 'years', 'tax', 'insurance', 'hoa', 'pmi', 'extra', 'lump',
+        'lpr', 'lprPoints', 'fundPrincipal', 'fundRate', 'fee', 'appraisal', 'otherFee'];
+
+      function readFromURL() {
+        var params;
+        try { params = new URLSearchParams(location.search); } catch (e) { return; }
+        urlNumKeys.forEach(function (key) {
+          if (!inputs[key]) return;
+          if (!params.has(key)) return;
+          var v = parseFloat(params.get(key));
+          if (isFinite(v)) inputs[key].value = v;
+        });
+        var m = params.get('mode');
+        if (m === 'equal-principal' || m === 'equal-payment') {
+          for (var k = 0; k < modeRadios.length; k++) {
+            modeRadios[k].checked = (modeRadios[k].value === m);
+          }
+        }
+        var lt = params.get('loanType');
+        if (lt === 'commercial' || lt === 'fund' || lt === 'combined') {
+          for (var j = 0; j < loanTypeRadios.length; j++) {
+            loanTypeRadios[j].checked = (loanTypeRadios[j].value === lt);
+          }
+          state.loanType = lt;
+        }
+        var rm = params.get('rateMode');
+        if (rm === 'direct' || rm === 'lpr') {
+          setRateMode(rm, false);
+        }
+      }
+
+      function writeToURL() {
+        var params = new URLSearchParams();
+        urlNumKeys.forEach(function (key) {
+          var el = inputs[key];
+          if (!el) return;
+          if (String(el.value) !== String(el.defaultValue)) params.set(key, el.value);
+        });
+        var mode = currentMode();
+        if (mode !== 'equal-payment') params.set('mode', mode);
+        if (state.loanType !== 'commercial') params.set('loanType', state.loanType);
+        if (state.rateMode !== 'direct') params.set('rateMode', state.rateMode);
+        var qs = params.toString();
+        var url = location.pathname + (qs ? '?' + qs : '') + location.hash;
+        try { history.replaceState(null, '', url); } catch (e) { }
+      }
+
+      /* ---------- 利率输入方式切换 ---------- */
+      function setRateMode(mode, doRecalc) {
+        state.rateMode = mode;
+        var btns = rateModeToggle.querySelectorAll('.rate-mode-btn');
+        for (var k = 0; k < btns.length; k++) {
+          btns[k].classList.toggle('active', btns[k].getAttribute('data-rate-mode') === mode);
+        }
+        rateDirectWrap.hidden = (mode !== 'direct');
+        lprWrap.hidden = (mode !== 'lpr');
+        if (doRecalc !== false) recalc();
+      }
+
+      /* ---------- 贷款类型切换 ---------- */
+      function onLoanTypeChange(doRecalc) {
+        var newType = currentLoanType();
+        var prevType = state.loanType;
+        state.loanType = newType;
+
+        var newDefault = RATE_DEFAULTS[newType];
+        var currentVal = parseFloat(inputs.rate.value);
+        if (!isFinite(currentVal) || Math.abs(currentVal - currentDefaultRate) < 0.001) {
+          inputs.rate.value = newDefault;
+        }
+        currentDefaultRate = newDefault;
+
+        fundExtraWrap.hidden = (newType !== 'combined');
+        if (newType === 'combined' && !parseFloat(inputs.fundRate.value)) {
+          inputs.fundRate.value = FUND_RATE_DEFAULT;
+        }
+
+        if (doRecalc !== false) recalc();
+      }
+
+      /* ---------- 图表渲染 ---------- */
+      function renderChart(rows) {
+        var W = 760, H = 240;
+        var padL = 56, padR = 10, padT = 12, padB = 28;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+
+        var years = [];
+        for (var k = 0; k < rows.length; k++) {
+          var yi = Math.floor(k / 12);
+          if (!years[yi]) years[yi] = { p: 0, i: 0 };
+          years[yi].p += rows[k].principal;
+          years[yi].i += rows[k].interest;
+        }
+        var n = years.length;
+        if (n === 0) {
+          chartSvg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" font-size="14" fill="var(--ink-mute)">请输入有效的贷款金额与年限</text>';
+          return;
+        }
+
+        var maxTotal = 0;
+        for (var j = 0; j < n; j++) maxTotal = Math.max(maxTotal, years[j].p + years[j].i);
+        if (maxTotal <= 0) maxTotal = 1;
+
+        var step = niceStep(maxTotal / 4);
+        var top = Math.ceil(maxTotal / step) * step;
+        var gridCount = Math.round(top / step);
+
+        var bandW = plotW / n;
+        var barW = Math.max(1, bandW * 0.72);
+        var parts = [];
+
+        for (var g = 0; g <= gridCount; g++) {
+          var val = step * g;
+          var y = padT + plotH - (val / top) * plotH;
+          parts.push('<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--chart-grid)" stroke-width="1"/>');
+          parts.push('<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--ink-mute)">' + shortNum(val) + '</text>');
+        }
+
+        for (var b = 0; b < n; b++) {
+          var x = padL + bandW * b + (bandW - barW) / 2;
+          var hp = (years[b].p / top) * plotH;
+          var hi = (years[b].i / top) * plotH;
+          var yp = padT + plotH - hp;
+          var yiRect = yp - hi;
+
+          if (hi > 0.5) {
+            parts.push('<rect x="' + x + '" y="' + yiRect + '" width="' + barW + '" height="' + hi + '" fill="var(--chart-interest)" rx="1"><title>第 ' + (b + 1) + ' 年 · 利息 ' + fmt(years[b].i, 0) + ' 元</title></rect>');
+          }
+          if (hp > 0.5) {
+            parts.push('<rect x="' + x + '" y="' + yp + '" width="' + barW + '" height="' + hp + '" fill="var(--chart-principal)" rx="1"><title>第 ' + (b + 1) + ' 年 · 本金 ' + fmt(years[b].p, 0) + ' 元</title></rect>');
+          }
+        }
+
+        var marks = [0];
+        [5, 10, 15, 20, 25, 30, 35, 40].forEach(function (m) {
+          if (m < n && marks.indexOf(m - 1) < 0) marks.push(m - 1);
+        });
+        if (marks.indexOf(n - 1) < 0) marks.push(n - 1);
+        marks.sort(function (a, b) { return a - b; });
+
+        marks.forEach(function (idx) {
+          var cx = padL + bandW * idx + bandW / 2;
+          parts.push('<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--ink-mute)">' + (idx + 1) + '年</text>');
+        });
+
+        chartSvg.innerHTML = parts.join('');
+      }
+
+      /* ---------- 摊销表渲染 ---------- */
+      function renderAmort(rows) {
+        lastSchedule = rows;
+        var total = rows.length;
+        if (visibleCount > total) visibleCount = total;
+
+        var limit = expanded ? visibleCount : Math.min(12, total);
+        var html = '';
+        for (var k = 0; k < limit; k++) {
+          var r = rows[k];
+          html += '<tr><td>第 ' + r.month + ' 期</td>' +
+            '<td>' + fmt(r.payment, 2) + '</td>' +
+            '<td>' + fmt(r.principal, 2) + '</td>' +
+            '<td>' + fmt(r.interest, 2) + '</td>' +
+            '<td>' + fmt(r.balance, 2) + '</td></tr>';
+        }
+        amortBody.innerHTML = html || '<tr class="empty-row"><td colspan="5">请输入有效的贷款金额与年限</td></tr>';
+        totalCount.textContent = total || 0;
+
+        if (expanded) {
+          if (visibleCount >= total) {
+            toggleBtn.firstChild.textContent = '收起至前 12 期';
+          } else {
+            toggleBtn.firstChild.textContent = '再展开 100 期（已显示 ' + visibleCount + ' 期）';
+          }
+        } else {
+          toggleBtn.firstChild.textContent = '展开全部 ';
+        }
+      }
+
+      /* ---------- 标签更新 ---------- */
+      function updateLabels() {
+        var mode = currentMode();
+        var loanType = state.loanType;
+        var text = MODE_TEXT[mode];
+
+        modeNote.textContent = text.note;
+        out.totalLabel.textContent = text.totalLabel;
+        out.piLabel.textContent = text.piLabel;
+        cmp.aPayLabel.textContent = text.aPayLabel;
+        cmp.bPayLabel.textContent = text.bPayLabel;
+        chartCaption.textContent = text.chartCaption;
+
+        if (loanType === 'combined') {
+          principalLabel.innerHTML = '商贷金额 <span class="hint">本金</span>';
+          rateLabel.innerHTML = '商贷利率 <span class="hint">年化名义利率</span>';
+          loanTypeNote.textContent = '组合贷款：商贷与公积金分别计算，合计展示月供与总利息。提前还款优先冲抵商贷。';
+        } else if (loanType === 'fund') {
+          principalLabel.innerHTML = '公积金贷款金额 <span class="hint">本金</span>';
+          rateLabel.innerHTML = '公积金利率 <span class="hint">年化利率</span>';
+          loanTypeNote.textContent = '公积金贷款：利率通常低于商业贷款，额度与当地公积金中心政策相关。';
+        } else {
+          principalLabel.innerHTML = '贷款金额 <span class="hint">本金</span>';
+          rateLabel.innerHTML = '年利率 <span class="hint">年化名义利率</span>';
+          loanTypeNote.textContent = '商业贷款：利率以 LPR 加点方式定价，实际利率以银行为准。';
+        }
+      }
+
+      /* ---------- 主计算 ---------- */
+      function recalc() {
+        updateLabels();
+
+        var mode = currentMode();
+        var segments = getSegments();
+        var extra = num(inputs.extra.value, 0);
+        var lump = num(inputs.lump.value, 0);
+        var taxYear = num(inputs.tax.value, 0);
+        var insYear = num(inputs.insurance.value, 0);
+        var hoa = num(inputs.hoa.value, 0);
+        var pmi = num(inputs.pmi.value, 0);
+        var monthlyTax = taxYear / 12;
+        var monthlyIns = insYear / 12;
+
+        if (segments.length === 0) {
+          out.total.innerHTML = '—<small>元/月</small>';
+          out.pi.textContent = '—';
+          out.tax.textContent = fmt(monthlyTax, 2) + ' 元';
+          out.ins.textContent = fmt(monthlyIns, 2) + ' 元';
+          out.hoa.textContent = fmt(hoa, 2) + ' 元';
+          out.pmi.textContent = fmt(pmi, 2) + ' 元';
+          out.interest.textContent = '—';
+          out.repay.textContent = '—';
+          out.payoff.textContent = '—';
+          out.months.textContent = '—';
+          out.heroSub.hidden = true;
+          aprBox.hidden = true;
+          cmp.aPay.textContent = '—';
+          cmp.aTime.textContent = '—';
+          cmp.aMonths.textContent = '—';
+          cmp.aSave.textContent = '—';
+          cmp.aInterest.textContent = '—';
+          cmp.bPay.textContent = '—';
+          cmp.bTime.textContent = '—';
+          cmp.bMonths.textContent = '—';
+          cmp.bSave.textContent = '—';
+          cmp.bInterest.textContent = '—';
+          cmp.bNote.hidden = true;
+          cmp.cardA.classList.remove('best');
+          cmp.cardB.classList.remove('best');
+          renderAmort([]);
+          renderChart([]);
+          writeToURL();
+          return;
+        }
+
+        var base = computeScenario(segments, 0, 0, mode, 'base');
+        var schedA = computeScenario(segments, extra, lump, mode, 'A');
+        var schedB = computeScenario(segments, 0, lump, mode, 'B');
+
+        /* 首月 / 末月本金利息 */
+        var firstPI = 0;
+        var lastPI = 0;
+        segments.forEach(function (s) {
+          if (mode === 'equal-payment') {
+            var m = calcPayment(s.P, s.i, s.N);
+            firstPI += m;
+            lastPI += m;
+          } else {
+            firstPI += s.P / s.N + s.P * s.i;
+            lastPI += s.P / s.N + (s.P / s.N) * s.i;
+          }
+        });
+
+        var firstPITI = firstPI + monthlyTax + monthlyIns + hoa + pmi;
+
+        out.total.innerHTML = fmt(firstPITI, 2) + '<small>元/月</small>';
+        out.pi.textContent = fmt(firstPI, 2) + ' 元';
+        out.tax.textContent = fmt(monthlyTax, 2) + ' 元';
+        out.ins.textContent = fmt(monthlyIns, 2) + ' 元';
+        out.hoa.textContent = fmt(hoa, 2) + ' 元';
+        out.pmi.textContent = fmt(pmi, 2) + ' 元';
+        out.interest.textContent = fmt(base.totalInterest, 0) + ' 元';
+        out.repay.textContent = fmt(base.totalPaid, 0) + ' 元';
+        out.payoff.textContent = addMonths(base.months);
+        out.months.textContent = base.months + ' 期';
+
+        if (mode === 'equal-principal') {
+          // 修复：动态计算考虑提前还款后的末月月供
+          var actualLastPI = schedA.rows.length ? schedA.rows[schedA.rows.length - 1].payment : lastPI;
+          out.heroSub.hidden = false;
+          out.heroSub.textContent = '月供逐月递减，末月约 ' + fmt(actualLastPI + monthlyTax + monthlyIns + hoa + pmi, 2) + ' 元';
+        } else {
+          out.heroSub.hidden = true;
+        }
+
+        /* APR */
+        var fees = totalFees();
+        var loanAmt = totalPrincipal(segments);
+        if (fees > 0 && loanAmt > 0) {
+          var apr = computeAPR(loanAmt, fees, base);
+          if (apr !== null && isFinite(apr)) {
+            aprBox.hidden = false;
+            out.apr.textContent = apr.toFixed(2) + '%';
+
+            var nominalRate;
+            if (segments.length === 1) {
+              nominalRate = segments[0].i * 12 * 100;
+            } else {
+              var weighted = 0;
+              segments.forEach(function (s) { weighted += s.P * s.i * 12 * 100; });
+              nominalRate = weighted / loanAmt;
+            }
+            var diff = apr - nominalRate;
+            var sign = diff >= 0 ? '高出' : '低于';
+            out.aprDesc.textContent = '费用合计 ' + fmt(fees, 0) + ' 元。' +
+              (segments.length === 1 ? '名义利率 ' + nominalRate.toFixed(2) + '%，' : '加权名义利率 ' + nominalRate.toFixed(2) + '%，') +
+              'APR ' + sign + ' ' + Math.abs(diff).toFixed(2) + ' 个百分点。基于无提前还款的合同还款计划计算。';
+          } else {
+            aprBox.hidden = true;
+          }
+        } else {
+          aprBox.hidden = true;
+        }
+
+        /* 策略 A */
+        var aFirst = schedA.rows.length ? schedA.rows[0].payment : 0;
+        cmp.aPay.textContent = fmt(aFirst, 2) + ' 元/月';
+        cmp.aTime.textContent = addMonths(schedA.months);
+        cmp.aMonths.textContent = schedA.months + ' 期';
+        cmp.aSave.textContent = fmt(Math.max(0, base.totalInterest - schedA.totalInterest), 0) + ' 元';
+        cmp.aInterest.textContent = fmt(schedA.totalInterest, 0) + ' 元';
+
+        /* 策略 B */
+        var bFirst = schedB.rows.length ? schedB.rows[0].payment : 0;
+        cmp.bPay.textContent = fmt(bFirst, 2) + ' 元/月';
+        cmp.bTime.textContent = addMonths(schedB.months);
+        cmp.bMonths.textContent = schedB.months + ' 期';
+        cmp.bSave.textContent = fmt(Math.max(0, base.totalInterest - schedB.totalInterest), 0) + ' 元';
+        cmp.bInterest.textContent = fmt(schedB.totalInterest, 0) + ' 元';
+
+        if (extra > 0 && lump === 0) {
+          cmp.bNote.hidden = false;
+          cmp.bNote.textContent = mode === 'equal-payment'
+            ? '每月额外还款在“减少月供”策略下不生效：期限不变时，多还本金只会让月供等额下降，净节省为 0。如需用每月额外还款省钱，请参考策略 A。'
+            : '每月额外还款在“减少月供”策略下不生效：等额本金期限不变时，多还本金只会让每月本金等额下降，总利息不变。如需用每月额外还款省钱，请参考策略 A。';
+        } else {
+          cmp.bNote.hidden = true;
+        }
+
+        var saveA = Math.max(0, base.totalInterest - schedA.totalInterest);
+        var saveB = Math.max(0, base.totalInterest - schedB.totalInterest);
+        cmp.cardA.classList.toggle('best', saveA > saveB && saveA > 0);
+        cmp.cardB.classList.toggle('best', saveB > saveA && saveB > 0);
+
+        var actualRows = schedA.rows.length ? schedA.rows : base.rows;
+        visibleCount = 12;
+        renderAmort(actualRows);
+        renderChart(actualRows);
+        writeToURL();
+      }
+
+      /* ---------- 事件 ---------- */
+      var timer = null;
+      function onInput() {
+        clearTimeout(timer);
+        timer = setTimeout(recalc, 180);
+      }
+
+      Object.keys(inputs).forEach(function (key) {
+        var el = inputs[key];
+        if (el) el.addEventListener('input', onInput);
+      });
+
+      for (var r = 0; r < modeRadios.length; r++) {
+        modeRadios[r].addEventListener('change', recalc);
+      }
+      for (var lt = 0; lt < loanTypeRadios.length; lt++) {
+        loanTypeRadios[lt].addEventListener('change', function () { onLoanTypeChange(true); });
+      }
+
+      rateModeToggle.addEventListener('click', function (e) {
+        var btn = e.target.closest('.rate-mode-btn');
+        if (!btn) return;
+        setRateMode(btn.getAttribute('data-rate-mode'), true);
+      });
+
+      toggleBtn.addEventListener('click', function () {
+        var total = lastSchedule.length;
+        if (!expanded) {
+          expanded = true;
+          visibleCount = Math.min(100, total);
+        } else if (visibleCount < total) {
+          visibleCount = Math.min(visibleCount + 100, total);
+        } else {
+          expanded = false;
+          visibleCount = 12;
+        }
+        toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        renderAmort(lastSchedule);
+      });
+
+      readFromURL();
+      onLoanTypeChange(false);
+      recalc();
+    })();
+  </script>
+  <script>
+    (function () {
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+
+      function updateThemeLabel(theme) {
+        if (themeLabel) {
+          themeLabel.textContent = theme === 'light' ? '暗色' : '亮色';
+        }
+      }
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          window.ThemeManager.toggleTheme();
+        });
+      }
+
+      window.addEventListener('theme:changed', function (e) {
+        updateThemeLabel(e.detail.theme);
+      });
+
+      if (themeLabel) {
+        updateThemeLabel(window.ThemeManager.getTheme());
+      }
+    })();
+  </script>
+<script src="../../assets/footer.js"></script>
+</body>
+
+</html>

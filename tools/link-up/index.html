@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="robots" content="index, follow" />
+<meta name="description" content="连连看 - 经典配对游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
+<meta name="keywords" content="连连看, 配对游戏, 益智游戏, 经典游戏, 在线游戏, Link Up" />
+<title data-i18n="glinkTitle">连连看 - 经典配对游戏</title>
+<meta property="og:title" content="连连看 - 经典配对游戏" />
+<meta property="og:description" content="连连看 - 经典配对游戏，纯前端实现，支持移动端，无需登录即可游玩。" />
+<meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+<script src="../../assets/i18n.js"></script>
+<script src="../../assets/theme.js"></script>
+<script src="../../assets/sfx.js"></script>
+<style>
+  /* ============ Toolion 设计变量 ============ */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --bg: #f4f6fa;
+    --card: #fff;
+    --ink: #14213d;
+    --ink-soft: #4a5568;
+    --ink-mute: #718096;
+    --line: #e2e8f0;
+    --line-soft: #eef2f7;
+    --brand: #0f4c81;
+    --brand-soft: #e8f1f9;
+    --accent: #0a7d5a;
+    --accent-soft: #e6f5ef;
+    --accent-border: #bfe6d6;
+    --warn: #b45309;
+    --warn-soft: #fef3e2;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    --surface-soft: #f8fafc;
+    --input-bg: #fff;
+    --btn-bg: #fff;
+    --btn-hover-border: #c7dcee;
+    --focus-ring: rgba(15, 76, 129, .12);
+    --backdrop: rgba(15, 23, 42, 0.5);
+
+    /* 连连看专用 */
+    --tile-bg: #fff;
+    --tile-border: #e2e8f0;
+    --tile-hover-bg: #f8fafc;
+    --tile-selected-bg: #e8f1f9;
+    --tile-selected-border: #0f4c81;
+    --tile-hint-bg: #e6f5ef;
+    --tile-hint-border: #0a7d5a;
+    --link-color: #0f4c81;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --ink: #f8fafc;
+    --ink-soft: #cbd5e1;
+    --ink-mute: #94a3b8;
+    --line: #334155;
+    --line-soft: #26303b;
+    --brand: #38bdf8;
+    --brand-soft: rgba(56, 189, 248, 0.15);
+    --accent: #34d399;
+    --accent-soft: rgba(52, 211, 153, 0.15);
+    --accent-border: #1e5c47;
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.15);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.15);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    --surface-soft: #1a222b;
+    --input-bg: #0f172a;
+    --btn-bg: #182029;
+    --btn-hover-border: #2f4a63;
+    --focus-ring: rgba(56, 189, 248, 0.25);
+    --backdrop: rgba(0, 0, 0, 0.65);
+
+    --tile-bg: #0f172a;
+    --tile-border: #334155;
+    --tile-hover-bg: #1a222b;
+    --tile-selected-bg: rgba(56, 189, 248, 0.15);
+    --tile-selected-border: #38bdf8;
+    --tile-hint-bg: rgba(52, 211, 153, 0.15);
+    --tile-hint-border: #34d399;
+    --link-color: #38bdf8;
+  }
+
+  /* ============ 基础 ============ */
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-mute); }
+
+  /* ============ 顶部导航栏 ============ */
+  .app-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding:  10px max(16px, calc((100% - 1160px) / 2 + 20px));
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    flex: 0 0 auto;
+    min-height: 54px;
+    z-index: 50;
+    position: sticky;
+    top: 0;
+  }
+
+  .nav-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-mute);
+    text-decoration: none;
+    transition: border-color .15s, color .15s, background-color .15s;
+    flex: 0 0 auto;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .nav-back:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+
+  .nav-icon {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--brand-soft);
+    color: var(--brand);
+    flex: 0 0 auto;
+    font-size: 16px;
+  }
+
+  .nav-brand {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .nav-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-subtitle {
+    font-size: 0.7rem;
+    color: var(--ink-mute);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background-color .15s;
+    flex: 0 0 auto;
+    line-height: 1;
+  }
+  .btn-icon:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .btn-icon:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .btn-icon .icon-svg { width: 15px; height: 15px; }
+
+  .btn-icon.sfx-btn[aria-pressed="true"] {
+    color: var(--brand);
+    border-color: var(--accent-border);
+    background: var(--brand-soft);
+  }
+
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: border-color .15s, color .15s, background-color .15s;
+  }
+  .btn-pill:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .btn-pill:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .btn-pill .icon-svg { width: 13px; height: 13px; }
+
+  /* ============ 主内容 ============ */
+  .app-body {
+    flex: 1 0 auto;
+    display: flex;
+    justify-content: center;
+    padding: 20px 16px;
+    padding-bottom: calc(20px + 72px);
+    background: var(--bg);
+  }
+
+  .content-wrap {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ============ 状态卡 ============ */
+  .game-status-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    flex: 0 0 auto;
+  }
+
+  .difficulty-row {
+    display: flex;
+    gap: 6px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface-soft);
+  }
+  .difficulty-btn {
+    flex: 1;
+    padding: 7px 12px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-mute);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+    min-height: 32px;
+  }
+  .difficulty-btn:hover {
+    background: var(--card);
+    color: var(--ink-soft);
+  }
+  .difficulty-btn.active {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .difficulty-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  .score-row {
+    display: flex;
+    gap: 8px;
+  }
+  .score-card {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 8px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    text-align: center;
+  }
+  .score-label {
+    font-size: 11px;
+    color: var(--ink-mute);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .score-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+  #score { color: var(--brand); }
+  #timer { color: var(--ink); }
+  #pairs { color: var(--accent); }
+  #best  { color: var(--brand); }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color .15s, background-color .15s, color .15s, opacity .15s;
+    min-height: 40px;
+    flex: 1;
+  }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .btn-primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { opacity: 0.8; }
+  .btn-secondary {
+    background: var(--btn-bg);
+    border-color: var(--line);
+    color: var(--ink-soft);
+  }
+  .btn-secondary:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+
+  /* ============ 棋盘 ============ */
+  .board-wrap {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    flex-shrink: 0;
+  }
+
+  .game-board {
+    display: grid;
+    gap: var(--cell-gap, 2px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 5px;
+    box-shadow: var(--shadow);
+    touch-action: manipulation;
+    width: fit-content;
+  }
+
+  .cell {
+    width: var(--cell-size, 48px);
+    height: var(--cell-size, 48px);
+    background: var(--tile-bg);
+    border: 1px solid var(--tile-border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--cell-size, 48px) * 0.58);
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: background-color .12s, border-color .12s, transform .1s, box-shadow .12s;
+  }
+  .cell:hover {
+    background: var(--tile-hover-bg);
+    border-color: var(--brand);
+  }
+  .cell:active { transform: scale(0.94); }
+
+  .cell.selected {
+    background: var(--tile-selected-bg);
+    border-color: var(--tile-selected-border);
+    box-shadow: 0 0 0 2px var(--tile-selected-border);
+  }
+
+  .cell.hint {
+    background: var(--tile-hint-bg);
+    border-color: var(--tile-hint-border);
+    box-shadow: 0 0 0 2px var(--tile-hint-border);
+  }
+
+  .cell.matched {
+    animation: linkPop 0.28s ease forwards;
+  }
+
+  @keyframes linkPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.18); }
+    100% { transform: scale(0); opacity: 0; }
+  }
+
+  .link-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 5;
+  }
+
+  /* ============ 操作提示 ============ */
+  .game-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-mute);
+    line-height: 1.6;
+    padding: 4px 8px;
+  }
+
+  /* ============ 帮助面板 ============ */
+  .help-panel {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 16px;
+  }
+  .help-panel.show { display: flex; }
+
+  .help-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px;
+    max-width: 420px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .help-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .help-card h3 .help-emoji { font-size: 18px; }
+
+  .help-card ul { list-style: none; margin: 0 0 18px; padding: 0; }
+  .help-card li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .help-card li:last-child { margin-bottom: 0; }
+  .help-card li .help-dot {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .help-card li b { color: var(--ink); font-weight: 600; }
+
+  .help-close {
+    width: 100%;
+    padding: 9px 16px;
+    min-height: 40px;
+    border: 1px solid var(--brand);
+    border-radius: 9px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .help-close:hover { opacity: 0.9; }
+
+  /* ============ 结束遮罩 ============ */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    backdrop-filter: blur(2px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 150;
+    padding: 16px;
+  }
+  .overlay.show { display: flex; }
+
+  .overlay-inner {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 24px 24px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .overlay h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .overlay p {
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .overlay .controls { display: block; }
+  .overlay .btn { width: 100%; }
+
+  /* ============ 移动端 ============ */
+  @media (max-width: 768px) {
+    .app-header { padding: 8px 12px; gap: 6px; min-height: 52px; }
+    .nav-icon { display: none; }
+    .nav-subtitle { display: none; }
+    .nav-title { font-size: 0.9rem; }
+    .header-actions { gap: 4px; margin-left: auto; }
+
+    .btn-pill .btn-label { display: none; }
+    .btn-pill {
+      width: 34px;
+      min-width: 34px;
+      padding: 0;
+      gap: 0;
+    }
+    .btn-pill .icon-svg { width: 15px; height: 15px; }
+
+    .app-body {
+      padding: 12px;
+      padding-bottom: calc(12px + 72px);
+    }
+    .content-wrap { gap: 12px; }
+
+    .game-status-card { padding: 12px; gap: 10px; }
+    .score-row { gap: 6px; }
+    .score-card { padding: 8px 6px; }
+    .score-value { font-size: 17px; }
+    .score-label { font-size: 10.5px; letter-spacing: 0; }
+    .controls .btn { min-height: 42px; font-size: 13px; padding: 9px 10px; }
+    .difficulty-btn { padding: 6px 10px; font-size: 12px; min-height: 30px; }
+
+    .game-board { gap: 2px; padding: 5px; }
+    .cell { border-radius: 6px; }
+
+    .help-card {
+      padding: 18px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      align-self: flex-end;
+      max-height: 90vh;
+      max-width: 100%;
+    }
+    .help-panel, .overlay { align-items: flex-end; padding: 0; }
+    .overlay-inner {
+      border-radius: var(--radius) var(--radius) 0 0;
+      max-width: 100%;
+      padding: 24px 20px 28px;
+    }
+
+    .help-card h3 { font-size: 15px; margin-bottom: 14px; }
+    .help-card li { font-size: 12.5px; margin-bottom: 10px; }
+    .help-close { min-height: 44px; }
+  }
+
+  @media (max-width: 480px) {
+    .score-value { font-size: 15px; }
+    .score-label { font-size: 10px; }
+    .score-card { padding: 7px 4px; }
+    .game-hint { font-size: 11px; }
+  }
+
+  @media (max-width: 380px) {
+    .nav-title { font-size: 0.85rem; }
+    .btn-icon { width: 32px; height: 32px; }
+    .btn-pill { width: 32px; min-width: 32px; }
+    .score-value { font-size: 14px; }
+    .score-label { font-size: 9.5px; }
+    .difficulty-btn { font-size: 11.5px; padding: 5px 8px; }
+    .cell { border-radius: 5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+<style id="related-tools-style">
+.related-section{margin-top:8px}
+.related-section h2{font-size:1.05rem;font-weight:700;color:var(--ink,#14213d);margin:0 0 12px}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.related-item{display:block;padding:12px 14px;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:var(--card,#fff);text-decoration:none;color:var(--ink,#14213d);transition:border-color .15s,background-color .15s;min-width:0;box-shadow:var(--shadow,0 1px 2px rgba(16,24,40,.04))}
+.related-item:hover{border-color:var(--brand,#0f4c81);background:var(--brand-soft,#e8f1f9)}
+.related-name{display:block;font-weight:600;font-size:13.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink,#14213d)}
+.related-desc{display:block;font-size:12px;color:var(--ink-mute,#718096);line-height:1.55}
+@media(max-width:767px){.related-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<header class="app-header">
+  <a class="nav-back" href="../../index.html" title="返回主页"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+  <div class="nav-icon">🔗</div>
+  <div class="nav-brand">
+    <div class="nav-title" data-i18n="glinkName">连连看</div>
+    <div class="nav-subtitle" data-i18n="glinkSubtitle">点击两个相同图案，路径不被打断即可消除</div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn-icon sfx-btn" data-sfx-toggle title="开启音效" data-i18n-title="gsfxOn" aria-label="Toggle sound">🔇</button>
+    <button type="button" id="help-btn" class="btn-icon" data-i18n-title="glinkHelp" title="游戏帮助" aria-label="Help">?</button>
+    <button type="button" id="theme-toggle-btn" class="btn-pill" data-i18n-title="glinkThemeToggle" title="切换主题">
+      <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/>
+        <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/>
+        <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/>
+        <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/>
+        <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/>
+      </svg>
+      <span class="btn-label" id="theme-label" data-i18n="glinkThemeDark">暗色</span>
+    </button>
+    <button type="button" id="lang-switch-btn" class="btn-pill" title="Switch language">
+      <svg class="icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="2" y1="12" x2="22" y2="12"/>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      <span class="btn-label" id="lang-label" data-i18n="langSwitch">EN</span>
+    </button>
+  </div>
+</header>
+
+<!-- 主内容 -->
+<main class="app-body">
+  <div class="content-wrap">
+
+    <div class="game-status-card">
+      <div class="difficulty-row">
+        <button type="button" class="difficulty-btn active" data-level="easy" data-i18n="glinkEasy">简单</button>
+        <button type="button" class="difficulty-btn" data-level="medium" data-i18n="glinkMedium">中等</button>
+        <button type="button" class="difficulty-btn" data-level="hard" data-i18n="glinkHard">困难</button>
+      </div>
+      <div class="score-row">
+        <div class="score-card">
+          <div class="score-label" data-i18n="glinkScore">得分</div>
+          <div class="score-value" id="score">0</div>
+        </div>
+        <div class="score-card">
+          <div class="score-label" data-i18n="glinkTime">用时</div>
+          <div class="score-value" id="timer">0:00</div>
+        </div>
+        <div class="score-card">
+          <div class="score-label" data-i18n="glinkPairs">剩余</div>
+          <div class="score-value" id="pairs">0</div>
+        </div>
+        <div class="score-card">
+          <div class="score-label" data-i18n="glinkBest">最高分</div>
+          <div class="score-value" id="best">-</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn btn-secondary" data-i18n="glinkShuffle" onclick="game.shuffle()">洗牌</button>
+        <button type="button" class="btn btn-secondary" data-i18n="glinkHint" onclick="game.hint()">提示</button>
+        <button type="button" class="btn btn-primary" data-i18n="glinkNewGame" onclick="game.newGame()">重新开始</button>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="game-board" id="board"></div>
+      <svg class="link-layer" id="linkLayer"></svg>
+    </div>
+
+    <p class="game-hint" data-i18n="glinkHint2">电脑 / 手机：点击两个相同图案即可配对</p>
+
+  <section class="related-section" aria-labelledby="related-title">
+  <h2 id="related-title">相关应用</h2>
+  <div class="related-grid"></div>
+</section>
+  </div>
+</main>
+
+<!-- 帮助面板 -->
+<div class="help-panel" id="help-panel">
+  <div class="help-card">
+    <h3><span class="help-emoji">🔗</span><span data-i18n="glinkHelpTitle">游戏帮助</span></h3>
+    <ul>
+      <li><span class="help-dot">1</span><span data-i18n="glinkHelpRule1">点击<b>两个相同图案</b>的方块，若它们之间没有其它方块阻挡（横竖直走，最多转弯两次），即可成功配对消除。</span></li>
+      <li><span class="help-dot">2</span><span data-i18n="glinkHelpRule2">配对成功后会画出<b>连接线</b>，并获得分数；分数越高、剩余时间越多越好。</span></li>
+      <li><span class="help-dot">3</span><span data-i18n="glinkHelpRule3">点错或无法连通时方块会取消选中，可重新选择。</span></li>
+      <li><span class="help-dot">4</span><span data-i18n="glinkHelpRule4">「提示」会高亮一对可消除的方块；「洗牌」会重新排列剩余方块。如果无解会自动洗牌。</span></li>
+      <li><span class="help-dot">5</span><span data-i18n="glinkHelpRule5">消除<b>全部配对</b>即通关，上方可切换 <b>简单 / 中等 / 困难</b> 三种难度。</span></li>
+    </ul>
+    <button type="button" class="help-close" id="help-close" data-i18n="glinkHelpClose">知道了</button>
+  </div>
+</div>
+
+<!-- 结束遮罩 -->
+<div class="overlay" id="overlay">
+  <div class="overlay-inner">
+    <h2 id="overlayTitle" data-i18n="glinkWinTitle">全部消除！</h2>
+    <p id="overlayMsg"></p>
+    <div class="controls">
+      <button type="button" class="btn btn-primary" data-i18n="glinkPlayAgain" onclick="game.newGame()">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+  const boardEl = document.getElementById('board');
+  const linkLayer = document.getElementById('linkLayer');
+  const scoreEl = document.getElementById('score');
+  const timerEl = document.getElementById('timer');
+  const pairsEl = document.getElementById('pairs');
+  const bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay');
+  const overlayTitle = document.getElementById('overlayTitle');
+  const overlayMsg = document.getElementById('overlayMsg');
+
+  const ICONS = ['🍎','🍌','🍇','🍓','🥝','🍑','🍍','🍒','🥑','🍐','🍊','🍋'];
+
+  // 棋盘内边距 + 边框（与 .game-board CSS 保持一致）
+  const BOARD_PADDING = 5;
+  const BOARD_BORDER = 1;
+  // 单元格间距（与 .game-board 的 gap 保持一致）
+  const CELL_GAP = 2;
+  const MAX_CELL = 48;
+
+  const LEVELS = {
+    easy:   { rows: 6,  cols: 6,  types: 6 },
+    medium: { rows: 8,  cols: 8,  types: 8 },
+    hard:   { rows: 10, cols: 10, types: 12 },
+  };
+
+  let currentLevel = 'easy';
+  let rows, cols, typeCount;
+  let grid = [];        // grid[r][c] = { icon } 或 null
+  let selected = null;  // { r, c }
+  let score = 0;
+  let bestScore = 0;
+  let pairsLeft = 0;
+  let totalPairs = 0;
+  let gameOver = false;
+  let started = false;
+  let startTime = 0;
+  let timerId = null;
+  let linkTimer = null;
+  let isAnimating = false; // 防止动画期间误触
+
+  // ---- 棋盘逻辑 ----
+  function at(r, c) {
+    if (r < 0 || r >= rows || c < 0 || c >= cols) return null;
+    return grid[r][c];
+  }
+  function isEmpty(r, c) {
+    if (r < 0 || r >= rows || c < 0 || c >= cols) return true; // 棋盘外视为空
+    return grid[r][c] === null;
+  }
+  function rowClear(r, c1, c2) {
+    if (r < 0 || r >= rows) return true; // 棋盘外视为空
+    const [a, b] = c1 < c2 ? [c1, c2] : [c2, c1];
+    for (let c = a + 1; c < b; c++) {
+      if (c < 0 || c >= cols) continue; // 棋盘外视为空
+      if (grid[r][c] !== null) return false;
+    }
+    return true;
+  }
+  function colClear(c, r1, r2) {
+    if (c < 0 || c >= cols) return true; // 棋盘外视为空
+    const [a, b] = r1 < r2 ? [r1, r2] : [r2, r1];
+    for (let r = a + 1; r < b; r++) {
+      if (r < 0 || r >= rows) continue; // 棋盘外视为空
+      if (grid[r][c] !== null) return false;
+    }
+    return true;
+  }
+
+  // 核心：返回路径点数组（最多 3 段折线）或 null
+  function findPath(r1, c1, r2, c2) {
+    if (r1 === r2 && c1 === c2) return null;
+    
+    // 1. 直线连接
+    if (r1 === r2 && rowClear(r1, c1, c2)) {
+      return [[r1, c1], [r1, c2]];
+    }
+    if (c1 === c2 && colClear(c1, r1, r2)) {
+      return [[r1, c1], [r2, c2]];
+    }
+    
+    // 2. 一个拐角
+    if (isEmpty(r1, c2) && rowClear(r1, c1, c2) && colClear(c2, r1, r2)) {
+      return [[r1, c1], [r1, c2], [r2, c2]];
+    }
+    if (isEmpty(r2, c1) && colClear(c1, r1, r2) && rowClear(r2, c1, c2)) {
+      return [[r1, c1], [r2, c1], [r2, c2]];
+    }
+
+    // 3. 两个拐角 (走外圈或U型)
+    // 遍历 A 行方向上的所有空位
+    for (let c = -1; c <= cols; c++) {
+      if (c === c1) continue;
+      if (!isEmpty(r1, c)) continue;
+      if (!rowClear(r1, c1, c)) continue;
+      
+      // 从 (r1, c) 到 (r2, c2) 寻找直连或单拐
+      if (c === c2 && colClear(c2, r1, r2)) {
+         return [[r1, c1], [r1, c], [r2, c2]];
+      }
+      if (isEmpty(r2, c) && colClear(c, r1, r2) && rowClear(r2, c, c2)) {
+         return [[r1, c1], [r1, c], [r2, c], [r2, c2]];
+      }
+    }
+
+    // 遍历 A 列方向上的所有空位
+    for (let r = -1; r <= rows; r++) {
+      if (r === r1) continue;
+      if (!isEmpty(r, c1)) continue;
+      if (!colClear(c1, r1, r)) continue;
+      
+      // 从 (r, c1) 到 (r2, c2) 寻找直连或单拐
+      if (r === r2 && rowClear(r2, c1, c2)) {
+         return [[r1, c1], [r, c1], [r2, c2]];
+      }
+      if (isEmpty(r, c2) && rowClear(r, c1, c2) && colClear(c2, r, r2)) {
+         return [[r1, c1], [r, c1], [r, c2], [r2, c2]];
+      }
+    }
+    
+    return null;
+  }
+
+  function canConnect(r1, c1, r2, c2) {
+    if (!grid[r1][c1] || !grid[r2][c2]) return false;
+    if (grid[r1][c1].icon !== grid[r2][c2].icon) return false;
+    return findPath(r1, c1, r2, c2) !== null;
+  }
+
+  // ---- 生成与洗牌 ----
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function buildPairs() {
+    const total = rows * cols;
+    const half = total / 2;
+    const pool = [];
+    for (let i = 0; i < half; i++) {
+      const icon = ICONS[i % typeCount];
+      pool.push(icon, icon);
+    }
+    shuffleArray(pool);
+    return pool;
+  }
+
+  // 检测是否还有可消除的对
+  function hasValidMove() {
+    for (let r1 = 0; r1 < rows; r1++) {
+      for (let c1 = 0; c1 < cols; c1++) {
+        if (!grid[r1][c1]) continue;
+        for (let r2 = r1; r2 < rows; r2++) {
+          for (let c2 = 0; c2 < cols; c2++) {
+            if (r1 === r2 && c1 === c2) continue;
+            if (!grid[r2][c2]) continue;
+            if (grid[r1][c1].icon !== grid[r2][c2].icon) continue;
+            if (findPath(r1, c1, r2, c2)) return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  function newGame(level) {
+    if (level) currentLevel = level;
+    const cfg = LEVELS[currentLevel] || LEVELS.easy;
+    rows = cfg.rows;
+    cols = cfg.cols;
+    typeCount = cfg.types;
+    score = 0;
+    selected = null;
+    gameOver = false;
+    started = false;
+    isAnimating = false;
+    clearInterval(timerId);
+    timerId = null;
+    startTime = 0;
+    timerEl.textContent = '0:00';
+    scoreEl.textContent = '0';
+    hideOverlay();
+    clearLink();
+
+    bestScore = 0;
+    try {
+      const stored = localStorage.getItem('linkup_best_' + currentLevel);
+      if (stored !== null) bestScore = parseInt(stored, 10) || 0;
+    } catch (e) {}
+    bestEl.textContent = bestScore ? bestScore : '-';
+
+    const pool = buildPairs();
+    grid = [];
+    let k = 0;
+    for (let r = 0; r < rows; r++) {
+      grid[r] = [];
+      for (let c = 0; c < cols; c++) {
+        grid[r][c] = { icon: pool[k++] };
+      }
+    }
+    totalPairs = (rows * cols) / 2;
+    pairsLeft = totalPairs;
+    pairsEl.textContent = String(pairsLeft);
+    
+    // 确保初始有解
+    autoShuffleIfDead();
+    render();
+  }
+
+  function shuffleData() {
+    const remaining = [];
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++)
+        if (grid[r][c]) remaining.push(grid[r][c].icon);
+    shuffleArray(remaining);
+    let k = 0;
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++)
+        if (grid[r][c]) grid[r][c].icon = remaining[k++];
+  }
+
+  function shuffle() {
+    if (gameOver) return;
+    if (isAnimating) return;
+    shuffleData();
+    selected = null;
+    clearLink();
+    render();
+    // 可能洗牌后还是死局
+    autoShuffleIfDead();
+    if (window.SFX) window.SFX.play('tap');
+  }
+
+  function autoShuffleIfDead() {
+    if (pairsLeft === 0) return;
+    if (hasValidMove()) return;
+    
+    let attempts = 0;
+    while (!hasValidMove() && attempts < 100) {
+      shuffleData();
+      attempts++;
+    }
+  }
+
+  // ---- 渲染 ----
+  function calcCellSize() {
+    const appBody = document.querySelector('.app-body');
+    let avail;
+    if (appBody) {
+      const cs = getComputedStyle(appBody);
+      avail = appBody.clientWidth
+        - (parseFloat(cs.paddingLeft) || 0)
+        - (parseFloat(cs.paddingRight) || 0);
+    } else {
+      avail = document.documentElement.clientWidth || window.innerWidth;
+    }
+    avail = Math.min(avail, 560);
+
+    const chrome = (BOARD_PADDING + BOARD_BORDER) * 2;
+    const totalGap = (cols - 1) * CELL_GAP;
+    const size = Math.floor((avail - chrome - totalGap) / cols);
+    return Math.max(20, Math.min(MAX_CELL, size));
+  }
+
+  function render() {
+    boardEl.innerHTML = '';
+    const size = calcCellSize();
+    boardEl.style.setProperty('--cell-size', size + 'px');
+    boardEl.style.setProperty('--cell-gap', CELL_GAP + 'px');
+    boardEl.style.gridTemplateColumns = `repeat(${cols}, var(--cell-size, 48px))`;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cell = grid[r][c];
+        const el = document.createElement('div');
+        el.className = 'cell';
+        el.dataset.r = r;
+        el.dataset.c = c;
+        if (cell) {
+          el.textContent = cell.icon;
+          if (selected && selected.r === r && selected.c === c) el.classList.add('selected');
+        }
+        el.addEventListener('click', () => onCellClick(r, c));
+        boardEl.appendChild(el);
+      }
+    }
+    requestAnimationFrame(updateLinkLayer);
+  }
+
+  // ---- 连线绘制 ----
+  function cellCenter(r, c) {
+    const cs = getComputedStyle(boardEl);
+    const size = parseFloat(cs.getPropertyValue('--cell-size')) || 48;
+    const gap = parseFloat(cs.getPropertyValue('--cell-gap')) || CELL_GAP;
+    const pad = parseFloat(cs.paddingLeft) || BOARD_PADDING;
+    return {
+      x: pad + c * (size + gap) + size / 2,
+      y: pad + r * (size + gap) + size / 2
+    };
+  }
+
+  function drawLink(path) {
+    clearLink();
+    if (!path) return;
+    const rect = boardEl.getBoundingClientRect();
+    linkLayer.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
+    linkLayer.setAttribute('width', rect.width);
+    linkLayer.setAttribute('height', rect.height);
+
+    const pts = path.map(([r, c]) => cellCenter(r, c));
+    const ns = 'http://www.w3.org/2000/svg';
+    const pathEl = document.createElementNS(ns, 'path');
+    let d = `M ${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i < pts.length; i++) d += ` L ${pts[i].x} ${pts[i].y}`;
+    pathEl.setAttribute('d', d);
+    pathEl.setAttribute('fill', 'none');
+    pathEl.setAttribute('stroke', getComputedStyle(document.body).getPropertyValue('--link-color').trim() || '#0f4c81');
+    pathEl.setAttribute('stroke-width', '4');
+    pathEl.setAttribute('stroke-linecap', 'round');
+    pathEl.setAttribute('stroke-linejoin', 'round');
+    linkLayer.appendChild(pathEl);
+  }
+
+  function clearLink() {
+    if (linkTimer) { clearTimeout(linkTimer); linkTimer = null; }
+    linkLayer.innerHTML = '';
+  }
+
+  function updateLinkLayer() {
+    const rect = boardEl.getBoundingClientRect();
+    linkLayer.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
+    linkLayer.setAttribute('width', rect.width);
+    linkLayer.setAttribute('height', rect.height);
+  }
+
+  // ---- 交互 ----
+  function onCellClick(r, c) {
+    if (gameOver || isAnimating) return;
+    if (!grid[r][c]) return;
+
+    if (!started) {
+      started = true;
+      startTime = Date.now();
+      timerId = setInterval(() => {
+        timerEl.textContent = formatTime(Math.floor((Date.now() - startTime) / 1000));
+      }, 500);
+    }
+
+    if (!selected) {
+      if (window.SFX) window.SFX.play('tap');
+      selected = { r: r, c: c };
+      render();
+      return;
+    }
+
+    if (selected.r === r && selected.c === c) {
+      selected = null;
+      render();
+      return;
+    }
+
+    const path = (grid[selected.r][selected.c] && grid[selected.r][selected.c].icon === grid[r][c].icon)
+      ? findPath(selected.r, selected.c, r, c)
+      : null;
+
+    if (path) {
+      isAnimating = true; // 锁住交互
+      const a = selected, b = { r: r, c: c };
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const bonus = Math.max(0, 30 - Math.floor(elapsed / 5));
+      score += 10 + bonus;
+      if (window.SFX) window.SFX.play('pop');
+      scoreEl.textContent = String(score);
+
+      const elA = boardEl.querySelector(`.cell[data-r="${a.r}"][data-c="${a.c}"]`);
+      const elB = boardEl.querySelector(`.cell[data-r="${b.r}"][data-c="${b.c}"]`);
+      if (elA) elA.classList.add('matched');
+      if (elB) elB.classList.add('matched');
+
+      drawLink(path);
+      grid[a.r][a.c] = null;
+      grid[b.r][b.c] = null;
+      pairsLeft--;
+      pairsEl.textContent = String(pairsLeft);
+      selected = null;
+
+      linkTimer = setTimeout(() => {
+        clearLink();
+        render();
+        isAnimating = false; // 解锁交互
+        
+        if (pairsLeft === 0) {
+          endGame();
+        } else {
+          // 每次消除后检查死局
+          if (!hasValidMove()) {
+             autoShuffleIfDead();
+             render();
+             if (window.SFX) window.SFX.play('flip');
+          }
+        }
+      }, 320);
+    } else {
+      // 无法连通：切换选中
+      selected = { r: r, c: c };
+      render();
+    }
+  }
+
+  function endGame() {
+    if (window.SFX) window.SFX.play('win');
+    gameOver = true;
+    clearInterval(timerId);
+    timerId = null;
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    if (score > bestScore) {
+      bestScore = score;
+      try { localStorage.setItem('linkup_best_' + currentLevel, String(bestScore)); } catch (e) {}
+      bestEl.textContent = String(bestScore);
+    }
+    if (window.ToolionTrack) window.ToolionTrack.action('linkup_win');
+    overlayTitle.textContent = t('glinkWinTitle');
+    overlayMsg.textContent = t('glinkWinMsg')
+      .replace('{{time}}', formatTime(elapsed))
+      .replace('{{score}}', String(score));
+    showOverlay();
+  }
+
+  function formatTime(totalSeconds) {
+    const m = Math.floor(totalSeconds / 60);
+    const s = totalSeconds % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  // ---- 提示 ----
+  function hint() {
+    if (gameOver || isAnimating) return false;
+    for (let r1 = 0; r1 < rows; r1++) {
+      for (let c1 = 0; c1 < cols; c1++) {
+        if (!grid[r1][c1]) continue;
+        for (let r2 = r1; r2 < rows; r2++) {
+          for (let c2 = 0; c2 < cols; c2++) {
+            if (r1 === r2 && c1 === c2) continue;
+            if (!grid[r2][c2]) continue;
+            if (grid[r1][c1].icon !== grid[r2][c2].icon) continue;
+            if (findPath(r1, c1, r2, c2)) {
+              const elA = boardEl.querySelector(`.cell[data-r="${r1}"][data-c="${c1}"]`);
+              const elB = boardEl.querySelector(`.cell[data-r="${r2}"][data-c="${c2}"]`);
+              if (elA) elA.classList.add('hint');
+              if (elB) elB.classList.add('hint');
+              setTimeout(() => {
+                if (elA) elA.classList.remove('hint');
+                if (elB) elB.classList.remove('hint');
+              }, 1500);
+              return true;
+            }
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  function showOverlay() { overlay.classList.add('show'); }
+  function hideOverlay() { overlay.classList.remove('show'); }
+
+  // ---- 事件绑定 ----
+  (function() {
+    var themeBtn = document.getElementById('theme-toggle-btn');
+    var themeLabel = document.getElementById('theme-label');
+    function updateThemeLabel() {
+      if (themeLabel && window.ThemeManager) {
+        themeLabel.textContent = window.ThemeManager.getTheme() === 'light' ? t('glinkThemeDark') : t('glinkThemeLight');
+      }
+    }
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        if (window.ThemeManager) { window.ThemeManager.toggleTheme(); updateThemeLabel(); }
+      });
+    }
+    if (window.ThemeManager) {
+      window.addEventListener('theme:changed', updateThemeLabel);
+      updateThemeLabel();
+    }
+
+    var langBtn = document.getElementById('lang-switch-btn');
+    if (langBtn && window.I18n) {
+      langBtn.addEventListener('click', () => {
+        window.I18n.toggleLang();
+        window.I18n.applyTranslations();
+        updateThemeLabel();
+        if (selected) render();
+      });
+    }
+
+    var diffBtns = document.querySelectorAll('.difficulty-btn');
+    diffBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        diffBtns.forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        newGame(btn.dataset.level);
+      });
+    });
+
+    var helpBtn = document.getElementById('help-btn');
+    var helpPanel = document.getElementById('help-panel');
+    var helpClose = document.getElementById('help-close');
+    function showHelp() { if (helpPanel) helpPanel.classList.add('show'); }
+    function hideHelp() { if (helpPanel) helpPanel.classList.remove('show'); }
+    if (helpBtn) helpBtn.addEventListener('click', showHelp);
+    if (helpClose) helpClose.addEventListener('click', hideHelp);
+    if (helpPanel) {
+      helpPanel.addEventListener('click', function(e) {
+        if (e.target === helpPanel) hideHelp();
+      });
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && helpPanel && helpPanel.classList.contains('show')) hideHelp();
+    });
+
+    var resizeTimer = null;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(render, 150);
+    });
+    window.addEventListener('orientationchange', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(render, 250);
+    });
+  })();
+
+  window.game = {
+    newGame: function(level) { newGame(level || currentLevel); },
+    shuffle: shuffle,
+    hint: hint,
+    showHelp: function() {
+      var p = document.getElementById('help-panel');
+      if (p) p.classList.add('show');
+    }
+  };
+
+  newGame(currentLevel);
+})();
+</script>
+
+<script src="../../assets/footer.js"></script>
+</body>
+</html>

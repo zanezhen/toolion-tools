@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="批量数据脱敏工作台：纯本地识别手机号/身份证/地址/姓名/银行卡/邮箱等敏感列，支持掩码/哈希(SHA-256)/替换/假数据脱敏，左右对比预览，导出脱敏表+规则JSON+脱敏报告，数据不上传、不落盘。适用于财务数据外发前的本地脱敏和客户信息打码。" />
+  <meta name="keywords" content="数据脱敏,批量脱敏,敏感信息,手机号脱敏,身份证脱敏,地址脱敏,银行卡脱敏,邮箱脱敏,哈希脱敏,假数据,数据不上传,Batch Data Masking Studio" />
+  <link rel="stylesheet" href="../../assets/scene-module.css">
+  <title>批量数据脱敏工作台 - 本地批量脱敏，外发更安心 | Batch Data Masking Studio - 财务数据外发脱敏 / 客户信息打码</title>
+  <meta property="og:title" content="批量数据脱敏工作台 - Batch Data Masking Studio" />
+  <meta property="og:description" content="纯本地批量脱敏：自动识别敏感列，掩码/哈希/替换/假数据，导出脱敏表+规则+报告，数据不上传。" />
+  <meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+<script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        bdm_back: '返回主页', bdm_title: '批量数据脱敏工作台', bdm_navsub: 'Batch Data Masking Studio · 本地批量脱敏',
+        bdm_themeToggle: '切换主题', bdm_themeDark: '暗色', bdm_themeLight: '亮色',
+        bdm_h1: '批量数据脱敏工作台：外发表格前，本地一键脱敏',
+        bdm_head_sub: '导入 CSV/Excel，自动识别手机号、身份证、地址、姓名、银行卡、邮箱等敏感列（也可手动指定），选择掩码 / SHA-256 哈希 / 替换 / 假数据脱敏，左右对比预览，导出脱敏表 + 规则 JSON + 脱敏报告。全程本地处理、不上传、不落盘，结果确定可复现。',
+        bdm_privacy: '数据不外传 · 不落盘 · 本地内存处理',
+        bdm_sceneTitle: '🎯 典型场景', bdm_sceneSub: '搜这些问题的人，通常就是在这个场景里用它的。',
+        bdm_scene1t: '🔒 财务数据外发前脱敏', bdm_scene1d: '识别公司名、银行账号、金额等敏感列并打码，原始数据不出本机。',
+        bdm_scene2t: '📦 客户信息打包发外包', bdm_scene2d: '掩码 / 哈希 / 假数据 / 区间化，左右对比预览后再发。',
+        bdm_sceneUsers: '典型用户：', bdm_chip1: '财务', bdm_chip2: '行政', bdm_chip3: '审计对接人',
+        bdm_cta1: '试试脱敏 →', bdm_cta2: '了解数据外发脱敏 →',
+        bdm_import: '导入表格', bdm_clear: '清空',
+        bdm_uzHint: '拖入表格（CSV / Excel）或点击选择', bdm_uzSub: '本地解析不上传 · 单文件建议 ≤100MB',
+        bdm_hdrRow: '表头所在行', bdm_notImported: '未导入',
+        bdm_colsTitle: '敏感列与脱敏方式', bdm_detect: '重新自动识别', bdm_copyRule: '复制规则', bdm_importRule: '导入规则',
+        bdm_colsEmpty: '先导入表格，系统会自动识别敏感列',
+        bdm_warn: '安全提示：脱敏后仍建议人工抽检；哈希不可逆但可能被彩虹表反推，高敏感场景建议加盐（在规则里设置 salt）或改用假数据。',
+        bdm_runTitle: '执行脱敏', bdm_runBtn: '🚀 执行脱敏',
+        bdm_kpiRows: '数据行', bdm_kpiRowsSub: '导入行数', bdm_kpiCols: '脱敏列', bdm_kpiColsSub: '已配置规则',
+        bdm_kpiCells: '影响单元格', bdm_kpiCellsSub: '实际被改写', bdm_kpiMs: '耗时', bdm_kpiMsSub: '本地引擎',
+        bdm_previewTitle: '预览与导出', bdm_exportXlsx: '导出 Excel', bdm_exportCsv: '导出 CSV', bdm_exportZip: 'ZIP（表+规则+报告）',
+        bdm_legend1: '蓝色为已脱敏单元格', bdm_legend2: '左：原值 · 右：脱敏值（前 50 行）',
+        bdm_reportHint: '脱敏报告含：哪些列被脱敏、用了什么方式、影响行数，随导出一起提供，便于复核。',
+        bdm_howto: '怎么用？',
+        bdm_howto1s: '导入表格', bdm_howto1t: '：拖入 CSV/Excel，设置表头行。',
+        bdm_howto2s: '确认敏感列与方式', bdm_howto2t: '：系统自动识别，逐列选择掩码/哈希/替换/假数据并调参数。',
+        bdm_howto3s: '执行与导出', bdm_howto3t: '：左右对比预览，导出脱敏表 + 规则 JSON + 脱敏报告。',
+        bdm_faq: '常见问题',
+        bdm_faq1q: '数据会上传或落盘吗？', bdm_faq1a: '不会。解析、脱敏、导出全在浏览器内存中完成，不请求后端、不写 IndexedDB。',
+        bdm_faq2q: '结果可复现吗？', bdm_faq2a: '可以。脱敏是确定性规则，同一数据 + 同一规则输出完全一致；哈希支持加盐，假数据用确定性伪随机（同值同结果）。',
+        bdm_faq3q: '哈希安全吗？', bdm_faq3a: 'SHA-256 不可逆，但可能被彩虹表反推；高敏感场景建议加盐或改用假数据。',
+        bdm_faq4q: '只脱敏指定列可以吗？', bdm_faq4a: '可以。未配置规则的列原样保留。',
+        bdm_faq5q: '大表快吗？', bdm_faq5a: '脱敏在 Web Worker 执行，10 万行秒级完成，预览虚拟滚动。',
+        bdm_faq6q: '脱敏后的数据还能用于对账吗？', bdm_faq6a: '可以。掩码保留前后缀（如 6222****1234），区间化保留量级，既能隐藏原始信息，又能支撑对账、统计等用途。',
+        bdm_related: '相关工具',
+        bdm_rel1n: 'SKU 批量清洗与映射', bdm_rel1d: '清洗表格、表头映射',
+        bdm_rel2n: '多平台财务账单对账', bdm_rel2d: '本地零上传对账引擎',
+        bdm_rel3n: '批量文案生成与多平台适配', bdm_rel3d: '本地模板批量生成多平台文案',
+        bdm_rel4n: '电商合规批量预检', bdm_rel4d: '禁用词/绝对化用语/资质核验',
+        bdm_rel5n: '电商利润批量测算', bdm_rel5d: '算清每个 SKU 真实利润',
+        bdm_rel6n: 'JSON ↔ YAML ↔ CSV 互转', bdm_rel6d: '三种格式互相转换',
+        bdm_noscriptTitle: '需要启用 JavaScript', bdm_noscriptBody: '本工具的脱敏依赖浏览器本地计算，需要启用 JavaScript。数据不会上传服务器。',
+        bdm_parseFail: ' 解析失败：', bdm_noData: '没有可解析的数据', bdm_excelLibMissing: 'Excel 解析库未加载',
+        bdm_metaImported: '已导入 {r} 行 · {c} 列', bdm_metaMismatch: '（多文件表头不一致，已按第一文件对齐）',
+        bdm_rowCount: '{n} 行', bdm_imported: '已导入 {r} 行，识别到 {n} 个敏感列',
+        bdm_running: '脱敏中…', bdm_noRules: '没有配置任何脱敏规则', bdm_done: '脱敏完成：影响 {n} 个单元格（{ms}ms）',
+        bdm_keepFront: '保留前', bdm_keepBack: '保留后', bdm_hashLen: '长度', bdm_saltPh: '盐(可选)', bdm_replacePh: '替换为',
+        bdm_keepFrontN: '保留前N', bdm_rangeWidth: '区间宽度', bdm_longNum: '检测到 ≥15 位长数字列，建议用文本格式存储以免精度丢失',
+        bdm_m_mask: '掩码', bdm_m_hash: '哈希', bdm_m_replace: '替换', bdm_m_fake: '假数据', bdm_m_truncate: '截断', bdm_m_range: '区间化', bdm_m_none: '不脱敏',
+        bdm_t_phone: '手机号', bdm_t_idcard: '身份证', bdm_t_email: '邮箱', bdm_t_bankcard: '银行卡', bdm_t_address: '地址', bdm_t_name: '姓名', bdm_t_text: '普通',
+        bdm_t_company: '公司名', bdm_t_bankAccount: '银行账号', bdm_t_taxId: '纳税人识别号', bdm_t_amount: '金额',
+        bdm_exportedCsv: '已导出 CSV', bdm_sheetResult: '脱敏结果', bdm_sheetReport: '脱敏报告', bdm_sheetRule: '规则', bdm_ruleJson: '规则JSON',
+        bdm_excelExportMissing: 'Excel 导出库未加载', bdm_exportedXlsx: '已导出 Excel（结果+报告+规则）',
+        bdm_repTh1: '列', bdm_repTh2: '类型', bdm_repTh3: '方式', bdm_repTh4: '影响单元格数',
+        bdm_zipLibMissing: '打包库未加载', bdm_zipped: '已打包：结果 + 报告 + 规则', bdm_zipFail: '打包失败：',
+        bdm_rulesCopied: '规则 JSON 已复制', bdm_importPrompt: '粘贴规则 JSON：', bdm_noColumns: '缺少 columns',
+        bdm_importedRule: '规则已导入', bdm_jsonFail: '规则 JSON 解析失败：',
+        bdm_financePill: '财务数据脱敏 · 公司名/银行账号/税号/金额区间化 · 数据不外传',
+        bdm_firstImport: '请先导入表格', bdm_redetect: '已重新识别敏感列',
+        bdm_upstreamMeta: '已载入上游数据（{r} 行 · {c} 列）', bdm_upstreamToast: '已载入上游数据（{r} 行）',
+        bdm_copyPrompt: '复制：',
+        bdm_wfSummary: '脱敏完成，影响 {n} 个单元格', bdm_maskFail: '脱敏失败：'
+      };
+      var en = {
+        bdm_back: 'Back to Home', bdm_title: 'Batch Data Masking Studio', bdm_navsub: 'Batch Data Masking Studio · local batch masking',
+        bdm_themeToggle: 'Toggle theme', bdm_themeDark: 'Dark', bdm_themeLight: 'Light',
+        bdm_h1: 'Batch data masking studio: mask locally in one click before exporting',
+        bdm_head_sub: 'Import CSV/Excel and auto-detect sensitive columns like phone, ID card, address, name, bank card, email (or specify manually); choose mask / SHA-256 hash / replace / fake data, preview side by side, and export the masked table + rules JSON + masking report. Fully local, no upload, no disk writes; results are deterministic and reproducible.',
+        bdm_privacy: 'Data never leaves · no disk writes · processed in local memory',
+        bdm_sceneTitle: '🎯 Typical Scenarios', bdm_sceneSub: 'People searching these questions are usually using it in this scenario.',
+        bdm_scene1t: '🔒 Mask finance data before export', bdm_scene1d: 'Detect company names, bank accounts, amounts and other sensitive columns and mask them; raw data never leaves this device.',
+        bdm_scene2t: '📦 Package customer info for outsourcing', bdm_scene2d: 'Mask / hash / fake data / range, preview side by side before sending.',
+        bdm_sceneUsers: 'Typical users: ', bdm_chip1: 'Finance', bdm_chip2: 'Admin', bdm_chip3: 'Audit liaison',
+        bdm_cta1: 'Try masking →', bdm_cta2: 'See data-export masking →',
+        bdm_import: 'Import Table', bdm_clear: 'Clear',
+        bdm_uzHint: 'Drop a table (CSV / Excel) or click to select', bdm_uzSub: 'Parsed locally, no upload · single file ≤100MB recommended',
+        bdm_hdrRow: 'Header row', bdm_notImported: 'Not imported',
+        bdm_colsTitle: 'Sensitive Columns & Masking', bdm_detect: 'Re-detect', bdm_copyRule: 'Copy Rules', bdm_importRule: 'Import Rules',
+        bdm_colsEmpty: 'Import a table first; sensitive columns are detected automatically',
+        bdm_warn: 'Security note: manual spot-checks are still recommended after masking; hashing is irreversible but may be reversed via rainbow tables — for high-sensitivity cases add a salt (set salt in the rule) or use fake data.',
+        bdm_runTitle: 'Run Masking', bdm_runBtn: '🚀 Run Masking',
+        bdm_kpiRows: 'Data rows', bdm_kpiRowsSub: 'Imported rows', bdm_kpiCols: 'Masked cols', bdm_kpiColsSub: 'Rules configured',
+        bdm_kpiCells: 'Cells affected', bdm_kpiCellsSub: 'Actually rewritten', bdm_kpiMs: 'Elapsed', bdm_kpiMsSub: 'Local engine',
+        bdm_previewTitle: 'Preview & Export', bdm_exportXlsx: 'Export Excel', bdm_exportCsv: 'Export CSV', bdm_exportZip: 'ZIP (table+rules+report)',
+        bdm_legend1: 'Blue cells are masked', bdm_legend2: 'Left: original · Right: masked (first 50 rows)',
+        bdm_reportHint: 'The masking report lists which columns were masked, by what method, and affected rows, provided with the export for review.',
+        bdm_howto: 'How to use?',
+        bdm_howto1s: 'Import table', bdm_howto1t: ': drop CSV/Excel, set the header row.',
+        bdm_howto2s: 'Confirm columns & method', bdm_howto2t: ': auto-detected; choose mask/hash/replace/fake per column and tune parameters.',
+        bdm_howto3s: 'Run and export', bdm_howto3t: ': preview side by side, export masked table + rules JSON + masking report.',
+        bdm_faq: 'FAQ',
+        bdm_faq1q: 'Will data be uploaded or written to disk?', bdm_faq1a: 'No. Parsing, masking and export all run in browser memory; no backend requests, no IndexedDB writes.',
+        bdm_faq2q: 'Are results reproducible?', bdm_faq2a: 'Yes. Masking uses deterministic rules; same data + same rules → identical output; hashing supports salt, and fake data uses deterministic pseudo-randomness (same value → same result).',
+        bdm_faq3q: 'Is hashing safe?', bdm_faq3a: 'SHA-256 is irreversible but may be reversed via rainbow tables; for high-sensitivity cases add a salt or use fake data.',
+        bdm_faq4q: 'Can I mask only specific columns?', bdm_faq4a: 'Yes. Columns without a configured rule are kept as-is.',
+        bdm_faq5q: 'Is it fast for large tables?', bdm_faq5a: 'Masking runs in a Web Worker; 100k rows complete in seconds, with virtual-scroll preview.',
+        bdm_faq6q: 'Can masked data still be used for reconciliation?', bdm_faq6a: 'Yes. Masks keep prefixes/suffixes (e.g. 6222****1234) and ranges keep magnitude, hiding raw info while supporting reconciliation and statistics.',
+        bdm_related: 'Related Tools',
+        bdm_rel1n: 'SKU Batch Cleaning & Mapping', bdm_rel1d: 'Clean tables, header mapping',
+        bdm_rel2n: 'Multi-Platform Bill Reconciliation', bdm_rel2d: 'Local zero-upload reconciliation engine',
+        bdm_rel3n: 'Batch Copy Studio & Multi-Platform', bdm_rel3d: 'Local templates, batch multi-platform copy',
+        bdm_rel4n: 'E-commerce Compliance Pre-check', bdm_rel4d: 'Banned words / absolute terms / qualification check',
+        bdm_rel5n: 'E-commerce Profit Batch Calc', bdm_rel5d: 'Compute true profit per SKU',
+        bdm_rel6n: 'JSON ↔ YAML ↔ CSV Convert', bdm_rel6d: 'Convert among three formats',
+        bdm_noscriptTitle: 'JavaScript required', bdm_noscriptBody: 'This tool needs browser-local computation and requires JavaScript. Data is never uploaded.',
+        bdm_parseFail: ' parse failed: ', bdm_noData: 'No parseable data', bdm_excelLibMissing: 'Excel parsing library not loaded',
+        bdm_metaImported: 'Imported {r} rows · {c} cols', bdm_metaMismatch: ' (multi-file headers differ; aligned to the first file)',
+        bdm_rowCount: '{n} rows', bdm_imported: 'Imported {r} rows, detected {n} sensitive columns',
+        bdm_running: 'Masking…', bdm_noRules: 'No masking rules configured', bdm_done: 'Masking done: {n} cells affected ({ms}ms)',
+        bdm_keepFront: 'Keep front', bdm_keepBack: 'Keep back', bdm_hashLen: 'Length', bdm_saltPh: 'Salt (optional)', bdm_replacePh: 'Replace with',
+        bdm_keepFrontN: 'Keep front N', bdm_rangeWidth: 'Range width', bdm_longNum: 'Detected a column of ≥15-digit numbers; store as text to avoid precision loss',
+        bdm_m_mask: 'Mask', bdm_m_hash: 'Hash', bdm_m_replace: 'Replace', bdm_m_fake: 'Fake data', bdm_m_truncate: 'Truncate', bdm_m_range: 'Range', bdm_m_none: 'No mask',
+        bdm_t_phone: 'Phone', bdm_t_idcard: 'ID card', bdm_t_email: 'Email', bdm_t_bankcard: 'Bank card', bdm_t_address: 'Address', bdm_t_name: 'Name', bdm_t_text: 'Plain',
+        bdm_t_company: 'Company', bdm_t_bankAccount: 'Bank account', bdm_t_taxId: 'Tax ID', bdm_t_amount: 'Amount',
+        bdm_exportedCsv: 'Exported CSV', bdm_sheetResult: 'Masked Result', bdm_sheetReport: 'Masking Report', bdm_sheetRule: 'Rules', bdm_ruleJson: 'Rules JSON',
+        bdm_excelExportMissing: 'Excel export library not loaded', bdm_exportedXlsx: 'Exported Excel (result+report+rules)',
+        bdm_repTh1: 'Column', bdm_repTh2: 'Type', bdm_repTh3: 'Method', bdm_repTh4: 'Cells affected',
+        bdm_zipLibMissing: 'Zip library not loaded', bdm_zipped: 'Packaged: result + report + rules', bdm_zipFail: 'Packaging failed: ',
+        bdm_rulesCopied: 'Rules JSON copied', bdm_importPrompt: 'Paste rules JSON: ', bdm_noColumns: 'Missing columns',
+        bdm_importedRule: 'Rules imported', bdm_jsonFail: 'Rules JSON parse failed: ',
+        bdm_financePill: 'Finance data masking · company name/bank account/tax ID/amount ranges · data never leaves',
+        bdm_firstImport: 'Please import a table first', bdm_redetect: 'Sensitive columns re-detected',
+        bdm_upstreamMeta: 'Loaded upstream data ({r} rows · {c} cols)', bdm_upstreamToast: 'Loaded upstream data ({r} rows)',
+        bdm_copyPrompt: 'Copy: ',
+        bdm_wfSummary: 'Masking done, {n} cells affected', bdm_maskFail: 'Masking failed: '
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;}
+    [data-theme="dark"]{--bg:#0f172a;--surface:#1e293b;--surface-elev:#334155;--text:#f8fafc;--text-muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-hover:#3b82f6;--accent-light:#1e3a8a;--success:#4ade80;--warning:#fbbf24;--danger:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--shadow-md:0 4px 6px -1px rgb(0 0 0/.4);--ring-focus:rgba(96,165,250,.35);}
+    html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+    body{min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 10% 20%,rgba(59,130,246,.06) 0%,transparent 40%),radial-gradient(circle at 90% 80%,rgba(139,92,246,.04) 0%,transparent 40%);}
+    .navbar{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+    .navbar-inner{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;}
+    .nav-back{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);text-decoration:none;cursor:pointer;transition:var(--transition);flex-shrink:0;}
+    .nav-back:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .nav-icon{width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .nav-icon img{width:100%;height:100%;object-fit:contain;}
+    .nav-brand{flex:1;min-width:0;display:flex;flex-direction:column;}
+    .nav-title{font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .nav-subtitle{font-size:.72rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .theme-toggle-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition);background:var(--surface);border:1px solid var(--border);color:var(--text-muted);font-family:inherit;white-space:nowrap;flex-shrink:0;}
+    .theme-toggle-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .theme-toggle-btn svg{width:15px;height:15px;}
+    .wrap{width:100%;max-width:1280px;margin:0 auto;padding:28px 20px 40px;position:relative;z-index:1;flex:1 1 auto;}
+    .page-head{margin-bottom:22px;}
+    .page-head h1{font-size:clamp(1.35rem,2.6vw,1.9rem);line-height:1.3;margin:0 0 8px;letter-spacing:-.01em;}
+    .page-head .sub{margin:0;color:var(--text-muted);font-size:15px;line-height:1.65;}
+    .privacy-pill{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent-light);color:var(--accent);border:1px solid var(--border);}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0;}
+    .card+.card{margin-top:20px;}
+    .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+    .card-title{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+    .card-title .step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;}
+    .card-title .count{font-size:14px;font-weight:500;color:var(--text-muted);}
+    .head-actions{display:flex;gap:6px;flex-wrap:wrap;}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:9px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;border:1px solid transparent;transition:var(--transition);white-space:nowrap;}
+    .btn:disabled{opacity:.45;cursor:not-allowed;}
+    .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .btn-primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);}
+    .btn-secondary{background:var(--surface-elev);color:var(--text);border-color:var(--border);}
+    .btn-secondary:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .btn-ghost{background:transparent;color:var(--text-muted);border-color:transparent;}
+    .btn-ghost:hover:not(:disabled){color:var(--accent);background:var(--accent-light);}
+    .btn-sm{padding:6px 12px;font-size:12.5px;border-radius:8px;}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+    .field>label{font-size:12px;font-weight:600;color:var(--text-muted);display:flex;justify-content:space-between;gap:6px;}
+    .form-input,.form-select{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:var(--transition);}
+    .form-input:focus,.form-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring-focus);background:var(--surface);}
+    select option{background:var(--surface);color:var(--text);}
+    .section-sub{font-size:13px;font-weight:700;color:var(--text);margin:14px 0 8px;display:flex;align-items:center;gap:8px;}
+    .section-sub:first-child{margin-top:0;}
+    .hint{font-size:12px;color:var(--text-muted);}
+    .upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:20px 14px;text-align:center;cursor:pointer;background:var(--surface-elev);transition:var(--transition);touch-action:manipulation;}
+    .upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);background:var(--accent-light);}
+    .upload-zone .uz-hint{font-weight:700;}
+    .upload-zone .uz-sub{font-size:.76rem;color:var(--text-muted);margin-top:4px;}
+    .col-list{display:flex;flex-direction:column;gap:8px;}
+    .col-item{display:grid;grid-template-columns:1.2fr .8fr 1fr 1.2fr;gap:8px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--surface-elev);}
+    .col-item .name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;}
+    .tag-type{font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--accent-light);color:var(--accent);}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+    .kpi{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface-elev);}
+    .kpi .k{font-size:12px;color:var(--text-muted);font-weight:600;}
+    .kpi .v{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;}
+    .kpi .s{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+    .vt-wrap{border:1px solid var(--border);border-radius:10px;overflow:auto;height:420px;background:var(--surface);}
+    .vt-wrap.both{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+    .vt-wrap.both>div{overflow:auto;height:420px;}
+    .vt-wrap.both>div+div{border-left:1px solid var(--border);}
+    table.vt{border-collapse:collapse;width:max-content;min-width:100%;font-size:12px;}
+    table.vt th,table.vt td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:0 8px;height:30px;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis;}
+    table.vt th{position:sticky;top:0;background:var(--surface-elev);font-weight:700;z-index:2;}
+    table.vt td{background:var(--surface);}
+    table.vt td.masked{background:rgba(59,130,246,.12);color:var(--accent);}
+    .legend{display:flex;gap:14px;font-size:12px;color:var(--text-muted);margin-top:6px;}
+    .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle;}
+    .warn-list{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+    .warn-item{font-size:12.5px;padding:8px 11px;border-radius:9px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);line-height:1.5;}
+    .toast-container{position:fixed;right:16px;bottom:16px;z-index:2000;display:flex;flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px));pointer-events:none;}
+    .toast{padding:10px 16px;border-radius:10px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);box-shadow:var(--shadow-md);font-size:13px;font-weight:500;animation:toastIn .25s ease-out;word-break:break-word;}
+    .toast.success{border-left-color:var(--success);} .toast.error{border-left-color:var(--danger);} .toast.info{border-left-color:var(--accent);}
+    @keyframes toastIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+    .empty-tip{text-align:center;color:var(--text-muted);font-size:13px;padding:16px 0 4px;}
+    .info-section h2{font-size:1.1rem;font-weight:700;margin-bottom:14px;}
+    .steps{margin:0;padding-left:20px;color:var(--text-muted);font-size:14px;line-height:1.75;}
+    .steps li{margin-bottom:8px;} .steps li:last-child{margin-bottom:0;} .steps strong{color:var(--text);}
+    .faq-item{border:1px solid var(--border);border-radius:10px;background:var(--surface-elev);padding:12px 14px;margin-bottom:10px;}
+    .faq-item:last-child{margin-bottom:0;}
+    .faq-q{font-size:13.5px;font-weight:700;margin-bottom:4px;}
+    .faq-a{font-size:13px;color:var(--text-muted);line-height:1.7;}
+    .related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
+    .related-item{display:block;padding:13px 15px;border:1px solid var(--border);border-radius:10px;background:var(--surface-elev);text-decoration:none;color:var(--text);transition:var(--transition);min-width:0;}
+    .related-item:hover{border-color:var(--accent);background:var(--accent-light);}
+    .related-name{display:block;font-weight:600;font-size:13.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .related-desc{display:block;font-size:12px;color:var(--text-muted);line-height:1.55;}
+    @media(max-width:980px){.kpis{grid-template-columns:1fr 1fr;}}
+    @media(max-width:767px){.navbar-inner{padding:8px 14px;gap:10px;}.nav-title{font-size:.92rem;}.nav-subtitle{font-size:.68rem;}.nav-icon{width:32px;height:32px;}.theme-toggle-btn span{display:none;}.wrap{padding:18px 14px 28px;}.page-head h1{font-size:1.2rem;}.page-head .sub{font-size:13.5px;}.card{padding:14px;}.grid2,.kpis{grid-template-columns:1fr;}.related-grid{grid-template-columns:1fr;}.col-item{grid-template-columns:1fr 1fr;}.vt-wrap.both{grid-template-columns:1fr;}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}html{scroll-behavior:auto;}}
+    :root{color-scheme:light dark;}
+    [data-theme="dark"]{color-scheme:dark;}
+    [data-theme="light"]{color-scheme:light;}
+    *{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+    *::-webkit-scrollbar{width:10px;height:10px;}
+    *::-webkit-scrollbar-track{background:transparent;}
+    *::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;border:2px solid var(--surface);}
+    *::-webkit-scrollbar-thumb:hover{background:var(--text-muted);}
+    *::-webkit-scrollbar-corner{background:transparent;}
+  </style>
+
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bdm_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34"/></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="bdm_title">批量数据脱敏工作台</div>
+        <div class="nav-subtitle" data-i18n="bdm_navsub">Batch Data Masking Studio · 本地批量脱敏</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bdm_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
+        <span id="theme-label" data-i18n-dark="bdm_themeDark" data-i18n-light="bdm_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="bdm_h1">批量数据脱敏工作台：外发表格前，本地一键脱敏</h1>
+      <p class="sub" data-i18n="bdm_head_sub">导入 CSV/Excel，自动识别手机号、身份证、地址、姓名、银行卡、邮箱等敏感列（也可手动指定），选择掩码 / SHA-256 哈希 / 替换 / 假数据脱敏，左右对比预览，导出脱敏表 + 规则 JSON + 脱敏报告。全程本地处理、不上传、不落盘，结果确定可复现。</p>
+      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span id="privacy-text" data-i18n="bdm_privacy">数据不外传 · 不落盘 · 本地内存处理</span></span>
+    </header>
+    <section class="card scene-module" aria-labelledby="scene-module-title">
+      <h2 class="scene-title" id="scene-module-title" data-i18n="bdm_sceneTitle">🎯 典型场景</h2>
+      <p class="scene-sub" data-i18n="bdm_sceneSub">搜这些问题的人，通常就是在这个场景里用它的。</p>
+      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🔒</span><span data-i18n="bdm_scene1t">财务数据外发前脱敏</span></div><p class="scene-card-d" data-i18n="bdm_scene1d">识别公司名、银行账号、金额等敏感列并打码，原始数据不出本机。</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">📦</span><span data-i18n="bdm_scene2t">客户信息打包发外包</span></div><p class="scene-card-d" data-i18n="bdm_scene2d">掩码 / 哈希 / 假数据 / 区间化，左右对比预览后再发。</p></div></div>
+      <div class="scene-users"><span data-i18n="bdm_sceneUsers">典型用户：</span><span class="scene-chip" data-i18n="bdm_chip1">财务</span><span class="scene-chip" data-i18n="bdm_chip2">行政</span><span class="scene-chip" data-i18n="bdm_chip3">审计对接人</span></div>
+      <div class="scene-ctas"><a class="scene-cta primary" href="../../tools/batch-data-masking-studio/" data-i18n="bdm_cta1">试试脱敏 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/data-masking/" data-i18n="bdm_cta2">了解数据外发脱敏 →</a></div>
+    </section>
+
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">1</span> <span data-i18n="bdm_import">导入表格</span> <span class="count" id="count"></span></div>
+        <div class="head-actions"><button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden data-i18n="bdm_clear">清空</button></div>
+      </div>
+      <div class="upload-zone" id="zone" role="button" tabindex="0">
+        <div class="uz-hint" data-i18n="bdm_uzHint">拖入表格（CSV / Excel）或点击选择</div>
+        <div class="uz-sub" data-i18n="bdm_uzSub">本地解析不上传 · 单文件建议 ≤100MB</div>
+        <input type="file" id="file" accept=".csv,.xlsx,.xls" multiple hidden>
+      </div>
+      <div class="field" style="max-width:240px;margin-top:10px;"><label data-i18n="bdm_hdrRow">表头所在行</label><input type="number" class="form-input" id="hdr" min="1" value="1"></div>
+      <div class="hint" id="meta" style="margin-top:6px;" data-i18n="bdm_notImported">未导入</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">2</span> <span data-i18n="bdm_colsTitle">敏感列与脱敏方式</span></div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-detect" data-i18n="bdm_detect">重新自动识别</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rule" data-i18n="bdm_copyRule">复制规则</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-import-rule" data-i18n="bdm_importRule">导入规则</button>
+        </div>
+      </div>
+      <div class="col-list" id="cols"></div>
+      <div class="empty-tip" id="cols-empty" data-i18n="bdm_colsEmpty">先导入表格，系统会自动识别敏感列</div>
+      <div class="warn-list">
+        <div class="warn-item" data-i18n="bdm_warn">安全提示：脱敏后仍建议人工抽检；哈希不可逆但可能被彩虹表反推，高敏感场景建议加盐（在规则里设置 salt）或改用假数据。</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div class="card-title"><span class="step">3</span> <span data-i18n="bdm_runTitle">执行脱敏</span></div></div>
+      <div style="margin-bottom:12px;"><button type="button" class="btn btn-primary" id="btn-run" disabled data-i18n="bdm_runBtn">🚀 执行脱敏</button></div>
+      <div class="kpis">
+        <div class="kpi"><div class="k" data-i18n="bdm_kpiRows">数据行</div><div class="v" id="kpi-rows">0</div><div class="s" data-i18n="bdm_kpiRowsSub">导入行数</div></div>
+        <div class="kpi"><div class="k" data-i18n="bdm_kpiCols">脱敏列</div><div class="v" id="kpi-cols">0</div><div class="s" data-i18n="bdm_kpiColsSub">已配置规则</div></div>
+        <div class="kpi"><div class="k" data-i18n="bdm_kpiCells">影响单元格</div><div class="v" id="kpi-cells">0</div><div class="s" data-i18n="bdm_kpiCellsSub">实际被改写</div></div>
+        <div class="kpi"><div class="k" data-i18n="bdm_kpiMs">耗时</div><div class="v" id="kpi-ms">—</div><div class="s" data-i18n="bdm_kpiMsSub">本地引擎</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">4</span> <span data-i18n="bdm_previewTitle">预览与导出</span></div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled data-i18n="bdm_exportXlsx">导出 Excel</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv" disabled data-i18n="bdm_exportCsv">导出 CSV</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled data-i18n="bdm_exportZip">ZIP（表+规则+报告）</button>
+        </div>
+      </div>
+      <div class="vt-wrap both">
+        <div id="vt-left"></div>
+        <div id="vt-right"></div>
+      </div>
+      <div class="legend"><span><i style="background:rgba(59,130,246,.35)"></i><span data-i18n="bdm_legend1">蓝色为已脱敏单元格</span></span><span data-i18n="bdm_legend2">左：原值 · 右：脱敏值（前 50 行）</span></div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bdm_reportHint">脱敏报告含：哪些列被脱敏、用了什么方式、影响行数，随导出一起提供，便于复核。</div>
+    </section>
+
+    <section class="card info-section">
+      <h2 data-i18n="bdm_howto">怎么用？</h2>
+      <ol class="steps">
+        <li><strong data-i18n="bdm_howto1s">导入表格</strong><span data-i18n="bdm_howto1t">：拖入 CSV/Excel，设置表头行。</span></li>
+        <li><strong data-i18n="bdm_howto2s">确认敏感列与方式</strong><span data-i18n="bdm_howto2t">：系统自动识别，逐列选择掩码/哈希/替换/假数据并调参数。</span></li>
+        <li><strong data-i18n="bdm_howto3s">执行与导出</strong><span data-i18n="bdm_howto3t">：左右对比预览，导出脱敏表 + 规则 JSON + 脱敏报告。</span></li>
+      </ol>
+    </section>
+
+    <section class="card info-section">
+      <h2 data-i18n="bdm_faq">常见问题</h2>
+      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq1q">数据会上传或落盘吗？</div><div class="faq-a" data-i18n="bdm_faq1a">不会。解析、脱敏、导出全在浏览器内存中完成，不请求后端、不写 IndexedDB。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq2q">结果可复现吗？</div><div class="faq-a" data-i18n="bdm_faq2a">可以。脱敏是确定性规则，同一数据 + 同一规则输出完全一致；哈希支持加盐，假数据用确定性伪随机（同值同结果）。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq3q">哈希安全吗？</div><div class="faq-a" data-i18n="bdm_faq3a">SHA-256 不可逆，但可能被彩虹表反推；高敏感场景建议加盐或改用假数据。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq4q">只脱敏指定列可以吗？</div><div class="faq-a" data-i18n="bdm_faq4a">可以。未配置规则的列原样保留。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq5q">大表快吗？</div><div class="faq-a" data-i18n="bdm_faq5a">脱敏在 Web Worker 执行，10 万行秒级完成，预览虚拟滚动。</div></div>
+    
+      <div class="faq-item"><div class="faq-q" data-i18n="bdm_faq6q">脱敏后的数据还能用于对账吗？</div><div class="faq-a" data-i18n="bdm_faq6a">可以。掩码保留前后缀（如 6222****1234），区间化保留量级，既能隐藏原始信息，又能支撑对账、统计等用途。</div></div>
+    </section>
+
+    <section class="card info-section related-section">
+      <h2 data-i18n="bdm_related">相关工具</h2>
+      <div class="related-grid">
+        <a href="../../tools/batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel1n">SKU 批量清洗与映射</span><span class="related-desc" data-i18n="bdm_rel1d">清洗表格、表头映射</span></a>
+        <a href="../../tools/batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel2n">多平台财务账单对账</span><span class="related-desc" data-i18n="bdm_rel2d">本地零上传对账引擎</span></a>
+        <a href="../../tools/batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel3n">批量文案生成与多平台适配</span><span class="related-desc" data-i18n="bdm_rel3d">本地模板批量生成多平台文案</span></a>
+        <a href="../../tools/batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel4n">电商合规批量预检</span><span class="related-desc" data-i18n="bdm_rel4d">禁用词/绝对化用语/资质核验</span></a>
+        <a href="../../tools/batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bdm_rel5n">电商利润批量测算</span><span class="related-desc" data-i18n="bdm_rel5d">算清每个 SKU 真实利润</span></a>
+        <a href="../../tools/json-convert/" class="related-item"><span class="related-name" data-i18n="bdm_rel6n">JSON ↔ YAML ↔ CSV 互转</span><span class="related-desc" data-i18n="bdm_rel6d">三种格式互相转换</span></a>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bdm_noscriptTitle">需要启用 JavaScript</h2><p data-i18n="bdm_noscriptBody">本工具的脱敏依赖浏览器本地计算，需要启用 JavaScript。数据不会上传服务器。</p></div></noscript>
+
+  <script src="../../assets/theme.js"></script>
+  <script>
+  (function(){
+    'use strict';
+    var $=function(id){return document.getElementById(id);};
+    function t(k){return (window.I18n&&window.I18n.t)?window.I18n.t(k):k;}
+    function mergeSheets(wb, opts){ var names=wb.SheetNames||[]; var merged=null; for(var i=0;i<names.length;i++){ var arr=XLSX.utils.sheet_to_json(wb.Sheets[names[i]], opts); if(!arr||!arr.length) continue; var first=arr[0].map(function(c){return String(c==null?'':c);}).join('|'); if(/说明|填写说明|封面|目录|注意事项/.test(first)) continue; if(!merged){ merged=[arr[0].concat(['来源sheet'])]; } for(var r=1;r<arr.length;r++){ merged.push(arr[r].concat([names[i]])); } } return merged||[]; }
+    function pickSheet(wb){ var names=wb.SheetNames||[]; for(var i=0;i<names.length;i++){ var arr=XLSX.utils.sheet_to_json(wb.Sheets[names[i]],{header:1,defval:''}); if(!arr||!arr.length) continue; var first=arr[0].map(function(c){return String(c==null?'':c);}).join('|'); if(/说明|填写说明|封面|目录|注意事项/.test(first)) continue; return wb.Sheets[names[i]]; } return wb.Sheets[names[0]]; }
+
+
+    var state={ headers:[], rows:[], raw:[], cols:[], result:null };
+
+    /* ============ 工具 ============ */
+    function escapeHtml(s){ return String(s==null?'':s).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];}); }
+    function stamp(){ var d=new Date();function p(n){return n<10?'0'+n:''+n;} return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds()); }
+    function toast(m,t){ var c=$('toast-container'); if(!c)return; var el=document.createElement('div'); el.className='toast '+(t||'info'); el.textContent=m; c.appendChild(el); setTimeout(function(){el.style.transition='opacity .25s,transform .25s';el.style.opacity='0';el.style.transform='translateY(8px)';setTimeout(function(){el.remove();},260);},3200); }
+    function downloadBlob(blob,name){ var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url;a.download=name;a.rel='noopener';a.style.display='none'; document.body.appendChild(a);a.click();document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(url);},5000); }
+    function csvCell(v){ v=v==null?'':String(v); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+    function toCSV(aoa){ return aoa.map(function(r){return r.map(csvCell).join(',');}).join('\r\n'); }
+
+    /* ============ CSV 解析（离线） ============ */
+    function detectDelim(text){ var line=text.slice(0,2000).split(/\r?\n/)[0]||''; var c={',':(line.match(/,/g)||[]).length,'\t':(line.match(/\t/g)||[]).length,';':(line.match(/;/g)||[]).length}; var best=',',max=-1; for(var k in c){if(c[k]>max){max=c[k];best=k;}} return best; }
+    function parseCSV(text){ text=text.replace(/^\uFEFF/,''); var delim=detectDelim(text); var rows=[],row=[],field='',i=0,inQ=false,ch; while(i<text.length){ ch=text[i]; if(inQ){ if(ch==='"'){ if(text[i+1]==='"'){field+='"';i+=2;continue;} inQ=false;i++;continue;} field+=ch;i++;continue;} if(ch==='"'){inQ=true;i++;continue;} if(ch===delim){row.push(field);field='';i++;continue;} if(ch==='\r'){i++;continue;} if(ch==='\n'){row.push(field);rows.push(row);row=[];field='';i++;continue;} field+=ch;i++; } if(field.length||row.length){row.push(field);rows.push(row);} return rows; }
+
+    /* ============ 脱敏引擎（自包含，注入 Worker） ============ */
+    function maskingEngine(payload){
+      // ---- 纯 JS SHA-256 ----
+      var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+      function sha256(msg){
+        var bytes=[],i,c;
+        for(i=0;i<msg.length;i++){ c=msg.charCodeAt(i); if(c<0x80)bytes.push(c); else if(c<0x800){bytes.push(0xc0|(c>>6),0x80|(c&63));} else {bytes.push(0xe0|(c>>12),0x80|((c>>6)&63),0x80|(c&63));} }
+        var l=bytes.length, bl=l*8;
+        bytes.push(0x80); while(bytes.length%64!==56)bytes.push(0);
+        var hi=Math.floor(bl/0x100000000), lo=bl>>>0;
+        bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+        var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+        var w=new Array(64);
+        for(i=0;i<bytes.length;i+=64){
+          for(var t=0;t<16;t++){ w[t]=(bytes[i+t*4]<<24)|(bytes[i+t*4+1]<<16)|(bytes[i+t*4+2]<<8)|bytes[i+t*4+3]; }
+          for(t=16;t<64;t++){ var s0=rotr(w[t-15],7)^rotr(w[t-15],18)^(w[t-15]>>>3); var s1=rotr(w[t-2],17)^rotr(w[t-2],19)^(w[t-2]>>>10); w[t]=(w[t-16]+s0+w[t-7]+s1)>>>0; }
+          var a=H[0],b=H[1],cc=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+          for(t=0;t<64;t++){ var S1=rotr(e,6)^rotr(e,11)^rotr(e,25); var ch=(e&f)^(~e&g); var t1=(h+S1+ch+K[t]+w[t])>>>0; var S0=rotr(a,2)^rotr(a,13)^rotr(a,22); var maj=(a&b)^(a&cc)^(b&cc); var t2=(S0+maj)>>>0; h=g;g=f;f=e;e=(d+t1)>>>0;d=cc;cc=b;b=a;a=(t1+t2)>>>0; }
+          H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+cc)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0;
+        }
+        return H.map(function(x){ return ('00000000'+(x>>>0).toString(16)).slice(-8); }).join('');
+      }
+      function rotr(x,n){ return (x>>>n)|(x<<(32-n)); }
+
+      // ---- 确定性伪随机 ----
+      function seedFrom(str){ return parseInt(sha256(str).slice(0,8),16)>>>0; }
+      function mulberry32(a){ return function(){ a|=0; a=(a+0x6D2B79F5)|0; var t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+
+      var SURNAMES='赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜';
+      var GIVEN='伟芳娜秀英敏静丽强磊军洋勇艳杰娟涛明超霞平刚桂英建华文博宇轩浩然子涵雨涵欣怡梓涵一诺可欣';
+      var PROV=['浙江省','江苏省','广东省','四川省','山东省','河南省','福建省','湖北省'];
+      var CITY=['杭州市','南京市','广州市','成都市','济南市','郑州市','福州市','武汉市'];
+      var DIST=['西湖区','鼓楼区','天河区','武侯区','历下区','金水区','仓山区','洪山区'];
+      var ROAD=['文一西路','中山北路','天河路','人民南路','经十路','花园路','金山大道','珞喻路'];
+      var DOMAIN=['example.com','test.com','demo.cn','sample.org'];
+
+      function fakePhone(rnd){ var s='1'; s+=(3+Math.floor(rnd()*7)); for(var i=0;i<9;i++)s+=Math.floor(rnd()*10); return s; }
+      function fakeName(rnd){ return SURNAMES[Math.floor(rnd()*SURNAMES.length)]+GIVEN[Math.floor(rnd()*GIVEN.length)]+(rnd()>0.5?GIVEN[Math.floor(rnd()*GIVEN.length)]:''); }
+      function fakeAddress(rnd){ return PROV[Math.floor(rnd()*PROV.length)]+CITY[Math.floor(rnd()*CITY.length)]+DIST[Math.floor(rnd()*DIST.length)]+ROAD[Math.floor(rnd()*ROAD.length)]+(1+Math.floor(rnd()*999))+'号'; }
+      function fakeEmail(rnd){ return 'user'+Math.floor(rnd()*100000)+'@'+DOMAIN[Math.floor(rnd()*DOMAIN.length)]; }
+      function fakeId(rnd){ var s=''; for(var i=0;i<18;i++)s+=Math.floor(rnd()*10); return s; }
+
+      // 修复：maskValue 保证至少脱敏 1 位，且保留位之和>=长度时退化为全脱敏
+      function maskValue(v, keepFront, keepBack){
+        v=String(v==null?'':v); var n=v.length;
+        if(n===0) return '';
+        if(n===1) return '*';
+        keepFront=Math.max(0, keepFront==null?3:keepFront|0);
+        keepBack=Math.max(0, keepBack==null?4:keepBack|0);
+        if(keepFront+keepBack >= n){
+          // 保留位之和 >= 长度，无法安全脱敏，全脱敏（最多 6 星）
+          var k=Math.min(n, 6), s0='';
+          for(var k1=0;k1<k;k1++) s0+='*';
+          return s0;
+        }
+        var stars='';
+        for(var i=0;i<n-keepFront-keepBack;i++) stars+='*';
+        return v.slice(0,keepFront)+stars+(keepBack?v.slice(n-keepBack):'');
+      }
+      function maskEmail(v){
+        v=String(v||'');
+        var at=v.indexOf('@');
+        if(at<0) return maskValue(v,2,0);
+        var name=v.slice(0,at), domain=v.slice(at);
+        if(name.length===0) return '***'+domain;
+        var keep = name.length<=2 ? 0 : Math.min(2, name.length-1);
+        if(keep===0) return '***'+domain;
+        var stars='';
+        for(var i=0;i<name.length-keep;i++) stars+='*';
+        return name.slice(0,keep)+stars+domain;
+      }
+
+      function applyOne(value, rule){
+        if(value==null||String(value)==='') return {out:value, changed:false};
+        var v=String(value), m=rule.method||'mask';
+        if(m==='none') return {out:v, changed:false};
+        if(m==='mask') return {out: rule.type==='email'? maskEmail(v) : maskValue(v, rule.keepFront, rule.keepBack), changed:true};
+        if(m==='hash'){
+          var salt=rule.salt||''; var h=sha256(salt+v);
+          var len = rule.hashLen!=null? (rule.hashLen|0) : 16;
+          if(len<=0) len=16; if(len>64) len=64;
+          return {out:h.slice(0, len), changed:true};
+        }
+        if(m==='replace') return {out: (rule.replaceWith!=null?rule.replaceWith:'***'), changed:true};
+        if(m==='range'){
+          var w=(rule.rangeWidth|0)||1000; if(w<=0) w=1000;
+          var num=parseFloat(String(v).replace(/[,，¥$￥元\s]/g,''));
+          if(isNaN(num)) throw new Error('数值非法：'+v);
+          var lo=Math.floor(num/w)*w;
+          return {out: lo+'-'+(lo+w), changed:true};
+        }
+        if(m==='truncate'){
+          var f=(rule.keepFront!=null?(rule.keepFront|0):3);
+          f=Math.max(0, f);
+          if(f>=v.length) return {out:'***', changed:true};  // 没有可截断时全脱敏
+          return {out: v.slice(0,f)+'…', changed:true};
+        }
+        if(m==='fake'){
+          var rnd=mulberry32(seedFrom(v+'|'+(rule.name||'')+'|'+(rule.salt||'')));
+          // 修复：使用 fakeType，没有则退化为列的数据类型
+          var t=rule.fakeType||rule.type||'name';
+          if(t==='phone') return {out:fakePhone(rnd),changed:true};
+          if(t==='name') return {out:fakeName(rnd),changed:true};
+          if(t==='address') return {out:fakeAddress(rnd),changed:true};
+          if(t==='email') return {out:fakeEmail(rnd),changed:true};
+          if(t==='idcard') return {out:fakeId(rnd),changed:true};
+          return {out:'测试'+Math.floor(rnd()*100000),changed:true};
+        }
+        return {out:v,changed:false};
+      }
+
+      var headers=payload.headers, rows=payload.rows, cols=payload.cols||[];
+      var colIndex={}; cols.forEach(function(c){ colIndex[c.name]=c; });
+      var outRows=[], cells=0;
+      var cellChanges={};  // headerIndex -> 实际变更数
+
+      for(var i=0;i<rows.length;i++){
+        var src=rows[i], dst=src.slice();
+        for(var j=0;j<headers.length;j++){
+          var rule=colIndex[headers[j]];
+          if(!rule||rule.method==='none') continue;
+          var r=applyOne(src[j], rule);
+          if(r.changed){ dst[j]=r.out; cells++; cellChanges[j]=(cellChanges[j]||0)+1; }
+        }
+        outRows.push(dst);
+      }
+
+      var report=[];
+      headers.forEach(function(h, hi){
+        var rule=colIndex[h]; if(!rule||rule.method==='none')return;
+        report.push({name:h, type:rule.type, method:rule.method, affected:(cellChanges[hi]||0)});
+      });
+      return { headers:headers, rows:outRows, report:report, cells:cells, rowCount:rows.length };
+    }
+
+    var worker=null, workerUrl=null, workerFailed=false;
+    function makeWorker(){
+      var src='var maskingEngine='+maskingEngine.toString()+';self.onmessage=function(e){try{var r=maskingEngine(e.data);self.postMessage({ok:true,res:r});}catch(err){self.postMessage({ok:false,error:String(err&&err.message||err)});}};';
+      workerUrl=URL.createObjectURL(new Blob([src],{type:'application/javascript'}));
+      return new Worker(workerUrl);
+    }
+    function runMask(payload){
+      return new Promise(function(resolve,reject){
+        // 修复：Worker 不可用（严格 CSP 等）时回退主线程执行，避免功能整体失效
+        if(workerFailed){ try{ resolve(maskingEngine(payload)); }catch(e){ reject(e); } return; }
+        try{
+          if(!worker){
+            worker=makeWorker();
+            worker.addEventListener('error',function(){ workerFailed=true; worker=null; try{ resolve(maskingEngine(payload)); }catch(e){ reject(e); } });
+          }
+          var onMsg=function(ev){
+            worker.removeEventListener('message',onMsg);
+            // 修复：worker 脚本加载完成后回收 blob URL
+            if(workerUrl){ URL.revokeObjectURL(workerUrl); workerUrl=null; }
+            var d=ev.data; if(d.ok)resolve(d.res); else reject(new Error(d.error));
+          };
+          worker.addEventListener('message',onMsg);
+          worker.postMessage(payload);
+        }catch(e){ workerFailed=true; try{ resolve(maskingEngine(payload)); }catch(e2){ reject(e2); } }
+      });
+    }
+
+    /* ============ 敏感列识别 ============ */
+    var BASE_NAME_HINTS={ phone:['手机','电话','联系方式','phone','mobile','tel'], idcard:['身份证','idcard','证件'], email:['邮箱','email','mail'], bankcard:['银行卡','卡号','bank','account'], address:['地址','收货地址','address'], name:['姓名','收件人','收货人','名字','name','联系人'] };
+    var FIN_NAME_HINTS={ company:['公司','企业','单位名称','company'], bankAccount:['银行账号','账号','账户','bankaccount'], taxId:['税号','纳税人识别号','统一社会信用代码','taxid','credit'], amount:['金额','价税','amount','应收','应付'] };
+    var NAME_HINTS=BASE_NAME_HINTS;
+    var TYPE_ORDER=['phone','idcard','email','bankcard','address','name','text'];
+    // 修复：值推断“姓名”时，若列名含以下业务词，则不判为姓名，避免把商品名称/省市/品牌等非敏感列误脱敏
+    var NON_NAME_WORDS=['商品','产品','品名','品类','品牌','分类','类别','名称','类型','型号','规格','标题','标签','省份','城市','地区','国家','省','市','区','县','镇','村','街','路','道','部门','岗位','职位','等级','状态','备注','单位','行业','公司','店铺','商家','店名','项目','任务','编号','单号','时间','日期','金额','价格','数量','情况','结果','进度','意见','评价','方式','渠道','来源','处理','审核','发货','支付'];
+    function looksNonPerson(colName){
+      var n=String(colName||'').toLowerCase();
+      // 修复：列名为空时不再一律排除。空列名没有业务词可依据，应交给值特征判断，
+      // 否则「表头某列为空、下方有值」的姓名列会被漏判为普通列、不脱敏。
+      if(!n) return false;
+      return NON_NAME_WORDS.some(function(k){return n.indexOf(k)>=0;});
+    }
+    function detectTypeFromValue(v, colName){
+      v=String(v||'').trim(); if(!v) return 'text';
+      if(/^\d{17}[\dXx]$/.test(v)) return 'idcard';
+      if(/^1[3-9]\d{9}$/.test(v)) return 'phone';
+      if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'email';
+      if(/^\d{16,19}$/.test(v)) return 'bankcard';
+      if(/^[0-9A-Z]{18}$/.test(v) && /[A-Z]/.test(v)) return 'taxId';
+      if(/(公司|企业|集团|商行|工作室)$/.test(v)) return 'company';
+      if(/^-?[\d,]+(\.\d{1,2})?$/.test(v)) return 'amount';
+      // 地址：必须包含省市区县 且 包含路街道，或 以省市区县开头且长度≥6
+      if(/(省|市|区|县)/.test(v) && /(路|街|道)/.test(v) && v.length>=8) return 'address';
+      if(/^(省|市|区|县|镇|村)/.test(v) && v.length>=6) return 'address';
+      // 修复：2-4 字中文仅在列名不像业务字段时才判为姓名
+      if(/^[\u4e00-\u9fa5]{2,4}$/.test(v) && !looksNonPerson(colName)){
+        // 姓氏校验对所有列生效（不仅空列名），并排除状态/进度/评价等短词
+        var SUR='赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜戚谢邹喻柏水窦章云苏潘葛奚范彭郎鲁韦昌马苗凤花方俞任袁柳鲍史唐费廉岑薛雷贺倪汤滕殷罗毕郝邬安常乐于时傅皮卞齐康伍余元卜顾孟平黄和穆萧尹姚邵湛汪祁毛禹狄米贝明臧计伏成戴谈宋茅庞熊纪舒屈项祝董梁杜阮蓝闵席季麻强贾路娄危江童颜郭梅盛林刁钟徐邱骆高夏蔡田樊胡凌霍虞万支柯昝管卢莫';
+        if(SUR.indexOf(v.charAt(0))<0) return 'text';
+        if(/[省市区县镇村路街道号]$/.test(v)) return 'text';
+        if(/^(已|待|未|处理|审核|发货|支付)/.test(v)) return 'text';
+        return 'name';
+      }
+      return 'text';
+    }
+    function detectType(name, sample){
+      var n=String(name||'').toLowerCase();
+      for(var t in NAME_HINTS){ if(NAME_HINTS[t].some(function(h){return n.indexOf(h)>=0;})) return t; }
+      return detectTypeFromValue(sample, name);
+    }
+    var TYPE_LABEL={phone:'手机号',idcard:'身份证',email:'邮箱',bankcard:'银行卡',address:'地址',name:'姓名',text:'普通'};
+    var DEFAULT_METHOD={phone:'mask',idcard:'mask',email:'mask',bankcard:'mask',address:'mask',name:'mask',text:'none'};
+
+    function autoDetect(){
+      // 修复：扫描多行非空样本（最多 20 行），多数投票
+      var sampleSize=Math.min(20, state.rows.length);
+      var longNumCol=false;
+      state.cols=state.headers.map(function(h, i){
+        var samples=[];
+        for(var r=0;r<sampleSize;r++){
+          if(state.rows[r] && state.rows[r][i]!=null && String(state.rows[r][i]).trim()!=='') samples.push(String(state.rows[r][i]));
+        }
+        if(samples.some(function(s){ s=String(s).trim(); return /^\d{15,}$/.test(s) || /^\d+(\.\d+)?[eE]\+?\d+$/.test(s); })) longNumCol=true;
+        // 优先看列名
+        var n=String(h||'').toLowerCase(), type='';
+        for(var t in NAME_HINTS){ if(NAME_HINTS[t].some(function(k){return n.indexOf(k)>=0;})){ type=t; break; } }
+        // 再看样本（多数投票）
+        if(!type){
+          var votes={};
+          samples.forEach(function(s){ var tt=detectTypeFromValue(s, h); votes[tt]=(votes[tt]||0)+1; });
+          var best='text', maxV=0;
+          for(var k in votes){ if(votes[k]>maxV){maxV=votes[k];best=k;} }
+          type=best;
+        }
+        if(type==='text') return {name:h,type:'text',method:'none'};
+        if(TYPE_ORDER.indexOf(type)<0) type='text';
+        if(type==='text') return {name:h,type:'text',method:'none'};
+        var method=DEFAULT_METHOD[type]||'mask';
+        var keepFront=3,keepBack=4;
+        if(type==='name'){keepFront=1;keepBack=0;}
+        if(type==='address'){keepFront=3;keepBack=0;}
+        if(type==='email'){keepFront=2;keepBack=0;}
+        if(type==='company'){keepFront=2;keepBack=1;}
+        if(type==='bankAccount'||type==='taxId'){keepFront=4;keepBack=4;}
+        return {name:h,type:type,method:method,keepFront:keepFront,keepBack:keepBack,hashLen:16,salt:'',replaceWith:'***',rangeWidth:1000};
+      });
+      try{ localStorage.setItem('bdm.cols.'+(state.mode||'ecommerce'), JSON.stringify(state.cols)); }catch(e){}
+      if(longNumCol) toast(t('bdm_longNum'),'info');
+      renderCols();
+    }
+
+    /* ============ 渲染列规则 ============ */
+    var METHODS=[['mask','掩码'],['hash','哈希'],['replace','替换'],['fake','假数据'],['truncate','截断'],['range','区间化'],['none','不脱敏']];
+    var TYPE_I18N={phone:'bdm_t_phone',idcard:'bdm_t_idcard',email:'bdm_t_email',bankcard:'bdm_t_bankcard',address:'bdm_t_address',name:'bdm_t_name',text:'bdm_t_text',company:'bdm_t_company',bankAccount:'bdm_t_bankAccount',taxId:'bdm_t_taxId',amount:'bdm_t_amount'};
+    function typeLabel(k){ var key=TYPE_I18N[k]; return key?t(key):(TYPE_LABEL[k]||k); }
+    function methodLabel(k){ return t('bdm_m_'+k); }
+    function methodOptions(sel){ return METHODS.map(function(m){return '<option value="'+m[0]+'"'+(m[0]===sel?' selected':'')+'>'+methodLabel(m[0])+'</option>';}).join(''); }
+    function typeOptions(sel){ return TYPE_ORDER.map(function(t){return '<option value="'+t+'"'+(t===sel?' selected':'')+'>'+typeLabel(t)+'</option>';}).join(''); }
+    function renderCols(){
+      var box=$('cols'); var has=state.cols.length>0;
+      $('cols-empty').hidden=has;
+      box.innerHTML=state.cols.map(function(c,i){
+        var extra='';
+        if(c.method==='mask') extra='<input type="number" class="form-input" data-i="'+i+'" data-k="keepFront" value="'+(c.keepFront!=null?c.keepFront:3)+'" title="'+t('bdm_keepFront')+'" style="width:64px"><input type="number" class="form-input" data-i="'+i+'" data-k="keepBack" value="'+(c.keepBack!=null?c.keepBack:4)+'" title="'+t('bdm_keepBack')+'" style="width:64px">';
+        else if(c.method==='hash') extra='<input type="number" class="form-input" data-i="'+i+'" data-k="hashLen" value="'+(c.hashLen||16)+'" style="width:64px" title="'+t('bdm_hashLen')+'"><input type="text" class="form-input" data-i="'+i+'" data-k="salt" value="'+escapeHtml(c.salt||'')+'" placeholder="'+t('bdm_saltPh')+'">';
+        else if(c.method==='replace') extra='<input type="text" class="form-input" data-i="'+i+'" data-k="replaceWith" value="'+escapeHtml(c.replaceWith!=null?c.replaceWith:'***')+'" placeholder="'+t('bdm_replacePh')+'">';
+        else if(c.method==='fake') extra='<select class="form-select" data-i="'+i+'" data-k="fakeType" style="max-width:120px">'+['phone','name','address','email','idcard'].map(function(t){return '<option value="'+t+'"'+(c.fakeType===t?' selected':'' )+'>'+typeLabel(t)+'</option>';}).join('')+'</select>';
+        else if(c.method==='truncate') extra='<input type="number" class="form-input" data-i="'+i+'" data-k="keepFront" value="'+(c.keepFront||3)+'" style="width:64px" title="'+t('bdm_keepFrontN')+'">';
+        else if(c.method==='range') extra='<input type="number" class="form-input" data-i="'+i+'" data-k="rangeWidth" value="'+(c.rangeWidth||1000)+'" style="width:90px" title="'+t('bdm_rangeWidth')+'">';
+        return '<div class="col-item">'+
+          '<div class="name">'+escapeHtml(c.name)+'<span class="tag-type">'+(typeLabel(c.type)||c.type)+'</span></div>'+
+          '<select class="form-select" data-i="'+i+'" data-k="type">'+typeOptions(c.type)+'</select>'+
+          '<select class="form-select" data-i="'+i+'" data-k="method">'+methodOptions(c.method)+'</select>'+
+          '<div style="display:flex;gap:6px;flex-wrap:wrap">'+extra+'</div>'+
+          '</div>';
+      }).join('');
+      box.querySelectorAll('input,select').forEach(function(el){
+        el.addEventListener('change',function(){
+          var c=state.cols[parseInt(el.dataset.i,10)]; if(!c)return; var k=el.dataset.k;
+          if(k==='keepFront'||k==='keepBack'||k==='hashLen'||k==='rangeWidth') c[k]=parseInt(el.value,10)||0;
+          else c[k]=el.value;
+          // 修复：规则变化清空旧结果，避免预览/导出用旧值
+          state.result=null;
+          clearPreview();
+          $('kpi-cells').textContent='0';
+          $('kpi-ms').textContent='—';
+          updateExportBtns();
+          if(k==='method'||k==='type') renderCols();
+          else updateKPIs();
+        });
+      });
+      updateKPIs();
+    }
+    function updateKPIs(){
+      $('kpi-rows').textContent=state.rows.length;
+      var active=state.cols.filter(function(c){return c.method!=='none';}).length;
+      $('kpi-cols').textContent=active;
+      $('btn-run').disabled=state.rows.length===0;
+      if(!state.result){ $('kpi-cells').textContent='0'; $('kpi-ms').textContent='—'; }
+    }
+
+    /* ============ 导入 ============ */
+    async function addFiles(list){
+      var files=Array.prototype.slice.call(list||[]); if(!files.length)return;
+      var hdrIdx=Math.max(1,parseInt($('hdr').value,10)||1)-1;
+      var allRaw=[]; var firstHeader=null; var mismatch=false; var any=false;
+      for(var f=0;f<files.length;f++){
+        var file=files[f]; var ext=(file.name.split('.').pop()||'').toLowerCase();
+        try{
+          var parsed;
+          if(ext==='csv'||file.type==='text/csv') parsed=parseCSV(await file.text());
+          else { if(typeof XLSX==='undefined') throw new Error(t('bdm_excelLibMissing')); var wb=XLSX.read(await file.arrayBuffer(),{type:'array'}); parsed=mergeSheets(wb, {header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd HH:MM:SS'}); }
+          if(!parsed||!parsed.length) continue;
+          any=true;
+          var fileHeader=(parsed[hdrIdx]||[]).map(function(h){return String(h==null?'':h).trim();});
+          if(firstHeader==null){
+            // 首个文件：保留原始行结构（含表头行，供“表头所在行”切换）
+            firstHeader=fileHeader;
+            allRaw=allRaw.concat(parsed);
+          } else {
+            // 修复：后续文件丢弃自身表头行，并按列名对齐到首个文件表头，避免表头脏行与列序串台
+            if(fileHeader.join('|')!==firstHeader.join('|')) mismatch=true;
+            var map={};
+            fileHeader.forEach(function(h,i){ if(map[h]===undefined) map[h]=i; });
+            for(var r=hdrIdx+1;r<parsed.length;r++){
+              var row=parsed[r]; if(!row) continue;
+              var out=firstHeader.map(function(h){ var ci=map[h]; if(ci===undefined) return ''; var v=row[ci]; return v==null?'':v; });
+              allRaw.push(out);
+            }
+          }
+        }catch(e){ toast(file.name+t('bdm_parseFail')+(e&&e.message?e.message:''),'error'); }
+      }
+      if(!any||!allRaw.length){ toast(t('bdm_noData'),'error'); return; }
+      state.raw=allRaw;
+      state.result=null;
+      clearPreview();
+      applyHeader(); autoDetect();
+      $('meta').textContent=t('bdm_metaImported').replace('{r}',state.rows.length).replace('{c}',state.headers.length)+(mismatch?t('bdm_metaMismatch'):'');
+      $('count').textContent=t('bdm_rowCount').replace('{n}',state.rows.length);
+      $('btn-clear').hidden=false;
+      toast(t('bdm_imported').replace('{r}',state.rows.length).replace('{n}',state.cols.filter(function(c){return c.method!=='none';}).length)+(mismatch?t('bdm_metaMismatch'):''), mismatch?'info':'success');
+      updateKPIs(); updateExportBtns();
+    }
+    function applyHeader(){
+      var n=Math.max(1,parseInt($('hdr').value,10)||1), idx=n-1;
+      state.headers=(state.raw[idx]||[]).map(function(h){return String(h==null?'':h).trim();});
+      var rows=[];
+      for(var i=idx+1;i<state.raw.length;i++){ var r=state.raw[i]; if(!r||!r.length) continue; if(r.every(function(c){return c==null||String(c).trim()==='';})) continue; rows.push(r); }
+      var w=state.headers.length;
+      state.rows=rows.map(function(r){ var a=r.slice(); while(a.length<w)a.push(''); return a; });
+    }
+
+    /* ============ 执行 ============ */
+    async function run(){
+      if(!state.rows.length){ toast(t('bdm_firstImport'),'error'); return; }
+      var t0=Date.now();
+      $('btn-run').disabled=true; $('btn-run').textContent=t('bdm_running');
+      try{
+        var cols=state.cols.filter(function(c){return c.method!=='none';}).map(function(c){ return {name:c.name,type:c.type,method:c.method,keepFront:c.keepFront,keepBack:c.keepBack,hashLen:c.hashLen,salt:c.salt,replaceWith:c.replaceWith,fakeType:c.fakeType,rangeWidth:c.rangeWidth}; });
+        if(!cols.length){ toast(t('bdm_noRules'),'error'); return; }
+        var res=await runMask({headers:state.headers, rows:state.rows, cols:cols});
+        state.result=res;
+        $('kpi-cells').textContent=res.cells;
+        $('kpi-ms').textContent=(Date.now()-t0)+'ms';
+        renderPreview(); updateKPIs(); updateExportBtns();
+        state.insights = (window.MaskingInsights ? MaskingInsights.render(res) : []);
+        toast(t('bdm_done').replace('{n}',res.cells).replace('{ms}',Date.now()-t0),'success');
+        // 工作流回传：脱敏后表格结构化数据
+        notifyWorkflow({ summary: t('bdm_wfSummary').replace('{n}',res.cells), headers: res.headers, rows: res.rows, count: res.rows.length, insights: (state.insights || []) });
+      }catch(e){ toast(t('bdm_maskFail')+(e&&e.message?e.message:''),'error'); }
+      finally{ $('btn-run').disabled=false; $('btn-run').textContent=t('bdm_runBtn'); }
+    }
+    function updateExportBtns(){ var has=!!state.result; $('btn-export-xlsx').disabled=!has; $('btn-export-csv').disabled=!has; $('btn-export-zip').disabled=!has; }
+
+    /* ============ 预览（虚拟滚动，左右对比） ============ */
+    function buildTable(el){
+      var ROW=30,OVER=6,st=0,raf=0;
+      var headers=[], rows=[], maskedSet=null;
+      function draw(){
+        var h=el.clientHeight||420, total=rows.length;
+        var start=Math.max(0,Math.floor(st/ROW)-OVER), end=Math.min(total,start+Math.ceil(h/ROW)+OVER*2);
+        var html='<table class="vt"><thead><tr>'+headers.map(function(x){return '<th>'+escapeHtml(x)+'</th>';}).join('')+'</tr></thead><tbody>';
+        if(start>0) html+='<tr style="height:'+(start*ROW)+'px"><td colspan="'+Math.max(1,headers.length)+'"></td></tr>';
+        for(var i=start;i<end;i++){
+          var r=rows[i]||[];
+          html+='<tr>'+headers.map(function(_,ci){ var v=r[ci]; var cls=(maskedSet&&maskedSet[i+':'+ci])?' class="masked"':''; return '<td'+cls+'>'+escapeHtml(v==null?'':v)+'</td>'; }).join('')+'</tr>';
+        }
+        if(end<total) html+='<tr style="height:'+((total-end)*ROW)+'px"><td colspan="'+Math.max(1,headers.length)+'"></td></tr>';
+        el.innerHTML=html+'</tbody></table>';
+      }
+      el.addEventListener('scroll',function(){ st=el.scrollTop; if(!raf) raf=requestAnimationFrame(function(){raf=0;draw();}); },{passive:true});
+      return {
+        draw: draw,
+        setData: function(h,r,m){ headers=h; rows=r; maskedSet=m; el.scrollTop=0; st=0; draw(); }
+      };
+    }
+    var vtL=null,vtR=null,scrolling=null;
+    function ensureTables(){
+      if(vtL) return;
+      vtL=buildTable($('vt-left')); vtR=buildTable($('vt-right'));
+      var left=$('vt-left'), right=$('vt-right');
+      left.onscroll=function(){ if(scrolling==='right')return; scrolling='left'; right.scrollTop=left.scrollTop; requestAnimationFrame(function(){scrolling=null;}); };
+      right.onscroll=function(){ if(scrolling==='left')return; scrolling='right'; left.scrollTop=right.scrollTop; requestAnimationFrame(function(){scrolling=null;}); };
+    }
+    // 修复：统一清空预览；表格实例持久复用，避免重复挂载滚动监听
+    function clearPreview(){ if(vtL) vtL.setData([],[],null); if(vtR) vtR.setData([],[],null); }
+    function renderPreview(){
+      var res=state.result; if(!res) return;
+      ensureTables();
+      var masked={};
+      var cols=state.cols.filter(function(c){return c.method!=='none';});
+      for(var i=0;i<Math.min(res.rows.length,50);i++){
+        cols.forEach(function(c){ var ci=state.headers.indexOf(c.name); if(ci>=0) masked[i+':'+ci]=1; });
+      }
+      vtL.setData(state.headers, state.rows, null);
+      vtR.setData(res.headers, res.rows, masked);
+    }
+
+    /* ============ 导出 ============ */
+    function ruleJSON(){ return { columns: state.cols.filter(function(c){return c.method!=='none';}).map(function(c){ return {name:c.name,type:c.type,method:c.method,keepFront:c.keepFront,keepBack:c.keepBack,hashLen:c.hashLen,salt:c.salt,replaceWith:c.replaceWith,fakeType:c.fakeType,rangeWidth:c.rangeWidth}; }) }; }
+    function reportAOA(){ var a=[[t('bdm_repTh1'),t('bdm_repTh2'),t('bdm_repTh3'),t('bdm_repTh4')]]; (state.result.report||[]).forEach(function(r){ a.push([r.name,typeLabel(r.type)||r.type,methodLabel(r.method)||r.method,r.affected]); }); return a; }
+    function exportCSV(){ var r=state.result; if(!r)return; downloadBlob(new Blob(['\ufeff'+toCSV([r.headers].concat(r.rows))],{type:'text/csv;charset=utf-8'}),'脱敏结果-'+stamp()+'.csv'); toast(t('bdm_exportedCsv'),'success'); }
+    function exportXLSX(){
+      var r=state.result; if(!r)return; if(typeof XLSX==='undefined'){ toast(t('bdm_excelExportMissing'),'error'); return; }
+      var wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([r.headers].concat(r.rows)),t('bdm_sheetResult'));
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(reportAOA()),t('bdm_sheetReport'));
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([[t('bdm_ruleJson')],[JSON.stringify(ruleJSON(),null,2)]]),t('bdm_sheetRule'));
+      var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+      downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'脱敏结果-'+stamp()+'.xlsx');
+      toast(t('bdm_exportedXlsx'),'success');
+    }
+    var exporting=false;
+    async function exportZip(){
+      if(exporting) return;
+      var r=state.result; if(!r)return;
+      if(typeof JSZip==='undefined'){ toast(t('bdm_zipLibMissing'),'error'); return; }
+      exporting=true;
+      try{
+        var zip=new JSZip();
+        zip.file('脱敏结果.csv','\ufeff'+toCSV([r.headers].concat(r.rows)));
+        zip.file('脱敏报告.csv','\ufeff'+toCSV(reportAOA()));
+        zip.file('规则.json',JSON.stringify(ruleJSON(),null,2));
+        var blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+        downloadBlob(blob,'脱敏结果-'+stamp()+'.zip');
+        toast(t('bdm_zipped'),'success');
+      }catch(e){ toast(t('bdm_zipFail')+(e&&e.message?e.message:''),'error'); }
+      finally{ exporting=false; }
+    }
+
+    /* ============ 规则导入/复制 ============ */
+    function copyRule(){ copyText(JSON.stringify(ruleJSON(),null,2),t('bdm_rulesCopied')); }
+    function importRule(){
+      var txt=prompt(t('bdm_importPrompt'),''); if(!txt)return;
+      try{
+        var o=JSON.parse(txt);
+        var arr=o.columns||o;
+        if(!Array.isArray(arr)) throw new Error(t('bdm_noColumns'));
+        state.cols=state.headers.map(function(h){
+          var f=arr.filter(function(x){return x && x.name===h;})[0];
+          if(f){ var c=Object.assign({}, f); c.name=h; return c; }
+          return {name:h,type:'text',method:'none'};
+        });
+        state.result=null;
+        clearPreview();
+        renderCols(); updateKPIs(); updateExportBtns();
+        toast(t('bdm_importedRule'),'success');
+      }
+      catch(e){ toast(t('bdm_jsonFail')+(e&&e.message?e.message:''),'error'); }
+    }
+
+    /* ============ 主题 / 绑定 / 初始化 ============ */
+    function initTheme(){ var label=$('theme-label'); function sync(){var th=document.documentElement.getAttribute('data-theme')||'dark'; if(label)label.textContent=th==='dark'?t('bdm_themeDark'):t('bdm_themeLight');} sync(); document.addEventListener('theme:changed',sync); var b=$('theme-toggle-btn'); if(b)b.addEventListener('click',function(){if(window.ThemeManager)window.ThemeManager.toggleTheme();}); }
+    function bind(){
+      var zone=$('zone'), fi=$('file');
+      zone.addEventListener('click',function(){fi.click();}); zone.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click();}});
+      ['dragenter','dragover'].forEach(function(ev){zone.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();zone.classList.add('dragover');});});
+      ['dragleave','drop'].forEach(function(ev){zone.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();zone.classList.remove('dragover');});});
+      zone.addEventListener('drop',function(e){var dt=e.dataTransfer; if(dt&&dt.files&&dt.files.length)addFiles(dt.files);}); fi.addEventListener('change',function(){addFiles(fi.files); fi.value='';});
+      $('hdr').addEventListener('change',function(){
+        if(state.raw.length){
+          state.result=null;
+          clearPreview();
+          applyHeader(); autoDetect();
+          $('meta').textContent=t('bdm_metaImported').replace('{r}',state.rows.length).replace('{c}',state.headers.length);
+          $('count').textContent=t('bdm_rowCount').replace('{n}',state.rows.length);
+          updateKPIs(); updateExportBtns();
+        }
+      });
+      $('btn-clear').addEventListener('click',function(){
+        state.headers=[]; state.rows=[]; state.raw=[]; state.cols=[]; state.result=null;
+        $('meta').textContent=t('bdm_notImported'); $('count').textContent=''; $('btn-clear').hidden=true;
+        clearPreview();
+        renderCols(); updateKPIs(); updateExportBtns();
+      });
+      $('btn-detect').addEventListener('click',function(){ if(!state.rows.length){toast(t('bdm_firstImport'),'error');return;} autoDetect(); state.result=null; clearPreview(); updateExportBtns(); toast(t('bdm_redetect'),'success'); });
+      $('btn-run').addEventListener('click',run);
+      $('btn-export-csv').addEventListener('click',exportCSV);
+      $('btn-export-xlsx').addEventListener('click',exportXLSX);
+      $('btn-export-zip').addEventListener('click',exportZip);
+      $('btn-copy-rule').addEventListener('click',copyRule);
+      $('btn-import-rule').addEventListener('click',importRule);
+    }
+    function copyText(txt,msg){ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){toast(msg,'success');},function(){prompt(t('bdm_copyPrompt'),txt);}); else prompt(t('bdm_copyPrompt'),txt); }
+
+    function init(){
+      var mode=(new URLSearchParams(location.search)).get('mode');
+      state.mode=mode||'ecommerce';
+      if(mode==='finance'){
+        NAME_HINTS=Object.assign({},BASE_NAME_HINTS,FIN_NAME_HINTS);
+        TYPE_ORDER=['phone','idcard','email','bankcard','address','name','company','bankAccount','taxId','amount','text'];
+        TYPE_LABEL=Object.assign({},TYPE_LABEL,{company:'公司名',bankAccount:'银行账号',taxId:'纳税人识别号',amount:'金额'});
+        DEFAULT_METHOD=Object.assign({},DEFAULT_METHOD,{company:'mask',bankAccount:'mask',taxId:'mask',amount:'range'});
+        var p=document.getElementById('privacy-text'); if(p) p.textContent=t('bdm_financePill');
+      }
+      try{ var saved=localStorage.getItem('bdm.cols.'+state.mode); if(saved) state.cols=JSON.parse(saved); }catch(e){}
+      initTheme(); bind(); renderCols(); updateKPIs(); updateExportBtns();
+      WorkflowBridge.init({ tool: 'data-masking-studio' });
+      window.__toolionDemoImporter = addFiles;
+      WorkflowBridge.onDataReceived(function(p){
+        if(p&&p.headers&&p.rows&&p.rows.length){
+          state.headers=p.headers; state.rows=p.rows; state.result=null; autoDetect(); clearPreview(); updateKPIs();
+          var meta=document.getElementById('meta'); if(meta) meta.textContent=t('bdm_upstreamMeta').replace('{r}',p.rows.length).replace('{c}',p.headers.length);
+          var cnt=document.getElementById('count'); if(cnt) cnt.textContent=t('bdm_rowCount').replace('{n}',p.rows.length);
+          var clr=document.getElementById('btn-clear'); if(clr) clr.hidden=false;
+          toast(t('bdm_upstreamToast').replace('{r}',p.rows.length),'success');
+        }
+      });
+      if('serviceWorker' in navigator && location.protocol==='https:'){
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('/batch-data-masking-studio/sw.js',{scope:'/batch-data-masking-studio/'}).catch(function(){}); });
+      }
+    }
+
+    /* ============ 对外 API ============ */
+    window.BatchDataMaskingStudio={
+      version:'1.1.1',
+      detectType:detectType,
+      apply:function(table, rule){
+        var headers,rows;
+        if(Array.isArray(table)){ if(table.length&&Array.isArray(table[0])){ headers=table[0].map(String); rows=table.slice(1); } else { headers=(table.headers||[]).map(String); rows=table.rows||[]; } }
+        else { headers=(table.headers||[]).map(String); rows=table.rows||[]; }
+        var cols=(rule&&rule.columns)||rule||[];
+        return maskingEngine({headers:headers,rows:rows,cols:cols});
+      },
+      _engine:maskingEngine
+    };
+
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  })();
+  </script>
+
+  <script src="../../assets/footer.js"></script>
+  <script src="../batch-workspace/assets/workflow-bridge.js"></script>
+  <script src="../batch-workspace/demo-loader.js"></script>
+  <script src="insights.js"></script>
+  <script src="share-card-templates.js"></script>
+  <script src="share-card.js"></script>
+  <script src="share-text.js"></script>
+  <script src="share-ui.js"></script>
+</body>
+</html>

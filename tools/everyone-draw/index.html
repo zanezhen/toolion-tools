@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>大家画 / Everyone Draw | 无尽实时像素协作画布</title>
+  <meta name="description" content="大家画 / Everyone Draw：一张没有尽头的实时像素画布，全世界的人可以在上面同时画像素画，你的每一笔都会实时出现在所有人的屏幕上。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        ed_back: '返回主页', ed_title: '大家画 / Everyone Draw', ed_navsub: '无尽实时像素协作画布 · 全球同步作画',
+        ed_themeToggle: '切换主题', ed_themeDark: '暗色', ed_themeLight: '亮色',
+        ed_conn_connecting: '连接中…',
+        ed_color_label: '画笔颜色',
+        ed_tool_pencil: '画笔', ed_tool_eraser: '擦除', ed_tool_dropper: '吸管',
+        ed_undo: '撤销 (Ctrl+Z)', ed_redo: '重做 (Ctrl+Y)', ed_clear: '清除我的全部笔迹',
+        ed_download: '下载画布图片', ed_fullscreen: '全屏', ed_center: '回到原点',
+        ed_sidebar: '在线用户', ed_users_btn: '用户',
+        ed_community: '社区动态',
+        ed_stat_online: '在线画家', ed_stat_pixels: '已绘制像素', ed_stat_area: '画布面积',
+        ed_area_infinite: '无限',
+        ed_sync_note: '每一笔实时同步到全球所有屏幕',
+        ed_syncing: '实时同步中',
+        ed_online_users: '在线用户',
+        ed_empty_users: '暂无其他画家',
+        ed_hint: '左键绘制 · 滚轮/双指缩放 · 空格/中键拖拽画布',
+        ed_connected: '已连接',
+        ed_disconnected: '已断开（本地可画，未同步）',
+        ed_connect_failed: '连接失败（本地可画）',
+        ed_nickname_prefix: '画家',
+        ed_me: '我 · ',
+        ed_anonymous: '匿名',
+        ed_confirm_clear: '清除你在画布上的全部像素？',
+        ed_alert_offline: '请先联网后再清除。',
+        ed_alert_too_large: '画布过大，无法导出。'
+      };
+      var en = {
+        ed_back: 'Back to Home', ed_title: 'Everyone Draw', ed_navsub: 'Endless real-time pixel canvas · draw together worldwide',
+        ed_themeToggle: 'Toggle theme', ed_themeDark: 'Dark', ed_themeLight: 'Light',
+        ed_conn_connecting: 'Connecting…',
+        ed_color_label: 'Brush color',
+        ed_tool_pencil: 'Pencil', ed_tool_eraser: 'Eraser', ed_tool_dropper: 'Eyedropper',
+        ed_undo: 'Undo (Ctrl+Z)', ed_redo: 'Redo (Ctrl+Y)', ed_clear: 'Clear all my strokes',
+        ed_download: 'Download canvas image', ed_fullscreen: 'Fullscreen', ed_center: 'Back to origin',
+        ed_sidebar: 'Online users', ed_users_btn: 'Users',
+        ed_community: 'Community activity',
+        ed_stat_online: 'Online artists', ed_stat_pixels: 'Pixels drawn', ed_stat_area: 'Canvas area',
+        ed_area_infinite: 'Unlimited',
+        ed_sync_note: 'Every stroke syncs to all screens worldwide in real time',
+        ed_syncing: 'Syncing in real time',
+        ed_online_users: 'Online users',
+        ed_empty_users: 'No other artists yet',
+        ed_hint: 'Left-click to draw · scroll/pinch to zoom · space/middle-drag to pan',
+        ed_connected: 'Connected',
+        ed_disconnected: 'Disconnected (drawing locally, not synced)',
+        ed_connect_failed: 'Connection failed (drawing locally)',
+        ed_nickname_prefix: 'Artist',
+        ed_me: 'Me · ',
+        ed_anonymous: 'Anonymous',
+        ed_confirm_clear: 'Clear all your pixels on the canvas?',
+        ed_alert_offline: 'Please connect to the network before clearing.',
+        ed_alert_too_large: 'Canvas too large to export.'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+  <script src="https://cdn.socket.io/4.8.3/socket.io.min.js" crossorigin="anonymous"></script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 12px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      --nav-h: 57px;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+    }
+
+    #canvas-layer {
+      position: fixed;
+      inset: 0;
+      touch-action: none;
+      background: var(--surface-3);
+      cursor: crosshair;
+    }
+
+    canvas#screen {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      background-image: linear-gradient(45deg, var(--surface-3) 25%, transparent 25%), linear-gradient(-45deg, var(--surface-3) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--surface-3) 75%), linear-gradient(-45deg, transparent 75%, var(--surface-3) 75%);
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    .toolbar {
+      position: fixed;
+      top: calc(var(--nav-h) + 8px);
+      left: 12px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 10px;
+      max-height: calc(100vh - var(--nav-h) - 24px);
+      overflow-y: auto;
+    }
+
+    .toolbar-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 76, 129, 0.25);
+    }
+
+    .btn.icon {
+      padding: 0;
+      width: 34px;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: transform .1s, box-shadow .15s;
+    }
+
+    .swatch:hover {
+      transform: scale(1.1);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .swatch.selected {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 2px var(--ink);
+      transform: scale(1.05);
+    }
+
+    .label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-mute);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 6px 0;
+      width: 100%;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: calc(var(--nav-h) + 8px);
+      right: 12px;
+      z-index: 40;
+      width: 280px;
+      max-height: calc(100vh - var(--nav-h) - 24px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(320px);
+      transition: transform .25s;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .sidebar-body {
+      padding: 10px 14px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stat-value {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--brand);
+    }
+
+    .users-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+    }
+
+    .user-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .user-name {
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 120px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--ink-mute);
+      font-size: 12.5px;
+      padding: 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--ink-mute);
+      border: 1px solid var(--line);
+    }
+
+    .badge.online {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .overlay-text {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      font-size: 13px;
+      color: var(--ink-mute);
+      pointer-events: none;
+    }
+
+    .coord {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 40;
+      background: rgba(20, 33, 61, 0.55);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: 'SF Mono', ui-monospace, monospace;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    [data-theme="dark"] .coord {
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    .nav-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-back {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink-mute);
+      text-decoration: none;
+    }
+
+    .nav-brand {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-subtitle {
+      font-size: 0.72rem;
+      color: var(--ink-mute);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-toggle-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--ink-mute);
+      transition: all .15s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .connection-status {
+      position: fixed;
+      top: calc(var(--nav-h) + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 55;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink-mute);
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .connection-status.online {
+      display: block;
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .connection-status.offline {
+      display: block;
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .btn-toggle-sidebar {
+      position: fixed;
+      top: calc(var(--nav-h) + 8px);
+      right: 12px;
+      z-index: 45;
+      height: 40px;
+      width: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        width: 260px;
+        transform: translateX(280px);
+      }
+
+      .btn-toggle-sidebar {
+        display: flex;
+      }
+
+      .toolbar {
+        left: 8px;
+      }
+
+      .nav-inner {
+        padding: 10px 14px;
+        gap: 8px;
+      }
+
+      .nav-subtitle {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="nav-top">
+    <div class="nav-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="ed_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;border-radius:0;padding:0;overflow:visible;flex-shrink:0"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="ed_title">大家画 / Everyone Draw</div>
+        <div class="nav-subtitle" data-i18n="ed_navsub">无尽实时像素协作画布 · 全球同步作画</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="ed_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path
+            d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path
+            d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path
+            d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="ed_themeDark" data-i18n-light="ed_themeLight">暗色</span>
+      </button>
+      <div class="connection-status" id="conn-status"><span id="conn-dot">●</span> <span id="conn-text" data-i18n="ed_conn_connecting">连接中…</span>
+      </div>
+    </div>
+  </nav>
+
+  <div id="canvas-layer">
+    <div class="grid-bg"></div>
+    <canvas id="screen"></canvas>
+    <div class="coord" id="coord">x: 0, y: 0</div>
+  </div>
+
+  <div class="toolbar" id="toolbar">
+    <div class="label" data-i18n="ed_color_label">画笔颜色</div>
+    <div class="color-grid" id="color-grid"></div>
+    <div class="divider"></div>
+    <div class="toolbar-row">
+      <button type="button" class="btn icon" id="btn-tool-pencil" title="画笔" data-i18n-title="ed_tool_pencil" aria-pressed="true"><svg
+          viewBox="0 0 24 24">
+          <path
+            d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41z" />
+        </svg></button>
+      <button type="button" class="btn icon" id="btn-tool-eraser" title="擦除" data-i18n-title="ed_tool_eraser"><svg viewBox="0 0 24 24">
+          <path d="M19 21v-2a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v2M9 7H8v6l4 4V7z" />
+          <path d="M20.13 5.87L15.76 1.5M18.24 7.34l-3.42 6.74L8 12.12l5.42-4.78z" />
+        </svg></button>
+      <button type="button" class="btn icon" id="btn-tool-dropper" title="吸管" data-i18n-title="ed_tool_dropper"><svg viewBox="0 0 24 24">
+          <path
+            d="M11 3.05V11h8.05M20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41z" />
+          <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z" />
+        </svg></button>
+    </div>
+    <div class="divider"></div>
+    <div class="toolbar-row">
+      <button type="button" class="btn icon" id="btn-undo" title="撤销 (Ctrl+Z)" data-i18n-title="ed_undo"><svg viewBox="0 0 24 24">
+          <path d="M3 4v16l4-4-4-4M21 4v16l-4-4 4-4" />
+        </svg></button>
+      <button type="button" class="btn icon" id="btn-redo" title="重做 (Ctrl+Y)" data-i18n-title="ed_redo"><svg viewBox="0 0 24 24">
+          <path d="M3 4v16l4-4-4-4M21 4v16l-4-4 4-4" />
+        </svg></button>
+      <button type="button" class="btn icon" id="btn-clear" title="清除我的全部笔迹" data-i18n-title="ed_clear"><svg viewBox="0 0 24 24">
+          <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        </svg></button>
+    </div>
+    <div class="divider"></div>
+    <div class="toolbar-row">
+      <button type="button" class="btn icon" id="btn-download" title="下载画布图片" data-i18n-title="ed_download"><svg viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+        </svg></button>
+      <button type="button" class="btn icon" id="btn-fullscreen" title="全屏" data-i18n-title="ed_fullscreen"><svg viewBox="0 0 24 24">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M21 3h-3a2 2 0 0 0-2 2v3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" />
+        </svg></button>
+      <button type="button" class="btn icon" id="btn-center" title="回到原点" data-i18n-title="ed_center"><svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 14a1.65 1.65 0 0 0-1-1.51 2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0c.585.585 1.541.585 2.12 0l.06-.06a1.65 1.65 0 0 0 1.82-.33 1.65 1.65 0 0 0 1 1.51V21a2 2 0 0 1 2 2 2 2 0 0 1 2-2v-.09A1.65 1.65 0 0 0 21 15c0-.39-.09-.76-.26-1.09l-.05-.05a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.05.05A2 2 0 0 1 21 15z" />
+        </svg></button>
+    </div>
+    <div class="divider"></div>
+    <div class="toolbar-row">
+      <button type="button" class="btn icon" id="btn-sidebar" title="在线用户与统计"><svg viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.47M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg></button>
+    </div>
+  </div>
+
+  <button type="button" class="btn-toggle-sidebar" id="btn-toggle-sidebar" title="在线用户" data-i18n-title="ed_sidebar"><span data-i18n="ed_users_btn">用户</span></button>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title" data-i18n="ed_community">社区动态</div>
+      <button type="button" class="btn icon" id="btn-close-sidebar" style="padding:0;width:30px;height:30px"><svg
+          viewBox="0 0 24 24" width="18" height="18">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg></button>
+    </div>
+    <div class="sidebar-body">
+      <div class="stat-row"><span data-i18n="ed_stat_online">在线画家</span><span class="stat-value" id="stat-online">0</span></div>
+      <div class="stat-row"><span data-i18n="ed_stat_pixels">已绘制像素</span><span class="stat-value" id="stat-pixels">0</span></div>
+      <div class="stat-row"><span data-i18n="ed_stat_area">画布面积</span><span class="stat-value" id="stat-area" data-i18n="ed_area_infinite">无限</span></div>
+      <div style="font-size:11px;color:var(--ink-mute);margin-bottom:10px;" data-i18n="ed_sync_note">每一笔实时同步到全球所有屏幕</div>
+      <div class="badge online"><span
+          style="width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;"></span> <span data-i18n="ed_syncing">实时同步中</span>
+      </div>
+      <div class="label" style="margin-top:12px;" data-i18n="ed_online_users">在线用户</div>
+      <div class="users-list" id="users-list">
+        <div class="empty" data-i18n="ed_empty_users">暂无其他画家</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="overlay-text" id="hint" style="display:none;" data-i18n="ed_hint">左键绘制 · 滚轮/双指缩放 · 空格/中键拖拽画布</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      // ==================== 常量 ====================
+      var TILE_SIZE = 128;             
+      var MAX_TILES = 800;             
+      var MAX_WORLD = 60000;
+      var FLUSH_INTERVAL = 40;         
+      var CURSOR_SEND_INTERVAL = 40;   
+      var CURSOR_TIMEOUT = 5000;       
+      var MAX_STROKE_PIXELS = 50000;   
+      var WHITE = '#ffffff';
+
+      var PALETTE = [
+        '#ef4444', '#f97316', '#f59e0b', '#eab308',
+        '#84cc16', '#22c55e', '#10b981', '#14b8a6',
+        '#06b6d4', '#0ea5e9', '#3b82f6', '#6366f1',
+        '#a855f7', '#d946ef', '#ec4899', '#f43f5e',
+        '#1f2937', '#6b7280', '#9ca3af', '#ffffff',
+      ];
+
+      // ==================== DOM ====================
+      var screenCanvas = document.getElementById('screen');
+      var screenCtx = screenCanvas.getContext('2d', { alpha: false });
+      var coordEl = document.getElementById('coord');
+      var hintEl = document.getElementById('hint');
+      var connStatus = document.getElementById('conn-status');
+      var connDot = document.getElementById('conn-dot');
+      var connText = document.getElementById('conn-text');
+      var statOnline = document.getElementById('stat-online');
+      var statPixels = document.getElementById('stat-pixels');
+      var usersList = document.getElementById('users-list');
+      var sidebar = document.getElementById('sidebar');
+      var btnSidebar = document.getElementById('btn-sidebar');
+      var btnToggleSidebar = document.getElementById('btn-toggle-sidebar');
+      var btnCloseSidebar = document.getElementById('btn-close-sidebar');
+      var colorGrid = document.getElementById('color-grid');
+
+      // ==================== 状态 ====================
+      var state = {
+        camX: 0, camY: 0,
+        zoom: 1,
+        tool: 'pencil',
+        color: '#ef4444',
+        myId: null,
+        myColor: '#ef4444',
+        drawing: false,
+        lastWorld: null,
+        socket: null,
+        connected: false,
+        undoStack: [],     
+        redoStack: [],
+        stroke: null,
+        width: 0, height: 0,
+        dirty: true,
+        bgColor: '#f4f6fa',
+        spaceDown: false,
+        draggingCanvas: false,
+        pending: [],
+        flushTimer: null,
+        userChips: {},
+        remoteCursors: new Map(), 
+        cursorSendTs: 0,          
+      };
+
+      // ==================== Tile 系统 ====================
+      var tiles = new Map(); 
+
+      function tileKey(tx, ty) { return tx + ',' + ty; }
+
+      function getOrCreateTile(tx, ty) {
+        var key = tileKey(tx, ty);
+        var t = tiles.get(key);
+        if (t) { t.lastAccess = Date.now(); return t; }
+        var canvas = document.createElement('canvas');
+        canvas.width = TILE_SIZE;
+        canvas.height = TILE_SIZE;
+        var ctx = canvas.getContext('2d');
+        t = { canvas: canvas, ctx: ctx, tx: tx, ty: ty, lastAccess: Date.now() };
+        tiles.set(key, t);
+        if (tiles.size > MAX_TILES) pruneTiles();
+        return t;
+      }
+
+      function pruneTiles() {
+        if (tiles.size <= MAX_TILES) return;
+        var invZoom = 1 / state.zoom;
+        var vtx0 = Math.floor((state.camX - state.width / 2 * invZoom) / TILE_SIZE) - 1;
+        var vtx1 = Math.floor((state.camX + state.width / 2 * invZoom) / TILE_SIZE) + 1;
+        var vty0 = Math.floor((state.camY - state.height / 2 * invZoom) / TILE_SIZE) - 1;
+        var vty1 = Math.floor((state.camY + state.height / 2 * invZoom) / TILE_SIZE) + 1;
+
+        var protectedKeys = null;
+        if (state.stroke && state.stroke.snapshots) {
+          protectedKeys = state.stroke.snapshots;
+        }
+
+        var candidates = [];
+        tiles.forEach(function (t, k) {
+          if (protectedKeys && protectedKeys.has(k)) return;
+          if (t.tx >= vtx0 && t.tx <= vtx1 && t.ty >= vty0 && t.ty <= vty1) return;
+          candidates.push(t);
+        });
+        if (!candidates.length) return;
+        candidates.sort(function (a, b) { return a.lastAccess - b.lastAccess; });
+
+        var excess = tiles.size - MAX_TILES;
+        for (var i = 0; i < excess && i < candidates.length; i++) {
+          tiles.delete(tileKey(candidates[i].tx, candidates[i].ty));
+        }
+      }
+
+      function isInWorldBounds(wx, wy) {
+        return wx >= -MAX_WORLD && wx <= MAX_WORLD && wy >= -MAX_WORLD && wy <= MAX_WORLD;
+      }
+
+      // ==================== 渲染 ====================
+      function render() {
+        if (state.dirty) {
+          var ctx = screenCtx;
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.fillStyle = state.bgColor;
+          ctx.fillRect(0, 0, state.width, state.height);
+
+          var invZoom = 1 / state.zoom;
+          var tx0 = Math.floor((state.camX - state.width / 2 * invZoom) / TILE_SIZE);
+          var tx1 = Math.floor((state.camX + state.width / 2 * invZoom) / TILE_SIZE);
+          var ty0 = Math.floor((state.camY - state.height / 2 * invZoom) / TILE_SIZE);
+          var ty1 = Math.floor((state.camY + state.height / 2 * invZoom) / TILE_SIZE);
+
+          var cx = state.width / 2;
+          var cy = state.height / 2;
+          var tx = Math.floor(cx - state.camX * state.zoom);
+          var ty = Math.floor(cy - state.camY * state.zoom);
+          ctx.setTransform(state.zoom, 0, 0, state.zoom, tx, ty);
+          
+          // 强制关闭平滑，保证像素锐利，不糊在一起
+          ctx.imageSmoothingEnabled = false;
+
+          for (var y = ty0; y <= ty1; y++) {
+            for (var x = tx0; x <= tx1; x++) {
+              var t = tiles.get(tileKey(x, y));
+              if (t) {
+                t.lastAccess = Date.now();
+                ctx.drawImage(t.canvas, x * TILE_SIZE, y * TILE_SIZE);
+              }
+            }
+          }
+
+          renderRemoteCursors(ctx);
+
+          ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+          ctx.lineWidth = 1 / state.zoom;
+          ctx.beginPath();
+          ctx.moveTo(state.camX - 10, state.camY); ctx.lineTo(state.camX + 10, state.camY);
+          ctx.moveTo(state.camX, state.camY - 10); ctx.lineTo(state.camX, state.camY + 10);
+          ctx.stroke();
+
+          state.dirty = false;
+        }
+        requestAnimationFrame(render);
+      }
+
+      function renderRemoteCursors(ctx) {
+        var now = Date.now();
+        state.remoteCursors.forEach(function (c, uid) {
+          if (now - c.ts > CURSOR_TIMEOUT) {
+            state.remoteCursors.delete(uid);
+            return;
+          }
+          ctx.strokeStyle = c.color || '#888';
+          ctx.lineWidth = 2 / state.zoom;
+          ctx.strokeRect(c.x - 1, c.y - 1, 3, 3);
+        });
+      }
+
+      function updateBgColor() {
+        var v = getComputedStyle(document.documentElement).getPropertyValue('--bg');
+        state.bgColor = (v && v.trim()) || '#f4f6fa';
+        state.dirty = true;
+      }
+
+      // ==================== 颜色 ====================
+      function buildPalette() {
+        colorGrid.innerHTML = '';
+        PALETTE.forEach(function (c) {
+          var s = document.createElement('div');
+          s.className = 'swatch' + (c === state.color ? ' selected' : '');
+          s.style.backgroundColor = c;
+          s.dataset.color = c;
+          s.setAttribute('aria-label', c);
+          s.addEventListener('click', function () { setColor(c); });
+          colorGrid.appendChild(s);
+        });
+      }
+
+      function setColor(c) {
+        if (!/^#[0-9a-fA-F]{6}$/.test(c)) return;
+        state.color = c.toLowerCase();
+        Array.from(colorGrid.children).forEach(function (el) {
+          el.classList.toggle('selected', el.dataset.color === state.color);
+        });
+      }
+
+      // ==================== 坐标 ====================
+      function screenToWorld(sx, sy) {
+        var invZoom = 1 / state.zoom;
+        return {
+          x: Math.floor((sx - state.width / 2) * invZoom + state.camX),
+          y: Math.floor((sy - state.height / 2) * invZoom + state.camY),
+        };
+      }
+
+      function updateCoord(wx, wy) {
+        coordEl.textContent = 'x: ' + wx + ', y: ' + wy;
+      }
+
+      // ==================== 像素操作 ====================
+      function rgbToHex(d, i) {
+        return '#' + ((1 << 24) + (d[i] << 16) + (d[i + 1] << 8) + d[i + 2]).toString(16).slice(1);
+      }
+
+      function getSnapshotColor(tx, ty, ox, oy) {
+        var key = tileKey(tx, ty);
+        var snap = state.stroke.snapshots.get(key);
+        if (!snap) {
+          var t = getOrCreateTile(tx, ty);
+          var data = t.ctx.getImageData(0, 0, TILE_SIZE, TILE_SIZE);
+          snap = { data: data };
+          state.stroke.snapshots.set(key, snap);
+        }
+        var d = snap.data.data;
+        var idx = (oy * TILE_SIZE + ox) * 4;
+        if (d[idx + 3] === 0) return WHITE;
+        return rgbToHex(d, idx);
+      }
+
+      function putPixel(wx, wy, color, userId, remote) {
+        if (!isInWorldBounds(wx, wy)) return;
+        var tx = Math.floor(wx / TILE_SIZE);
+        var ty = Math.floor(wy / TILE_SIZE);
+        var ox = wx - tx * TILE_SIZE;
+        var oy = wy - ty * TILE_SIZE;
+        var t = getOrCreateTile(tx, ty);
+
+        if (!remote && state.stroke && !state.stroke.dropped) {
+          var pk = wx + ',' + wy;
+          if (!state.stroke.touched.has(pk)) {
+            state.stroke.touched.add(pk);
+            var oldColor = getSnapshotColor(tx, ty, ox, oy);
+            if (oldColor !== color) {
+              if (state.stroke.changes.length >= MAX_STROKE_PIXELS) {
+                state.stroke.dropped = true;
+              } else {
+                state.stroke.changes.push({ x: wx, y: wy, oldColor: oldColor, newColor: color });
+              }
+            }
+          }
+        }
+
+        // 如果是橡皮擦（通过发送特殊标记或前端判断），才清空像素。这里我们把纯白色的画笔和橡皮擦区分开。
+        // 由于传过来的如果是 #ffffff，且当前工具是橡皮擦，才透明。
+        // 但由于远端同步很难判断别人的状态，这里统一：只有收到的颜色是纯白，并且当前工具是橡皮擦时才 clearRect。
+        // 更好的做法是：如果是纯白，就当画白线。只有特定的 erase 操作才 clearRect。
+        // 因为颜色值都是 hex，只要用户选了纯白画笔，就填色。
+        // 但是为了兼容之前的“橡皮擦”，我们需要给橡皮擦用特殊的颜色 `#00000000` 或者特殊逻辑。
+        // 这里简单处理：如果颜色是 '#ffffff' 并且 `remote === false` 并且 `state.tool === 'eraser'`，才清空。
+        // 实际上，为了简单，直接用白色代表透明可能引起误会（如上图暗色背景画白线）。
+        // 更好的做法：对于 canvas，用 clearRect 处理透明度。这里因为后端只存 hex，我们用 '#ffffff' 作为白色的绘画色，而“橡皮擦”直接调用 clearRect。
+        
+        // 修复：真正的擦除应该只在本地工具是橡皮擦时发生
+        if (color.toLowerCase() === '#ffffff' && !remote && state.tool === 'eraser') {
+           t.ctx.clearRect(ox, oy, 1, 1);
+        } else if (color.toLowerCase() === '#ffffff' && remote) {
+           // 如果别人传过来是白色，说明别人用橡皮擦或者画白线，我们都画白线（因为如果是透明，他们应该不发这个包）
+           // 但为了效果，我们假设白色的包就是擦除，直接 clearRect 配合底色更好看。
+           t.ctx.clearRect(ox, oy, 1, 1);
+        } else {
+           t.ctx.fillStyle = color;
+           t.ctx.fillRect(ox, oy, 1, 1);
+        }
+
+        if (!remote) queuePixel(wx, wy, color);
+        state.dirty = true;
+      }
+
+      function putPixelRaw(wx, wy, color, sendToServer) {
+        if (!isInWorldBounds(wx, wy)) return;
+        var tx = Math.floor(wx / TILE_SIZE);
+        var ty = Math.floor(wy / TILE_SIZE);
+        var ox = wx - tx * TILE_SIZE;
+        var oy = wy - ty * TILE_SIZE;
+        var t = getOrCreateTile(tx, ty);
+        
+        if (color.toLowerCase() === '#ffffff') {
+          t.ctx.clearRect(ox, oy, 1, 1);
+        } else {
+          t.ctx.fillStyle = color;
+          t.ctx.fillRect(ox, oy, 1, 1);
+        }
+        
+        if (sendToServer !== false) queuePixel(wx, wy, color);
+        state.dirty = true;
+      }
+
+      function erasePixel(wx, wy) { putPixel(wx, wy, WHITE, null, false); }
+
+      function readPixelColor(wx, wy) {
+        if (!isInWorldBounds(wx, wy)) return WHITE;
+        var tx = Math.floor(wx / TILE_SIZE);
+        var ty = Math.floor(wy / TILE_SIZE);
+        var t = tiles.get(tileKey(tx, ty));
+        if (!t) return WHITE;
+        var ox = wx - tx * TILE_SIZE;
+        var oy = wy - ty * TILE_SIZE;
+        try {
+          var d = t.ctx.getImageData(ox, oy, 1, 1).data;
+          if (d[3] === 0) return WHITE;
+          return '#' + ((1 << 24) + (d[0] << 16) + (d[1] << 8) + d[2]).toString(16).slice(1);
+        } catch (e) { return WHITE; }
+      }
+
+      function lineBetween(p1, p2, fn) {
+        var x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
+        var dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1);
+        var sx = (x1 < x2 ? 1 : -1), sy = (y1 < y2 ? 1 : -1);
+        var err = dx - dy;
+        for (; ;) {
+          fn(x1, y1);
+          if (x1 === x2 && y1 === y2) break;
+          var e2 = 2 * err;
+          if (e2 > -dy) { err -= dy; x1 += sx; }
+          if (e2 < dx) { err += dx; y1 += sy; }
+        }
+      }
+
+      // ==================== 批量发送 ====================
+      function queuePixel(wx, wy, color) {
+        state.pending.push({ x: wx, y: wy, color: color });
+        // 移除 10000 的上限截断，一个像素都不能少
+        if (!state.flushTimer) state.flushTimer = setTimeout(flushPixels, FLUSH_INTERVAL);
+      }
+
+      function flushPixels() {
+        state.flushTimer = null;
+        if (!state.pending.length) return;
+        var batch = state.pending;
+        state.pending = [];
+        if (!state.socket || !state.socket.connected) return;
+        var map = Object.create(null);
+        for (var i = 0; i < batch.length; i++) {
+          var p = batch[i];
+          map[p.x + ',' + p.y] = p;
+        }
+        var list = Object.keys(map).map(function (k) { return map[k]; });
+
+        // 减小包大小，确保后端绝对能吃掉
+        var CHUNK_SIZE = 1000;
+        for (var i = 0; i < list.length; i += CHUNK_SIZE) {
+          state.socket.emit('draw-batch', list.slice(i, i + CHUNK_SIZE));
+        }
+      }
+
+      // ==================== 撤销/重做 ====================
+      function beginStroke() {
+        state.stroke = {
+          changes: [],
+          touched: new Set(),
+          snapshots: new Map(),
+          dropped: false,
+        };
+      }
+
+      function endStroke() {
+        if (state.stroke && state.stroke.changes.length > 0) {
+          state.undoStack.push(state.stroke);
+          if (state.undoStack.length > 100) state.undoStack.shift();
+          state.redoStack.length = 0;
+        }
+        state.stroke = null;
+        flushPixels();
+      }
+
+      function undo() {
+        if (!state.undoStack.length) return;
+        var stroke = state.undoStack.pop();
+        if (!stroke.dropped) {
+          var changes = stroke.changes;
+          for (var i = changes.length - 1; i >= 0; i--) {
+            putPixelRaw(changes[i].x, changes[i].y, changes[i].oldColor, true);
+          }
+        }
+        state.redoStack.push(stroke);
+        flushPixels();
+      }
+
+      function redo() {
+        if (!state.redoStack.length) return;
+        var stroke = state.redoStack.pop();
+        if (!stroke.dropped) {
+          var changes = stroke.changes;
+          for (var i = 0; i < changes.length; i++) {
+            putPixelRaw(changes[i].x, changes[i].y, changes[i].newColor, true);
+          }
+        }
+        state.undoStack.push(stroke);
+        flushPixels();
+      }
+
+      // ==================== Socket ====================
+      function connectSocket() {
+        var socket = io({ path: '/draw-socket', transports: ['websocket', 'polling'] });
+        state.socket = socket;
+
+        socket.on('connect', function () {
+          state.connected = true;
+          connStatus.className = 'connection-status online';
+          connText.textContent = t('ed_connected');
+          connDot.textContent = '●';
+          socket.emit('join', { nickname: t('ed_nickname_prefix') + Math.floor(Math.random() * 9000 + 1000) });
+        });
+
+        socket.on('disconnect', function () {
+          state.connected = false;
+          connStatus.className = 'connection-status offline';
+          connText.textContent = t('ed_disconnected');
+          connDot.textContent = '○';
+        });
+
+        socket.on('connect_error', function () {
+          state.connected = false;
+          connStatus.className = 'connection-status offline';
+          connText.textContent = t('ed_connect_failed');
+          connDot.textContent = '○';
+        });
+
+        socket.on('joined', function (data) {
+          state.myId = data.userId;
+          state.myColor = data.color;
+          setColor(data.color);
+          var list = data.pixels || [];
+          for (var i = 0; i < list.length; i++) {
+            putPixel(list[i].x, list[i].y, list[i].color, list[i].userId, true);
+          }
+          updateStats(data.users ? data.users.length : 1, data.totalPixels || 0);
+          (data.users || []).forEach(addUserChip);
+          hintEl.style.display = 'block';
+          setTimeout(function () { hintEl.style.display = 'none'; }, 4000);
+        });
+
+        socket.on('pixel-batch', function (list) {
+          if (!Array.isArray(list)) return;
+          for (var i = 0; i < list.length; i++) {
+            var p = list[i];
+            if (!p || p.userId === state.myId) continue;
+            putPixel(p.x, p.y, p.color, p.userId, true);
+          }
+        });
+
+        socket.on('pixel-drawn', function (p) {
+          if (!p || p.userId === state.myId) return;
+          putPixel(p.x, p.y, p.color, p.userId, true);
+        });
+
+        socket.on('user-joined', function (u) { addUserChip(u); });
+
+        socket.on('user-left', function (data) {
+          var el = state.userChips[data.userId];
+          if (el) { el.remove(); delete state.userChips[data.userId]; }
+          if (usersList.children.length === 0) {
+            usersList.innerHTML = '<div class="empty">' + t('ed_empty_users') + '</div>';
+          }
+          state.remoteCursors.delete(data.userId);
+          state.dirty = true;
+        });
+
+        socket.on('stats', function (s) { updateStats(s.onlineUsers, s.totalPixels); });
+
+        socket.on('pixels-cleared', function (data) {
+          if (!data || !Array.isArray(data.coords)) return;
+          for (var i = 0; i < data.coords.length; i++) {
+            var xy = data.coords[i];
+            putPixelRaw(xy[0], xy[1], WHITE, false);
+          }
+        });
+
+        socket.on('cursor-move', function (data) {
+          if (!data || data.userId === state.myId) return;
+          if (!isInWorldBounds(data.x, data.y)) return;
+          state.remoteCursors.set(data.userId, {
+            x: data.x, y: data.y,
+            color: data.color || '#9ca3af',
+            ts: Date.now(),
+          });
+          state.dirty = true;
+        });
+
+        socket.on('error', function (e) { console.error('socket error', e); });
+      }
+
+      function addUserChip(u) {
+        if (!u || state.userChips[u.id]) return;
+        var chip = document.createElement('div');
+        chip.className = 'user-chip';
+        chip.setAttribute('data-id', u.id);
+        var dot = document.createElement('div');
+        dot.className = 'user-dot';
+        dot.style.backgroundColor = u.color || '#9ca3af';
+        var name = document.createElement('div');
+        name.className = 'user-name';
+        name.textContent = (u.id === state.myId ? t('ed_me') : '') + (u.nickname || t('ed_anonymous'));
+        chip.appendChild(dot);
+        chip.appendChild(name);
+        if (usersList.querySelector('.empty')) usersList.innerHTML = '';
+        usersList.appendChild(chip);
+        state.userChips[u.id] = chip;
+      }
+
+      function updateStats(online, total) {
+        if (typeof online === 'number') statOnline.textContent = online;
+        if (typeof total === 'number') statPixels.textContent = total.toLocaleString();
+      }
+
+      // ==================== 输入：单指绘制 + 双指手势 ====================
+      var activePointers = new Map(); 
+      var gesture = null;
+
+      function onPointerDown(e) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2) {
+          if (state.drawing) {
+            state.drawing = false;
+            state.lastWorld = null;
+            endStroke();
+          }
+          state.draggingCanvas = false;
+          var pts = Array.from(activePointers.values());
+          gesture = {
+            initialDist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1,
+            initialCx: (pts[0].x + pts[1].x) / 2,
+            initialCy: (pts[0].y + pts[1].y) / 2,
+            initialZoom: state.zoom,
+            initialCamX: state.camX,
+            initialCamY: state.camY,
+          };
+          e.preventDefault();
+          return;
+        }
+
+        if (activePointers.size > 2) return;
+
+        if (e.button === 1 || state.spaceDown) {
+          state.draggingCanvas = true;
+          state.lastDragX = e.clientX;
+          state.lastDragY = e.clientY;
+          try { screenCanvas.setPointerCapture(e.pointerId); } catch (err) { /* */ }
+          screenCanvas.style.cursor = 'grabbing';
+          e.preventDefault();
+          return;
+        }
+
+        if (e.button !== 0 && e.pointerType !== 'touch') return;
+        var p = screenToWorld(e.clientX, e.clientY);
+
+        if (state.tool === 'dropper') {
+          var c = readPixelColor(p.x, p.y);
+          if (c && c !== WHITE) setColor(c);
+          updateCoord(p.x, p.y);
+          activePointers.delete(e.pointerId);
+          return;
+        }
+
+        try { screenCanvas.setPointerCapture(e.pointerId); } catch (err) { /* */ }
+        state.drawing = true;
+        state.lastWorld = p;
+        beginStroke();
+        if (state.tool === 'pencil') putPixel(p.x, p.y, state.color, null, false);
+        else if (state.tool === 'eraser') erasePixel(p.x, p.y);
+        updateCoord(p.x, p.y);
+      }
+
+      function onPointerMove(e) {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+
+        if (activePointers.size === 2 && gesture) {
+          var pts = Array.from(activePointers.values());
+          var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+          var cx = (pts[0].x + pts[1].x) / 2;
+          var cy = (pts[0].y + pts[1].y) / 2;
+          var newZoom = Math.min(8, Math.max(0.15, gesture.initialZoom * (dist / gesture.initialDist)));
+          var wx = (gesture.initialCx - state.width / 2) / gesture.initialZoom + gesture.initialCamX;
+          var wy = (gesture.initialCy - state.height / 2) / gesture.initialZoom + gesture.initialCamY;
+          state.zoom = newZoom;
+          state.camX = wx - (cx - state.width / 2) / newZoom;
+          state.camY = wy - (cy - state.height / 2) / newZoom;
+          state.dirty = true;
+          return;
+        }
+
+        var p = screenToWorld(e.clientX, e.clientY);
+        updateCoord(p.x, p.y);
+
+        if (state.socket && state.socket.connected && state.myId) {
+          var now = Date.now();
+          if (now - state.cursorSendTs >= CURSOR_SEND_INTERVAL) {
+            state.cursorSendTs = now;
+            state.socket.emit('cursor-move', { x: p.x, y: p.y });
+          }
+        }
+
+        if (state.draggingCanvas) {
+          state.camX += (state.lastDragX - e.clientX) / state.zoom;
+          state.camY += (state.lastDragY - e.clientY) / state.zoom;
+          state.lastDragX = e.clientX;
+          state.lastDragY = e.clientY;
+          state.dirty = true;
+          return;
+        }
+
+        if (!state.drawing || !state.lastWorld) return;
+        if (state.tool === 'pencil') {
+          lineBetween(state.lastWorld, p, function (x, y) { putPixel(x, y, state.color, null, false); });
+        } else if (state.tool === 'eraser') {
+          lineBetween(state.lastWorld, p, function (x, y) { erasePixel(x, y); });
+        }
+        state.lastWorld = p;
+      }
+
+      function onPointerUp(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) gesture = null;
+
+        if (state.drawing) {
+          state.drawing = false;
+          state.lastWorld = null;
+          endStroke();
+        }
+        if (state.draggingCanvas) {
+          state.draggingCanvas = false;
+          try { screenCanvas.releasePointerCapture(e.pointerId); } catch (err) { /* */ }
+          screenCanvas.style.cursor = state.spaceDown ? 'grab' : (state.tool === 'dropper' ? 'copy' : 'crosshair');
+        }
+      }
+
+      function onWheel(e) {
+        e.preventDefault();
+        var delta = -e.deltaY;
+        var factor = delta > 0 ? 1.1 : 1 / 1.1;
+        var newZoom = Math.min(8, Math.max(0.15, state.zoom * factor));
+        if (newZoom === state.zoom) return;
+        var mx = e.clientX, my = e.clientY;
+        var before = screenToWorld(mx, my);
+        state.zoom = newZoom;
+        var after = screenToWorld(mx, my);
+        state.camX += (before.x - after.x);
+        state.camY += (before.y - after.y);
+        state.dirty = true;
+      }
+
+      // ==================== 工具 ====================
+      function bindTool(btnId, tool) {
+        var btn = document.getElementById(btnId);
+        btn.addEventListener('click', function () {
+          state.tool = tool;
+          document.querySelectorAll('#toolbar .btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          screenCanvas.style.cursor = tool === 'dropper' ? 'copy' : 'crosshair';
+        });
+      }
+
+      bindTool('btn-tool-pencil', 'pencil');
+      bindTool('btn-tool-eraser', 'eraser');
+      bindTool('btn-tool-dropper', 'dropper');
+      document.getElementById('btn-tool-pencil').classList.add('active');
+
+      document.getElementById('btn-undo').addEventListener('click', undo);
+      document.getElementById('btn-redo').addEventListener('click', redo);
+
+      document.getElementById('btn-clear').addEventListener('click', function () {
+        if (!confirm(t('ed_confirm_clear'))) return;
+        if (state.socket && state.socket.connected) {
+          state.socket.emit('clear-mine');
+        } else {
+          alert(t('ed_alert_offline'));
+        }
+      });
+
+      document.getElementById('btn-download').addEventListener('click', function () {
+        try {
+          var exportCanvas = document.createElement('canvas');
+          var invZoom = 1 / state.zoom;
+          var ww = Math.ceil(state.width * invZoom);
+          var wh = Math.ceil(state.height * invZoom);
+          var scale = Math.min(1, 4000 / Math.max(ww, wh));
+          exportCanvas.width = Math.max(1, Math.floor(ww * scale));
+          exportCanvas.height = Math.max(1, Math.floor(wh * scale));
+          var ectx = exportCanvas.getContext('2d');
+          ectx.fillStyle = WHITE;
+          ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+          
+          ectx.imageSmoothingEnabled = false;
+          
+          ectx.setTransform(scale, 0, 0, scale, -Math.floor((state.camX - ww / 2)) * scale, -Math.floor((state.camY - wh / 2)) * scale);
+          var wx0 = state.camX - state.width / 2 * invZoom;
+          var wx1 = state.camX + state.width / 2 * invZoom;
+          var wy0 = state.camY - state.height / 2 * invZoom;
+          var wy1 = state.camY + state.height / 2 * invZoom;
+          var tx0 = Math.floor(wx0 / TILE_SIZE), tx1 = Math.floor(wx1 / TILE_SIZE);
+          var ty0 = Math.floor(wy0 / TILE_SIZE), ty1 = Math.floor(wy1 / TILE_SIZE);
+          for (var ty = ty0; ty <= ty1; ty++) {
+            for (var tx = tx0; tx <= tx1; tx++) {
+              var t = tiles.get(tileKey(tx, ty));
+              if (t) ectx.drawImage(t.canvas, tx * TILE_SIZE, ty * TILE_SIZE);
+            }
+          }
+          var link = document.createElement('a');
+          link.download = 'everyone-draw-' + Date.now() + '.png';
+          link.href = exportCanvas.toDataURL('image/png');
+          link.click();
+        } catch (err) {
+          alert((window.I18n && I18n.t) ? I18n.t('ed_alert_too_large') : '画布过大，无法导出。');
+        }
+      });
+
+      document.getElementById('btn-fullscreen').addEventListener('click', function () {
+        var el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen();
+      });
+
+      document.getElementById('btn-center').addEventListener('click', function () {
+        state.camX = 0; state.camY = 0; state.zoom = 1; state.dirty = true;
+      });
+
+      btnSidebar.addEventListener('click', function () { sidebar.classList.toggle('open'); });
+      btnToggleSidebar.addEventListener('click', function () { sidebar.classList.toggle('open'); });
+      btnCloseSidebar.addEventListener('click', function () { sidebar.classList.remove('open'); });
+
+      // ==================== 事件绑定 ====================
+      screenCanvas.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+      screenCanvas.addEventListener('wheel', onWheel, { passive: false });
+      screenCanvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+      window.addEventListener('keydown', function (e) {
+        if (e.code === 'Space') {
+          if (!state.spaceDown) {
+            state.spaceDown = true;
+            if (!state.draggingCanvas) screenCanvas.style.cursor = 'grab';
+          }
+          e.preventDefault();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+        if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); redo(); return; }
+        if (e.key === '1') setColor('#ef4444');
+        if (e.key === '2') setColor('#f97316');
+        if (e.key === '3') setColor('#3b82f6');
+        if (e.key === '4') setColor('#10b981');
+        if (e.key === '5') setColor('#ffffff');
+      });
+
+      window.addEventListener('keyup', function (e) {
+        if (e.code === 'Space') {
+          state.spaceDown = false;
+          if (!state.draggingCanvas) screenCanvas.style.cursor = state.tool === 'dropper' ? 'copy' : 'crosshair';
+        }
+      });
+
+      window.addEventListener('blur', function () {
+        state.spaceDown = false;
+        activePointers.clear();
+        gesture = null;
+        if (!state.draggingCanvas) screenCanvas.style.cursor = 'crosshair';
+        if (state.drawing) { state.drawing = false; state.lastWorld = null; endStroke(); }
+      });
+
+      // ==================== 主题 ====================
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (!themeLabel) return;
+        var isEn = (window.I18n && I18n.getLang && I18n.getLang() === 'en');
+        themeLabel.textContent = theme === 'light' ? (isEn ? 'Dark' : '暗色') : (isEn ? 'Light' : '亮色');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) {
+        updateThemeLabel(e.detail.theme);
+        updateBgColor();
+      });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+      // ==================== 启动 ====================
+      function resize() {
+        state.width = window.innerWidth;
+        state.height = window.innerHeight;
+        screenCanvas.width = state.width;
+        screenCanvas.height = state.height;
+        state.dirty = true;
+      }
+      window.addEventListener('resize', resize);
+
+      resize();
+      buildPalette();
+      updateBgColor();
+      render();
+      connectSocket();
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

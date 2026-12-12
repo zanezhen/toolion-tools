@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="电商 SKU 批量清洗与多平台映射工作台：自然语言定义清洗规则，本地确定性处理大表格。CSV/Excel 解析、行过滤去重、列清洗、单位换算、平台表头映射，数据不上传。适用于多平台表头映射和工厂乱表清洗去重单位换算。" />
+  <meta name="keywords" content="SKU清洗,表格清洗,CSV清洗,Excel清洗,电商表格,淘宝导出转换,拼多多模板,抖音导入,表头映射,数据不上传,本地处理,Batch SKU Studio" />
+  <link rel="stylesheet" href="../../assets/scene-module.css">
+  <title>电商 SKU 批量清洗与多平台映射工作台 - 你给指令，本地确定性清洗大表格 | Batch SKU Studio - 多平台表头映射 / 乱表清洗</title>
+  <meta property="og:title" content="电商 SKU 批量清洗与多平台映射工作台 - Batch SKU Studio" />
+  <meta property="og:description" content="自然语言定义清洗规则，本地确定性处理大表格：行过滤去重、列清洗、单位换算、平台表头映射，导出 CSV/Excel/JSON + 异常报告，数据不上传。" />
+  <meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        bss_back: '返回主页', bss_title: '电商 SKU 批量清洗与多平台映射工作台', bss_navsub: 'Batch SKU Studio · 你给指令，本地确定性清洗大表格',
+        bss_themeToggle: '切换主题', bss_themeDark: '暗色', bss_themeLight: '亮色',
+        bss_h1: '电商 SKU 批量清洗与多平台映射工作台：你给指令，它用确定规则清洗大表格',
+        bss_sub: '把淘宝导出表改成拼多多/抖音导入模板，把工厂给的混乱 Excel 清洗成规范 SKU 库，或把几十个 SKU 的名称、重量、单位统一格式化。用一句中文描述清洗需求，系统解析成可编辑的规则流水线，再由本地确定性引擎逐行执行，结果可预览、可复核、可重跑。',
+        bss_privacy: '数据不外传 · 表格全程在浏览器本地处理',
+        bss_sceneTitle: '🎯 典型场景', bss_sceneSub: '搜这些问题的人，通常就是在这个场景里用它的。',
+        bss_sc1t: '多平台表头映射', bss_sc1d: '淘宝导出转拼多多 / 抖音导入模板，列名不同也能对齐。',
+        bss_sc2t: '工厂乱表清洗', bss_sc2d: '去重、单位换算（克 / 千克、厘米 / 米）、多表合并成规范 SKU 库。',
+        bss_sceneUsers: '典型用户：', bss_chip1: '电商运营', bss_chip2: '店群卖家',
+        bss_cta1: '试试 SKU 清洗 →', bss_cta2: '了解完整上新流程 →', bss_cta3: '了解搬店流程 →',
+        bss_sec1: '导入表格', bss_notUploaded: '未上传', bss_clear: '清空', bss_uzAria: '选择或拖拽表格文件',
+        bss_uzhint: '拖拽 CSV / Excel 到这里，或点击选择文件',
+        bss_uzsub: '支持 .csv / .xlsx / .xls · 可多选合并 · 单文件建议 ≤100MB · 本地解析不上传',
+        bss_hdr: '表头所在行（第 N 行）', bss_hdrHint: '表格前几行为标题/说明时，填表头实际所在行号',
+        bss_sec2: '清洗规则', bss_copyRule: '复制规则 JSON', bss_importRule: '导入规则',
+        bss_nlph: '用一句话描述清洗需求，例如：删除所有‘库存’为 0 的行，把‘重量’列的 g 转成 kg，将‘苹果手机’替换成‘iPhone’，最后按‘类目+品牌+标题’导出成新表。',
+        bss_parse: '✨ 解析为规则', bss_parseHint: '解析结果是下方可编辑的规则流水线，不会静默执行。',
+        bss_tplLabel: '规则模板（可编辑）：',
+        bss_preset1: '标准 SKU 清洗', bss_preset2: '淘宝 → 拼多多', bss_preset3: '淘宝 → 抖音', bss_preset4: '去重 + 去空',
+        bss_pipeLabel: '规则流水线（按顺序执行）：', bss_addStep: '+ 添加步骤',
+        bss_pipeEmpty: '还没有规则，输入自然语言解析或点「添加步骤」',
+        bss_sec3: '多平台表头映射', bss_uploadTpl: '上传目标模板', bss_autoMap: '智能映射',
+        bss_mapTip: '上传「目标模板」后，可把源表列拖拽/选择映射到目标列（也可点「智能映射」自动对齐）。',
+        bss_srcCol: '源表列', bss_tgtCol: '目标模板列', bss_applyMap: '应用映射到规则',
+        bss_previewExec: '预览与执行', bss_srcPreview: '原表（前 50 行）', bss_resPreview: '处理后（前 50 行，改动高亮）',
+        bss_statSrc: '源数据行', bss_statOut: '输出行', bss_statAnom: '异常行',
+        bss_run: '🚀 本地执行', bss_export: '导出：', bss_zipPack: 'ZIP 打包',
+        bss_localNote: '数据全程在本机处理，表格不会离开你的设备。',
+        bss_anomReport: '异常报告：', bss_qcTip: '执行后这里列出清洗失败/警告的行',
+        bss_howto: '怎么用？三步搞定一批表格',
+        bss_howto1: '导入表格', bss_howto1b: '：把淘宝/工厂导出的 CSV 或 Excel 拖进来，支持多文件合并，表头自动识别，数据只在本机解析。',
+        bss_howto2: '下规则', bss_howto2b: '：用一句中文描述（也可选规则模板），点「解析为规则」生成可编辑流水线；需要换平台时上传目标模板做表头映射。',
+        bss_howto3: '预览、执行、导出', bss_howto3b: '：左右对比前 50 行原表与结果（改动高亮），点「本地执行」后导出 CSV / XLSX / JSON，或 ZIP（含数据 + 规则 JSON + 异常报告）。',
+        bss_faq: '常见问题',
+        bss_faq1q: '表格数据会上传吗？', bss_faq1a: '不会。解析、清洗、导出全部在浏览器本地完成，表格数据不请求任何后端。自然语言解析只处理你输入的文字规则，不看你的数据内容。',
+        bss_faq2q: '大文件会卡死吗？', bss_faq2a: '清洗计算放在 Web Worker 中执行，主线程不阻塞；预览使用虚拟滚动，只渲染可见行，几万行也能流畅滚动。',
+        bss_faq3q: '结果可复现吗？', bss_faq3a: '可以。规则可序列化为 JSON，同一份表格 + 同一份规则，输出完全一致；导出的 ZIP 里附带规则 JSON 便于复核。',
+        bss_faq4q: '某行数据非法会怎样？', bss_faq4a: '该行不会中断整体处理，会被标记为异常并写入「异常报告」（含行号与原因），成功结果里不包含它。',
+        bss_faq5q: '支持哪些格式与算子？', bss_faq5a: '输入 CSV / XLSX / XLS；算子含去空行、去重、条件过滤、文本替换、正则提取、去空格、大小写、单位换算、公式计算、合并/拆分列、重命名/重排/类型转换；导出 CSV / XLSX / JSON。',
+        bss_faq6q: '多平台表头不一样，能自动映射吗？', bss_faq6a: '可以。选择「淘宝 → 拼多多」这类模板，或让工具自动识别列名映射；列名不同的导出表也能对齐到目标平台的导入模板。',
+        bss_related: '相关工具',
+        bss_rel1n: '批量文案生成与多平台适配', bss_rel1d: '本地模板批量生成多平台文案',
+        bss_rel2n: '电商利润批量测算工作台', bss_rel2d: '本地算清每个 SKU 的真实利润',
+        bss_rel3n: '多平台财务账单自动对账', bss_rel3d: '本地零上传对账引擎',
+        bss_rel4n: '电商合规批量预检', bss_rel4d: '禁用词/绝对化用语/资质核验',
+        bss_rel5n: '电商主图批量处理工作台', bss_rel5d: '自然语言下规则，本地批量处理商品主图',
+        bss_noscriptTitle: '需要启用 JavaScript',
+        bss_noscriptBody: '本工具的表格解析与清洗依赖浏览器本地计算，需要启用 JavaScript 才能使用。数据不会上传服务器。',
+        bss_gbk: '：已按 GBK/GB18030 编码识别', bss_hdrAligned: '：表头已自动对齐', bss_colDiff: '（{n} 列差异）', bss_colNameMatched: '（列名差异已匹配）',
+        bss_parseFail: ' 解析失败：', bss_noData: '没有可解析的数据', bss_imported: '已导入 {n} 行 · {m} 列',
+        bss_upstreamSkip: '已有本地导入数据，上游数据未覆盖', bss_upstream: '上游：', bss_upstreamFilled: '已自动填充上游数据（{n} 行）',
+        bss_fileLabel: '文件：', bss_rowsLabel: '行数：', bss_colsLabel: '列数：', bss_hdrLabel: '表头：', bss_rowsUnit: ' 行',
+        bss_noDataShort: '暂无数据', bss_disabled: '已停用', bss_enabled: '启用', bss_delTitle: '删除',
+        bss_delEmpty: '删除所有单元格都为空的行', bss_dedupeLabel: '按列去重（留空=整行）', bss_colCsvPh: '列名,逗号分隔',
+        bss_col: '列', bss_cond: '条件', bss_val: '值', bss_valPh: '比较值',
+        bss_find: '查找', bss_findPh: '要替换的内容', bss_replace: '替换为', bss_replacePh: '替换为（可空）',
+        bss_regex: '正则', bss_plain: '普通', bss_group: '分组', bss_newCol: '新列名', bss_extractTo: '提取到',
+        bss_colAll: '列（留空=全部）', bss_mode: '模式', bss_upper: '大写', bss_lower: '小写', bss_titleCase: '首字母大写',
+        bss_from: '从', bss_to: '到', bss_formula: '公式', bss_newColPh: '例如 售价', bss_exprPh: '例如 {成本}*1.5',
+        bss_colCsv: '列（逗号分隔）', bss_brandModelPh: '品牌,型号', bss_sep: '连接符', bss_space: '空格', bss_titlePh: '例如 标题',
+        bss_delim: '分隔符', bss_newColsPh: '新列名（逗号）', bss_colorSizePh: '颜色,尺寸',
+        bss_prefix: '前缀', bss_prefixPh: '例如 包邮', bss_castTo: '转为', bss_num: '数字', bss_text: '文本',
+        bss_opGt: '大于 >', bss_opGte: '大于等于 ≥', bss_opLt: '小于 <', bss_opLte: '小于等于 ≤', bss_opEq: '等于 =', bss_opNeq: '不等于 ≠', bss_opContains: '包含', bss_opNotEmpty: '非空', bss_opEmpty: '为空',
+        bss_needUpload: '请先上传表格，规则需要匹配列名', bss_notRecognized: '未能识别规则，请补充更明确的描述，或手动「添加步骤」。',
+        bss_stepsGenerated: '已生成 {n} 个步骤', bss_keptCols: '，保留 {m} 列', bss_tplApplied: '已应用模板（可继续编辑）',
+        bss_mapOneCol: '请至少映射一列', bss_mapApplied: '已应用表头映射：{n} 列',
+        bss_needTable: '请先上传表格', bss_done: '处理完成：输出 {n} 行', bss_anomUnit: '，异常 {n} 行',
+        bss_cleanDone: '清洗完成，输出 {n} 行', bss_execFail: '执行失败：', bss_unknownErr: '未知错误',
+        bss_noAnom: '没有异常行', bss_rowLabel: '第 {n} 行', bss_anomaly: '异常',
+        bss_resultName: '清洗结果-', bss_ruleJson: '规则.json', bss_anomReportFile: '异常报告.csv',
+        bss_colRow: '行号', bss_colReason: '原因', bss_colRaw: '原始数据', bss_zipName: 'SKU清洗-',
+        bss_exportedCsv: '已导出 CSV', bss_exportedJson: '已导出 JSON', bss_exportedXlsx: '已导出 XLSX',
+        bss_excelNotLoaded: 'Excel 导出库未加载，请检查网络后刷新', bss_zipNotLoaded: '打包库未加载，请检查网络后刷新',
+        bss_packed: '已打包：数据 + 规则 + 异常报告', bss_packFail: '打包失败：',
+        bss_ruleCopied: '规则 JSON 已复制', bss_copyRulePrompt: '复制规则 JSON：', bss_pasteRulePrompt: '粘贴规则 JSON：',
+        bss_badField: '规则包含非法字段', bss_ruleImported: '规则已导入', bss_ruleParseFail: '规则 JSON 解析失败：',
+        bss_stale: '规则已修改，当前结果已过期，请重新执行', bss_staleTitle: '规则已修改，请重新执行',
+        bss_rehdr: '已按第 {n} 行重新识别表头', bss_tplLoaded: '已载入目标模板：{n} 列', bss_tplParseFail: '模板解析失败：',
+        bss_needTpl: '请先上传目标模板', bss_autoMapDone: '智能映射完成：{n} 列已对齐',
+        bss_st_filter_empty: '删除空行', bss_st_dedupe: '去重', bss_st_filter: '条件过滤', bss_st_replace: '文本替换',
+        bss_st_regex_extract: '正则提取', bss_st_trim: '去首尾空格', bss_st_case: '大小写转换', bss_st_unit_convert: '单位换算',
+        bss_st_formula: '公式计算', bss_st_merge: '合并列', bss_st_split: '拆分列', bss_st_prefix: '加前缀', bss_st_cast: '类型转换',
+        bss_stepTypePrompt: '选择步骤类型：', bss_stepTypeHint: '输入序号：',
+        bss_colSelect: '（选择列）', bss_notMapped: '（不映射）', bss_newColVal: '新列', bss_mergeVal: '合并', bss_col1: '列1', bss_col2: '列2',
+        bss_tplEmpty: '模板为空'
+      };
+      var en = {
+        bss_back: 'Back to Home', bss_title: 'E-commerce SKU Batch Cleaning & Multi-Platform Mapping Studio', bss_navsub: 'Batch SKU Studio \u00b7 describe it, clean big tables deterministically and locally',
+        bss_themeToggle: 'Toggle theme', bss_themeDark: 'Dark', bss_themeLight: 'Light',
+        bss_h1: 'E-commerce SKU Batch Cleaning & Multi-Platform Mapping Studio: describe it, and it cleans big tables with deterministic rules',
+        bss_sub: 'Turn a Taobao export into a Pinduoduo/Douyin import template, clean a messy factory Excel into a standardized SKU library, or uniformly format the names, weights and units of dozens of SKUs. Describe your cleaning need in one sentence; the system parses it into an editable rule pipeline, then a local deterministic engine runs it row by row \u2014 results are previewable, reviewable and re-runnable.',
+        bss_privacy: 'Data stays local \u00b7 tables are processed entirely in your browser',
+        bss_sceneTitle: '\ud83c\udfaf Typical Scenarios', bss_sceneSub: 'People searching these questions are usually using it in this scenario.',
+        bss_sc1t: 'Multi-Platform Header Mapping', bss_sc1d: 'Convert Taobao exports to Pinduoduo / Douyin import templates \u2014 different column names still line up.',
+        bss_sc2t: 'Messy Factory Table Cleaning', bss_sc2d: 'Dedupe, unit conversion (g/kg, cm/m), merge multiple sheets into a standardized SKU library.',
+        bss_sceneUsers: 'Typical users: ', bss_chip1: 'E-commerce operators', bss_chip2: 'Multi-store sellers',
+        bss_cta1: 'Try SKU Cleaning \u2192', bss_cta2: 'About the full launch workflow \u2192', bss_cta3: 'About store migration \u2192',
+        bss_sec1: 'Import Table', bss_notUploaded: 'Not uploaded', bss_clear: 'Clear', bss_uzAria: 'Select or drag a table file',
+        bss_uzhint: 'Drag CSV / Excel here, or click to select files',
+        bss_uzsub: 'Supports .csv / .xlsx / .xls \u00b7 multi-select merge \u00b7 single file \u2264100MB recommended \u00b7 local parsing, no upload',
+        bss_hdr: 'Header row (row N)', bss_hdrHint: 'When the first rows are title/notes, enter the actual header row number',
+        bss_sec2: 'Cleaning Rules', bss_copyRule: 'Copy Rule JSON', bss_importRule: 'Import Rule',
+        bss_nlph: 'Describe your cleaning need in one sentence, e.g. delete all rows where \u2018stock\u2019 is 0, convert the \u2018weight\u2019 column from g to kg, replace \u2018Apple phone\u2019 with \u2018iPhone\u2019, then export a new table by \u2018category+brand+title\u2019.',
+        bss_parse: '\u2728 Parse to Rules', bss_parseHint: 'The result is an editable rule pipeline below; nothing runs silently.',
+        bss_tplLabel: 'Rule templates (editable):',
+        bss_preset1: 'Standard SKU Cleaning', bss_preset2: 'Taobao \u2192 Pinduoduo', bss_preset3: 'Taobao \u2192 Douyin', bss_preset4: 'Dedupe + Drop Empty',
+        bss_pipeLabel: 'Rule pipeline (runs in order):', bss_addStep: '+ Add Step',
+        bss_pipeEmpty: 'No rules yet. Parse natural language or click \u201cAdd Step\u201d.',
+        bss_sec3: 'Multi-Platform Header Mapping', bss_uploadTpl: 'Upload Target Template', bss_autoMap: 'Smart Map',
+        bss_mapTip: 'After uploading a \u201ctarget template\u201d, drag/select to map source columns to target columns (or click \u201cSmart Map\u201d to auto-align).',
+        bss_srcCol: 'Source Columns', bss_tgtCol: 'Target Template Columns', bss_applyMap: 'Apply Mapping to Rules',
+        bss_previewExec: 'Preview & Run', bss_srcPreview: 'Original (first 50 rows)', bss_resPreview: 'Processed (first 50 rows, changes highlighted)',
+        bss_statSrc: 'Source Rows', bss_statOut: 'Output Rows', bss_statAnom: 'Anomaly Rows',
+        bss_run: '\ud83d\ude80 Run Locally', bss_export: 'Export:', bss_zipPack: 'ZIP Bundle',
+        bss_localNote: 'Data is processed on your machine throughout; tables never leave your device.',
+        bss_anomReport: 'Anomaly Report:', bss_qcTip: 'Failed/warned rows are listed here after running',
+        bss_howto: 'How to use? Three steps for a batch of tables',
+        bss_howto1: 'Import tables', bss_howto1b: ': drop in the CSV or Excel exported from Taobao/factory; multi-file merge supported, headers auto-detected, data parsed only locally.',
+        bss_howto2: 'Set rules', bss_howto2b: ': describe in one sentence (or pick a rule template), click \u201cParse to Rules\u201d to generate an editable pipeline; upload a target template for header mapping when switching platforms.',
+        bss_howto3: 'Preview, run, export', bss_howto3b: ': compare original vs result (changes highlighted) side by side for the first 50 rows, then click \u201cRun Locally\u201d and export CSV / XLSX / JSON, or ZIP (data + rule JSON + anomaly report).',
+        bss_faq: 'FAQ',
+        bss_faq1q: 'Will table data be uploaded?', bss_faq1a: 'No. Parsing, cleaning and export all run locally in the browser; table data makes no backend requests. Natural-language parsing only processes the text rules you enter, not your data content.',
+        bss_faq2q: 'Will large files freeze?', bss_faq2a: 'Cleaning runs in a Web Worker so the main thread is not blocked; preview uses virtual scrolling, rendering only visible rows \u2014 smooth even for tens of thousands of rows.',
+        bss_faq3q: 'Are results reproducible?', bss_faq3a: 'Yes. Rules serialize to JSON; the same table + the same rules always produce identical output, and the exported ZIP includes the rule JSON for review.',
+        bss_faq4q: 'What if a row is invalid?', bss_faq4a: 'That row does not interrupt the whole run; it is flagged as anomalous and written to the \u201canomaly report\u201d (with row number and reason) and excluded from the successful result.',
+        bss_faq5q: 'Which formats and operators are supported?', bss_faq5a: 'Input CSV / XLSX / XLS; operators include drop-empty-rows, dedupe, conditional filter, text replace, regex extract, trim, case, unit conversion, formula, merge/split columns, rename/reorder/type-cast; export CSV / XLSX / JSON.',
+        bss_faq6q: 'Multi-platform headers differ \u2014 can they auto-map?', bss_faq6a: 'Yes. Choose a template like \u201cTaobao \u2192 Pinduoduo\u201d, or let the tool auto-detect column-name mapping; exports with different column names can still align to the target platform\u2019s import template.',
+        bss_related: 'Related Tools',
+        bss_rel1n: 'Batch Copy Generation & Multi-Platform Adaptation', bss_rel1d: 'Generate multi-platform copy locally from templates',
+        bss_rel2n: 'E-commerce Profit Batch Calculator', bss_rel2d: 'Compute each SKU\u2019s true profit locally',
+        bss_rel3n: 'Multi-Platform Financial Bill Reconciliation', bss_rel3d: 'Local zero-upload reconciliation engine',
+        bss_rel4n: 'E-commerce Compliance Batch Pre-check', bss_rel4d: 'Banned words / absolute claims / qualification check',
+        bss_rel5n: 'E-commerce Main Image Batch Studio', bss_rel5d: 'Set rules in natural language, batch-process product main images locally',
+        bss_noscriptTitle: 'JavaScript Required',
+        bss_noscriptBody: 'This tool\u2019s table parsing and cleaning rely on local browser computation and require JavaScript. Data is never uploaded.',
+        bss_gbk: ': recognized as GBK/GB18030 encoding', bss_hdrAligned: ': headers auto-aligned', bss_colDiff: ' ({n} column difference)', bss_colNameMatched: ' (column-name differences matched)',
+        bss_parseFail: ' parse failed: ', bss_noData: 'No parsable data', bss_imported: 'Imported {n} rows \u00b7 {m} columns',
+        bss_upstreamSkip: 'Local data already imported; upstream data not applied', bss_upstream: 'Upstream: ', bss_upstreamFilled: 'Upstream data auto-filled ({n} rows)',
+        bss_fileLabel: 'File: ', bss_rowsLabel: 'Rows: ', bss_colsLabel: 'Columns: ', bss_hdrLabel: 'Headers: ', bss_rowsUnit: ' rows',
+        bss_noDataShort: 'No data', bss_disabled: 'Disabled', bss_enabled: 'Enable', bss_delTitle: 'Delete',
+        bss_delEmpty: 'Delete all rows where every cell is empty', bss_dedupeLabel: 'Dedupe by columns (empty = whole row)', bss_colCsvPh: 'column names, comma-separated',
+        bss_col: 'Column', bss_cond: 'Condition', bss_val: 'Value', bss_valPh: 'comparison value',
+        bss_find: 'Find', bss_findPh: 'content to replace', bss_replace: 'Replace with', bss_replacePh: 'replacement (may be empty)',
+        bss_regex: 'Regex', bss_plain: 'Plain', bss_group: 'Group', bss_newCol: 'New Column Name', bss_extractTo: 'extract to',
+        bss_colAll: 'Columns (empty = all)', bss_mode: 'Mode', bss_upper: 'Uppercase', bss_lower: 'Lowercase', bss_titleCase: 'Title Case',
+        bss_from: 'From', bss_to: 'To', bss_formula: 'Formula', bss_newColPh: 'e.g. selling price', bss_exprPh: 'e.g. {cost}*1.5',
+        bss_colCsv: 'Columns (comma-separated)', bss_brandModelPh: 'brand,model', bss_sep: 'Separator', bss_space: 'space', bss_titlePh: 'e.g. title',
+        bss_delim: 'Delimiter', bss_newColsPh: 'new column names (comma)', bss_colorSizePh: 'color,size',
+        bss_prefix: 'Prefix', bss_prefixPh: 'e.g. free shipping', bss_castTo: 'Cast to', bss_num: 'Number', bss_text: 'Text',
+        bss_opGt: 'greater >', bss_opGte: 'greater or equal \u2265', bss_opLt: 'less <', bss_opLte: 'less or equal \u2264', bss_opEq: 'equal =', bss_opNeq: 'not equal \u2260', bss_opContains: 'contains', bss_opNotEmpty: 'not empty', bss_opEmpty: 'empty',
+        bss_needUpload: 'Please upload a table first; rules need to match column names', bss_notRecognized: 'No rules recognized. Please describe more clearly, or \u201cAdd Step\u201d manually.',
+        bss_stepsGenerated: 'Generated {n} steps', bss_keptCols: ', kept {m} columns', bss_tplApplied: 'Template applied (keep editing)',
+        bss_mapOneCol: 'Please map at least one column', bss_mapApplied: 'Header mapping applied: {n} columns',
+        bss_needTable: 'Please upload a table first', bss_done: 'Done: output {n} rows', bss_anomUnit: ', {n} anomalous rows',
+        bss_cleanDone: 'Cleaning done, output {n} rows', bss_execFail: 'Execution failed: ', bss_unknownErr: 'unknown error',
+        bss_noAnom: 'No anomalous rows', bss_rowLabel: 'Row {n}', bss_anomaly: 'Anomaly',
+        bss_resultName: 'Cleaning-', bss_ruleJson: 'rules.json', bss_anomReportFile: 'anomaly-report.csv',
+        bss_colRow: 'Row', bss_colReason: 'Reason', bss_colRaw: 'Original Data', bss_zipName: 'SKU-Cleaning-',
+        bss_exportedCsv: 'Exported CSV', bss_exportedJson: 'Exported JSON', bss_exportedXlsx: 'Exported XLSX',
+        bss_excelNotLoaded: 'Excel export library not loaded; check your network and refresh', bss_zipNotLoaded: 'Packaging library not loaded; check your network and refresh',
+        bss_packed: 'Packed: data + rules + anomaly report', bss_packFail: 'Packaging failed: ',
+        bss_ruleCopied: 'Rule JSON copied', bss_copyRulePrompt: 'Copy rule JSON: ', bss_pasteRulePrompt: 'Paste rule JSON: ',
+        bss_badField: 'Rule contains an illegal field', bss_ruleImported: 'Rule imported', bss_ruleParseFail: 'Rule JSON parse failed: ',
+        bss_stale: 'Rules changed; current result is stale, please run again', bss_staleTitle: 'Rules changed; please run again',
+        bss_rehdr: 'Re-detected header at row {n}', bss_tplLoaded: 'Target template loaded: {n} columns', bss_tplParseFail: 'Template parse failed: ',
+        bss_needTpl: 'Please upload a target template first', bss_autoMapDone: 'Smart map done: {n} columns aligned',
+        bss_st_filter_empty: 'Drop Empty Rows', bss_st_dedupe: 'Dedupe', bss_st_filter: 'Conditional Filter', bss_st_replace: 'Text Replace',
+        bss_st_regex_extract: 'Regex Extract', bss_st_trim: 'Trim', bss_st_case: 'Case Convert', bss_st_unit_convert: 'Unit Conversion',
+        bss_st_formula: 'Formula', bss_st_merge: 'Merge Columns', bss_st_split: 'Split Column', bss_st_prefix: 'Add Prefix', bss_st_cast: 'Type Cast',
+        bss_stepTypePrompt: 'Select step type:', bss_stepTypeHint: 'Enter the number:',
+        bss_colSelect: '(select column)', bss_notMapped: '(do not map)', bss_newColVal: 'new column', bss_mergeVal: 'merged', bss_col1: 'col1', bss_col2: 'col2',
+        bss_tplEmpty: 'template is empty'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<!-- 表格解析 / 打包依赖 -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-elev: #f1f5f9; --text: #0f172a; --text-muted: #64748b;
+      --border: #e2e8f0; --accent: #3b82f6; --accent-hover: #2563eb; --accent-light: #eff6ff;
+      --success: #22c55e; --warning: #f59e0b; --danger: #ef4444;
+      --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.08);
+      --radius: 14px; --ring-focus: rgba(59, 130, 246, 0.15);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --scrollbar-track: transparent; --scrollbar-thumb: #cbd5e1; --scrollbar-thumb-hover: #94a3b8;
+      color-scheme: light;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc; --surface: #ffffff; --surface-elev: #f1f5f9; --text: #0f172a; --text-muted: #64748b;
+      --border: #e2e8f0; --accent: #3b82f6; --accent-hover: #2563eb; --accent-light: #eff6ff;
+      --success: #22c55e; --warning: #f59e0b; --danger: #ef4444;
+      --scrollbar-track: transparent; --scrollbar-thumb: #cbd5e1; --scrollbar-thumb-hover: #94a3b8;
+      color-scheme: light;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a; --surface: #1e293b; --surface-elev: #334155; --text: #f8fafc; --text-muted: #94a3b8;
+      --border: #334155; --accent: #60a5fa; --accent-hover: #3b82f6; --accent-light: #1e3a8a;
+      --success: #4ade80; --warning: #fbbf24; --danger: #f87171;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / .4);
+      --ring-focus: rgba(96,165,250,.35);
+      --scrollbar-track: transparent; --scrollbar-thumb: #475569; --scrollbar-thumb-hover: #64748b;
+      color-scheme: dark;
+    }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+    /* 主题化滚动条：暗色主题下不再出现系统默认的亮色滚动条 */
+    html { scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); scrollbar-width: thin; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 6px; border: 2px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); background-clip: content-box; }
+    ::-webkit-scrollbar-corner { background: var(--scrollbar-track); }
+    body {
+      min-height: 100%; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      line-height: 1.6; font-size: 15px; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background: radial-gradient(circle at 10% 20%, rgba(59,130,246,.06) 0%, transparent 40%),
+                  radial-gradient(circle at 90% 80%, rgba(139,92,246,.04) 0%, transparent 40%);
+    }
+
+    /* 导航 */
+    .navbar { position: sticky; top: 0; z-index: 100; background: var(--surface); border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .navbar-inner { max-width: 1280px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); text-decoration: none; cursor: pointer; transition: var(--transition); flex-shrink: 0; touch-action: manipulation; }
+    .nav-back:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); flex-shrink: 0; }
+    .nav-icon img { width: 20px; height: 20px; border-radius: 4px; }
+    .nav-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-subtitle { font-size: .72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .theme-toggle-btn { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; transition: var(--transition); background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); font-family: inherit; white-space: nowrap; flex-shrink: 0; touch-action: manipulation; }
+    .theme-toggle-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+    .theme-toggle-btn svg { width: 15px; height: 15px; }
+
+    .wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 28px 20px 40px; position: relative; z-index: 1; flex: 1 1 auto; }
+    .page-head { margin-bottom: 22px; }
+    .page-head h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em; }
+    .page-head .sub { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.65; }
+    .privacy-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--accent-light); color: var(--accent); border: 1px solid var(--border); }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 20px; align-items: start; }
+    .main-panel { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+    .result-panel { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 80px; min-width: 0; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; min-width: 0; overflow: hidden; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .card-title .step { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 7px; background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 700; }
+    .card-title .count { font-size: 14px; font-weight: 500; color: var(--text-muted); }
+    .head-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 9px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; border: 1px solid transparent; transition: var(--transition); touch-action: manipulation; white-space: nowrap; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-secondary { background: var(--surface-elev); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+    .btn-ghost { background: transparent; color: var(--text-muted); border-color: transparent; }
+    .btn-ghost:hover:not(:disabled) { color: var(--accent); background: var(--accent-light); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+    .btn-danger { background: transparent; color: var(--danger); border-color: transparent; }
+    .btn-danger:hover { background: rgba(239,68,68,.1); }
+
+    .upload-zone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 26px 16px; text-align: center; cursor: pointer; background: var(--surface-elev); transition: var(--transition); margin-bottom: 14px; touch-action: manipulation; }
+    .upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: var(--accent-light); }
+    .upload-zone .uz-icon { font-size: 2rem; line-height: 1; margin-bottom: 8px; }
+    .upload-zone .uz-hint { font-weight: 700; font-size: .95rem; color: var(--text); }
+    .upload-zone .uz-sub { font-size: .78rem; color: var(--text-muted); margin-top: 5px; }
+
+    .file-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--text-muted); background: var(--surface-elev); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .file-meta b { color: var(--text); }
+
+    .nl-input { width: 100%; min-height: 74px; resize: vertical; padding: 12px 14px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-elev); color: var(--text); font-size: 14px; font-family: inherit; line-height: 1.6; outline: none; transition: var(--transition); }
+    .nl-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring-focus); }
+    .nl-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .nl-hint { font-size: 12px; color: var(--text-muted); }
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .preset-chip { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-elev); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; transition: var(--transition); font-family: inherit; touch-action: manipulation; }
+    .preset-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+    .warn-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .warn-item { font-size: 12.5px; padding: 8px 11px; border-radius: 9px; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.4); color: var(--text); line-height: 1.5; }
+    .warn-item b { color: var(--warning); }
+
+    /* 流水线步骤 */
+    .pipeline { display: flex; flex-direction: column; gap: 10px; }
+    .pipe-step { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-elev); padding: 12px 14px; position: relative; }
+    .pipe-step.disabled { opacity: .5; }
+    .pipe-step.flagged { border-color: var(--warning); box-shadow: 0 0 0 2px rgba(245,158,11,.18); }
+    .pipe-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .pipe-idx { width: 20px; height: 20px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .pipe-type { font-size: 13px; font-weight: 700; color: var(--text); flex: 1; }
+    .pipe-toggle { font-size: 11px; font-weight: 600; color: var(--text-muted); cursor: pointer; background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-family: inherit; }
+    .pipe-del { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 2px 6px; border-radius: 6px; }
+    .pipe-del:hover { color: var(--danger); background: rgba(239,68,68,.1); }
+    .pipe-body { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rule-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .rule-field > label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .form-input, .form-select { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13.5px; font-family: inherit; outline: none; transition: var(--transition); }
+    .form-input:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring-focus); }
+    select option { background: var(--surface); color: var(--text); }
+    .empty-tip { text-align: center; color: var(--text-muted); font-size: 13px; padding: 16px 0 4px; }
+
+    /* 映射连线 */
+    .map-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .map-col { display: flex; flex-direction: column; gap: 6px; }
+    .map-col h5 { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 2px; }
+    .map-row { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
+    .map-row .src-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+    .map-row select { flex: 0 0 55%; }
+    .map-target { padding: 6px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 12.5px; color: var(--text); }
+
+    /* 虚拟表格 */
+    .vt-wrap { border: 1px solid var(--border); border-radius: 10px; overflow: auto; height: 320px; background: var(--surface); min-width: 0; max-width: 100%; }
+    table.vt { border-collapse: collapse; width: max-content; min-width: 100%; font-size: 12px; table-layout: fixed; }
+    table.vt th, table.vt td { border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); padding: 0 8px; height: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    table.vt th { position: sticky; top: 0; background: var(--surface-elev); color: var(--text); font-weight: 700; z-index: 2; }
+    table.vt td { color: var(--text); background: var(--surface); }
+    table.vt td.changed { background: rgba(245,158,11,.16); }
+    table.vt tr:hover td { background: var(--accent-light); }
+    .compare-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+    .compare-grid > * { min-width: 0; }
+    .compare-grid .vt-wrap { height: 300px; }
+
+    .qc-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow: auto; margin-top: 6px; }
+    .qc-item { border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px; background: var(--surface-elev); font-size: 12px; }
+    .qc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+    .qc-name { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qc-status { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 5px; flex-shrink: 0; background: rgba(239,68,68,.16); color: var(--danger); }
+    .qc-detail { color: var(--text-muted); line-height: 1.5; }
+
+    .stat-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--text-muted); padding: 5px 0; border-bottom: 1px dashed var(--border); }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row b { color: var(--text); font-weight: 600; }
+    .stat-row .ok { color: var(--success); }
+    .stat-row .err { color: var(--danger); }
+    .btn-gap { height: 8px; }
+
+    .info-section { margin-top: 20px; }
+    .info-section h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; letter-spacing: -.005em; }
+    .steps { margin: 0; padding-left: 20px; color: var(--text-muted); font-size: 14px; line-height: 1.75; }
+    .steps li { margin-bottom: 8px; }
+    .steps li:last-child { margin-bottom: 0; }
+    .steps strong { color: var(--text); }
+    .faq-item { border: 1px solid var(--border); border-radius: 10px; background: var(--surface-elev); padding: 12px 14px; margin-bottom: 10px; }
+    .faq-item:last-child { margin-bottom: 0; }
+    .faq-q { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .faq-a { font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .related-item { display: block; padding: 13px 15px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-elev); text-decoration: none; color: var(--text); transition: var(--transition); min-width: 0; }
+    .related-item:hover { border-color: var(--accent); background: var(--accent-light); }
+    .related-name { display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .related-desc { display: block; font-size: 12px; color: var(--text-muted); line-height: 1.55; }
+
+    .toast-container { position: fixed; right: 16px; bottom: 16px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 32px)); pointer-events: none; }
+    .toast { padding: 10px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); box-shadow: var(--shadow-md); font-size: 13px; font-weight: 500; color: var(--text); animation: toastIn .25s ease-out; word-break: break-word; }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.info { border-left-color: var(--accent); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 1040px) {
+      .layout { grid-template-columns: 1fr; }
+      .result-panel { position: static; }
+      .wrap { padding: 22px 16px 32px; }
+      .card { padding: 16px; }
+    }
+    @media (max-width: 767px) {
+      .navbar-inner { padding: 8px 14px; gap: 10px; }
+      .nav-title { font-size: .92rem; } .nav-subtitle { font-size: .68rem; }
+      .nav-icon { width: 32px; height: 32px; }
+      .theme-toggle-btn span { display: none; }
+      .wrap { padding: 18px 14px 28px; }
+      .page-head h1 { font-size: 1.2rem; } .page-head .sub { font-size: 13.5px; }
+      .card { padding: 14px; }
+      .compare-grid, .map-wrap { grid-template-columns: minmax(0, 1fr); }
+      .related-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    /* 滚动条暗色适配 */
+    :root{color-scheme:light dark;}
+    [data-theme="dark"]{color-scheme:dark;}
+    [data-theme="light"]{color-scheme:light;}
+    *{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+    *::-webkit-scrollbar{width:10px;height:10px;}
+    *::-webkit-scrollbar-track{background:transparent;}
+    *::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;border:2px solid var(--surface);}
+    *::-webkit-scrollbar-thumb:hover{background:var(--text-muted);}
+    *::-webkit-scrollbar-corner{background:transparent;}
+  </style>
+
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bss_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="bss_title">电商 SKU 批量清洗与多平台映射工作台</div>
+        <div class="nav-subtitle" data-i18n="bss_navsub">Batch SKU Studio · 你给指令，本地确定性清洗大表格</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bss_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
+        <span id="theme-label" data-i18n-dark="bss_themeDark" data-i18n-light="bss_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="bss_h1">电商 SKU 批量清洗与多平台映射工作台：你给指令，它用确定规则清洗大表格</h1>
+      <p class="sub" data-i18n="bss_sub">
+        把淘宝导出表改成拼多多/抖音导入模板，把工厂给的混乱 Excel 清洗成规范 SKU 库，或把几十个 SKU 的名称、重量、单位统一格式化。
+        用一句中文描述清洗需求，系统解析成可编辑的规则流水线，再由本地确定性引擎逐行执行，结果可预览、可复核、可重跑。
+      </p>
+      <span class="privacy-pill">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span data-i18n="bss_privacy">数据不外传 · 表格全程在浏览器本地处理</span>
+      </span>
+    </header>
+    <section class="card scene-module" aria-labelledby="scene-module-title">
+      <h2 class="scene-title" id="scene-module-title" data-i18n="bss_sceneTitle">🎯 典型场景</h2>
+      <p class="scene-sub" data-i18n="bss_sceneSub">搜这些问题的人，通常就是在这个场景里用它的。</p>
+      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🔄</span><span data-i18n="bss_sc1t">多平台表头映射</span></div><p class="scene-card-d" data-i18n="bss_sc1d">淘宝导出转拼多多 / 抖音导入模板，列名不同也能对齐。</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">🧹</span><span data-i18n="bss_sc2t">工厂乱表清洗</span></div><p class="scene-card-d" data-i18n="bss_sc2d">去重、单位换算（克 / 千克、厘米 / 米）、多表合并成规范 SKU 库。</p></div></div>
+      <div class="scene-users"><span data-i18n="bss_sceneUsers">典型用户：</span><span class="scene-chip" data-i18n="bss_chip1">电商运营</span><span class="scene-chip" data-i18n="bss_chip2">店群卖家</span></div>
+      <div class="scene-ctas"><a class="scene-cta primary" href="../../tools/batch-sku-studio/" data-i18n="bss_cta1">试试 SKU 清洗 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/ecommerce-new-product/" data-i18n="bss_cta2">了解完整上新流程 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/store-move/" data-i18n="bss_cta3">了解搬店流程 →</a></div>
+    </section>
+
+
+    <div class="layout">
+      <main class="main-panel">
+        <!-- 1. 导入 -->
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="step">1</span> <span data-i18n="bss_sec1">导入表格</span> <span class="count" id="file-count" data-i18n="bss_notUploaded">未上传</span></div>
+            <div class="head-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden data-i18n="bss_clear">清空</button>
+            </div>
+          </div>
+          <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="选择或拖拽表格文件" data-i18n-aria="bss_uzAria">
+            <div class="uz-icon">📊</div>
+            <div class="uz-hint" data-i18n="bss_uzhint">拖拽 CSV / Excel 到这里，或点击选择文件</div>
+            <div class="uz-sub" data-i18n="bss_uzsub">支持 .csv / .xlsx / .xls · 可多选合并 · 单文件建议 ≤100MB · 本地解析不上传</div>
+            <input type="file" id="file-input" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden tabindex="-1">
+          </div>
+          <div class="hdr-row-field" style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label for="hdr-row" style="font-size:13px;font-weight:600;color:var(--text-muted);" data-i18n="bss_hdr">表头所在行（第 N 行）</label>
+            <input type="number" class="form-input" id="hdr-row" min="1" value="1" style="width:92px;">
+            <span style="font-size:12px;color:var(--text-muted);" data-i18n="bss_hdrHint">表格前几行为标题/说明时，填表头实际所在行号</span>
+          </div>
+          <div class="file-meta" id="file-meta" hidden></div>
+        </section>
+
+        <!-- 2. 规则 -->
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="step">2</span> <span data-i18n="bss_sec2">清洗规则</span></div>
+            <div class="head-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rule" data-i18n="bss_copyRule">复制规则 JSON</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-import-rule" data-i18n="bss_importRule">导入规则</button>
+            </div>
+          </div>
+
+          <textarea class="nl-input" id="nl-input" placeholder="用一句话描述清洗需求，例如：删除所有‘库存’为 0 的行，把‘重量’列的 g 转成 kg，将‘苹果手机’替换成‘iPhone’，最后按‘类目+品牌+标题’导出成新表。" data-i18n-placeholder="bss_nlph"></textarea>
+          <div class="nl-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-parse" data-i18n="bss_parse">✨ 解析为规则</button>
+            <span class="nl-hint" data-i18n="bss_parseHint">解析结果是下方可编辑的规则流水线，不会静默执行。</span>
+          </div>
+          <div id="nl-warnings" class="warn-list"></div>
+
+          <div style="margin-top:16px;">
+            <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_tplLabel">规则模板（可编辑）：</div>
+            <div class="preset-row" id="preset-row">
+              <button type="button" class="preset-chip" data-preset="clean-sku" data-i18n="bss_preset1">标准 SKU 清洗</button>
+              <button type="button" class="preset-chip" data-preset="taobao-pdd" data-i18n="bss_preset2">淘宝 → 拼多多</button>
+              <button type="button" class="preset-chip" data-preset="taobao-douyin" data-i18n="bss_preset3">淘宝 → 抖音</button>
+              <button type="button" class="preset-chip" data-preset="dedupe" data-i18n="bss_preset4">去重 + 去空</button>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div class="card-head" style="margin-bottom:10px;">
+              <div class="nl-hint" data-i18n="bss_pipeLabel">规则流水线（按顺序执行）：</div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-add-step" data-i18n="bss_addStep">+ 添加步骤</button>
+            </div>
+            <div class="pipeline" id="pipeline"></div>
+            <div class="empty-tip" id="pipe-empty" data-i18n="bss_pipeEmpty">还没有规则，输入自然语言解析或点「添加步骤」</div>
+          </div>
+        </section>
+
+        <!-- 3. 表头映射 -->
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="step">3</span> <span data-i18n="bss_sec3">多平台表头映射</span></div>
+            <div class="head-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-target-tpl" data-i18n="bss_uploadTpl">上传目标模板</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-auto-map" data-i18n="bss_autoMap">智能映射</button>
+              <input type="file" id="tpl-input" accept=".csv,.xlsx,.xls" hidden>
+            </div>
+          </div>
+          <div id="map-area">
+            <div class="empty-tip" id="map-tip" data-i18n="bss_mapTip">上传「目标模板」后，可把源表列拖拽/选择映射到目标列（也可点「智能映射」自动对齐）。</div>
+            <div class="map-wrap" id="map-wrap" hidden>
+              <div class="map-col">
+                <h5 data-i18n="bss_srcCol">源表列</h5>
+                <div id="map-source"></div>
+              </div>
+              <div class="map-col">
+                <h5 data-i18n="bss_tgtCol">目标模板列</h5>
+                <div id="map-target"></div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:10px;text-align:right;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-apply-map" disabled data-i18n="bss_applyMap">应用映射到规则</button>
+          </div>
+        </section>
+      </main>
+
+      <aside class="result-panel">
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title" data-i18n="bss_previewExec">预览与执行</div>
+          </div>
+
+          <div class="compare-grid">
+            <div>
+              <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_srcPreview">原表（前 50 行）</div>
+              <div class="vt-wrap" id="vt-source"></div>
+            </div>
+            <div>
+              <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_resPreview">处理后（前 50 行，改动高亮）</div>
+              <div class="vt-wrap" id="vt-result"></div>
+            </div>
+          </div>
+
+          <div class="stat-row" style="margin-top:14px;"><span data-i18n="bss_statSrc">源数据行</span><b id="stat-source">0</b></div>
+          <div class="stat-row"><span data-i18n="bss_statOut">输出行</span><b class="ok" id="stat-output">0</b></div>
+          <div class="stat-row"><span data-i18n="bss_statAnom">异常行</span><b class="err" id="stat-anomaly">0</b></div>
+
+          <div class="btn-gap"></div>
+          <button type="button" class="btn btn-primary btn-block" id="btn-run" disabled data-i18n="bss_run">🚀 本地执行</button>
+          <div class="btn-gap"></div>
+          <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_export">导出：</div>
+          <div class="head-actions" style="margin-bottom:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-csv" disabled>CSV</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled>XLSX</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-json" disabled>JSON</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled data-i18n="bss_zipPack">ZIP 打包</button>
+          </div>
+          <div class="nl-hint" style="text-align:center;" data-i18n="bss_localNote">数据全程在本机处理，表格不会离开你的设备。</div>
+
+          <div style="margin-top:14px;">
+            <div class="nl-hint" style="margin-bottom:6px;" data-i18n="bss_anomReport">异常报告：</div>
+            <div class="qc-list" id="qc-list"></div>
+            <div class="empty-tip" id="qc-tip" style="padding:8px 0;" data-i18n="bss_qcTip">执行后这里列出清洗失败/警告的行</div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="card info-section">
+      <h2 data-i18n="bss_howto">怎么用？三步搞定一批表格</h2>
+      <ol class="steps">
+        <li><strong data-i18n="bss_howto1">导入表格</strong><span data-i18n="bss_howto1b">：把淘宝/工厂导出的 CSV 或 Excel 拖进来，支持多文件合并，表头自动识别，数据只在本机解析。</span></li>
+        <li><strong data-i18n="bss_howto2">下规则</strong><span data-i18n="bss_howto2b">：用一句中文描述（也可选规则模板），点「解析为规则」生成可编辑流水线；需要换平台时上传目标模板做表头映射。</span></li>
+        <li><strong data-i18n="bss_howto3">预览、执行、导出</strong><span data-i18n="bss_howto3b">：左右对比前 50 行原表与结果（改动高亮），点「本地执行」后导出 CSV / XLSX / JSON，或 ZIP（含数据 + 规则 JSON + 异常报告）。</span></li>
+      </ol>
+    </section>
+
+    <section class="card info-section">
+      <h2 data-i18n="bss_faq">常见问题</h2>
+      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq1q">表格数据会上传吗？</div><div class="faq-a" data-i18n="bss_faq1a">不会。解析、清洗、导出全部在浏览器本地完成，表格数据不请求任何后端。自然语言解析只处理你输入的文字规则，不看你的数据内容。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq2q">大文件会卡死吗？</div><div class="faq-a" data-i18n="bss_faq2a">清洗计算放在 Web Worker 中执行，主线程不阻塞；预览使用虚拟滚动，只渲染可见行，几万行也能流畅滚动。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq3q">结果可复现吗？</div><div class="faq-a" data-i18n="bss_faq3a">可以。规则可序列化为 JSON，同一份表格 + 同一份规则，输出完全一致；导出的 ZIP 里附带规则 JSON 便于复核。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq4q">某行数据非法会怎样？</div><div class="faq-a" data-i18n="bss_faq4a">该行不会中断整体处理，会被标记为异常并写入「异常报告」（含行号与原因），成功结果里不包含它。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq5q">支持哪些格式与算子？</div><div class="faq-a" data-i18n="bss_faq5a">输入 CSV / XLSX / XLS；算子含去空行、去重、条件过滤、文本替换、正则提取、去空格、大小写、单位换算、公式计算、合并/拆分列、重命名/重排/类型转换；导出 CSV / XLSX / JSON。</div></div>
+    
+      <div class="faq-item"><div class="faq-q" data-i18n="bss_faq6q">多平台表头不一样，能自动映射吗？</div><div class="faq-a" data-i18n="bss_faq6a">可以。选择「淘宝 → 拼多多」这类模板，或让工具自动识别列名映射；列名不同的导出表也能对齐到目标平台的导入模板。</div></div>
+    </section>
+
+    <section class="card info-section related-section">
+      <h2 data-i18n="bss_related">相关工具</h2>
+      <div class="related-grid">
+        <a href="../../tools/batch-copy-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel1n">批量文案生成与多平台适配</span><span class="related-desc" data-i18n="bss_rel1d">本地模板批量生成多平台文案</span></a>
+        <a href="../../tools/batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel2n">电商利润批量测算工作台</span><span class="related-desc" data-i18n="bss_rel2d">本地算清每个 SKU 的真实利润</span></a>
+        <a href="../../tools/batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel3n">多平台财务账单自动对账</span><span class="related-desc" data-i18n="bss_rel3d">本地零上传对账引擎</span></a>
+        <a href="../../tools/batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel4n">电商合规批量预检</span><span class="related-desc" data-i18n="bss_rel4d">禁用词/绝对化用语/资质核验</span></a>
+        <a href="../../tools/batch-image-studio/" class="related-item"><span class="related-name" data-i18n="bss_rel5n">电商主图批量处理工作台</span><span class="related-desc" data-i18n="bss_rel5d">自然语言下规则，本地批量处理商品主图</span></a>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <noscript>
+    <div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;">
+      <h2 style="font-size:1.1rem;margin:0 0 8px;" data-i18n="bss_noscriptTitle">需要启用 JavaScript</h2>
+      <p data-i18n="bss_noscriptBody">本工具的表格解析与清洗依赖浏览器本地计算，需要启用 JavaScript 才能使用。数据不会上传服务器。</p>
+    </div>
+  </noscript>
+
+  <script src="../../assets/theme.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    function t(k){return (window.I18n&&window.I18n.t)?window.I18n.t(k):k;}
+
+    var $ = function (id) { return document.getElementById(id); };
+
+    var state = {
+      headers: [],
+      rows: [],            // 数据行（不含表头），array of arrays
+      fileName: '',
+      rule: defaultRule(),
+      targetHeaders: null, // 目标模板表头
+      mapping: {},         // targetHeader -> sourceHeader
+      processed: null,     // {headers, rows, srcIndex, anomalies}
+      busy: false,
+      stale: false
+    };
+    var lastFiles = [];
+
+    function defaultRule() {
+      return { steps: [], output: { format: 'csv', columns: [] } };
+    }
+
+    /* ==================== 工具 ==================== */
+    function uid() { return Math.random().toString(36).slice(2, 9); }
+    function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
+    function escapeHtml(s) { return String(s == null ? '' : s).replace(/[<>&"']/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function fmtNum(n) { return (n == null || isNaN(n)) ? '—' : String(n); }
+
+    function toast(msg, type) {
+      var c = $('toast-container'); if (!c) return;
+      var el = document.createElement('div'); el.className = 'toast ' + (type || 'info'); el.textContent = msg; c.appendChild(el);
+      setTimeout(function () { el.style.transition = 'opacity .25s, transform .25s'; el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; setTimeout(function () { el.remove(); }, 260); }, 3200);
+    }
+    function downloadBlob(blob, name) {
+      var url = URL.createObjectURL(blob); var a = document.createElement('a');
+      a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    }
+    function stamp() { var d = new Date(); function p(n){return n<10?'0'+n:''+n;} return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds()); }
+    function isValidUTF8(bytes) {
+      var i = 0;
+      while (i < bytes.length) {
+        var b = bytes[i]; var l;
+        if (b < 0x80) { i++; continue; }
+        else if (b >= 0xC2 && b <= 0xDF) l = 2;
+        else if (b >= 0xE0 && b <= 0xEF) l = 3;
+        else if (b >= 0xF0 && b <= 0xF4) l = 4;
+        else return false;
+        if (i + l > bytes.length) return false;
+        for (var j = 1; j < l; j++) { if ((bytes[i+j] & 0xC0) !== 0x80) return false; }
+        i += l;
+      }
+      return true;
+    }
+
+    /* ==================== CSV 解析/生成 ==================== */
+    function detectDelim(text) {
+      var line = text.slice(0, 2000).split(/\r?\n/)[0] || '';
+      var counts = { ',': (line.match(/,/g) || []).length, '\t': (line.match(/\t/g) || []).length, ';': (line.match(/;/g) || []).length };
+      var best = ',', max = -1;
+      for (var k in counts) { if (counts[k] > max) { max = counts[k]; best = k; } }
+      return best;
+    }
+    function parseCSV(text) {
+      text = text.replace(/^\uFEFF/, '');
+      var delim = detectDelim(text);
+      var rows = [], row = [], field = '', i = 0, inQ = false, c;
+      while (i < text.length) {
+        c = text[i];
+        if (inQ) {
+          if (c === '"') { if (text[i + 1] === '"') { field += '"'; i += 2; continue; } inQ = false; i++; continue; }
+          field += c; i++; continue;
+        }
+        if (c === '"') { inQ = true; i++; continue; }
+        if (c === delim) { row.push(field); field = ''; i++; continue; }
+        if (c === '\r') { i++; continue; }
+        if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
+        field += c; i++;
+      }
+      if (field.length || row.length) { row.push(field); rows.push(row); }
+      return rows;
+    }
+    function csvCell(v) { v = v == null ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    function toCSV(headers, rows, delim) {
+      delim = delim || ',';
+      var lines = [headers.map(csvCell).join(delim)];
+      for (var i = 0; i < rows.length; i++) lines.push(rows[i].map(csvCell).join(delim));
+      return lines.join('\r\n');
+    }
+
+    /* ==================== 规则引擎（可序列化进 Worker） ==================== */
+    function transformPipeline(dataRows, rule, originalHeaders) {
+      var STEP = rule.steps || [];
+      var headers = (originalHeaders || []).slice();
+      var rows = dataRows.map(function (r) { return r.slice(); });
+      var srcIndex = rows.map(function (_, i) { return i; });
+      var anomalies = [];
+
+      function fail(row, reason, idx) { anomalies.push({ row: idx + 2, reason: reason, data: (dataRows[idx] || []).slice() }); }
+
+      function parseNum(v) {
+        if (v == null) return NaN;
+        var s = String(v).trim().replace(/[,，\s]/g, '').replace(/[¥$￥]/g, '');
+        if (s === '') return NaN;
+        var n = Number(s);
+        return isNaN(n) ? NaN : n;
+      }
+      var UNIT = { g: 1, mg: 0.001, kg: 1000, t: 1000000, ml: 1, l: 1000, cm: 1, m: 100, mm: 0.1 };
+      function convertUnit(v, from, to) {
+        var cleaned = String(v == null ? '' : v).replace(/[,，\s]/g, '').replace(/[¥$￥]/g, '');
+        var m = cleaned.match(/(-?\d+(?:\.\d+)?)\s*([a-zA-Z]+)/);
+        var n, vunit = from;
+        if (m) { n = parseFloat(m[1]); vunit = m[2].toLowerCase(); }
+        else { var m2 = cleaned.match(/-?\d+(?:\.\d+)?/); if (!m2) throw new Error('数值非法：' + v); n = parseFloat(m2[0]); }
+        var f = UNIT[vunit], t = UNIT[to];
+        if (f == null) f = UNIT[from];
+        if (f == null || t == null) throw new Error('不支持的单位');
+        if (vunit === to) return n;   // 已是目标单位，原样返回
+        return n * f / t;
+      }
+      function evalExpr(expr, row) {
+        var src = String(expr).replace(/\{([^}]+)\}/g, function (m, name) {
+          var idx = headers.indexOf(name.trim());
+          if (idx < 0) throw new Error('未知列：' + name);
+          var n = parseNum(row[idx]);
+          if (isNaN(n)) throw new Error('列「' + name + '」非数值');
+          return '(' + n + ')';
+        });
+        var tokens = [], i = 0;
+        while (i < src.length) {
+          var c = src[i];
+          if (c === ' ') { i++; continue; }
+          if (/[0-9.]/.test(c)) { var num = ''; while (i < src.length && /[0-9.]/.test(src[i])) { num += src[i++]; } tokens.push({ t: 'num', v: parseFloat(num) }); continue; }
+          if (c === '(' || c === ')') { tokens.push({ t: c }); i++; continue; }
+          if ('+-*/'.indexOf(c) >= 0) {
+            var prev = tokens[tokens.length - 1];
+            var isUnary = !prev || prev.t === '+' || prev.t === '-' || prev.t === '*' || prev.t === '/' || prev.t === '(' || prev.t === 'u-' || prev.t === 'u+';
+            if ((c === '-' || c === '+') && isUnary) { tokens.push({ t: c === '-' ? 'u-' : 'u+' }); i++; continue; }
+            tokens.push({ t: c }); i++; continue;
+          }
+          throw new Error('无法解析的表达式');
+        }
+        var out = [], ops = [];
+        var prec = { '+': 1, '-': 1, '*': 2, '/': 2, 'u-': 4, 'u+': 4 };
+        for (var j = 0; j < tokens.length; j++) {
+          var tk = tokens[j];
+          if (tk.t === 'num') out.push(tk);
+          else if (tk.t === '(') ops.push(tk);
+          else if (tk.t === ')') { while (ops.length && ops[ops.length - 1].t !== '(') out.push(ops.pop()); ops.pop(); }
+          else if (tk.t === 'u-' || tk.t === 'u+') { while (ops.length && (ops[ops.length-1].t === 'u-' || ops[ops.length-1].t === 'u+')) out.push(ops.pop()); ops.push(tk); }
+          else { while (ops.length && ops[ops.length - 1].t !== '(' && prec[ops[ops.length - 1].t] >= prec[tk.t]) out.push(ops.pop()); ops.push(tk); }
+        }
+        while (ops.length) out.push(ops.pop());
+        var st = [];
+        for (var k = 0; k < out.length; k++) {
+          var o = out[k];
+          if (o.t === 'num') st.push(o.v);
+          else if (o.t === 'u-') { var ua = st.pop(); st.push(-ua); }
+          else if (o.t === 'u+') { var ua2 = st.pop(); st.push(+ua2); }
+          else { var b = st.pop(), a = st.pop(); if (a === undefined) throw new Error('表达式操作数缺失'); if (o.t === '+') st.push(a + b); else if (o.t === '-') st.push(a - b); else if (o.t === '*') st.push(a * b); else if (o.t === '/') { if (b === 0) throw new Error('除零'); st.push(a / b); } }
+        }
+        var res = st.pop();
+        if (res == null || isNaN(res)) throw new Error('公式结果非法');
+        return res;
+      }
+
+      function colIndex(name) {
+        var idx = headers.indexOf(name);
+        if (idx < 0) {
+          if (!colIndex._warned) colIndex._warned = {};
+          if (!colIndex._warned[name]) {
+            colIndex._warned[name] = true;
+            anomalies.push({ row: 0, reason: '找不到列「' + name + '」，该步骤未生效', data: [] });
+          }
+        }
+        return idx;
+      }
+
+      for (var s = 0; s < STEP.length; s++) {
+        var step = STEP[s];
+        if (step.enabled === false) continue;
+        var type = step.type;
+
+        if (type === 'filter_empty') {
+          var keep = [], keepSrc = [];
+          for (var i = 0; i < rows.length; i++) {
+            var empty = rows[i].every(function (c) { return c == null || String(c).trim() === ''; });
+            if (!empty) { keep.push(rows[i]); keepSrc.push(srcIndex[i]); }
+          }
+          rows = keep; srcIndex = keepSrc;
+
+        } else if (type === 'dedupe') {
+          var seen = {}, keep2 = [], keepSrc2 = [];
+          var cols = (step.columns && step.columns.length) ? step.columns.map(colIndex) : null;
+          for (var i2 = 0; i2 < rows.length; i2++) {
+            var key = (cols ? cols.map(function (ci) { return rows[i2][ci]; }) : rows[i2]).join('\u0001');
+            if (!seen[key]) { seen[key] = 1; keep2.push(rows[i2]); keepSrc2.push(srcIndex[i2]); }
+          }
+          rows = keep2; srcIndex = keepSrc2;
+
+        } else if (type === 'filter') {
+          var ci = colIndex(step.column);
+          if (ci < 0) continue;
+          var keep3 = [], keepSrc3 = [];
+          for (var i3 = 0; i3 < rows.length; i3++) {
+            var v = rows[i3][ci];
+            var ok = true;
+            var num = parseNum(v);
+            var cmpVal = step.value;
+            if ((step.op === 'gt' || step.op === 'gte' || step.op === 'lt' || step.op === 'lte') && (cmpVal === '' || cmpVal == null || isNaN(Number(cmpVal)))) {
+              ok = true; // 比较值为空时，默认全部通过，防止用户误清空值导致数据被全过滤
+            } else {
+              switch (step.op) {
+                case 'empty': ok = (v == null || String(v).trim() === ''); break;
+                case 'notempty': ok = !(v == null || String(v).trim() === ''); break;
+                case 'eq': ok = String(v).trim() === String(cmpVal).trim(); break;
+                case 'neq': ok = String(v).trim() !== String(cmpVal).trim(); break;
+                case 'gt': ok = !isNaN(num) && num > Number(cmpVal); break;
+                case 'gte': ok = !isNaN(num) && num >= Number(cmpVal); break;
+                case 'lt': ok = !isNaN(num) && num < Number(cmpVal); break;
+                case 'lte': ok = !isNaN(num) && num <= Number(cmpVal); break;
+                case 'contains': ok = String(v).indexOf(String(cmpVal)) >= 0; break;
+                default: ok = true;
+              }
+            }
+            if (ok) { keep3.push(rows[i3]); keepSrc3.push(srcIndex[i3]); }
+          }
+          rows = keep3; srcIndex = keepSrc3;
+
+        } else if (type === 'halfwidth') {
+          var hcols = (step.columns && step.columns.length) ? step.columns.map(colIndex) : headers.map(function (_, k) { return k; });
+          for (var i8 = 0; i8 < rows.length; i8++) for (var tc = 0; tc < hcols.length; tc++) {
+            if (hcols[tc] < 0) continue;
+            rows[i8][hcols[tc]] = String(rows[i8][hcols[tc]] == null ? '' : rows[i8][hcols[tc]])
+              .replace(/[\uFF01-\uFF5E]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+              .replace(/\u3000/g, ' ')
+              .replace(/\uFFE5/g, '¥');
+          }
+        } else if (type === 'replace') {
+          var ri = colIndex(step.column);
+          if (ri < 0) continue;
+          if (step.find == null || step.find === '') {
+            anomalies.push({ row: 0, reason: '替换步骤的「查找」为空，已跳过', data: [] });
+            continue;
+          }
+          var re = null;
+          try { if (step.regex) re = new RegExp(step.find, step.ci ? 'gi' : 'g'); }
+          catch (_re) { anomalies.push({ row: 0, reason: '替换正则非法（' + step.column + '）：' + step.find, data: [] }); }
+          if (step.regex && !re) { /* 正则非法，已记录，跳过该步骤 */ }
+          else {
+            var ciRe = null;
+            if (!step.regex) {
+              try { ciRe = step.ci ? new RegExp(step.find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi') : null; } catch(_ce){}
+            }
+            for (var i4 = 0; i4 < rows.length; i4++) {
+              var cell = rows[i4][ri];
+              if (re) rows[i4][ri] = String(cell).replace(re, step.replace || '');
+              else if (ciRe) rows[i4][ri] = String(cell).replace(ciRe, step.replace || '');
+              else rows[i4][ri] = String(cell).split(step.find).join(step.replace || '');
+            }
+          }
+
+        } else if (type === 'regex_extract') {
+          var xi = colIndex(step.column);
+          if (xi < 0) continue;
+          var rx;
+          try { rx = new RegExp(step.pattern); } catch (e) {
+            anomalies.push({ row: 0, reason: '正则表达式非法（' + step.column + '）：' + step.pattern, data: [] });
+            continue;
+          }
+          var outCol = step.newColumn || (step.column + '_提取');
+          var newIdx = headers.indexOf(outCol);
+          if (newIdx < 0) { headers.push(outCol); newIdx = headers.length - 1; rows.forEach(function (r) { r[newIdx] = ''; }); }
+          var kept = [], keptSrc = [];
+          for (var i5 = 0; i5 < rows.length; i5++) {
+            var m = rx.exec(String(rows[i5][xi]));
+            if (m) { var _g = (step.group === 0 || step.group === '0') ? 0 : (step.group || 1); rows[i5][newIdx] = m[_g] != null ? m[_g] : ''; kept.push(rows[i5]); keptSrc.push(srcIndex[i5]); }
+            else fail(rows[i5], '正则未匹配（' + step.column + '）', srcIndex[i5]);
+          }
+          rows = kept; srcIndex = keptSrc;
+
+        } else if (type === 'trim') {
+          var tcols = (step.columns && step.columns.length) ? step.columns.map(colIndex) : headers.map(function (_, k) { return k; });
+          for (var i6 = 0; i6 < rows.length; i6++) for (var t = 0; t < tcols.length; t++) { if (tcols[t] >= 0) rows[i6][tcols[t]] = String(rows[i6][tcols[t]] == null ? '' : rows[i6][tcols[t]]).trim(); }
+
+        } else if (type === 'case') {
+          var ci2 = colIndex(step.column);
+          if (ci2 < 0) continue;
+          for (var i7 = 0; i7 < rows.length; i7++) {
+            var str = String(rows[i7][ci2] == null ? '' : rows[i7][ci2]);
+            rows[i7][ci2] = step.mode === 'upper' ? str.toUpperCase() : step.mode === 'lower' ? str.toLowerCase() : str.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+          }
+
+        } else if (type === 'unit_convert') {
+          var ui = colIndex(step.column);
+          if (ui < 0) continue;
+          var keptU = [], keptSrcU = [];
+          for (var i8 = 0; i8 < rows.length; i8++) {
+            try { rows[i8][ui] = convertUnit(rows[i8][ui], step.from, step.to); keptU.push(rows[i8]); keptSrcU.push(srcIndex[i8]); }
+            catch (e) { fail(rows[i8], '单位换算失败（' + step.column + '）：' + e.message, srcIndex[i8]); }
+          }
+          rows = keptU; srcIndex = keptSrcU;
+
+        } else if (type === 'formula') {
+          var nf = headers.indexOf(step.newColumn);
+          if (nf < 0) { headers.push(step.newColumn); nf = headers.length - 1; rows.forEach(function (r) { r[nf] = ''; }); }
+          var keptF = [], keptSrcF = [];
+          for (var i9 = 0; i9 < rows.length; i9++) {
+            try { rows[i9][nf] = evalExpr(step.expr, rows[i9]); keptF.push(rows[i9]); keptSrcF.push(srcIndex[i9]); }
+            catch (e) { fail(rows[i9], '公式计算失败：' + e.message, srcIndex[i9]); }
+          }
+          rows = keptF; srcIndex = keptSrcF;
+
+        } else if (type === 'merge') {
+          var mergeCols = Array.isArray(step.columns) ? step.columns : [];
+          if (!mergeCols.length) continue;
+          var idxs = mergeCols.map(colIndex);
+          if (idxs.some(function (i) { return i < 0; })) continue;
+          var nm = headers.indexOf(step.newColumn);
+          if (nm < 0) { headers.push(step.newColumn); nm = headers.length - 1; rows.forEach(function (r) { r[nm] = ''; }); }
+          for (var i10 = 0; i10 < rows.length; i10++) rows[i10][nm] = idxs.map(function (ci) { return rows[i10][ci] == null ? '' : String(rows[i10][ci]); }).join(step.sep == null ? ' ' : step.sep);
+
+        } else if (type === 'split') {
+          var si = colIndex(step.column);
+          if (si < 0) continue;
+          var by = step.by || ' ';
+          var names = step.newColumns || ['列1', '列2'];
+          var added = [];
+          for (var n = 0; n < names.length; n++) { if (headers.indexOf(names[n]) < 0) { headers.push(names[n]); added.push(headers.length - 1); } else added.push(headers.indexOf(names[n])); }
+          for (var i11 = 0; i11 < rows.length; i11++) {
+            var parts = String(rows[i11][si] == null ? '' : rows[i11][si]).split(by);
+            for (var p = 0; p < names.length; p++) rows[i11][added[p]] = parts[p] != null ? parts[p] : '';
+          }
+
+        } else if (type === 'prefix') {
+          var pi = colIndex(step.column);
+          if (pi < 0) continue;
+          for (var i12 = 0; i12 < rows.length; i12++) rows[i12][pi] = (step.text || '') + String(rows[i12][pi] == null ? '' : rows[i12][pi]);
+
+        } else if (type === 'cast') {
+          var cci = colIndex(step.column);
+          if (cci < 0) continue;
+          var keptC = [], keptSrcC = [];
+          for (var i13 = 0; i13 < rows.length; i13++) {
+            if (step.to === 'number') {
+              if (String(rows[i13][cci] == null ? '' : rows[i13][cci]).trim() === '') {
+                // 空字符串转数字：保留空值，不丢弃
+                rows[i13][cci] = '';
+              } else {
+                var nn = parseNum(rows[i13][cci]);
+                if (isNaN(nn)) { fail(rows[i13], '转数字失败（' + step.column + '）', srcIndex[i13]); continue; }
+                rows[i13][cci] = nn;
+              }
+            }
+            else rows[i13][cci] = String(rows[i13][cci] == null ? '' : rows[i13][cci]);
+            keptC.push(rows[i13]); keptSrcC.push(srcIndex[i13]);
+          }
+          rows = keptC; srcIndex = keptSrcC;
+
+        } else if (type === 'rename') {
+          var map = step.mapping || {};
+          for (var h = 0; h < headers.length; h++) { if (map[headers[h]] != null) headers[h] = map[headers[h]]; }
+        }
+      }
+
+      if (rule.output && rule.output.columns && rule.output.columns.length) {
+        var missingCols = [];
+        var order = rule.output.columns.map(function (name) {
+          var idx = headers.indexOf(name);
+          if (idx < 0 && missingCols.indexOf(name) < 0) missingCols.push(name);
+          return idx;
+        });
+        if (missingCols.length) anomalies.push({ row: 0, reason: '输出列不存在（将输出空列）：' + missingCols.join('、'), data: [] });
+        var orows = rows.map(function (r) { return order.map(function (oi) { return oi >= 0 ? r[oi] : ''; }); });
+        rows = orows;
+        headers = rule.output.columns.slice();
+      }
+
+      return { headers: headers, rows: rows, srcIndex: srcIndex, anomalies: anomalies };
+    }
+
+    /* ==================== Worker ==================== */
+    var worker = null;
+    var workerBlobUrl = null;
+    var workerFailed = false;
+    function getWorker() {
+      if (worker) return worker;
+      var src = 'var transformPipeline = ' + transformPipeline.toString() + ';\n' +
+        'self.onmessage = function(e){ try { var d = e.data; var out = transformPipeline(d.rows, d.rule, d.headers); self.postMessage({ ok:true, headers:out.headers, rows:out.rows, srcIndex:out.srcIndex, anomalies:out.anomalies }); } catch(err){ self.postMessage({ ok:false, error:String(err && err.message || err) }); } };';
+      var blob = new Blob([src], { type: 'application/javascript' });
+      workerBlobUrl = URL.createObjectURL(blob);
+      worker = new Worker(workerBlobUrl);
+      return worker;
+    }
+    function runPipelineFallback(rule) {
+      return new Promise(function (resolve, reject) {
+        setTimeout(function () {
+          try { var out = transformPipeline(state.rows, rule, state.headers); resolve({ headers: out.headers, rows: out.rows, srcIndex: out.srcIndex, anomalies: out.anomalies }); }
+          catch (err) { reject(new Error(err && err.message ? err.message : String(err))); }
+        }, 10);
+      });
+    }
+    function runPipeline(rule) {
+      if (workerFailed) return runPipelineFallback(rule);
+      return new Promise(function (resolve, reject) {
+        var w;
+        try { w = getWorker(); } catch (e) { workerFailed = true; resolve(runPipelineFallback(rule)); return; }
+        var settled = false;
+        var onMsg = function (ev) {
+          if (settled) return; settled = true;
+          w.removeEventListener('error', onErr);
+          var d = ev.data;
+          if (d.ok) resolve({ headers: d.headers, rows: d.rows, srcIndex: d.srcIndex, anomalies: d.anomalies });
+          else reject(new Error(d.error || '处理失败'));
+        };
+        var onErr = function () {
+          if (settled) return; settled = true;
+          workerFailed = true;
+          resolve(runPipelineFallback(rule));
+        };
+        w.addEventListener('message', onMsg);
+        w.addEventListener('error', onErr);
+        try { w.postMessage({ rows: state.rows, rule: rule, headers: state.headers }); }
+        catch (e) { workerFailed = true; resolve(runPipelineFallback(rule)); }
+      });
+    }
+
+    /* ==================== 导入 ==================== */
+    /* ====== Excel 多 Sheet 工具（修复：原先调用了未定义的 pickSheet/mergeSheets） ====== */
+    function __sheetRows(ws, opts) {
+      try { return XLSX.utils.sheet_to_json(ws, opts) || []; } catch (e) { return []; }
+    }
+    function pickSheet(wb) {
+      var names = (wb && wb.SheetNames) || [];
+      for (var i = 0; i < names.length; i++) {
+        var arr = __sheetRows(wb.Sheets[names[i]], { header: 1, defval: '', raw: false, dateNF: 'yyyy-mm-dd HH:MM:SS' });
+        if (arr.length) return wb.Sheets[names[i]];
+      }
+      return wb && wb.Sheets[names[0]];
+    }
+    function mergeSheets(wb, opts, hdrRow) {
+      opts = opts || { header: 1, defval: '', raw: false, dateNF: 'yyyy-mm-dd HH:MM:SS' };
+      hdrRow = Math.max(1, parseInt(hdrRow, 10) || 1);
+      var names = (wb && wb.SheetNames) || [];
+      if (!names.length) return [];
+      var sheets = names.map(function (n) {
+        var arr = __sheetRows(wb.Sheets[n], opts);
+        var hdr = (arr.length >= hdrRow && arr[hdrRow - 1]) ? arr[hdrRow - 1].map(function (x) { return String(x == null ? '' : x).trim(); }) : [];
+        var cols = hdr.filter(function (x) { return x !== ''; }).length;
+        return { arr: arr, hdr: hdr, cols: cols };
+      });
+      var base = null;
+      for (var i = 0; i < sheets.length; i++) {
+        if (sheets[i].arr.length < hdrRow) continue;
+        if (!base || sheets[i].cols > base.cols) base = sheets[i];
+      }
+      if (!base) return [];
+      var baseHdr = base.hdr, merged = [baseHdr.slice()], self = base;
+      for (var i = 0; i < sheets.length; i++) {
+        var s = sheets[i];
+        if (s.arr.length < hdrRow || s === self) continue;
+        if (s.cols < Math.max(2, base.cols / 2) && s.arr.length <= hdrRow + 1) continue; /* 说明页/封面页 */
+        var idx = s.hdr.map(function (h) { return baseHdr.indexOf(h); });
+        var common = idx.filter(function (x) { return x >= 0; }).length;
+        if (common === 0) continue; /* 与主表无共同列，视为无关页 */
+        for (var r = hdrRow; r < s.arr.length; r++) {
+          var nr = new Array(baseHdr.length).fill('');
+          for (var c = 0; c < idx.length; c++) { if (idx[c] >= 0) nr[idx[c]] = s.arr[r][c] != null ? s.arr[r][c] : ''; }
+          merged.push(nr);
+        }
+      }
+      if (self === base) { for (var r = hdrRow; r < base.arr.length; r++) merged.push(base.arr[r].slice(0, baseHdr.length)); }
+      return merged;
+    }
+
+    async function addFiles(fileList) {
+      var files = Array.prototype.slice.call(fileList || []);
+      if (!files.length) return;
+      var hdrRowEl = $('hdr-row'); var hdrRow = hdrRowEl ? (parseInt(hdrRowEl.value, 10) || 1) : 1; hdrRow = Math.max(1, hdrRow);
+      lastFiles = files;
+      var allHeaders = null, allRows = [], nameList = [];
+      for (var f = 0; f < files.length; f++) {
+        var file = files[f];
+        var ext = (file.name.split('.').pop() || '').toLowerCase();
+        try {
+          var parsed;
+          if (ext === 'csv' || file.type === 'text/csv') {
+            var csvbuf = await file.arrayBuffer();
+            var csvu8 = new Uint8Array(csvbuf);
+            var csvtext;
+            if (isValidUTF8(csvu8)) { csvtext = new TextDecoder('utf-8').decode(csvu8); }
+            else { try { csvtext = new TextDecoder('gb18030').decode(csvu8); toast(file.name + t('bss_gbk'), 'info'); } catch(_e){ csvtext = new TextDecoder('utf-8',{fatal:false}).decode(csvu8); } }
+            parsed = parseCSV(csvtext);
+            if (hdrRow > 1) parsed = parsed.slice(hdrRow - 1);
+          } else if (ext === 'xlsx' || ext === 'xls') {
+            if (typeof XLSX === 'undefined') throw new Error(t('bss_excelNotLoaded'));
+            var buf = await file.arrayBuffer();
+            var wb = XLSX.read(buf, { type: 'array' });
+            parsed = mergeSheets(wb, { header: 1, defval: '', raw: false, dateNF: 'yyyy-mm-dd HH:MM:SS' }, hdrRow);
+          } else { continue; }
+          if (!parsed || !parsed.length) continue;
+          var headers = parsed[0].map(function (h) { return String(h == null ? '' : h).trim(); });
+          var dataRows = parsed.slice(1);
+          if (!allHeaders) allHeaders = headers;
+          else {
+            var hSame = headers.length === allHeaders.length;
+            if (hSame) { for (var _hi = 0; _hi < headers.length; _hi++) { if (headers[_hi] !== allHeaders[_hi]) { hSame = false; break; } } }
+            if (!hSame) {
+              var mapIdx = headers.map(function(h){return allHeaders.indexOf(h);});
+              for (var _ri = 0; _ri < dataRows.length; _ri++) {
+                var _nr = new Array(allHeaders.length).fill('');
+                for (var _ci = 0; _ci < mapIdx.length; _ci++) { if (mapIdx[_ci] >= 0) _nr[mapIdx[_ci]] = dataRows[_ri][_ci] != null ? dataRows[_ri][_ci] : ''; }
+                dataRows[_ri] = _nr;
+              }
+              var diff = Math.abs(headers.length - allHeaders.length);
+              toast(file.name + t('bss_hdrAligned') + (diff ? t('bss_colDiff').replace('{n}',diff) : t('bss_colNameMatched')), 'info');
+            }
+          }
+          allRows = allRows.concat(dataRows);
+          nameList.push(file.name + '（' + dataRows.length + t('bss_rowsUnit') + '）');
+        } catch (e) {
+          toast(file.name + t('bss_parseFail') + (e && e.message ? e.message : ''), 'error');
+        }
+      }
+      if (!allHeaders) { toast(t('bss_noData'), 'error'); return; }
+      state.headers = allHeaders;
+      state.rows = allRows;
+      state.fileName = nameList.join('，');
+      state.processed = null;
+      state.stale = false;
+      renderFileMeta();
+      renderSourcePreview();
+      renderPipeline();
+      renderMapping();
+      updateUI();
+      toast(t('bss_imported').replace('{n}',allRows.length).replace('{m}',allHeaders.length), 'success');
+    }
+
+    /* 工作流上游数据自动填充（不覆盖已有手动导入） */
+    function loadUpstreamSku(payload){
+      if(!payload || !payload.headers || !payload.rows) return;
+      if(state.rows && state.rows.length>0){ toast(t('bss_upstreamSkip'),'info'); return; }
+      state.headers = payload.headers.slice();
+      state.rows = payload.rows.map(function(r){ return r.slice(); });
+      state.fileName = t('bss_upstream') + (payload.sourceTool||'') + ' › ' + (payload.summary||'');
+      state.processed = null;
+      state.stale = false;
+      renderFileMeta();
+      renderSourcePreview();
+      renderPipeline();
+      renderMapping();
+      updateUI();
+      toast(t('bss_upstreamFilled').replace('{n}',state.rows.length),'success');
+    }
+
+    function renderFileMeta() {
+      var meta = $('file-meta');
+      if (!state.rows.length) { meta.hidden = true; $('file-count').textContent = t('bss_notUploaded'); return; }
+      meta.hidden = false;
+      $('file-count').textContent = state.rows.length + t('bss_rowsUnit');
+      meta.innerHTML = '<span>'+escapeHtml(t('bss_fileLabel'))+'<b>' + escapeHtml(state.fileName || '-') + '</b></span>' +
+        '<span>'+escapeHtml(t('bss_rowsLabel'))+'<b>' + state.rows.length + '</b></span>' +
+        '<span>'+escapeHtml(t('bss_colsLabel'))+'<b>' + state.headers.length + '</b></span>' +
+        '<span>'+escapeHtml(t('bss_hdrLabel'))+'<b>' + escapeHtml(state.headers.slice(0, 8).join(' / ')) + (state.headers.length > 8 ? ' …' : '') + '</b></span>';
+    }
+
+    /* ==================== 虚拟表格 ==================== */
+    /* 列宽：只测量一次、左右两表共用；取字符宽度估算，clamp 到 [COL_MIN, COL_MAX] */
+    var COL_MIN = 72, COL_MAX = 260, COL_PAD = 20, _measureCtx = null;
+    function measureText(s) {
+      if (!_measureCtx) {
+        try { _measureCtx = document.createElement('canvas').getContext('2d'); } catch (e) { _measureCtx = false; }
+      }
+      var t = String(s == null ? '' : s);
+      if (_measureCtx) {
+        _measureCtx.font = '12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+        return _measureCtx.measureText(t).width;
+      }
+      // 退化估算：全角按 12px，半角按 6px
+      var w = 0;
+      for (var i = 0; i < t.length; i++) w += t.charCodeAt(i) > 255 ? 12 : 6;
+      return w;
+    }
+    function computeColWidths(headers, rows) {
+      var sample = Math.min(rows.length, 200);
+      return headers.map(function (h, ci) {
+        var w = measureText(h) + COL_PAD;
+        for (var i = 0; i < sample; i++) {
+          var v = rows[i] ? rows[i][ci] : null;
+          if (v == null || v === '') continue;
+          var tw = measureText(v) + COL_PAD;
+          if (tw > w) w = tw;
+          if (w >= COL_MAX) return COL_MAX;
+        }
+        return Math.max(COL_MIN, Math.min(COL_MAX, Math.ceil(w)));
+      });
+    }
+    function colgroupHtml(widths) {
+      if (!widths || !widths.length) return '';
+      return '<colgroup>' + widths.map(function (w) { return '<col style="width:' + w + 'px">'; }).join('') + '</colgroup>';
+    }
+    /* 左右两表共用的列宽（列数一致时逐列取较大值，保证对比不错位） */
+    var compareCols = { s: null, r: null };
+    function syncCompareCols() {
+      var s = compareCols.s, r = compareCols.r;
+      if (!s || !r || s.length !== r.length) return;
+      for (var i = 0; i < s.length; i++) { var mx = Math.max(s[i], r[i]); s[i] = mx; r[i] = mx; }
+    }
+
+    function createVirtual(el, getHeaders, getRows, renderRow, getWidths) {
+      var ROW = 28, OVER = 6, scrollTop = 0, raf = 0;
+      function draw() {
+        var headers = getHeaders(), rows = getRows();
+        var h = el.clientHeight || 300;
+        var total = rows.length;
+        var start = Math.max(0, Math.floor(scrollTop / ROW) - OVER);
+        var end = Math.min(total, start + Math.ceil(h / ROW) + OVER * 2);
+        var widths = getWidths ? getWidths() : null;
+        var html = '<table class="vt">' + colgroupHtml(widths) + '<thead><tr>' + headers.map(function (x) { return '<th>' + escapeHtml(x) + '</th>'; }).join('') + '</tr></thead><tbody>';
+        if (start > 0) html += '<tr style="height:' + (start * ROW) + 'px"><td colspan="' + Math.max(1, headers.length) + '"></td></tr>';
+        for (var i = start; i < end; i++) html += renderRow(i, headers, rows);
+        if (end < total) html += '<tr style="height:' + ((total - end) * ROW) + 'px"><td colspan="' + Math.max(1, headers.length) + '"></td></tr>';
+        html += '</tbody></table>';
+        el.innerHTML = html || '<div style="padding:20px;color:var(--text-muted);font-size:12px;text-align:center;">'+escapeHtml(t('bss_noDataShort'))+'</div>';
+        // 显式设定表宽，确保 table-layout:fixed 严格按 colgroup 分配列宽（不随内容漂移）
+        if (widths && widths.length) {
+          var tbl = el.querySelector('table.vt');
+          if (tbl) tbl.style.width = widths.reduce(function (a, b) { return a + b; }, 0) + 'px';
+        }
+      }
+      function onScroll() { scrollTop = el.scrollTop; if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(); }); }
+      el.addEventListener('scroll', onScroll, { passive: true });
+      return { draw: draw };
+    }
+
+    var vtSource, vtResult;
+    function rowHtml(i, headers, rows, changedSet) {
+      var r = rows[i] || [];
+      var tds = headers.map(function (_, ci) {
+        var v = r[ci]; var ch = changedSet && changedSet[i + ':' + ci];
+        return '<td' + (ch ? ' class="changed"' : '') + '>' + escapeHtml(v == null ? '' : v) + '</td>';
+      }).join('');
+      return '<tr>' + tds + '</tr>';
+    }
+
+    function renderSourcePreview() {
+      compareCols.s = state.rows.length ? computeColWidths(state.headers, state.rows) : null;
+      syncCompareCols();
+      if (!vtSource) vtSource = createVirtual($('vt-source'), function () { return state.headers; }, function () { return state.rows; }, function (i, h, rows) { return rowHtml(i, h, rows, null); }, function () { return compareCols.s; });
+      vtSource.draw();
+      if (vtResult) vtResult.draw(); // 列宽可能被同步，一并重绘
+    }
+
+    function renderResultPreview() {
+      var p = state.processed;
+      var headers = p ? p.headers : [];
+      var rows = p ? p.rows : [];
+      var changed = {};
+      if (p) {
+        var renameMap = null;
+        for (var _si = 0; _si < state.rule.steps.length; _si++) {
+          if (state.rule.steps[_si].type === 'rename' && state.rule.steps[_si].mapping) renameMap = state.rule.steps[_si].mapping;
+        }
+        var resColToSrc = headers.map(function(h){
+          var di = state.headers.indexOf(h);
+          if (di >= 0) return di;
+          if (renameMap) { for (var sk in renameMap) { if (renameMap[sk] === h) { var xi = state.headers.indexOf(sk); if (xi >= 0) return xi; } } }
+          return -1;
+        });
+        for (var i = 0; i < rows.length && i < 50; i++) {
+          var src = state.rows[p.srcIndex[i]] || [];
+          for (var ci = 0; ci < headers.length; ci++) {
+            var sIdx = resColToSrc[ci];
+            var orig = sIdx >= 0 ? src[sIdx] : undefined;
+            if (sIdx < 0 || orig === undefined || String(orig) !== String(rows[i][ci])) changed[i + ':' + ci] = 1;
+          }
+        }
+      }
+      state.changed = changed;
+      compareCols.r = (p && p.rows.length) ? computeColWidths(p.headers, p.rows) : null;
+      syncCompareCols();
+      if (!vtResult) {
+        vtResult = createVirtual($('vt-result'),
+          function () { return state.processed ? state.processed.headers : []; },
+          function () { return state.processed ? state.processed.rows : []; },
+          function (i, h, rows) { return rowHtml(i, h, rows, state.changed); },
+          function () { return compareCols.r; });
+      }
+      vtResult.draw();
+      if (vtSource) vtSource.draw(); // 列宽可能被同步，一并重绘
+    }
+
+    /* ==================== 规则流水线渲染 ==================== */
+    var STEP_TYPES = [
+      { type: 'filter_empty', label: '删除空行' },
+      { type: 'dedupe', label: '去重' },
+      { type: 'filter', label: '条件过滤' },
+      { type: 'replace', label: '文本替换' },
+      { type: 'regex_extract', label: '正则提取' },
+      { type: 'trim', label: '去首尾空格' },
+      { type: 'case', label: '大小写转换' },
+      { type: 'unit_convert', label: '单位换算' },
+      { type: 'formula', label: '公式计算' },
+      { type: 'merge', label: '合并列' },
+      { type: 'split', label: '拆分列' },
+      { type: 'prefix', label: '加前缀' },
+      { type: 'cast', label: '类型转换' }
+    ];
+    function stepLabel(ty) { for (var i = 0; i < STEP_TYPES.length; i++) if (STEP_TYPES[i].type === ty) return t('bss_st_'+ty); return ty; }
+
+    function colOptions(sel) {
+      return '<option value="">'+escapeHtml(t('bss_colSelect'))+'</option>' + state.headers.map(function (h) { return '<option value="' + escapeHtml(h) + '"' + (h === sel ? ' selected' : '') + '>' + escapeHtml(h) + '</option>'; }).join('');
+    }
+    function field(label, inner) { return '<div class="rule-field"><label>' + label + '</label>' + inner + '</div>'; }
+    function input(id, val, ph) { return '<input type="text" class="form-input" data-id="' + id + '" value="' + escapeHtml(val == null ? '' : val) + '" placeholder="' + (ph || '') + '">'; }
+    function numInput(id, val, ph) { return '<input type="number" class="form-input" data-id="' + id + '" value="' + escapeHtml(val == null ? '' : val) + '" placeholder="' + (ph || '') + '" onkeydown="if([101,69,43,45].indexOf(event.keyCode)>=0)event.preventDefault()" inputmode="numeric">'; }
+    function select(id, opts, val) { return '<select class="form-select" data-id="' + id + '">' + opts + '</select>'; }
+
+    function stepBody(step) {
+      var ty = step.type, H = state.headers;
+      if (ty === 'filter_empty') return '<div class="nl-hint">'+escapeHtml(t('bss_delEmpty'))+'</div>';
+      if (ty === 'dedupe') return field(t('bss_dedupeLabel'), '<input type="text" class="form-input" data-id="columns" value="' + escapeHtml((step.columns || []).join(',')) + '" placeholder="'+escapeHtml(t('bss_colCsvPh'))+'">');
+      if (ty === 'filter') {
+        var ops = [['gt', t('bss_opGt')], ['gte', t('bss_opGte')], ['lt', t('bss_opLt')], ['lte', t('bss_opLte')], ['eq', t('bss_opEq')], ['neq', t('bss_opNeq')], ['contains', t('bss_opContains')], ['notempty', t('bss_opNotEmpty')], ['empty', t('bss_opEmpty')]];
+        return field(t('bss_col'), select('column', colOptions(step.column), step.column)) +
+          field(t('bss_cond'), select('op', ops.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === step.op ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''), step.op)) +
+          field(t('bss_val'), input('value', step.value, t('bss_valPh')));
+      }
+      if (ty === 'replace') return field(t('bss_col'), select('column', colOptions(step.column), step.column)) +
+        field(t('bss_find'), input('find', step.find, t('bss_findPh'))) +
+        field(t('bss_replace'), input('replace', step.replace, t('bss_replacePh'))) +
+        field(t('bss_regex'), select('regex', '<option value="1"' + (step.regex ? ' selected' : '') + '>'+t('bss_regex')+'</option><option value="0"' + (!step.regex ? ' selected' : '') + '>'+t('bss_plain')+'</option>', step.regex ? '1' : '0'));
+      if (ty === 'regex_extract') return field(t('bss_col'), select('column', colOptions(step.column), step.column)) +
+        field(t('bss_regex'), input('pattern', step.pattern, '(\\d{4})')) +
+        field(t('bss_group'), numInput('group', step.group || 1)) +
+        field(t('bss_newCol'), input('newColumn', step.newColumn, t('bss_extractTo')));
+      if (ty === 'trim') return field(t('bss_colAll'), '<input type="text" class="form-input" data-id="columns" value="' + escapeHtml((step.columns || []).join(',')) + '" placeholder="'+escapeHtml(t('bss_colCsvPh'))+'">');
+      if (ty === 'halfwidth') return field(t('bss_colAll'), '<input type="text" class="form-input" data-id="columns" value="' + escapeHtml((step.columns || []).join(',')) + '" placeholder="'+escapeHtml(t('bss_colCsvPh'))+'">');
+      if (ty === 'case') return field(t('bss_col'), select('column', colOptions(step.column), step.column)) +
+        field(t('bss_mode'), select('mode', '<option value="upper">'+t('bss_upper')+'</option><option value="lower">'+t('bss_lower')+'</option><option value="title">'+t('bss_titleCase')+'</option>', step.mode));
+      if (ty === 'unit_convert') return field(t('bss_col'), select('column', colOptions(step.column), step.column)) +
+        field(t('bss_from'), select('from', ['g', 'kg', 'mg', 't', 'ml', 'l', 'cm', 'm', 'mm'].map(function (u) { return '<option value="' + u + '"' + (u === step.from ? ' selected' : '') + '>' + u + '</option>'; }).join(''), step.from)) +
+        field(t('bss_to'), select('to', ['g', 'kg', 'mg', 't', 'ml', 'l', 'cm', 'm', 'mm'].map(function (u) { return '<option value="' + u + '"' + (u === step.to ? ' selected' : '') + '>' + u + '</option>'; }).join(''), step.to));
+      if (ty === 'formula') return field(t('bss_newCol'), input('newColumn', step.newColumn, t('bss_newColPh'))) +
+        field(t('bss_formula'), input('expr', step.expr, t('bss_exprPh')));
+      if (ty === 'merge') return field(t('bss_colCsv'), '<input type="text" class="form-input" data-id="columns" value="' + escapeHtml((step.columns || []).join(',')) + '" placeholder="'+escapeHtml(t('bss_brandModelPh'))+'">') +
+        field(t('bss_sep'), input('sep', step.sep == null ? ' ' : step.sep, t('bss_space'))) +
+        field(t('bss_newCol'), input('newColumn', step.newColumn, t('bss_titlePh')));
+      if (ty === 'split') return field(t('bss_col'), select('column', colOptions(step.column), step.column)) +
+        field(t('bss_delim'), input('by', step.by == null ? ' ' : step.by, t('bss_space'))) +
+        field(t('bss_newColsPh'), '<input type="text" class="form-input" data-id="newColumns" value="' + escapeHtml((step.newColumns || []).join(',')) + '" placeholder="'+escapeHtml(t('bss_colorSizePh'))+'">');
+      if (ty === 'prefix') return field(t('bss_col'), select('column', colOptions(step.column), step.column)) +
+        field(t('bss_prefix'), input('text', step.text, t('bss_prefixPh')));
+      if (ty === 'cast') return field(t('bss_col'), select('column', colOptions(step.column), step.column)) +
+        field(t('bss_castTo'), select('to', '<option value="number">'+t('bss_num')+'</option><option value="text">'+t('bss_text')+'</option>', step.to));
+      return '';
+    }
+
+    function renderPipeline() {
+      var box = $('pipeline');
+      var has = state.rule.steps.length > 0;
+      $('pipe-empty').hidden = has;
+      box.innerHTML = '';
+      state.rule.steps.forEach(function (step, idx) {
+        var el = document.createElement('div');
+        el.className = 'pipe-step' + (step.enabled === false ? ' disabled' : '');
+        el.dataset.idx = idx;
+        el.innerHTML = '<div class="pipe-head"><span class="pipe-idx">' + (idx + 1) + '</span><span class="pipe-type">' + stepLabel(step.type) + '</span>' +
+          '<button type="button" class="pipe-toggle" data-act="toggle">' + (step.enabled === false ? t('bss_disabled') : t('bss_enabled')) + '</button>' +
+          '<button type="button" class="pipe-del" data-act="del" title="'+escapeHtml(t('bss_delTitle'))+'">✕</button></div>' +
+          '<div class="pipe-body">' + stepBody(step) + '</div>';
+        box.appendChild(el);
+      });
+      bindPipelineEvents();
+    }
+
+    function bindPipelineEvents() {
+      var box = $('pipeline');
+      box.querySelectorAll('.pipe-step').forEach(function (el) {
+        var idx = parseInt(el.dataset.idx, 10);
+        el.querySelector('[data-act="toggle"]').addEventListener('click', function () {
+          state.rule.steps[idx].enabled = state.rule.steps[idx].enabled === false; renderPipeline(); markDirty();
+        });
+        el.querySelector('[data-act="del"]').addEventListener('click', function () {
+          state.rule.steps.splice(idx, 1); renderPipeline(); markDirty();
+        });
+        el.querySelectorAll('input,select').forEach(function (inp) {
+          var id = inp.dataset.id;
+          var handler = function () {
+            var step = state.rule.steps[idx]; if (!step) return;
+            var v = inp.value;
+            if (id === 'columns') step.columns = v.split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean);
+            else if (id === 'newColumns') step.newColumns = v.split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean);
+            else if (id === 'regex') step.regex = v === '1';
+            else if (id === 'group') { var _gi = parseInt(v, 10); step.group = isNaN(_gi) ? 1 : _gi; }
+            else if (id === 'enabled') step.enabled = v;
+            else step[id] = v;
+            markDirty();
+          };
+          inp.addEventListener('input', handler);
+          inp.addEventListener('change', handler);
+        });
+      });
+    }
+
+    function addStep(type) {
+      var base = { id: uid(), type: type, enabled: true };
+      if (type === 'dedupe' || type === 'trim') base.columns = [];
+      if (type === 'filter') { base.column = state.headers[0] || ''; base.op = 'gt'; base.value = '0'; }
+      if (type === 'replace') { base.column = state.headers[0] || ''; base.find = ''; base.replace = ''; base.regex = false; base.ci = false; }
+      if (type === 'regex_extract') { base.column = state.headers[0] || ''; base.pattern = ''; base.group = 1; base.newColumn = ''; }
+      if (type === 'case') { base.column = state.headers[0] || ''; base.mode = 'upper'; }
+      if (type === 'halfwidth') { base.columns = []; }
+      if (type === 'unit_convert') { base.column = state.headers[0] || ''; base.from = 'g'; base.to = 'kg'; }
+      if (type === 'formula') { base.newColumn = t('bss_newColVal'); base.expr = ''; }
+      if (type === 'merge') { base.columns = []; base.sep = ' '; base.newColumn = t('bss_mergeVal'); }
+      if (type === 'split') { base.column = state.headers[0] || ''; base.by = ' '; base.newColumns = [t('bss_col1'), t('bss_col2')]; }
+      if (type === 'prefix') { base.column = state.headers[0] || ''; base.text = ''; }
+      if (type === 'cast') { base.column = state.headers[0] || ''; base.to = 'number'; }
+      state.rule.steps.push(base);
+      renderPipeline(); markDirty();
+    }
+
+    /* ==================== 自然语言解析 ==================== */
+    function parseNL(text) {
+      var src = String(text || '').toLowerCase();
+      var raw = String(text || '');
+      var steps = [];
+      var warnings = [];
+      var outputColumns = [];
+      var headers = state.headers;
+
+      function findCol(name) {
+        if (!name) return '';
+        name = String(name).trim();
+        for (var i = 0; i < headers.length; i++) { if (headers[i] === name) return headers[i]; }
+        for (var i = 0; i < headers.length; i++) { if (headers[i].indexOf(name) >= 0) return headers[i]; }
+        var kw = { '库存':['stock','qty','数量','剩余','余量'],'价格':['price','售价','销售价','卖价','单价'],
+                   '重量':['weight','净重'],'标题':['title','商品名称','名称','商品标题','品名'],
+                   '品牌':['brand'], '类目':['category','分类'],'销量':['sales','售出','销售数量','月销'] };
+        if (kw[name]) { for (var k = 0; k < kw[name].length; k++) { var f = findCol(kw[name][k]); if (f) return f; } }
+        return '';
+      }
+      function push(step) { if (step) steps.push(step); }
+
+      if (/去空行|删除空行|去除空行|删掉空行|去掉空行/.test(src)) push({ id: uid(), type: 'filter_empty', enabled: true });
+      if (/去重|重复|重复项|重复的/.test(src)) push({ id: uid(), type: 'dedupe', enabled: true, columns: [] });
+
+      // 条件过滤
+      var condMatch = /[“"”‘’']?(库存|价格|销量|数量|weight|stock|price|金额|成本|售价|重量|评分|好评率|月销)?[“"”‘’']?\s*(为|是|等于|=|大于|多于|高于|小于|低于|少于|≥|≤|>|<|不低于|不高于|不小于|不大于)\s*[“"”‘’']?\s*(-?\d+(?:\.\d+)?)/.exec(raw);
+      if (condMatch && /(删|去掉|去除|过滤|保留|只留|移除)/.test(raw)) {
+        var colName = findCol(condMatch[1] || '');
+        var opMap = { '为': 'eq', '是': 'eq', '等于': 'eq', '=': 'eq', '大于': 'gt', '多于': 'gt', '高于': 'gt', '>': 'gt', '小于': 'lt', '低于': 'lt', '少于': 'lt', '<': 'lt', '≥': 'gte', '≤': 'lte', '不低于':'gte','不高于':'lte','不小于':'gte','不大于':'lte' };
+        var op = opMap[condMatch[2]] || 'eq';
+        var val = condMatch[3];
+        var prefix = raw.slice(Math.max(0, condMatch.index - 8), condMatch.index);
+        var negate = /删|去掉|去除|移除|剔除|过滤/.test(prefix) && !/保留|只留|仅留/.test(prefix);
+        if (negate) { op = (op === 'eq') ? 'neq' : (op === 'gt' ? 'lte' : (op === 'lt' ? 'gte' : op)); }
+        if (colName) { push({ id: uid(), type: 'filter', enabled: true, column: colName, op: op, value: val }); }
+        else warnings.push('未识别到条件列「' + (condMatch[1] || '') + '」，请手动选择列');
+      }
+
+      // 单位换算
+      var unitMatch = /(g|克|kg|千克|ml|毫升|l|升|cm|m|mm)/.exec(raw);
+      var toKg = /转成?\s*(kg|千克)/.test(src) || /转\s*(kg|千克)/.test(src);
+      var toG = /转成?\s*(g|克)/.test(src) && !/kg|千克/.test(src);
+      if (unitMatch && (toKg || toG) && /(重量|净重|weight|容量|体积|长|宽|高)/.test(raw)) {
+        var ucol = findCol(unitMatch[1] === '克' ? 'g' : (unitMatch[1] === '千克' ? 'kg' : unitMatch[1]));
+        if (!ucol) ucol = /净重/.test(raw) ? findCol('净重') : (/重量/.test(raw) ? findCol('重量') : findCol('weight'));
+        var fromU = (unitMatch[1] === '克') ? 'g' : (unitMatch[1] === '千克' ? 'kg' : unitMatch[1]);
+        if (ucol) push({ id: uid(), type: 'unit_convert', enabled: true, column: ucol, from: fromU, to: toKg ? 'kg' : 'g' });
+        else warnings.push('未识别到需换算的列，请手动选择');
+      }
+
+      // 替换：支持"把X列里的A替换成B"以及"把A替换成B"
+      var repCol = '', repFind = '', repRep = '';
+      var repRE3 = /(?:把|将)(?:列)?[“"'‘]([^”"'’，,。把将]+)[”"'’](?:里的|里面的|中的)?\s*[“"'‘]([^”"'’，,。]+)[”"'’]\s*(?:替换(?:为|成)?|换成|改成|改为)\s*[“"'‘]([^”"'’，,。]+)[”"'’]/;
+      var repM3 = repRE3.exec(raw);
+      if (repM3) {
+        var candCol = repM3[1].trim();
+        var guessCol = findCol(candCol);
+        if (!guessCol && /列|字段/.test(candCol)) { guessCol = findCol(candCol.replace(/列|字段/g,'').trim()); }
+        if (guessCol) { repCol = guessCol; repFind = repM3[2]; repRep = repM3[3]; }
+      }
+      if (!repFind) {
+        var repRE2 = /(?:把|将)?\s*[“"'‘]([^”"'’，,。]+)[”"'’]\s*(?:替换(?:为|成)?|换成|改成|改为)\s*[“"'‘]([^”"'’，,。]+)[”"'’]/;
+        var repM2 = repRE2.exec(raw);
+        if (repM2 && /替换|换成|改成|改为/.test(raw)) {
+          repFind = repM2[1]; repRep = repM2[2];
+          var colHint = /(标题|名称|商品名称|title|品牌|类目|描述|详情|货号|sku|型号|品名)/i.exec(raw);
+          if (colHint) repCol = findCol(colHint[1]);
+          if (!repCol && headers.length) repCol = headers[0];
+        }
+      }
+      if (repFind) {
+        push({ id: uid(), type: 'replace', enabled: true, column: repCol || (headers[0] || ''), find: repFind, replace: repRep || '', regex: false, ci: false });
+      }
+
+      // 去空格
+      if (/去首尾空格|去掉空格|去除空格|去空格|trim|空格去掉|空格去除|空格删除|移除空格/.test(src)) {
+        var spCol = /(标题|名称|title)/.exec(raw); push({ id: uid(), type: 'trim', enabled: true, columns: spCol ? [findCol(spCol[1])].filter(Boolean) : [] });
+      }
+
+      // 前缀
+      var preMatch = /(标题|名称|title|商品名称)?\s*(?:前面|开头|最前)\s*(?:加|加上|添加)\s*[“"'‘]([^”"'’]{1,20})[”"'’]/.exec(raw);
+      if (preMatch) {
+        var pcol = findCol(preMatch[1] || '标题') || headers[0];
+        push({ id: uid(), type: 'prefix', enabled: true, column: pcol, text: preMatch[2] });
+      }
+
+      // 合并
+      var mergeMatch = /(?:合并|拼接|组合)\s*[“"'‘]?([^”"'’]+?)[”"'’]?\s*(?:和|与|\+|、)\s*[“"'‘]?([^”"'’]+?)[”"'’]?\s*(?:为|成|到)\s*[“"'‘]([^”"'’]+)[”"'’]/.exec(raw);
+      if (mergeMatch) {
+        var mcols = [findCol(mergeMatch[1].trim()) || mergeMatch[1].trim(), findCol(mergeMatch[2].trim()) || mergeMatch[2].trim()];
+        push({ id: uid(), type: 'merge', enabled: true, columns: mcols, sep: '', newColumn: mergeMatch[3].trim() });
+      }
+
+      // 保留列（修复：支持 + 与 按...导出）
+      var keepMatch = /(?:只保留|保留|仅保留|只留|保留.{0,3}列|按|最后按)/.exec(raw);
+      if (keepMatch) {
+        var quoted = [];
+        var qm = raw.match(/[“"\u2018]([^”"\u2019\u201d']+)[”"\u2019\u201d']/g);
+        if (qm && qm.length) { qm.forEach(function (q) { var content = q.replace(/[“"'‘”"’]/g, '').trim(); if (content.indexOf('+') >= 0) { content.split('+').forEach(function(s){ s=s.trim(); if(s) quoted.push(s); }); } else { quoted.push(content); } }); }
+        if (!quoted.length) {
+          var after = raw.split(/(?:只保留|保留|仅保留|只留|按|最后按)/)[1] || '';
+          var cutIdx = after.length;
+          var termRe = /(导出|成新表|成表|输出|。|；|;|，最后|，再)/;
+          var tm = termRe.exec(after);
+          if (tm) cutIdx = tm.index;
+          after = after.slice(0, cutIdx);
+          if (after.indexOf('+') >= 0) {
+            after.split('+').forEach(function (s) { s = s.replace(/列|表/g, '').trim(); if (s) quoted.push(s); });
+          } else {
+            after.split(/[、,，和及\s]+/).forEach(function (s) { s = s.replace(/列|表|三列|两列/g, '').trim(); if (s) quoted.push(s); });
+          }
+        }
+        outputColumns = quoted.map(function (q) { return findCol(q) || q; }).filter(Boolean);
+        if (outputColumns.length) push({ id: uid(), type: '_note_keep', enabled: true, columns: outputColumns });
+      }
+
+      // 大小写
+      if (/大写|uppercase/.test(src)) { var c1 = /(标题|名称|title|品牌)/.exec(raw); push({ id: uid(), type: 'case', enabled: true, column: findCol((c1 && c1[1]) || '') || headers[0], mode: 'upper' }); }
+      else if (/小写|lowercase/.test(src)) { var c2 = /(标题|名称|title|品牌)/.exec(raw); push({ id: uid(), type: 'case', enabled: true, column: findCol((c2 && c2[1]) || '') || headers[0], mode: 'lower' }); }
+
+      if (/全角|半角/.test(src)) push({ id: uid(), type: 'halfwidth', enabled: true, columns: [] });
+
+      // 替换（含无引号 / “去掉”句式兜底）
+      if (!steps.some(function (s) { return s.type === 'replace'; }) && /替换|换成|改成|改为|去掉|去除/.test(raw)) {
+        var colHint = (/(标题|名称|title|售价|价格|金额)/.exec(raw) || [])[1] || '';
+        var rep = /(?:把|将)\s*[""'‘]?([^"'’，,。]{1,30}?)[""'’]?\s*(?:替换成|替换为|换成|改成|改为)\s*[""'‘]?([^"'’，,。]{1,30})[""'’]?/.exec(raw);
+        if (rep) {
+          var rfind = rep[1].replace(/^.*?(?:里的|中的)/, '').replace(/[“”"'‘’]/g, '').trim();
+          var rrep = (rep[2].trim() === '空') ? '' : rep[2].replace(/[“”"'‘’]/g, '');
+          push({ id: uid(), type: 'replace', enabled: true, column: findCol(colHint) || headers[0], find: rfind, replace: rrep, regex: false, ci: false });
+        } else {
+          var rm2 = /(?:把|将)(?:[^，,。]{0,6}?(?:中的|里的))?\s*[""'‘]?([^"'’，,。]{1,20})[""'’]?\s*(?:去掉|去除|删除)/.exec(raw);
+          if (rm2) {
+            var rfind2 = rm2[1].replace(/^.*?(?:里的|中的)/, '').replace(/[“”"'‘’]/g, '').trim();
+            push({ id: uid(), type: 'replace', enabled: true, column: findCol(colHint) || headers[0], find: rfind2, replace: '', regex: false, ci: false });
+          }
+        }
+      }
+
+      steps = steps.filter(function (s) { return s.type !== '_note_keep'; });
+
+      return { steps: steps, outputColumns: outputColumns, warnings: warnings };
+    }
+
+    function doParse() {
+      if (!state.rows.length) { toast(t('bss_needUpload'), 'error'); return; }
+      var res = parseNL($('nl-input').value);
+      state.rule.steps = res.steps;
+      state.rule.output.columns = res.outputColumns || [];
+      renderPipeline(); markDirty();
+      var wrap = $('nl-warnings'); wrap.innerHTML = '';
+      res.warnings.forEach(function (w) { var d = document.createElement('div'); d.className = 'warn-item'; d.innerHTML = '⚠️ ' + escapeHtml(w); wrap.appendChild(d); });
+      if (!res.steps.length && !(res.outputColumns || []).length) {
+        var d2 = document.createElement('div'); d2.className = 'warn-item'; d2.innerHTML = '⚠️ ' + escapeHtml(t('bss_notRecognized')); wrap.appendChild(d2);
+      }
+      toast(t('bss_stepsGenerated').replace('{n}',res.steps.length) + (res.outputColumns.length ? t('bss_keptCols').replace('{m}',res.outputColumns.length) : ''), res.warnings.length ? 'info' : 'success');
+    }
+
+    /* ==================== 规则模板 ==================== */
+    var PRESETS = {
+      'clean-sku': function () { return [
+        { id: uid(), type: 'filter_empty', enabled: true },
+        { id: uid(), type: 'dedupe', enabled: true, columns: [] },
+        { id: uid(), type: 'trim', enabled: true, columns: [] }
+      ]; },
+      'dedupe': function () { return [
+        { id: uid(), type: 'filter_empty', enabled: true },
+        { id: uid(), type: 'dedupe', enabled: true, columns: [] }
+      ]; },
+      'taobao-pdd': function () { return [
+        { id: uid(), type: 'filter_empty', enabled: true },
+        { id: uid(), type: 'trim', enabled: true, columns: [] },
+        { id: uid(), type: 'dedupe', enabled: true, columns: [] }
+      ]; },
+      'taobao-douyin': function () { return [
+        { id: uid(), type: 'filter_empty', enabled: true },
+        { id: uid(), type: 'trim', enabled: true, columns: [] },
+        { id: uid(), type: 'dedupe', enabled: true, columns: [] }
+      ]; },
+      'fin-voucher': function () { return [
+        { id: uid(), type: 'filter_empty', enabled: true },
+        { id: uid(), type: 'dedupe', enabled: true, columns: [] },
+        { id: uid(), type: 'trim', enabled: true, columns: [] }
+      ]; },
+      'fin-taxid': function () { return [
+        { id: uid(), type: 'trim', enabled: true, columns: [] },
+        { id: uid(), type: 'case', enabled: true, column: '', mode: 'upper' },
+        { id: uid(), type: 'cast', enabled: true, column: '', to: 'text' }
+      ]; },
+      'fin-currency': function () { return [
+        { id: uid(), type: 'replace', enabled: true, column: '', find: '$', replace: 'USD', regex: false, ci: false },
+        { id: uid(), type: 'replace', enabled: true, column: '', find: '¥', replace: 'CNY', regex: false, ci: false },
+        { id: uid(), type: 'trim', enabled: true, columns: [] }
+      ]; }
+    };
+    function applyPreset(name) {
+      if (!PRESETS[name]) return;
+      state.rule.steps = PRESETS[name]();
+      state.rule.output.columns = [];
+      renderPipeline(); markDirty();
+      toast(t('bss_tplApplied'), 'success');
+    }
+
+    /* ==================== 表头映射 ==================== */
+    var SYNONYMS = {
+      'title': ['商品名称', '商品标题', '标题', '名称', 'productname', 'producttitle', 'itemtitle'],
+      'price': ['价格', '售价', '销售价', 'price', 'saleprice'],
+      'weight': ['重量', '净重', 'weight', 'mass'],
+      'stock': ['库存', '数量', 'stock', 'quantity', 'qty'],
+      'brand': ['品牌', 'brand'],
+      'category': ['类目', '分类', 'category', 'cat'],
+      'sku': ['sku', '货号', '商品编码', '编码', 'itemcode'],
+      'model': ['型号', '规格型号', 'model'],
+      'color': ['颜色', 'color'],
+      'size': ['尺寸', '尺码', 'size']
+    };
+    function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+    function findCol(name) {
+      if (!name) return '';
+      name = String(name).trim();
+      var hs = state.headers || [];
+      for (var i = 0; i < hs.length; i++) { if (hs[i] === name) return hs[i]; }
+      for (var j = 0; j < hs.length; j++) { if (hs[j].indexOf(name) >= 0) return hs[j]; }
+      return '';
+    }
+    function autoMapOne(target) {
+      var nt = norm(target);
+      for (var canon in SYNONYMS) {
+        if (norm(canon) === nt) return findSourceForCanon(canon);
+        for (var i = 0; i < SYNONYMS[canon].length; i++) { if (norm(SYNONYMS[canon][i]) === nt) return findSourceForCanon(canon); }
+      }
+      for (var h = 0; h < state.headers.length; h++) if (norm(state.headers[h]) === nt) return state.headers[h];
+      return '';
+    }
+    function findSourceForCanon(canon) {
+      var list = SYNONYMS[canon] || [canon];
+      for (var i = 0; i < list.length; i++) { var c = findCol(list[i]); if (c) return c; }
+      return '';
+    }
+
+    function renderMapping() {
+      var hasTpl = state.targetHeaders && state.targetHeaders.length;
+      $('map-tip').hidden = !!hasTpl;
+      $('map-wrap').hidden = !hasTpl;
+      $('btn-apply-map').disabled = !hasTpl || !state.rows.length;
+      if (!hasTpl) return;
+      var srcBox = $('map-source'), tgtBox = $('map-target');
+      srcBox.innerHTML = state.headers.map(function (h) { return '<div class="map-row"><span class="src-name">' + escapeHtml(h) + '</span></div>'; }).join('');
+      tgtBox.innerHTML = state.targetHeaders.map(function (th) {
+        var cur = state.mapping[th] || '';
+        var opts = '<option value="">'+escapeHtml(t('bss_notMapped'))+'</option>' + state.headers.map(function (h) { return '<option value="' + escapeHtml(h) + '"' + (h === cur ? ' selected' : '') + '>' + escapeHtml(h) + '</option>'; }).join('');
+        return '<div class="map-row"><select class="map-target" data-target="' + escapeHtml(th) + '">' + opts + '</select></div>';
+      }).join('');
+      tgtBox.querySelectorAll('select').forEach(function (sel) {
+        sel.addEventListener('change', function () { state.mapping[sel.dataset.target] = sel.value; $('btn-apply-map').disabled = false; });
+      });
+    }
+
+    function applyMapping() {
+      var pairs = [];
+      state.targetHeaders.forEach(function (th) { var s = state.mapping[th]; if (s) pairs.push([s, th]); });
+      if (!pairs.length) { toast(t('bss_mapOneCol'), 'error'); return; }
+      var mapping = {}; pairs.forEach(function (p) { mapping[p[0]] = p[1]; });
+      state.rule.steps = state.rule.steps.filter(function (s) { return s.type !== 'rename'; });
+      state.rule.steps.push({ id: uid(), type: 'rename', enabled: true, mapping: mapping });
+      // 修复：去重
+      state.rule.output.columns = Array.from(new Set(state.targetHeaders.filter(function (th) { return state.mapping[th]; })));
+      renderPipeline(); markDirty();
+      toast(t('bss_mapApplied').replace('{n}',pairs.length), 'success');
+    }
+
+    /* ==================== 执行 ==================== */
+    async function run() {
+      if (state.busy) return;
+      if (!state.rows.length) { toast(t('bss_needTable'), 'error'); return; }
+      state.busy = true; updateUI();
+      $('stat-source').textContent = state.rows.length;
+      try {
+        var rule = JSON.parse(JSON.stringify(state.rule));
+        var out = await runPipeline(rule);
+        state.processed = out;
+        state.stale = false;
+        state._staleToastShown = false;
+        $('stat-output').textContent = out.rows.length;
+        $('stat-anomaly').textContent = out.anomalies.length;
+        renderResultPreview();
+        renderAnomalies();
+        renderFileMeta();
+        toast(t('bss_done').replace('{n}',out.rows.length) + (out.anomalies.length ? t('bss_anomUnit').replace('{n}',out.anomalies.length) : ''), out.anomalies.length ? 'info' : 'success');
+        // 工作流回传：结构化表格
+        notifyWorkflow({ summary: t('bss_cleanDone').replace('{n}',out.rows.length), headers: out.headers, rows: out.rows, count: out.rows.length });
+      } catch (e) {
+        toast(t('bss_execFail') + (e && e.message ? e.message : t('bss_unknownErr')), 'error');
+      } finally {
+        state.busy = false; updateUI();
+      }
+    }
+
+    function renderAnomalies() {
+      var list = $('qc-list'), tip = $('qc-tip');
+      var p = state.processed;
+      if (!p || !p.anomalies.length) { list.innerHTML = ''; tip.hidden = false; tip.textContent = p ? t('bss_noAnom') : t('bss_qcTip'); return; }
+      tip.hidden = true; list.innerHTML = '';
+      p.anomalies.slice(0, 200).forEach(function (a) {
+        var el = document.createElement('div'); el.className = 'qc-item';
+        el.innerHTML = '<div class="qc-head"><span class="qc-name">'+escapeHtml(t('bss_rowLabel').replace('{n}',a.row))+'</span><span class="qc-status">'+escapeHtml(t('bss_anomaly'))+'</span></div>' +
+          '<div class="qc-detail">' + escapeHtml(a.reason) + '</div>';
+        list.appendChild(el);
+      });
+    }
+
+    /* ==================== 导出 ==================== */
+    function ensureProcessed() { return state.processed; }
+
+    function exportCSV() {
+      var p = ensureProcessed(); if (!p) return;
+      var csv = toCSV(p.headers, p.rows, ',');
+      downloadBlob(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), t('bss_resultName') + stamp() + '.csv');
+      toast(t('bss_exportedCsv'), 'success');
+    }
+    function exportJSON() {
+      var p = ensureProcessed(); if (!p) return;
+      var objs = p.rows.map(function (r) { var o = {}; p.headers.forEach(function (h, i) { o[h] = r[i]; }); return o; });
+      downloadBlob(new Blob([JSON.stringify(objs, null, 2)], { type: 'application/json' }), t('bss_resultName') + stamp() + '.json');
+      toast(t('bss_exportedJson'), 'success');
+    }
+    function exportXLSX() {
+      var p = ensureProcessed(); if (!p) return;
+      if (typeof XLSX === 'undefined') { toast(t('bss_excelNotLoaded'), 'error'); return; }
+      var ws = XLSX.utils.aoa_to_sheet([p.headers].concat(p.rows));
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, t('bss_resultName'));
+      var out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      downloadBlob(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), t('bss_resultName') + stamp() + '.xlsx');
+      toast(t('bss_exportedXlsx'), 'success');
+    }
+    async function exportZip() {
+      var p = ensureProcessed(); if (!p) return;
+      if (typeof JSZip === 'undefined') { toast(t('bss_zipNotLoaded'), 'error'); return; }
+      var zip = new JSZip();
+      zip.file(t('bss_resultName')+'.csv', '\ufeff' + toCSV(p.headers, p.rows, ','));
+      zip.file(t('bss_ruleJson'), JSON.stringify(state.rule, null, 2));
+      var aRows = [[t('bss_colRow'), t('bss_colReason'), t('bss_colRaw')]];
+      p.anomalies.forEach(function (a) { aRows.push([a.row, a.reason, (a.data || []).join(' | ')]); });
+      zip.file(t('bss_anomReportFile'), '\ufeff' + toCSV(aRows[0], aRows.slice(1), ','));
+      try {
+        var blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+        downloadBlob(blob, t('bss_zipName') + stamp() + '.zip');
+        toast(t('bss_packed'), 'success');
+      } catch (e) { toast(t('bss_packFail') + (e && e.message ? e.message : ''), 'error'); }
+    }
+
+    /* ==================== 规则导入/复制 ==================== */
+    function copyRule() {
+      var json = JSON.stringify(state.rule, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(json).then(function () { toast(t('bss_ruleCopied'), 'success'); }, function () { prompt(t('bss_copyRulePrompt'), json); });
+      else prompt(t('bss_copyRulePrompt'), json);
+    }
+    function importRule() {
+      var text = prompt(t('bss_pasteRulePrompt'), ''); if (!text) return;
+      try { var obj = JSON.parse(text); if (obj && typeof obj === 'object') { var _bad = ['__proto__','constructor','prototype']; for (var _pk in obj) { if (_bad.indexOf(_pk)>=0) throw new Error(t('bss_badField')); } } var _outFmt = (obj.output && obj.output.format) ? obj.output.format : 'csv'; var _outCols = (obj.output && Array.isArray(obj.output.columns)) ? obj.output.columns : []; var _steps = Array.isArray(obj.steps) ? obj.steps.filter(function(st){return st&&typeof st==='object';}) : []; state.rule = { steps: _steps, output: { format: _outFmt, columns: _outCols } }; renderPipeline(); markDirty(); toast(t('bss_ruleImported'), 'success'); }
+      catch (e) { toast(t('bss_ruleParseFail') + (e && e.message ? e.message : ''), 'error'); }
+    }
+
+    /* ==================== UI ==================== */
+    function markDirty() {
+      if (state.processed) {
+        state.stale = true;
+        // 避免频繁弹 toast 干扰输入，只在状态变化时提示
+        if (!state._staleToastShown) {
+          state._staleToastShown = true;
+          toast(t('bss_stale'), 'info');
+        }
+      }
+      updateUI();
+      renderResultPreview();
+    }
+
+    function updateUI() {
+      var has = state.rows.length > 0;
+      var out = state.processed ? state.processed.rows.length : 0;
+      $('file-count').textContent = has ? (state.rows.length + t('bss_rowsUnit')) : t('bss_notUploaded');
+      $('stat-source').textContent = state.rows.length;
+      $('stat-output').textContent = out;
+      $('stat-anomaly').textContent = state.processed ? state.processed.anomalies.length : 0;
+      $('btn-clear').hidden = !has && !state.fileName;
+      $('btn-run').disabled = state.busy || !has;
+      var canExport = out > 0 && !state.stale && !state.busy;
+      $('btn-export-csv').disabled = !canExport;
+      $('btn-export-xlsx').disabled = !canExport;
+      $('btn-export-json').disabled = !canExport;
+      $('btn-export-zip').disabled = !canExport;
+      ['btn-export-csv','btn-export-xlsx','btn-export-json','btn-export-zip'].forEach(function(bid){ var bel=$(bid); if(bel) bel.title = state.stale ? t('bss_staleTitle') : ''; });
+      if (!state.stale) state._staleToastShown = false;
+      $('btn-apply-map').disabled = !(state.targetHeaders && state.targetHeaders.length) || !has;
+    }
+
+    function initTheme() {
+      var label = $('theme-label');
+      function sync() { var th = document.documentElement.getAttribute('data-theme') || 'dark'; if (label) label.textContent = th === 'dark' ? t('bss_themeDark') : t('bss_themeLight'); }
+      sync();
+      window.addEventListener('theme:changed', sync);
+      var btn = $('theme-toggle-btn'); if (btn) btn.addEventListener('click', function () { if (window.ThemeManager) window.ThemeManager.toggleTheme(); });
+    }
+
+    function bindEvents() {
+      // 防止拖拽文件到页面其他区域导致浏览器直接打开
+      ['dragover', 'drop'].forEach(function (ev) {
+        document.addEventListener(ev, function (e) { e.preventDefault(); });
+      });
+      var zone = $('upload-zone'), fileInput = $('file-input');
+      zone.addEventListener('click', function () { fileInput.click(); });
+      zone.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+      ['dragenter', 'dragover'].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); zone.classList.add('dragover'); }); });
+      ['dragleave', 'drop'].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); zone.classList.remove('dragover'); }); });
+      zone.addEventListener('drop', function (e) { var dt = e.dataTransfer; if (dt && dt.files && dt.files.length) addFiles(dt.files); });
+      fileInput.addEventListener('change', function () { addFiles(fileInput.files); fileInput.value = ''; });
+      var hdrRowInput = $('hdr-row');
+      if (hdrRowInput) hdrRowInput.addEventListener('change', function () {
+        var n = Math.max(1, parseInt(hdrRowInput.value, 10) || 1); hdrRowInput.value = n;
+        if (lastFiles && lastFiles.length) { addFiles(lastFiles); toast(t('bss_rehdr').replace('{n}',n), 'info'); }
+      });
+
+      $('btn-clear').addEventListener('click', function () {
+        state.headers = []; state.rows = []; state.fileName = ''; state.processed = null; state.targetHeaders = null; state.mapping = {}; state.stale = false;
+        renderFileMeta(); renderSourcePreview(); renderResultPreview(); renderPipeline(); renderMapping(); renderAnomalies(); updateUI();
+      });
+
+      $('btn-parse').addEventListener('click', doParse);
+      $('btn-add-step').addEventListener('click', function () {
+        var ans = prompt(t('bss_stepTypePrompt')+'\n' + STEP_TYPES.map(function (s, i) { return (i + 1) + '. ' + stepLabel(s.type); }).join('\n') + '\n\n'+t('bss_stepTypeHint'), '1');
+        if (!ans) return; var n = parseInt(ans, 10) - 1; if (n >= 0 && n < STEP_TYPES.length) addStep(STEP_TYPES[n].type);
+      });
+      document.querySelectorAll('.preset-chip').forEach(function (c) { c.addEventListener('click', function () { applyPreset(c.dataset.preset); }); });
+
+      $('btn-target-tpl').addEventListener('click', function () { $('tpl-input').click(); });
+      $('tpl-input').addEventListener('change', async function () {
+        var file = this.files && this.files[0]; if (!file) return; this.value = '';
+        var ext = (file.name.split('.').pop() || '').toLowerCase();
+        try {
+          var parsed;
+          if (ext === 'csv' || file.type === 'text/csv') {
+            var tplbuf = await file.arrayBuffer(); var tplu8 = new Uint8Array(tplbuf);
+            var tpltext = isValidUTF8(tplu8) ? new TextDecoder('utf-8').decode(tplu8) : new TextDecoder('gb18030',{fatal:false}).decode(tplu8);
+            parsed = parseCSV(tpltext);
+          } else {
+            if (typeof XLSX === 'undefined') throw new Error(t('bss_excelNotLoaded'));
+            var wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+            if (wb.SheetNames.length > 1) {
+              var merged = null;
+              wb.SheetNames.forEach(function (sn) {
+                var arr = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '', raw: false, dateNF: 'yyyy-mm-dd HH:MM:SS' });
+                if (!arr || !arr.length) return;
+                if (!merged) merged = [arr[0].concat(['来源sheet'])];
+                for (var r = 1; r < arr.length; r++) merged.push(arr[r].concat([sn]));
+              });
+              parsed = merged;
+            } else {
+              parsed = mergeSheets(wb, { header: 1, defval: '', raw: false, dateNF: 'yyyy-mm-dd HH:MM:SS' });
+            }
+          }
+          if (!parsed || !parsed.length) throw new Error(t('bss_tplEmpty'));
+          state.targetHeaders = parsed[0].map(function (h) { return String(h == null ? '' : h).trim(); });
+          state.mapping = {};
+          renderMapping();
+          toast(t('bss_tplLoaded').replace('{n}',state.targetHeaders.length), 'success');
+        } catch (e) { toast(t('bss_tplParseFail') + (e && e.message ? e.message : ''), 'error'); }
+      });
+      $('btn-auto-map').addEventListener('click', function () {
+        if (!state.targetHeaders) { toast(t('bss_needTpl'), 'error'); return; }
+        var n = 0;
+        state.targetHeaders.forEach(function (th) { var s = autoMapOne(th); state.mapping[th] = s; if (s) n++; });
+        renderMapping(); toast(t('bss_autoMapDone').replace('{n}',n), n ? 'success' : 'info');
+      });
+      $('btn-apply-map').addEventListener('click', applyMapping);
+
+      $('btn-run').addEventListener('click', run);
+      $('btn-export-csv').addEventListener('click', exportCSV);
+      $('btn-export-xlsx').addEventListener('click', exportXLSX);
+      $('btn-export-json').addEventListener('click', exportJSON);
+      $('btn-export-zip').addEventListener('click', exportZip);
+      $('btn-copy-rule').addEventListener('click', copyRule);
+      $('btn-import-rule').addEventListener('click', importRule);
+    }
+
+    /* ==================== 对外 API ==================== */
+    window.BatchSkuStudio = {
+      version: '1.0.4',
+      parseRules: function (text) { return parseNL(text); },
+      defaultRule: defaultRule,
+      processTable: async function (ruleJson, fileData) {
+        var rule = typeof ruleJson === 'string' ? JSON.parse(ruleJson) : (ruleJson || defaultRule());
+        var headers, rows;
+        if (fileData instanceof File) {
+          var ext = (fileData.name.split('.').pop() || '').toLowerCase();
+          if (ext === 'csv' || fileData.type === 'text/csv') { var _ab = await fileData.arrayBuffer(); var _u8 = new Uint8Array(_ab); var _tx = isValidUTF8(_u8) ? new TextDecoder('utf-8').decode(_u8) : new TextDecoder('gb18030',{fatal:false}).decode(_u8); var p = parseCSV(_tx); headers = p[0].map(String); rows = p.slice(1); }
+          else { if (typeof XLSX === 'undefined') throw new Error(t('bss_excelNotLoaded')); var wb = XLSX.read(await fileData.arrayBuffer(), { type: 'array' }); var arr = mergeSheets(wb, { header: 1, defval: '', raw: false, dateNF: 'yyyy-mm-dd HH:MM:SS' }); headers = arr[0].map(String); rows = arr.slice(1); }
+        } else if (Array.isArray(fileData)) {
+          if (fileData.length && Array.isArray(fileData[0]) && typeof fileData[0][0] !== 'object') { headers = fileData[0].map(String); rows = fileData.slice(1); }
+          else { headers = (fileData.headers || []).map(String); rows = fileData.rows || []; }
+        } else if (fileData && fileData.headers) { headers = fileData.headers.map(String); rows = fileData.rows || []; }
+        else throw new Error('无法识别的 fileData');
+        return transformPipeline(rows, rule, headers);
+      },
+      _transform: transformPipeline
+    };
+
+    function init() {
+      initTheme();
+      var mode=(new URLSearchParams(location.search)).get('mode');
+      if(mode==='finance'){ applyPreset('fin-voucher'); }
+      bindEvents();
+      renderPipeline();
+      renderSourcePreview();
+      renderResultPreview();
+      renderMapping();
+      renderAnomalies();
+      updateUI();
+      WorkflowBridge.init({ tool: 'sku-studio' });
+      window.__toolionDemoImporter = addFiles;
+      WorkflowBridge.onDataReceived(function(payload){ loadUpstreamSku(payload); });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+  </script>
+
+  <script src="../../assets/footer.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/batch-sku-studio/sw.js', { scope: '/batch-sku-studio/' }).catch(function () {});
+      });
+    }
+  </script>
+  <script src="../batch-workspace/assets/workflow-bridge.js"></script>
+  <script src="../batch-workspace/demo-loader.js"></script>
+</body>
+</html>

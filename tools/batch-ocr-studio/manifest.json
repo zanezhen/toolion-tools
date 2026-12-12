@@ -1,0 +1,14 @@
+{
+  "name": "批量图片文字提取与结构化工作台 - Batch OCR Studio",
+  "short_name": "图片OCR",
+  "description": "纯本地批量 OCR + 规则化字段提取：导入图片本地识别文字，按模板（正则/关键词/位置）结构化成表格，原图与结果并排复核，导出 CSV/Excel + ZIP，图片不上传。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#3b82f6",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "../../assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

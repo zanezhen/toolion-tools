@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>随机密码/用户名/API Key 生成器 | 随机字符串生成工具</title>
+  <meta name="description"
+    content="随机密码/用户名/API Key 生成器，支持随机密码、随机用户名、随机 API Key 等多种随机字符串生成，本地处理无需上传，免费无需登录。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        rand_back: '返回主页', rand_title: '随机密码/用户名/API Key 生成器', rand_navsub: '安全随机字符串生成 · 本地处理',
+        rand_themeToggle: '切换主题', rand_themeDark: '暗色', rand_themeLight: '亮色',
+        rand_head_sub: '支持随机密码、随机用户名、随机 API Key 生成，使用高强度加密算法生成，本地处理无需上传。',
+        rand_cfg: '生成配置', rand_mode_aria: '生成模式',
+        rand_mode_password: '随机密码', rand_mode_username: '随机用户名',
+        rand_pass_len: '密码长度',
+        rand_upper: '大写字母 (A-Z)', rand_lower: '小写字母 (a-z)', rand_numbers: '数字 (0-9)', rand_symbols: '特殊符号 (!@#$)',
+        rand_nosimilar: '排除易混淆字符 (如 O, 0, I, l, 1)',
+        rand_capitalize: '首字母大写 (如 BraveTiger)', rand_appendnum: '附加随机数字 (如 Tiger42)', rand_underscore: '使用下划线分隔 (如 Brave_Tiger)',
+        rand_prefix: '前缀 (可选)', rand_ph_prefix: '例如：sk_live_ 或 api_', rand_key_len: 'Key 长度', rand_charset: '字符集',
+        rand_cs_alnum: '字母 + 数字 (Base62)', rand_cs_hex: '十六进制 (0-9, a-f)', rand_cs_base64: 'Base64 风格 (含 + 和 /)',
+        rand_api_format: '每 8 位插入连字符 (-)',
+        rand_generate: '立即生成', rand_result: '生成结果', rand_waiting: '等待生成...',
+        rand_copy: '复制', rand_refresh: '重新生成', rand_refresh_text: '↻ 换一个',
+        rand_sec_prefix: '安全说明：', rand_sec_body: '本工具优先使用浏览器原生 crypto.getRandomValues() 获取密码学安全的随机数，比常规的 Math.random() 更安全。所有生成均在本地完成。',
+        rand_disclaimer_prefix: '免责声明：', rand_disclaimer_body: '本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。不构成任何法律或官方证明。',
+        rand_related: '相关工具',
+        rand_rel1_name: 'JSON 格式化 / 压缩 / 转义', rand_rel1_desc: 'JSON 格式化美化 · 压缩 · 转义',
+        rand_rel2_name: 'JSON ↔ YAML ↔ CSV 互转', rand_rel2_desc: 'JSON/YAML/CSV 互相转换',
+        rand_rel3_name: 'JSON Diff（对比两个 JSON 的差异）', rand_rel3_desc: 'JSON 差异对比 · 本地处理',
+        rand_rel4_name: 'Cron 表达式可视化生成器', rand_rel4_desc: 'Cron 表达式生成与解析 · 本地处理',
+        rand_rel5_name: 'API 调试辅助：Mock 数据生成器', rand_rel5_desc: 'JSON Schema / TS 类型生成 Mock 数据 · 本地处理',
+        rand_rel6_name: '正则表达式测试器 / 解释器', rand_rel6_desc: '正则表达式测试与解释 · 本地处理',
+        rand_rel7_name: '.gitignore 生成器（按语言/框架勾选）', rand_rel7_desc: '按语言/框架勾选生成 .gitignore',
+        rand_rel8_name: 'Git 命令速查 / 交互式解释器', rand_rel8_desc: 'Git 命令查询与交互式解释',
+        rand_rel9_name: 'Conventional Commits 提交信息生成器', rand_rel9_desc: 'Commit Message 生成工具 · 本地处理',
+        rand_rel10_name: '全能加密/解密工具箱', rand_rel10_desc: 'Base64 / URL / HTML / 十六进制 / Unicode 互转',
+        rand_rel11_name: '开源项目健康度检测', rand_rel11_desc: '开源项目活跃度、安全性和维护状况评估',
+        rand_rel12_name: '开源许可证合规检测', rand_rel12_desc: '自动检测依赖许可证合规性',
+        rand_no_charset: '请至少选择一种字符类型', rand_copied: '已复制！', rand_copy_fail: '复制失败，请手动选择复制'
+      };
+      var en = {
+        rand_back: 'Back to Home', rand_title: 'Random Password / Username / API Key Generator', rand_navsub: 'Secure random string generation · processed locally',
+        rand_themeToggle: 'Toggle theme', rand_themeDark: 'Dark', rand_themeLight: 'Light',
+        rand_head_sub: 'Generate random passwords, random usernames and random API keys using high-strength cryptographic algorithms, all processed locally with no upload.',
+        rand_cfg: 'Generation Settings', rand_mode_aria: 'Generation mode',
+        rand_mode_password: 'Random Password', rand_mode_username: 'Random Username',
+        rand_pass_len: 'Password length',
+        rand_upper: 'Uppercase letters (A-Z)', rand_lower: 'Lowercase letters (a-z)', rand_numbers: 'Numbers (0-9)', rand_symbols: 'Special symbols (!@#$)',
+        rand_nosimilar: 'Exclude look-alike characters (e.g. O, 0, I, l, 1)',
+        rand_capitalize: 'Capitalize first letter (e.g. BraveTiger)', rand_appendnum: 'Append random digits (e.g. Tiger42)', rand_underscore: 'Use underscore separator (e.g. Brave_Tiger)',
+        rand_prefix: 'Prefix (optional)', rand_ph_prefix: 'e.g. sk_live_ or api_', rand_key_len: 'Key length', rand_charset: 'Character set',
+        rand_cs_alnum: 'Letters + digits (Base62)', rand_cs_hex: 'Hexadecimal (0-9, a-f)', rand_cs_base64: 'Base64 style (includes + and /)',
+        rand_api_format: 'Insert a hyphen every 8 characters (-)',
+        rand_generate: 'Generate', rand_result: 'Generation Result', rand_waiting: 'Waiting to generate...',
+        rand_copy: 'Copy', rand_refresh: 'Regenerate', rand_refresh_text: '↻ Another',
+        rand_sec_prefix: 'Security note: ', rand_sec_body: 'This tool prefers the browser-native crypto.getRandomValues() to obtain cryptographically secure random numbers, which is safer than the usual Math.random(). All generation is performed locally.',
+        rand_disclaimer_prefix: 'Disclaimer: ', rand_disclaimer_body: 'This tool processes data locally only; content is never uploaded to a server, so use it with confidence. It does not constitute any legal or official proof.',
+        rand_related: 'Related Tools',
+        rand_rel1_name: 'JSON Format / Compress / Escape', rand_rel1_desc: 'JSON beautify · compress · escape',
+        rand_rel2_name: 'JSON ↔ YAML ↔ CSV Converter', rand_rel2_desc: 'Convert between JSON, YAML and CSV',
+        rand_rel3_name: 'JSON Diff (compare two JSON documents)', rand_rel3_desc: 'JSON diff comparison · processed locally',
+        rand_rel4_name: 'Cron Expression Visual Generator', rand_rel4_desc: 'Generate and parse Cron expressions · processed locally',
+        rand_rel5_name: 'API Debugging Helper: Mock Data Generator', rand_rel5_desc: 'Generate mock data from JSON Schema / TS types · processed locally',
+        rand_rel6_name: 'Regex Tester / Interpreter', rand_rel6_desc: 'Test and explain regular expressions · processed locally',
+        rand_rel7_name: '.gitignore Generator (by language/framework)', rand_rel7_desc: 'Generate .gitignore by selecting language/framework',
+        rand_rel8_name: 'Git Command Cheatsheet / Interpreter', rand_rel8_desc: 'Look up and interactively interpret Git commands',
+        rand_rel9_name: 'Conventional Commits Message Generator', rand_rel9_desc: 'Commit message generator tool · processed locally',
+        rand_rel10_name: 'All-in-One Encrypt / Decrypt Toolbox', rand_rel10_desc: 'Base64 / URL / HTML / Hex / Unicode conversion',
+        rand_rel11_name: 'Open Source Project Health Check', rand_rel11_desc: 'Assess activity, security and maintenance of open source projects',
+        rand_rel12_name: 'Open Source License Compliance Check', rand_rel12_desc: 'Automatically detect dependency license compliance',
+        rand_no_charset: 'Please select at least one character type', rand_copied: '✓ Copied!', rand_copy_fail: 'Copy failed, please copy manually.'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 布局 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 22px; align-items: start }
+    .input-panel, .result-panel { padding: 22px; display: flex; flex-direction: column; }
+    .result-panel { position: sticky; top: 20px; }
+
+    /* ---------- 分段控件（Tab） ---------- */
+    .segmented {
+      display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); margin-bottom: 20px;
+    }
+    .segmented label { flex: 1; position: relative; cursor: pointer; font-size: 14px; color: var(--ink-soft); margin: 0; text-align: center; }
+    .segmented input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .segmented span { display: block; padding: 8px 10px; border-radius: 7px; font-weight: 600; transition: all .15s; }
+    .segmented input:checked+span { background: var(--brand-soft); color: var(--brand); }
+
+    /* ---------- 表单控件 ---------- */
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--ink-soft); display: flex; justify-content: space-between; }
+    .field label .val { color: var(--brand); }
+    
+    input[type="text"], input[type="number"], select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px;
+      font-family: inherit; font-size: 14px; color: var(--ink); background: var(--surface-2);
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, select:focus {
+      border-color: var(--brand); background: var(--card); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12);
+    }
+    
+    select option {
+      background-color: var(--card);
+      color: var(--ink);
+    }
+
+    input[type="range"] {
+      width: 100%; margin: 8px 0; accent-color: var(--brand); cursor: pointer;
+    }
+
+    .checkbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .checkbox-label {
+      display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; color: var(--ink-soft);
+      user-select: none;
+    }
+    .checkbox-label input[type="checkbox"] {
+      width: 16px; height: 16px; accent-color: var(--brand); cursor: pointer; margin: 0;
+    }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 14px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; width: 100%; }
+    .btn:hover { background: var(--brand-soft); border-color: var(--brand); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover { background: #1a6aa8; border-color: #1a6aa8; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover { background: #7dd3fc; border-color: #7dd3fc; }
+
+    /* ---------- 结果展示区 ---------- */
+    .result-box {
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px; padding: 20px;
+      font-family: 'SF Mono', 'Consolas', 'Monaco', monospace; font-size: 20px; font-weight: 600;
+      color: var(--brand); word-break: break-all; text-align: center; min-height: 100px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
+      letter-spacing: 0.5px; position: relative;
+    }
+    
+    .strength-meter {
+      height: 6px; background: var(--line); border-radius: 3px; margin-bottom: 20px; overflow: hidden;
+      display: flex;
+    }
+    .strength-bar { height: 100%; width: 0; transition: all .3s ease; }
+    
+    .action-group { display: flex; gap: 10px; margin-bottom: 24px; }
+    .action-group .btn { flex: 1; }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; }
+      .input-panel { order: 1; }
+      .wrap { padding: 20px 14px 48px }
+      .result-box { font-size: 18px; padding: 16px; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="rand_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="rand_title">随机密码/用户名/API Key 生成器</div>
+        <div class="nav-subtitle" data-i18n="rand_navsub">安全随机字符串生成 · 本地处理</div>
+      </div>
+      <a href="https://www.toolion.cn/en/random-generator/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="rand_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="rand_themeDark" data-i18n-light="rand_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="rand_title">随机密码/用户名/API Key 生成器</h1>
+      <p class="sub" data-i18n="rand_head_sub">支持随机密码、随机用户名、随机 API Key 生成，使用高强度加密算法生成，本地处理无需上传。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧：配置面板 -->
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" style="display:none;" data-i18n="rand_cfg">生成配置</h2>
+        
+        <div class="segmented" role="radiogroup" aria-label="生成模式" data-i18n-aria="rand_mode_aria">
+          <label><input type="radio" name="mode" value="password" checked><span data-i18n="rand_mode_password">随机密码</span></label>
+          <label><input type="radio" name="mode" value="username"><span data-i18n="rand_mode_username">随机用户名</span></label>
+          <label><input type="radio" name="mode" value="apikey"><span>API Key</span></label>
+        </div>
+
+        <!-- 密码模式配置 -->
+        <div id="panel-password">
+          <div class="field">
+            <label><span data-i18n="rand_pass_len">密码长度</span> <span class="val" id="pass-len-val">16</span></label>
+            <input type="range" id="pass-len" min="4" max="64" value="16">
+          </div>
+          <div class="checkbox-grid">
+            <label class="checkbox-label"><input type="checkbox" id="chk-upper" checked> <span data-i18n="rand_upper">大写字母 (A-Z)</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="chk-lower" checked> <span data-i18n="rand_lower">小写字母 (a-z)</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="chk-numbers" checked> <span data-i18n="rand_numbers">数字 (0-9)</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="chk-symbols" checked> <span data-i18n="rand_symbols">特殊符号 (!@#$)</span></label>
+          </div>
+          <div class="checkbox-grid" style="grid-template-columns: 1fr;">
+            <label class="checkbox-label"><input type="checkbox" id="chk-nosimilar"> <span data-i18n="rand_nosimilar">排除易混淆字符 (如 O, 0, I, l, 1)</span></label>
+          </div>
+        </div>
+
+        <!-- 用户名模式配置 -->
+        <div id="panel-username" style="display:none;">
+          <div class="checkbox-grid" style="grid-template-columns: 1fr;">
+            <label class="checkbox-label"><input type="checkbox" id="chk-capitalize" checked> <span data-i18n="rand_capitalize">首字母大写 (如 BraveTiger)</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="chk-append-num" checked> <span data-i18n="rand_appendnum">附加随机数字 (如 Tiger42)</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="chk-use-underscore"> <span data-i18n="rand_underscore">使用下划线分隔 (如 Brave_Tiger)</span></label>
+          </div>
+        </div>
+
+        <!-- API Key 模式配置 -->
+        <div id="panel-apikey" style="display:none;">
+          <div class="field">
+            <label data-i18n="rand_prefix">前缀 (可选)</label>
+            <input type="text" id="api-prefix" placeholder="例如：sk_live_ 或 api_" data-i18n-placeholder="rand_ph_prefix" value="">
+          </div>
+          <div class="field">
+            <label><span data-i18n="rand_key_len">Key 长度</span> <span class="val" id="api-len-val">32</span></label>
+            <input type="range" id="api-len" min="16" max="64" value="32">
+          </div>
+          <div class="field">
+            <label data-i18n="rand_charset">字符集</label>
+            <select id="api-charset">
+              <option value="alphanumeric" data-i18n="rand_cs_alnum">字母 + 数字 (Base62)</option>
+              <option value="hex" data-i18n="rand_cs_hex">十六进制 (0-9, a-f)</option>
+              <option value="base64" data-i18n="rand_cs_base64">Base64 风格 (含 + 和 /)</option>
+            </select>
+          </div>
+          <div class="checkbox-grid" style="grid-template-columns: 1fr;">
+            <label class="checkbox-label"><input type="checkbox" id="chk-api-format"> <span data-i18n="rand_api_format">每 8 位插入连字符 (-)</span></label>
+          </div>
+        </div>
+        
+        <button type="button" class="btn btn-primary" id="btn-generate" style="margin-top: 10px;" data-i18n="rand_generate">立即生成</button>
+      </section>
+
+      <!-- 右侧：结果展示 -->
+      <aside class="card result-panel" aria-labelledby="result-title">
+        <h2 id="result-title" data-i18n="rand_result">生成结果</h2>
+        
+        <div class="result-box" id="result-box" data-i18n="rand_waiting">等待生成...</div>
+        
+        <div class="strength-meter" id="strength-meter">
+          <div class="strength-bar" id="strength-bar"></div>
+        </div>
+        
+        <div class="action-group">
+          <button type="button" class="btn" id="btn-copy" data-i18n="rand_copy">复制</button>
+          <button type="button" class="btn" id="btn-refresh" title="重新生成" data-i18n-title="rand_refresh"><span data-i18n="rand_refresh_text">↻ 换一个</span></button>
+        </div>
+
+        <div style="font-size: 13px; color: var(--ink-mute); line-height: 1.6;">
+          <strong data-i18n="rand_sec_prefix">安全说明：</strong><br>
+          <span data-i18n="rand_sec_body">本工具优先使用浏览器原生 crypto.getRandomValues() 获取密码学安全的随机数，比常规的 Math.random() 更安全。所有生成均在本地完成。</span>
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="rand_disclaimer_prefix">免责声明：</strong><span data-i18n="rand_disclaimer_body">本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。不构成任何法律或官方证明。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="rand_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/json-format/">
+          <span class="related-name" data-i18n="rand_rel1_name">JSON 格式化 / 压缩 / 转义</span>
+          <span class="related-desc" data-i18n="rand_rel1_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        </a>
+        <a class="related-item" href="../../tools/json-convert/">
+          <span class="related-name" data-i18n="rand_rel2_name">JSON ↔ YAML ↔ CSV 互转</span>
+          <span class="related-desc" data-i18n="rand_rel2_desc">JSON/YAML/CSV 互相转换</span>
+        </a>
+        <a class="related-item" href="../../tools/json-diff/">
+          <span class="related-name" data-i18n="rand_rel3_name">JSON Diff（对比两个 JSON 的差异）</span>
+          <span class="related-desc" data-i18n="rand_rel3_desc">JSON 差异对比 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/cron-expression/">
+          <span class="related-name" data-i18n="rand_rel4_name">Cron 表达式可视化生成器</span>
+          <span class="related-desc" data-i18n="rand_rel4_desc">Cron 表达式生成与解析 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/mock-data-generator/">
+          <span class="related-name" data-i18n="rand_rel5_name">API 调试辅助：Mock 数据生成器</span>
+          <span class="related-desc" data-i18n="rand_rel5_desc">JSON Schema / TS 类型生成 Mock 数据 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/regex-tester/">
+          <span class="related-name" data-i18n="rand_rel6_name">正则表达式测试器 / 解释器</span>
+          <span class="related-desc" data-i18n="rand_rel6_desc">正则表达式测试与解释 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/gitignore-generator/">
+          <span class="related-name" data-i18n="rand_rel7_name">.gitignore 生成器（按语言/框架勾选）</span>
+          <span class="related-desc" data-i18n="rand_rel7_desc">按语言/框架勾选生成 .gitignore</span>
+        </a>
+        <a class="related-item" href="../../tools/git-cheatsheet/">
+          <span class="related-name" data-i18n="rand_rel8_name">Git 命令速查 / 交互式解释器</span>
+          <span class="related-desc" data-i18n="rand_rel8_desc">Git 命令查询与交互式解释</span>
+        </a>
+        <a class="related-item" href="../../tools/conventional-commits/">
+          <span class="related-name" data-i18n="rand_rel9_name">Conventional Commits 提交信息生成器</span>
+          <span class="related-desc" data-i18n="rand_rel9_desc">Commit Message 生成工具 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/encode-decode/">
+          <span class="related-name" data-i18n="rand_rel10_name">全能加密/解密工具箱</span>
+          <span class="related-desc" data-i18n="rand_rel10_desc">Base64 / URL / HTML / 十六进制 / Unicode 互转</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/oss-health/">
+          <span class="related-name" data-i18n="rand_rel11_name">开源项目健康度检测</span>
+          <span class="related-desc" data-i18n="rand_rel11_desc">开源项目活跃度、安全性和维护状况评估</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/licscan/">
+          <span class="related-name" data-i18n="rand_rel12_name">开源许可证合规检测</span>
+          <span class="related-desc" data-i18n="rand_rel12_desc">自动检测依赖许可证合规性</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      // DOM 元素
+      const modeRadios = document.querySelectorAll('input[name="mode"]');
+      const panelPassword = document.getElementById('panel-password');
+      const panelUsername = document.getElementById('panel-username');
+      const panelApiKey = document.getElementById('panel-apikey');
+      
+      const resultBox = document.getElementById('result-box');
+      const btnGenerate = document.getElementById('btn-generate');
+      const btnCopy = document.getElementById('btn-copy');
+      const btnRefresh = document.getElementById('btn-refresh');
+      const strengthBar = document.getElementById('strength-bar');
+      
+      // 密码参数
+      const passLen = document.getElementById('pass-len');
+      const passLenVal = document.getElementById('pass-len-val');
+      const chkUpper = document.getElementById('chk-upper');
+      const chkLower = document.getElementById('chk-lower');
+      const chkNumbers = document.getElementById('chk-numbers');
+      const chkSymbols = document.getElementById('chk-symbols');
+      const chkNoSimilar = document.getElementById('chk-nosimilar');
+
+      // 用户名参数
+      const chkCapitalize = document.getElementById('chk-capitalize');
+      const chkAppendNum = document.getElementById('chk-append-num');
+      const chkUseUnderscore = document.getElementById('chk-use-underscore');
+
+      // API Key 参数
+      const apiPrefix = document.getElementById('api-prefix');
+      const apiLen = document.getElementById('api-len');
+      const apiLenVal = document.getElementById('api-len-val');
+      const apiCharset = document.getElementById('api-charset');
+      const chkApiFormat = document.getElementById('chk-api-format');
+
+      // 字符集定义
+      const CHARSET = {
+        upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+        lower: 'abcdefghijklmnopqrstuvwxyz',
+        numbers: '0123456789',
+        symbols: '!@#$%^&*()_+~`|}{[]\\:;?><,./-=',
+        noSimilar: '23456789ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz'
+      };
+
+      // 词库
+      const ADJECTIVES = ['Brave', 'Clever', 'Happy', 'Lucky', 'Swift', 'Silent', 'Mighty', 'Fierce', 'Gentle', 'Wild', 'Cosmic', 'Epic', 'Mystic', 'Neon', 'Cyber'];
+      const NOUNS = ['Tiger', 'Dragon', 'Eagle', 'Wolf', 'Bear', 'Fox', 'Hawk', 'Panther', 'Falcon', 'Shark', 'Ninja', 'Panda', 'Phoenix', 'Viper', 'Cobra'];
+
+      // 修复：原实现只有 window.crypto.getRandomValues 一条路径，且 getRandomInt 使用
+      // bytes[0] % range 存在模偏差。密码学工具必须消除模偏差。
+      const hasCrypto = !!(window.crypto && typeof window.crypto.getRandomValues === 'function');
+
+      // 获取安全的随机整数 [min, max)，使用拒绝采样消除模偏差
+      function getRandomInt(min, max) {
+        const range = max - min;
+        if (range <= 0) return min;
+
+        if (hasCrypto) {
+          const MAX = 0x100000000; // 2^32
+          const limit = Math.floor(MAX / range) * range;
+          const bytes = new Uint32Array(1);
+          let val;
+          do {
+            window.crypto.getRandomValues(bytes);
+            val = bytes[0];
+          } while (val >= limit);
+          return min + (val % range);
+        }
+        // 降级路径：极少数不支持 crypto 的老旧环境
+        return min + Math.floor(Math.random() * range);
+      }
+
+      // 随机打乱数组（Fisher-Yates）
+      function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = getRandomInt(0, i + 1);
+          const tmp = array[i];
+          array[i] = array[j];
+          array[j] = tmp;
+        }
+        return array;
+      }
+
+      // 获取当前模式（防御性）
+      function getMode() {
+        const el = document.querySelector('input[name="mode"]:checked');
+        return el ? el.value : 'password';
+      }
+
+      // --- 1. 生成密码 ---
+      function generatePassword() {
+        let length = parseInt(passLen.value, 10);
+        if (!isFinite(length) || length < 1) length = 16;
+
+        let charset = '';
+        let requiredChars = [];
+
+        if (chkUpper.checked) {
+          const chars = chkNoSimilar.checked ? CHARSET.noSimilar.replace(/[^A-Z]/g, '') : CHARSET.upper;
+          if (chars) { charset += chars; requiredChars.push(chars); }
+        }
+        if (chkLower.checked) {
+          const chars = chkNoSimilar.checked ? CHARSET.noSimilar.replace(/[^a-z]/g, '') : CHARSET.lower;
+          if (chars) { charset += chars; requiredChars.push(chars); }
+        }
+        if (chkNumbers.checked) {
+          const chars = chkNoSimilar.checked ? CHARSET.noSimilar.replace(/[^0-9]/g, '') : CHARSET.numbers;
+          if (chars) { charset += chars; requiredChars.push(chars); }
+        }
+        if (chkSymbols.checked) {
+          charset += CHARSET.symbols;
+          requiredChars.push(CHARSET.symbols);
+        }
+
+        if (charset.length === 0) {
+          return t('rand_no_charset');
+        }
+
+        // 修复：原实现先塞入全部必选字符，再补到 length。
+        // 如果 length < requiredChars.length，最终长度会超过目标。
+        // 当前 min=4 + 最多 4 类刚好兜住，但依赖了外部 min 属性。
+        // 现改为边塞边检查，严格不超过 length。
+        let password = '';
+        for (let i = 0; i < requiredChars.length && password.length < length; i++) {
+          const chars = requiredChars[i];
+          password += chars[getRandomInt(0, chars.length)];
+        }
+
+        while (password.length < length) {
+          password += charset[getRandomInt(0, charset.length)];
+        }
+
+        return shuffleArray(password.split('')).join('');
+      }
+
+      // --- 2. 生成用户名 ---
+      function generateUsername() {
+        let adj = ADJECTIVES[getRandomInt(0, ADJECTIVES.length)];
+        let noun = NOUNS[getRandomInt(0, NOUNS.length)];
+
+        if (chkCapitalize.checked) {
+          adj = adj.charAt(0).toUpperCase() + adj.slice(1);
+          noun = noun.charAt(0).toUpperCase() + noun.slice(1);
+        } else {
+          adj = adj.toLowerCase();
+          noun = noun.toLowerCase();
+        }
+
+        const separator = chkUseUnderscore.checked ? '_' : '';
+        let username = adj + separator + noun;
+
+        if (chkAppendNum.checked) {
+          username += getRandomInt(10, 99);
+        }
+
+        return username;
+      }
+
+      // --- 3. 生成 API Key ---
+      function generateApiKey() {
+        const prefix = apiPrefix.value.trim();
+        let length = parseInt(apiLen.value, 10);
+        if (!isFinite(length) || length < 1) length = 32;
+        const format = chkApiFormat.checked;
+
+        let charset;
+        if (apiCharset.value === 'hex') {
+          charset = '0123456789abcdef';
+        } else if (apiCharset.value === 'base64') {
+          charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+        } else {
+          charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        }
+
+        let key = '';
+        while (key.length < length) {
+          key += charset[getRandomInt(0, charset.length)];
+        }
+
+        if (format) {
+          // 防御：match 返回 null 时不会抛错
+          const parts = key.match(/.{1,8}/g) || [key];
+          key = parts.join('-');
+        }
+
+        return prefix + key;
+      }
+
+      // --- 4. 评估密码强度 ---
+      function evaluateStrength(password) {
+        if (password === t('rand_no_charset')) {
+          strengthBar.style.width = '0%';
+          return;
+        }
+
+        let score = 0;
+        if (password.length >= 8) score++;
+        if (password.length >= 12) score++;
+        if (password.length >= 16) score++;
+
+        if (/[A-Z]/.test(password)) score++;
+        if (/[a-z]/.test(password)) score++;
+        if (/[0-9]/.test(password)) score++;
+        if (/[^A-Za-z0-9]/.test(password)) score++;
+
+        let percent = 0;
+        let color = 'var(--danger)';
+
+        if (score <= 2) {
+          percent = 25; color = 'var(--danger)';
+        } else if (score === 3) {
+          percent = 50; color = 'var(--warn)';
+        } else if (score === 4) {
+          percent = 75; color = '#3b82f6';
+        } else {
+          percent = 100; color = 'var(--accent)';
+        }
+
+        strengthBar.style.width = percent + '%';
+        strengthBar.style.backgroundColor = color;
+      }
+
+      // 重置强度条
+      function resetStrengthBar() {
+        strengthBar.style.width = '0%';
+        strengthBar.style.backgroundColor = 'transparent';
+      }
+
+      // --- 5. 生成触发 ---
+      function triggerGenerate() {
+        const mode = getMode();
+        let result = '';
+
+        if (mode === 'password') {
+          result = generatePassword();
+          if (result === t('rand_no_charset')) {
+            resultBox.textContent = result;
+            resultBox.style.color = 'var(--danger)';
+            // 修复：错误状态也重置颜色，避免残留上一次的强度色
+            resetStrengthBar();
+            return;
+          }
+          evaluateStrength(result);
+        } else if (mode === 'username') {
+          result = generateUsername();
+          resetStrengthBar();
+        } else if (mode === 'apikey') {
+          result = generateApiKey();
+          resetStrengthBar();
+        }
+
+        resultBox.style.color = 'var(--brand)';
+        resultBox.textContent = result;
+      }
+
+      // --- 6. 事件绑定 ---
+      modeRadios.forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          panelPassword.style.display = 'none';
+          panelUsername.style.display = 'none';
+          panelApiKey.style.display = 'none';
+
+          if (this.value === 'password') panelPassword.style.display = 'block';
+          else if (this.value === 'username') panelUsername.style.display = 'block';
+          else if (this.value === 'apikey') panelApiKey.style.display = 'block';
+
+          triggerGenerate();
+        });
+      });
+
+      passLen.addEventListener('input', function () {
+        passLenVal.textContent = this.value;
+      });
+
+      apiLen.addEventListener('input', function () {
+        apiLenVal.textContent = this.value;
+      });
+
+      // 修复：apiPrefix 输入时每键都重生成，会让 API Key 后缀闪烁。
+      // 改为前缀只在失焦/回车（change）时触发重生成，其他控件仍保持 input 触发。
+      const liveInputs = [
+        passLen, chkUpper, chkLower, chkNumbers, chkSymbols, chkNoSimilar,
+        chkCapitalize, chkAppendNum, chkUseUnderscore,
+        apiLen, apiCharset, chkApiFormat
+      ];
+
+      liveInputs.forEach(function (el) {
+        el.addEventListener('change', triggerGenerate);
+        el.addEventListener('input', triggerGenerate);
+      });
+
+      apiPrefix.addEventListener('change', triggerGenerate);
+
+      btnGenerate.addEventListener('click', triggerGenerate);
+      btnRefresh.addEventListener('click', triggerGenerate);
+
+      // 复制功能
+      // 修复：原实现 navigator.clipboard.writeText 无 catch，权限被拒时点击复制毫无反应；
+      // 降级路径 execCommand 返回值也未检查。改为统一 fallback 并检查返回值。
+      var copyTimer = null;
+      var defaultCopyText = t('rand_copy');
+      var defaultCopyColor = '';
+
+      function showCopied() {
+        if (!defaultCopyColor) {
+          defaultCopyColor = getComputedStyle(btnCopy).color;
+        }
+        btnCopy.textContent = t('rand_copied');
+        btnCopy.style.color = 'var(--accent)';
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () {
+          btnCopy.textContent = defaultCopyText;
+          btnCopy.style.color = defaultCopyColor;
+        }, 1500);
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const textArea = document.createElement('textarea');
+          textArea.value = text;
+          textArea.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+          document.body.appendChild(textArea);
+          textArea.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textArea);
+          if (ok) {
+            showCopied();
+          } else {
+            resultBox.textContent = t('rand_copy_fail');
+            resultBox.style.color = 'var(--danger)';
+          }
+        } catch (e) {
+          resultBox.textContent = t('rand_copy_fail');
+          resultBox.style.color = 'var(--danger)';
+        }
+      }
+
+      btnCopy.addEventListener('click', function () {
+        const text = resultBox.textContent;
+        if (!text || text === t('rand_waiting') || text === t('rand_no_charset')) return;
+
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(showCopied).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      // 初始化
+      triggerGenerate();
+
+      // 主题切换
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('rand_themeLight') : t('rand_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

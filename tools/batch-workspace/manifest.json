@@ -1,0 +1,14 @@
+{
+  "name": "Toolion 本地项目工作区 - Batch Workspace",
+  "short_name": "批量工作区",
+  "description": "把主图处理、OCR、SKU 清洗、文案生成、合规预检、利润测算、对账、脱敏等批量工具串成一条工作流，数据在本机流转、不上传。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#3b82f6",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "../../assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

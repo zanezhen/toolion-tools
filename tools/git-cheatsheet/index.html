@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Git 命令速查 / 交互式解释器 | Git 命令查询与解释工具</title>
+  <meta name="description"
+    content="Git 命令速查 / 交互式解释器，支持 Git 命令查询与交互式解释，适用于开发者学习与日常使用，本地处理无需上传，免费无需登录。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        gcs_back: '返回主页', gcs_title: 'Git 命令速查 / 交互式解释器', gcs_navsub: 'Git 命令查询与交互式解释 · 本地处理',
+        gcs_themeToggle: '切换主题', gcs_themeDark: '暗色', gcs_themeLight: '亮色',
+        gcs_head_sub: '支持 Git 命令查询与交互式解释，适用于开发者学习与日常使用，本地处理无需上传，免费无需登录。',
+        gcs_list: '命令速查', gcs_search_ph: '搜索命令，如：commit、branch、push...',
+        gcs_interp: '交互式解释器', gcs_interp_ph: "输入或粘贴一条 Git 命令，例如：git commit -m 'fix bug'",
+        gcs_explain: '解释命令', gcs_clear: '清空', gcs_wait: '等待输入命令...',
+        gcs_disclaimer_prefix: '免责声明：',
+        gcs_disclaimer_body: '本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。解释内容基于常见 Git 官方文档及社区共识总结。',
+        gcs_related: '相关工具',
+        gcs_cat1: '基础操作', gcs_cat2: '配置', gcs_cat3: '暂存与提交', gcs_cat4: '分支', gcs_cat5: '远程仓库', gcs_cat6: '撤销与回退', gcs_cat7: '标签',
+        gcs_all: '全部',
+        gcs_d1: '初始化一个新的 Git 仓库', gcs_d2: '克隆远程仓库到本地', gcs_d3: '查看当前工作区状态', gcs_d4: '查看提交历史记录', gcs_d5: '查看某个命令的详细帮助',
+        gcs_d6: '配置全局用户名', gcs_d7: '配置全局邮箱', gcs_d8: '列出所有当前生效的配置',
+        gcs_d9: '将指定文件添加到暂存区', gcs_d10: '将当前目录下所有修改添加到暂存区', gcs_d11: '提交暂存区的内容，并添加提交信息', gcs_d12: '跳过暂存，直接提交已跟踪的修改', gcs_d13: '取消暂存指定文件', gcs_d14: '丢弃工作区中指定文件的修改',
+        gcs_d15: '列出本地分支', gcs_d16: '创建新分支', gcs_d17: '切换到指定分支', gcs_d18: '创建并切换到新分支', gcs_d19: '将指定分支合并到当前分支', gcs_d20: '删除本地分支（需先合并）', gcs_d21: '强制删除本地分支',
+        gcs_d22: '查看远程仓库地址', gcs_d23: '添加远程仓库', gcs_d24: '从远程获取最新代码，但不合并', gcs_d25: '拉取远程代码并与当前分支合并', gcs_d26: '将本地分支推送到远程', gcs_d27: '推送并关联远程分支',
+        gcs_d28: '撤销上一次 commit，保留修改在暂存区', gcs_d29: '彻底撤销上一次 commit，丢弃所有修改', gcs_d30: '生成一个新的 commit 来抵消指定的 commit', gcs_d31: '暂时保存当前未提交的修改', gcs_d32: '恢复之前保存的修改',
+        gcs_d33: '列出所有标签', gcs_d34: '创建一个轻量标签', gcs_d35: '创建一个附注标签', gcs_d36: '推送所有标签到远程',
+        gcs_no_match: '未找到匹配的命令',
+        gcs_err_notgit: '请输入以 "git" 开头的命令。',
+        gcs_err_nosub: '缺少具体的 Git 子命令（如 init, add, commit）。',
+        gcs_meaning: '基础含义：', gcs_breakdown: '命令拆解：', gcs_git_tool: '：Git 命令行工具',
+        gcs_arg_option: '：参数选项', gcs_arg_value: '：目标对象或参数值', gcs_no_args: '- 无额外参数',
+        gcs_err_notfound: '未在速查库中找到 "git {cmd}" 的详细解释。',
+        gcs_try: '请检查拼写，或尝试输入以下常用命令：',
+        gcs_m_prefix: '-m 提示：', gcs_m_body: ' 允许直接在命令行中提供提交说明，无需进入文本编辑器。',
+        gcs_u_prefix: '-u 提示：', gcs_u_body: ' 将本地分支与远程分支关联，下一次直接使用 git push 即可。',
+        gcs_warn_prefix: '警告：', gcs_warn_body: ' 检测到强制推/覆盖操作，请确保你清楚可能导致的代码丢失风险。',
+        gcs_rel1_name: 'JSON 格式化 / 压缩 / 转义', gcs_rel1_desc: 'JSON 格式化美化 · 压缩 · 转义',
+        gcs_rel2_name: 'JSON ↔ YAML ↔ CSV 互转', gcs_rel2_desc: 'JSON/YAML/CSV 互相转换',
+        gcs_rel3_name: 'JSON Diff（对比两个 JSON 的差异）', gcs_rel3_desc: 'JSON 差异对比 · 本地处理',
+        gcs_rel4_name: 'Cron 表达式可视化生成器', gcs_rel4_desc: 'Cron 表达式生成与解析 · 本地处理',
+        gcs_rel5_name: 'API 调试辅助：Mock 数据生成器', gcs_rel5_desc: 'JSON Schema / TS 类型生成 Mock 数据 · 本地处理',
+        gcs_rel6_name: '正则表达式测试器 / 解释器', gcs_rel6_desc: '正则表达式测试与解释 · 本地处理',
+        gcs_rel7_name: '.gitignore 生成器（按语言/框架勾选）', gcs_rel7_desc: '按语言/框架勾选生成 .gitignore',
+        gcs_rel8_name: 'Conventional Commits 提交信息生成器', gcs_rel8_desc: 'Commit Message 生成工具 · 本地处理',
+        gcs_rel9_name: '随机密码/用户名/API Key 生成器', gcs_rel9_desc: '随机字符串生成工具',
+        gcs_rel10_name: '全能加密/解密工具箱', gcs_rel10_desc: 'Base64 / URL / HTML / 十六进制 / Unicode 互转',
+        gcs_rel11_name: '开源项目健康度检测', gcs_rel11_desc: '开源项目活跃度、安全性和维护状况评估',
+        gcs_rel12_name: '开源许可证合规检测', gcs_rel12_desc: '自动检测依赖许可证合规性'
+      };
+      var en = {
+        gcs_back: 'Back to Home', gcs_title: 'Git Cheatsheet / Interactive Interpreter', gcs_navsub: 'Look up & interactively interpret Git commands · locally',
+        gcs_themeToggle: 'Toggle theme', gcs_themeDark: 'Dark', gcs_themeLight: 'Light',
+        gcs_head_sub: 'Look up Git commands and get interactive explanations, ideal for learning and daily use. Processed locally with no upload, free and no login.',
+        gcs_list: 'Command Cheatsheet', gcs_search_ph: 'Search commands, e.g. commit, branch, push...',
+        gcs_interp: 'Interactive Interpreter', gcs_interp_ph: "Enter or paste a Git command, e.g. git commit -m 'fix bug'",
+        gcs_explain: 'Explain', gcs_clear: 'Clear', gcs_wait: 'Waiting for a command...',
+        gcs_disclaimer_prefix: 'Disclaimer: ',
+        gcs_disclaimer_body: 'This tool processes data locally only; content is never uploaded to a server, so use it with confidence. Explanations are based on common official Git documentation and community consensus.',
+        gcs_related: 'Related Tools',
+        gcs_cat1: 'Basics', gcs_cat2: 'Config', gcs_cat3: 'Stage & Commit', gcs_cat4: 'Branch', gcs_cat5: 'Remote', gcs_cat6: 'Undo & Reset', gcs_cat7: 'Tags',
+        gcs_all: 'All',
+        gcs_d1: 'Initialize a new Git repository', gcs_d2: 'Clone a remote repository locally', gcs_d3: 'Show current working tree status', gcs_d4: 'Show commit history', gcs_d5: 'Show detailed help for a command',
+        gcs_d6: 'Set global user name', gcs_d7: 'Set global email', gcs_d8: 'List all active config',
+        gcs_d9: 'Stage a specific file', gcs_d10: 'Stage all changes in the current directory', gcs_d11: 'Commit staged content with a message', gcs_d12: 'Skip staging and commit tracked changes', gcs_d13: 'Unstage a specific file', gcs_d14: 'Discard changes to a file in the working tree',
+        gcs_d15: 'List local branches', gcs_d16: 'Create a new branch', gcs_d17: 'Switch to a branch', gcs_d18: 'Create and switch to a new branch', gcs_d19: 'Merge a branch into the current one', gcs_d20: 'Delete a local branch (must be merged)', gcs_d21: 'Force delete a local branch',
+        gcs_d22: 'Show remote repository URLs', gcs_d23: 'Add a remote repository', gcs_d24: 'Fetch latest from remote without merging', gcs_d25: 'Pull remote code and merge into current branch', gcs_d26: 'Push local branch to remote', gcs_d27: 'Push and link the remote branch',
+        gcs_d28: 'Undo the last commit, keeping changes staged', gcs_d29: 'Discard the last commit and all changes', gcs_d30: 'Create a new commit that reverts a given commit', gcs_d31: 'Temporarily save uncommitted changes', gcs_d32: 'Restore previously saved changes',
+        gcs_d33: 'List all tags', gcs_d34: 'Create a lightweight tag', gcs_d35: 'Create an annotated tag', gcs_d36: 'Push all tags to remote',
+        gcs_no_match: 'No matching commands found',
+        gcs_err_notgit: 'Please enter a command starting with "git".',
+        gcs_err_nosub: 'Missing a Git subcommand (e.g. init, add, commit).',
+        gcs_meaning: 'Basic meaning: ', gcs_breakdown: 'Breakdown: ', gcs_git_tool: ': Git command-line tool',
+        gcs_arg_option: ': option flag', gcs_arg_value: ': target or argument value', gcs_no_args: '- No extra arguments',
+        gcs_err_notfound: 'No detailed explanation for "git {cmd}" in the cheatsheet.',
+        gcs_try: 'Check the spelling, or try one of these common commands:',
+        gcs_m_prefix: '-m tip: ', gcs_m_body: ' lets you provide a commit message inline without opening an editor.',
+        gcs_u_prefix: '-u tip: ', gcs_u_body: ' links the local branch to the remote; next time just use git push.',
+        gcs_warn_prefix: 'Warning: ', gcs_warn_body: ' a force push/overwrite was detected; make sure you understand the risk of losing code.',
+        gcs_rel1_name: 'JSON Format / Compress / Escape', gcs_rel1_desc: 'Format, beautify, compress and escape JSON',
+        gcs_rel2_name: 'JSON ↔ YAML ↔ CSV Converter', gcs_rel2_desc: 'Convert between JSON/YAML/CSV',
+        gcs_rel3_name: 'JSON Diff (compare two JSON)', gcs_rel3_desc: 'JSON diff comparison · processed locally',
+        gcs_rel4_name: 'Cron Expression Visual Generator', gcs_rel4_desc: 'Generate & parse Cron expressions · locally',
+        gcs_rel5_name: 'API Debugging: Mock Data Generator', gcs_rel5_desc: 'Generate mock data from JSON Schema / TS types · locally',
+        gcs_rel6_name: 'Regex Tester / Interpreter', gcs_rel6_desc: 'Test and explain regular expressions · locally',
+        gcs_rel7_name: '.gitignore Generator (by language/framework)', gcs_rel7_desc: 'Generate .gitignore by language/framework',
+        gcs_rel8_name: 'Conventional Commits Message Generator', gcs_rel8_desc: 'Commit message generator · processed locally',
+        gcs_rel9_name: 'Random Password / Username / API Key Generator', gcs_rel9_desc: 'Random string generator',
+        gcs_rel10_name: 'All-in-One Encrypt / Decrypt Toolbox', gcs_rel10_desc: 'Base64 / URL / HTML / Hex / Unicode conversion',
+        gcs_rel11_name: 'Open Source Project Health Check', gcs_rel11_desc: 'Assess activity, security and maintenance',
+        gcs_rel12_name: 'Open Source License Compliance Check', gcs_rel12_desc: 'Automatically detect dependency license compliance'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      --code-bg: #f1f5f9;
+      --code-text: #0f172a;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 布局 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 22px; align-items: start }
+    .input-panel, .result-panel { padding: 22px; display: flex; flex-direction: column; }
+    .result-panel { position: sticky; top: 20px; }
+
+    /* ---------- 左侧：速查列表 ---------- */
+    .search-bar {
+      display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface-2);
+      border: 1px solid var(--line); border-radius: 9px; margin-bottom: 16px;
+    }
+    .search-bar svg { width: 16px; height: 16px; color: var(--ink-mute); }
+    .search-bar input {
+      flex: 1; border: none; background: transparent; outline: none; color: var(--ink); font-size: 14px; font-family: inherit;
+    }
+    .search-bar input::placeholder { color: var(--ink-mute); }
+
+    .category-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 4px 12px; font-size: 13px; border: 1px solid var(--line); border-radius: 20px;
+      background: var(--surface-2); color: var(--ink-soft); cursor: pointer; transition: all .15s; font-family: inherit;
+    }
+    .tab-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .tab-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    [data-theme="dark"] .tab-btn.active { color: #0f172a; }
+
+    .command-list { display: flex; flex-direction: column; gap: 8px; }
+    .cmd-item {
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 12px 16px;
+      cursor: pointer; transition: all .15s; display: flex; flex-direction: column; gap: 4px;
+    }
+    .cmd-item:hover { border-color: var(--brand); background: var(--card); box-shadow: var(--shadow); }
+    .cmd-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .cmd-code { font-family: 'SF Mono', monospace; font-size: 14px; font-weight: 700; color: var(--brand); }
+    .cmd-desc { font-size: 13px; color: var(--ink-soft); }
+
+    /* ---------- 右侧：交互解释器 ---------- */
+    .interpreter-input {
+      width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 9px;
+      font-family: 'SF Mono', monospace; font-size: 15px; color: var(--ink); background: var(--surface-2);
+      outline: none; transition: border-color .15s; margin-bottom: 12px;
+    }
+    .interpreter-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12); }
+
+    .action-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 20px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 14px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; flex: 1; }
+    .btn:hover { background: var(--brand-soft); border-color: var(--brand); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover { background: #1a6aa8; border-color: #1a6aa8; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover { background: #7dd3fc; border-color: #7dd3fc; }
+
+    .explain-box {
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 16px;
+      font-size: 14px; line-height: 1.7; min-height: 120px; color: var(--ink-soft);
+      white-space: pre-wrap; word-break: break-all;
+    }
+    .explain-box .highlight { color: var(--brand); font-weight: 600; font-family: 'SF Mono', monospace; }
+    .explain-box .param { color: var(--warn); font-family: 'SF Mono', monospace; }
+    .explain-box .error { color: var(--danger); }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; }
+      .input-panel { order: 1; }
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="gcs_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="gcs_title">Git 命令速查 / 交互式解释器</div>
+        <div class="nav-subtitle" data-i18n="gcs_navsub">Git 命令查询与交互式解释 · 本地处理</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="gcs_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="gcs_themeDark" data-i18n-light="gcs_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="gcs_title">Git 命令速查 / 交互式解释器</h1>
+      <p class="sub" data-i18n="gcs_head_sub">支持 Git 命令查询与交互式解释，适用于开发者学习与日常使用，本地处理无需上传，免费无需登录。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧：速查列表 -->
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="gcs_list">命令速查</h2>
+        
+        <div class="search-bar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="search-input" placeholder="搜索命令，如：commit、branch、push..." data-i18n-placeholder="gcs_search_ph">
+        </div>
+
+        <div class="category-tabs" id="category-tabs">
+          <!-- 分类标签动态生成 -->
+        </div>
+
+        <div class="command-list" id="command-list">
+          <!-- 命令列表动态生成 -->
+        </div>
+      </section>
+
+      <!-- 右侧：解释器 -->
+      <aside class="card result-panel" aria-labelledby="result-title">
+        <h2 id="result-title" data-i18n="gcs_interp">交互式解释器</h2>
+        
+        <input type="text" id="interpreter-input" class="interpreter-input" placeholder="输入或粘贴一条 Git 命令，例如：git commit -m 'fix bug'" data-i18n-placeholder="gcs_interp_ph">
+        
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" id="btn-explain" data-i18n="gcs_explain">解释命令</button>
+          <button type="button" class="btn" id="btn-clear" data-i18n="gcs_clear">清空</button>
+        </div>
+
+        <div class="explain-box" id="explain-box" data-i18n="gcs_wait">
+          等待输入命令...
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="gcs_disclaimer_prefix">免责声明：</strong><span data-i18n="gcs_disclaimer_body">本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。解释内容基于常见 Git 官方文档及社区共识总结。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="gcs_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/json-format/">
+          <span class="related-name" data-i18n="gcs_rel1_name">JSON 格式化 / 压缩 / 转义</span>
+          <span class="related-desc" data-i18n="gcs_rel1_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        </a>
+        <a class="related-item" href="../../tools/json-convert/">
+          <span class="related-name" data-i18n="gcs_rel2_name">JSON ↔ YAML ↔ CSV 互转</span>
+          <span class="related-desc" data-i18n="gcs_rel2_desc">JSON/YAML/CSV 互相转换</span>
+        </a>
+        <a class="related-item" href="../../tools/json-diff/">
+          <span class="related-name" data-i18n="gcs_rel3_name">JSON Diff（对比两个 JSON 的差异）</span>
+          <span class="related-desc" data-i18n="gcs_rel3_desc">JSON 差异对比 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/cron-expression/">
+          <span class="related-name" data-i18n="gcs_rel4_name">Cron 表达式可视化生成器</span>
+          <span class="related-desc" data-i18n="gcs_rel4_desc">Cron 表达式生成与解析 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/mock-data-generator/">
+          <span class="related-name" data-i18n="gcs_rel5_name">API 调试辅助：Mock 数据生成器</span>
+          <span class="related-desc" data-i18n="gcs_rel5_desc">JSON Schema / TS 类型生成 Mock 数据 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/regex-tester/">
+          <span class="related-name" data-i18n="gcs_rel6_name">正则表达式测试器 / 解释器</span>
+          <span class="related-desc" data-i18n="gcs_rel6_desc">正则表达式测试与解释 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/gitignore-generator/">
+          <span class="related-name" data-i18n="gcs_rel7_name">.gitignore 生成器（按语言/框架勾选）</span>
+          <span class="related-desc" data-i18n="gcs_rel7_desc">按语言/框架勾选生成 .gitignore</span>
+        </a>
+        <a class="related-item" href="../../tools/conventional-commits/">
+          <span class="related-name" data-i18n="gcs_rel8_name">Conventional Commits 提交信息生成器</span>
+          <span class="related-desc" data-i18n="gcs_rel8_desc">Commit Message 生成工具 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/random-generator/">
+          <span class="related-name" data-i18n="gcs_rel9_name">随机密码/用户名/API Key 生成器</span>
+          <span class="related-desc" data-i18n="gcs_rel9_desc">随机字符串生成工具</span>
+        </a>
+        <a class="related-item" href="../../tools/encode-decode/">
+          <span class="related-name" data-i18n="gcs_rel10_name">全能加密/解密工具箱</span>
+          <span class="related-desc" data-i18n="gcs_rel10_desc">Base64 / URL / HTML / 十六进制 / Unicode 互转</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/oss-health/">
+          <span class="related-name" data-i18n="gcs_rel11_name">开源项目健康度检测</span>
+          <span class="related-desc" data-i18n="gcs_rel11_desc">开源项目活跃度、安全性和维护状况评估</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/licscan/">
+          <span class="related-name" data-i18n="gcs_rel12_name">开源许可证合规检测</span>
+          <span class="related-desc" data-i18n="gcs_rel12_desc">自动检测依赖许可证合规性</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      const CAT_KEYS = { '基础操作': 'gcs_cat1', '配置': 'gcs_cat2', '暂存与提交': 'gcs_cat3', '分支': 'gcs_cat4', '远程仓库': 'gcs_cat5', '撤销与回退': 'gcs_cat6', '标签': 'gcs_cat7' };
+
+      // --- 1. 数据定义 ---
+      const GIT_DB = {
+        '基础操作': [
+          { cmd: 'git init', desc: t('gcs_d1') },
+          { cmd: 'git clone <url>', desc: t('gcs_d2') },
+          { cmd: 'git status', desc: t('gcs_d3') },
+          { cmd: 'git log', desc: t('gcs_d4') },
+          { cmd: 'git help <command>', desc: t('gcs_d5') }
+        ],
+        '配置': [
+          { cmd: 'git config --global user.name "Name"', desc: t('gcs_d6') },
+          { cmd: 'git config --global user.email "Email"', desc: t('gcs_d7') },
+          { cmd: 'git config --list', desc: t('gcs_d8') }
+        ],
+        '暂存与提交': [
+          { cmd: 'git add <file>', desc: t('gcs_d9') },
+          { cmd: 'git add .', desc: t('gcs_d10') },
+          { cmd: 'git commit -m "msg"', desc: t('gcs_d11') },
+          { cmd: 'git commit -am "msg"', desc: t('gcs_d12') },
+          { cmd: 'git reset HEAD <file>', desc: t('gcs_d13') },
+          { cmd: 'git checkout -- <file>', desc: t('gcs_d14') }
+        ],
+        '分支': [
+          { cmd: 'git branch', desc: t('gcs_d15') },
+          { cmd: 'git branch <name>', desc: t('gcs_d16') },
+          { cmd: 'git checkout <branch>', desc: t('gcs_d17') },
+          { cmd: 'git checkout -b <branch>', desc: t('gcs_d18') },
+          { cmd: 'git merge <branch>', desc: t('gcs_d19') },
+          { cmd: 'git branch -d <branch>', desc: t('gcs_d20') },
+          { cmd: 'git branch -D <branch>', desc: t('gcs_d21') }
+        ],
+        '远程仓库': [
+          { cmd: 'git remote -v', desc: t('gcs_d22') },
+          { cmd: 'git remote add origin <url>', desc: t('gcs_d23') },
+          { cmd: 'git fetch', desc: t('gcs_d24') },
+          { cmd: 'git pull', desc: t('gcs_d25') },
+          { cmd: 'git push origin <branch>', desc: t('gcs_d26') },
+          { cmd: 'git push -u origin <branch>', desc: t('gcs_d27') }
+        ],
+        '撤销与回退': [
+          { cmd: 'git reset --soft HEAD~1', desc: t('gcs_d28') },
+          { cmd: 'git reset --hard HEAD~1', desc: t('gcs_d29') },
+          { cmd: 'git revert <commit>', desc: t('gcs_d30') },
+          { cmd: 'git stash', desc: t('gcs_d31') },
+          { cmd: 'git stash pop', desc: t('gcs_d32') }
+        ],
+        '标签': [
+          { cmd: 'git tag', desc: t('gcs_d33') },
+          { cmd: 'git tag v1.0.0', desc: t('gcs_d34') },
+          { cmd: 'git tag -a v1.0.0 -m "msg"', desc: t('gcs_d35') },
+          { cmd: 'git push origin --tags', desc: t('gcs_d36') }
+        ]
+      };
+
+      // 修复：原来 FLAT_DB 按子命令做 key 时，同一子命令的多条记录会互相覆盖（如 reset 只剩 --hard，commit 只剩 -am），
+      // 导致解释器显示与用户输入不符的描述。改为存储数组，解释时按参数匹配最佳条目。
+      const FLAT_DB = {};
+      Object.keys(GIT_DB).forEach(cat => {
+        GIT_DB[cat].forEach(item => {
+          const sub = item.cmd.split(/\s+/)[1].toLowerCase();
+          if (!FLAT_DB[sub]) FLAT_DB[sub] = [];
+          FLAT_DB[sub].push(item);
+        });
+      });
+
+      // --- 2. DOM 元素 ---
+      const listContainer = document.getElementById('command-list');
+      const tabsContainer = document.getElementById('category-tabs');
+      const searchInput = document.getElementById('search-input');
+      const interpreterInput = document.getElementById('interpreter-input');
+      const explainBox = document.getElementById('explain-box');
+      const btnExplain = document.getElementById('btn-explain');
+      const btnClear = document.getElementById('btn-clear');
+
+      let currentCategory = 'all';
+      let currentSearch = '';
+
+      // --- 3. 渲染列表 ---
+      function renderList() {
+        let items = [];
+        
+        if (currentCategory === 'all') {
+          Object.keys(GIT_DB).forEach(cat => {
+            items = items.concat(GIT_DB[cat]);
+          });
+        } else {
+          items = GIT_DB[currentCategory] || [];
+        }
+
+        if (currentSearch) {
+          const lowerSearch = currentSearch.toLowerCase();
+          items = items.filter(item => 
+            item.cmd.toLowerCase().includes(lowerSearch) || 
+            item.desc.toLowerCase().includes(lowerSearch)
+          );
+        }
+
+        if (items.length === 0) {
+          listContainer.innerHTML = '<div style="text-align:center;padding:20px;color:var(--ink-mute);font-size:14px;">' + t('gcs_no_match') + '</div>';
+          return;
+        }
+
+        listContainer.innerHTML = items.map(item => `
+          <div class="cmd-item" data-cmd="${escapeHtml(item.cmd)}">
+            <div class="cmd-header">
+              <span class="cmd-code">${highlightCmd(item.cmd)}</span>
+            </div>
+            <div class="cmd-desc">${escapeHtml(item.desc)}</div>
+          </div>
+        `).join('');
+
+        listContainer.querySelectorAll('.cmd-item').forEach(el => {
+          el.addEventListener('click', function() {
+            const cmd = this.getAttribute('data-cmd');
+            interpreterInput.value = cmd;
+            explainCmd();
+            if (window.innerWidth < 900) {
+              const panel = document.querySelector('.result-panel');
+              if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        });
+      }
+
+      // --- 4. 渲染分类标签 ---
+      function renderTabs() {
+        const cats = ['all', ...Object.keys(GIT_DB)];
+        tabsContainer.innerHTML = cats.map(cat => {
+          const label = cat === 'all' ? t('gcs_all') : t(CAT_KEYS[cat]);
+          const active = currentCategory === cat ? 'active' : '';
+          return `<button type="button" class="tab-btn ${active}" data-cat="${cat}">${label}</button>`;
+        }).join('');
+
+        tabsContainer.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', function() {
+            currentCategory = this.getAttribute('data-cat');
+            renderTabs();
+            renderList();
+          });
+        });
+      }
+
+      // --- 5. 辅助工具 ---
+
+      // 按空白拆分，但保留引号包裹的内容为一个 token
+      function tokenize(str) {
+        const tokens = [];
+        let cur = '';
+        let quote = '';
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          if (quote) {
+            cur += ch;
+            if (ch === quote) quote = '';
+          } else if (ch === '"' || ch === "'") {
+            quote = ch;
+            cur += ch;
+          } else if (/\s/.test(ch)) {
+            if (cur) { tokens.push(cur); cur = ''; }
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur) tokens.push(cur);
+        return tokens;
+      }
+
+      function stripQuotes(s) {
+        return s.replace(/^["']|["']$/g, '');
+      }
+
+      // 在候选命令中选参数匹配度最高的一条
+      function pickBest(candidates, args) {
+        if (!candidates || candidates.length === 0) return null;
+        if (candidates.length === 1) return candidates[0];
+
+        let best = candidates[0];
+        let bestScore = -1;
+
+        candidates.forEach(item => {
+          const itemArgs = item.cmd.split(/\s+/).slice(2);
+          let score = 0;
+          const minLen = Math.min(itemArgs.length, args.length);
+          for (let i = 0; i < minLen; i++) {
+            const a = stripQuotes(itemArgs[i]);
+            const b = stripQuotes(args[i]);
+            if (a === b) score += 2;
+            else if (/^<.+>$/.test(a)) score += 1; // 占位符匹配任意值
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            best = item;
+          }
+        });
+
+        return best;
+      }
+
+      // 检测是否含 message 短选项（-m / -am 等）
+      function hasMessageFlag(args) {
+        return args.some(a => {
+          const clean = stripQuotes(a);
+          if (clean === '--message' || clean.startsWith('--message=')) return true;
+          if (/^-[a-zA-Z]*m[a-zA-Z]*$/.test(clean)) return true;
+          return false;
+        });
+      }
+
+      // 检测是否含 force 选项（-f / -uf / --force）
+      function hasForceFlag(args) {
+        return args.some(a => {
+          const clean = stripQuotes(a);
+          if (clean === '--force' || clean.startsWith('--force=')) return true;
+          if (/^-[a-zA-Z]*f[a-zA-Z]*$/.test(clean)) return true;
+          return false;
+        });
+      }
+
+      // --- 6. 解释器逻辑 ---
+      function explainCmd() {
+        const raw = interpreterInput.value.trim();
+        if (!raw) {
+          explainBox.innerHTML = t('gcs_wait');
+          return;
+        }
+
+        // 修复：原 startsWith('git') 会把 github 也放进来；改为要求 git 后面是空白或结尾
+        if (!/^git(\s|$)/i.test(raw)) {
+          explainBox.innerHTML = '<span class="error">' + t('gcs_err_notgit') + '</span>';
+          return;
+        }
+
+        // 修复：用带引号感知的 tokenize，避免 "fix bug" 被拆成两个参数
+        const parts = tokenize(raw);
+        // 修复：子命令统一转小写，避免 git COMMIT 匹配失败
+        const mainCmd = (parts[1] || '').toLowerCase();
+
+        if (!mainCmd) {
+          explainBox.innerHTML = '<span class="error">' + t('gcs_err_nosub') + '</span>';
+          return;
+        }
+
+        const candidates = FLAT_DB[mainCmd];
+        const args = parts.slice(2);
+
+        let explanationHtml = '';
+
+        if (candidates && candidates.length > 0) {
+          // 修复：按参数匹配最佳描述，避免 reset --hard 显示 --soft 的说明
+          const dbItem = pickBest(candidates, args);
+
+          explanationHtml += t('gcs_meaning') + escapeHtml(dbItem.desc) + '<br><br>';
+          explanationHtml += t('gcs_breakdown') + '<br>';
+          explanationHtml += '- <span class="highlight">git</span>' + t('gcs_git_tool') + '<br>';
+
+          if (args.length > 0) {
+            args.forEach(arg => {
+              if (arg.startsWith('-')) {
+                explanationHtml += '- <span class="param">' + escapeHtml(arg) + '</span>' + t('gcs_arg_option') + '<br>';
+              } else {
+                explanationHtml += '- <span class="param">' + escapeHtml(arg) + '</span>' + t('gcs_arg_value') + '<br>';
+              }
+            });
+          } else {
+            explanationHtml += t('gcs_no_args') + '<br>';
+          }
+
+        } else {
+          explanationHtml = '<span class="error">' + t('gcs_err_notfound').replace('{cmd}', escapeHtml(mainCmd)) + '</span><br><br>';
+          explanationHtml += t('gcs_try') + '<br>';
+          explanationHtml += '- <span class="highlight">git commit -m "msg"</span><br>';
+          explanationHtml += '- <span class="highlight">git push origin main</span><br>';
+          explanationHtml += '- <span class="highlight">git checkout -b feature</span><br>';
+        }
+
+        // 额外参数提示
+        if (mainCmd === 'commit' && hasMessageFlag(args)) {
+          explanationHtml += '<br><b>' + t('gcs_m_prefix') + '</b>' + t('gcs_m_body');
+        }
+        if (mainCmd === 'push' && args.some(a => stripQuotes(a) === '-u')) {
+          explanationHtml += '<br><b>' + t('gcs_u_prefix') + '</b>' + t('gcs_u_body');
+        }
+        // 修复：原 raw.includes('-f') 会把 --format 误判为强制操作；改为按参数精确检测
+        if (hasForceFlag(args)) {
+          explanationHtml += '<br><span class="error"><b>' + t('gcs_warn_prefix') + '</b>' + t('gcs_warn_body') + '</span>';
+        }
+
+        explainBox.innerHTML = explanationHtml;
+      }
+
+      // --- 7. 辅助工具（HTML 转义 & 高亮） ---
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function highlightCmd(cmd) {
+        const parts = cmd.split(/\s+/);
+        if (parts.length > 1) {
+          return `<span style="color:var(--ink-mute);">${escapeHtml(parts[0])}</span> <span style="color:var(--accent);">${escapeHtml(parts.slice(1).join(' '))}</span>`;
+        }
+        return escapeHtml(cmd);
+      }
+
+      // --- 8. 事件绑定与初始化 ---
+      searchInput.addEventListener('input', function() {
+        currentSearch = this.value.trim();
+        renderList();
+      });
+
+      btnExplain.addEventListener('click', explainCmd);
+      
+      interpreterInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          explainCmd();
+        }
+      });
+
+      btnClear.addEventListener('click', function() {
+        interpreterInput.value = '';
+        explainBox.innerHTML = t('gcs_wait');
+        interpreterInput.focus();
+      });
+
+      // 初始化
+      renderTabs();
+      renderList();
+
+      // 主题切换
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('gcs_themeLight') : t('gcs_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

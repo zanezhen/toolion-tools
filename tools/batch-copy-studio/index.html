@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="批量文案生成与多平台适配工作台：导入商品表，按平台规则用本地确定性模板批量生成淘宝/抖音/小红书/拼多多/京东文案，内置合规预检（禁用词/字数/标签数），导出多平台文案表，数据不上传。适用于一套卖点批量出多平台文案和按平台规则适配。" />
+  <meta name="keywords" content="文案生成,电商文案,多平台适配,淘宝文案,抖音文案,小红书文案,拼多多文案,京东文案,合规预检,禁用词,标题生成,数据不上传,Batch Copy Studio" />
+  <link rel="stylesheet" href="../../assets/scene-module.css">
+  <title>批量文案生成与多平台适配工作台 - 本地模板批量出文案 | Batch Copy Studio - 多平台文案 / 按字数适配</title>
+  <meta property="og:title" content="批量文案生成与多平台适配工作台 - Batch Copy Studio" />
+  <meta property="og:description" content="导入商品表，按平台规则本地批量生成多平台文案，内置合规预检，导出 Excel，数据不上传。" />
+  <meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+<script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        bcs2_back: '返回主页', bcs2_title: '批量文案生成与多平台适配工作台', bcs2_navsub: 'Batch Copy Studio · 本地模板批量出文案',
+        bcs2_themeToggle: '切换主题', bcs2_themeDark: '暗色', bcs2_themeLight: '亮色',
+        bcs2_h1: '批量文案生成与多平台适配工作台：一套商品，批量出五平台文案',
+        bcs2_head_sub: '导入商品表（标题、卖点、属性、目标人群、价格带），选择目标平台，系统按平台规则用本地确定性模板批量生成文案草稿；可逐条确认修改，一键合规预检（禁用词/字数/标签数），按平台分 Sheet 导出 Excel。模板生成完全本地、不上传；AI 只做草稿/润色且必须通过规则校验。',
+        bcs2_privacy: '商品信息不外传 · 全部本地模板生成',
+        bcs2_sceneTitle: '🎯 典型场景', bcs2_sceneSub: '搜这些问题的人，通常就是在这个场景里用它的。',
+        bcs2_scene1t: '✍️ 一套卖点出多平台文案', bcs2_scene1d: '淘宝 30 字、抖音 55 字、小红书 20 字，按各平台规则分别适配。',
+        bcs2_scene2t: '📋 批量标题 + 卖点', bcs2_scene2d: '导入商品表，按平台规则批量生成并可复检、导出。',
+        bcs2_sceneUsers: '典型用户：', bcs2_chip1: '电商运营', bcs2_chip2: '内容岗',
+        bcs2_cta1: '试试文案生成 →', bcs2_cta2: '了解完整上新流程 →', bcs2_cta3: '了解搬店流程 →',
+        bcs2_import: '导入商品表', bcs2_clear: '清空',
+        bcs2_uzHint: '拖入商品表（CSV / Excel）或点击选择', bcs2_uzSub: '含 标题 / 卖点 / 属性 / 目标人群 / 价格带 列 · 本地解析不上传',
+        bcs2_hdrRow: '表头所在行', bcs2_notImported: '未导入', bcs2_colMap: '列映射（商品表 → 标准字段）',
+        bcs2_platformTitle: '目标平台与规则库', bcs2_editRules: '编辑规则 JSON', bcs2_copyRules: '复制规则',
+        bcs2_ruleHint: '每个平台规则（标题字数、正文字数、标签数、禁用词、标题格式、卖点结构）均为 JSON，可编辑；模板引擎据此确定性生成。',
+        bcs2_genOptions: '生成选项',
+        bcs2_optAi: 'AI 润色（本地离线模拟，输出标注「AI 生成，需人工确认」，并强制过规则校验）',
+        bcs2_optLocal: '本工具永远不上传商品数据（含 AI 模式，仅本地模拟）',
+        bcs2_genBtn: '🚀 批量生成',
+        bcs2_detHint: '确定性：同一商品 + 同一平台规则 + 同一模板，输出完全一致（AI 模式除外，且会标注需人工确认）。',
+        bcs2_resultTitle: '生成结果', bcs2_exportXlsx: '导出 Excel（按平台分 Sheet）',
+        bcs2_kpiProd: '商品数', bcs2_kpiProdSub: '导入商品', bcs2_kpiTotal: '生成条数',
+        bcs2_kpiBad: '合规命中', bcs2_kpiBadSub: '含禁用词/超限', bcs2_kpiAi: 'AI 草稿', bcs2_kpiAiSub: '需人工确认',
+        bcs2_editHint: '点击任意行可编辑标题/正文/标签，保存后自动重新合规校验；命中的禁用词标红并给替换建议。',
+        bcs2_howto: '怎么用？',
+        bcs2_howto1s: '导入商品表', bcs2_howto1t: '：拖入 CSV/Excel，设置表头行，确认列映射。',
+        bcs2_howto2s: '选平台 + 规则', bcs2_howto2t: '：勾选淘宝/抖音/小红书/拼多多/京东，规则 JSON 可编辑。',
+        bcs2_howto3s: '生成与导出', bcs2_howto3t: '：点「批量生成」，逐条核对/修改，合规预检自动标红，按平台分 Sheet 导出 Excel。',
+        bcs2_faq: '常见问题',
+        bcs2_faq1q: '商品信息会上传吗？', bcs2_faq1a: '不会。模板生成与合规校验全在浏览器本地完成；AI 润色同样是本地离线模拟，不发送任何请求。',
+        bcs2_faq2q: 'AI 会决定平台规则吗？', bcs2_faq2a: '不会。平台规则（字数/禁用词/标签数）由确定性引擎执行；AI 只生成草稿/润色，输出必须通过校验才进入草稿区。',
+        bcs2_faq3q: '结果可复现吗？', bcs2_faq3a: '模板模式可复现（同商品+同规则+同模板输出一致）；AI 模式会标注「需人工确认」。',
+        bcs2_faq4q: '1000 商品 × 5 平台快吗？', bcs2_faq4a: '本地模板生成 5000 条在 1 秒级完成，结果虚拟滚动渲染。',
+        bcs2_faq5q: '断网能用吗？', bcs2_faq5a: '首次加载后 PWA 缓存页面壳，断网仍可用本地模板生成与导出。',
+        bcs2_faq6q: '一套卖点能出不同平台的文案吗？', bcs2_faq6a: '可以。导入商品表后勾选平台，同一套卖点会按各平台的标题字数、正文字数、标签数、禁用词规则分别生成，导出多平台文案表。',
+        bcs2_related: '相关工具',
+        bcs2_rel1n: '电商合规批量预检', bcs2_rel1d: '禁用词/绝对化用语/资质核验',
+        bcs2_rel2n: 'SKU 批量清洗与映射', bcs2_rel2d: '清洗表格、单位换算、表头映射',
+        bcs2_rel3n: '电商主图批量处理', bcs2_rel3d: '自然语言下规则，本地批量处理主图',
+        bcs2_rel4n: '电商利润批量测算', bcs2_rel4d: '算清每个 SKU 真实利润',
+        bcs2_rel5n: '多平台财务账单对账', bcs2_rel5d: '本地零上传对账引擎',
+        bcs2_rel6n: 'JSON ↔ YAML ↔ CSV 互转', bcs2_rel6d: '三种格式互相转换',
+        bcs2_editModal: '编辑文案', bcs2_edTitle: '标题', bcs2_edBody: '正文', bcs2_edTags: '标签（空格分隔）',
+        bcs2_cancel: '取消', bcs2_saveRecheck: '保存并复检',
+        bcs2_noscriptTitle: '需要启用 JavaScript', bcs2_noscriptBody: '本工具的文案生成依赖浏览器本地计算，需要启用 JavaScript。数据不会上传服务器。',
+        bcs2_parseFail: ' 解析失败：', bcs2_noData: '没有可解析的数据',
+        bcs2_metaImported: '已导入 {r} 行 · {c} 列', bcs2_metaMultiAlign: '（多文件已按首文件表头对齐列顺序）', bcs2_metaMismatch: '（表头不完全一致，缺失列已留空）',
+        bcs2_prodCount: '{n} 个', bcs2_importedProducts: '已导入 {n} 个商品',
+        bcs2_multiMismatch: '多文件表头不一致，已按首文件表头对齐，共导入 {n} 个商品',
+        bcs2_upstreamSkip: '已有本地导入数据，上游数据未覆盖',
+        bcs2_autoFillMeta: '已自动填充上游数据（{r} 行 · {c} 列）', bcs2_autoFillToast: '已自动填充上游数据（{r} 行）',
+        bcs2_firstImport: '先导入商品表', bcs2_noMap: '（不映射）', bcs2_selectPlatform: '请至少选择一个平台',
+        bcs2_firstImport2: '请先导入商品表', bcs2_selectValid: '请至少选择一个有效平台',
+        bcs2_genFail: '生成失败：', bcs2_generated: '已生成 {n} 条（{ms}ms）',
+        bcs2_platforms: '{n} 个平台', bcs2_countItems: '（{n} 条）',
+        bcs2_th1: '商品', bcs2_th2: '标题', bcs2_th3: '正文', bcs2_th4: '标签', bcs2_th5: '合规', bcs2_thAi: 'AI',
+        bcs2_pass: '通过', bcs2_hit: '⚠ {n} 词命中{over}', bcs2_titleOver: ' 标题超', bcs2_bodyOver: ' 正文超', bcs2_noDataRow: '暂无数据',
+        bcs2_editModalFor: '编辑文案：{p} / {t}',
+        bcs2_bannedHit: '禁用词「{w}」出现 {n} 次：{s}', bcs2_titleLen: '标题超字数（{a}/{b}）', bcs2_bodyLen: '正文超字数（{a}/{b}）',
+        bcs2_savedRecheck: '已保存并复检',
+        bcs2_hitPrefix: '命中:', bcs2_aiNeedConfirm: 'AI生成,需人工确认',
+        bcs2_ruleSnapshot: '规则快照 JSON', bcs2_ruleSheet: '规则',
+        bcs2_exportedXlsx: '已导出 Excel（按平台分 Sheet + 规则）', bcs2_zipped: '已打包各平台 CSV + 规则',
+        bcs2_editRulesPrompt: '编辑平台规则 JSON（确定后覆盖）：', bcs2_rulesEmpty: '规则为空', bcs2_ruleInvalid: '平台「{k}」规则格式无效',
+        bcs2_rulesUpdated: '规则已更新，请重新生成', bcs2_jsonFail: 'JSON 解析失败：',
+        bcs2_metaImportedShort: '已导入 {r} 行', bcs2_rulesCopied: '规则 JSON 已复制',
+        bcs2_aiLocal: 'AI 润色为本地离线模拟，不会发送任何请求',
+        bcs2_unknownPlatform: '未知平台：', bcs2_sceneDaily: '日常', bcs2_promoPrefix: '到手价',
+        bcs2_suggestDel: '删除或替换「{w}」',
+        bcs2_wfSummary: '文案生成完成，共 {n} 条',
+        bcs2_wfTh1: '商品', bcs2_wfTh2: '平台', bcs2_wfTh3: '标题', bcs2_wfTh4: '正文', bcs2_wfTh5: '标签', bcs2_wfTh6: '合规', bcs2_wfTh7: 'AI',
+        bcs2_f_selling: '卖点', bcs2_f_attr: '属性', bcs2_f_audience: '目标人群', bcs2_f_price: '价格带', bcs2_f_brand: '品牌',
+        bcs2_excelLibMissing: 'Excel 解析库未加载', bcs2_excelExportMissing: 'Excel 导出库未加载', bcs2_zipLibMissing: '打包库未加载', bcs2_copyPrompt: '复制：'
+      };
+      var en = {
+        bcs2_back: 'Back to Home', bcs2_title: 'Batch Copy Studio & Multi-Platform Adapter', bcs2_navsub: 'Batch Copy Studio · local templates, batch copy',
+        bcs2_themeToggle: 'Toggle theme', bcs2_themeDark: 'Dark', bcs2_themeLight: 'Light',
+        bcs2_h1: 'Batch copy studio: one product, batch copy for five platforms',
+        bcs2_head_sub: 'Import a product table (title, selling points, attributes, target audience, price band), pick target platforms, and the system batch-generates copy drafts with local deterministic templates by platform rules; review/edit each line, run one-click compliance pre-check (banned words/word count/tag count), and export Excel split by platform sheets. Template generation is fully local with no upload; AI only drafts/polishes and must pass rule validation.',
+        bcs2_privacy: 'Product info never leaves · all generated locally from templates',
+        bcs2_sceneTitle: '🎯 Typical Scenarios', bcs2_sceneSub: 'People searching these questions are usually using it in this scenario.',
+        bcs2_scene1t: '✍️ One selling point → multi-platform copy', bcs2_scene1d: 'Taobao 30 chars, Douyin 55, Xiaohongshu 20 — adapted per platform rules.',
+        bcs2_scene2t: '📋 Batch titles + selling points', bcs2_scene2d: 'Import a product table, batch-generate by platform rules, re-check and export.',
+        bcs2_sceneUsers: 'Typical users: ', bcs2_chip1: 'E-commerce ops', bcs2_chip2: 'Content',
+        bcs2_cta1: 'Try copy generation →', bcs2_cta2: 'See the full launch flow →', bcs2_cta3: 'See the store-move flow →',
+        bcs2_import: 'Import Product Table', bcs2_clear: 'Clear',
+        bcs2_uzHint: 'Drop a product table (CSV / Excel) or click to select', bcs2_uzSub: 'Columns: title / selling points / attributes / audience / price band · parsed locally, no upload',
+        bcs2_hdrRow: 'Header row', bcs2_notImported: 'Not imported', bcs2_colMap: 'Column mapping (product table → standard fields)',
+        bcs2_platformTitle: 'Target Platforms & Rule Library', bcs2_editRules: 'Edit Rules JSON', bcs2_copyRules: 'Copy Rules',
+        bcs2_ruleHint: 'Each platform\'s rules (title length, body length, tag count, banned words, title format, selling-point structure) are editable JSON; the template engine generates deterministically from them.',
+        bcs2_genOptions: 'Generation Options',
+        bcs2_optAi: 'AI polish (local offline simulation, output marked "AI generated, needs manual confirmation", and forced through rule validation)',
+        bcs2_optLocal: 'This tool never uploads product data (including AI mode, local simulation only)',
+        bcs2_genBtn: '🚀 Batch Generate',
+        bcs2_detHint: 'Deterministic: the same product + same platform rules + same template always produce identical output (except AI mode, which is marked as needing manual confirmation).',
+        bcs2_resultTitle: 'Generation Results', bcs2_exportXlsx: 'Export Excel (split by platform sheet)',
+        bcs2_kpiProd: 'Products', bcs2_kpiProdSub: 'Imported products', bcs2_kpiTotal: 'Generated',
+        bcs2_kpiBad: 'Compliance hits', bcs2_kpiBadSub: 'Banned words/over limit', bcs2_kpiAi: 'AI drafts', bcs2_kpiAiSub: 'Needs confirmation',
+        bcs2_editHint: 'Click any row to edit title/body/tags; saving re-runs compliance validation automatically; hit banned words are highlighted with replacement suggestions.',
+        bcs2_howto: 'How to use?',
+        bcs2_howto1s: 'Import product table', bcs2_howto1t: ': drop CSV/Excel, set the header row, confirm column mapping.',
+        bcs2_howto2s: 'Pick platform + rules', bcs2_howto2t: ': check Taobao/Douyin/Xiaohongshu/Pinduoduo/JD; rules JSON is editable.',
+        bcs2_howto3s: 'Generate and export', bcs2_howto3t: ': click "Batch Generate", review/edit each line, compliance pre-check highlights in red, export Excel split by platform sheet.',
+        bcs2_faq: 'FAQ',
+        bcs2_faq1q: 'Will product info be uploaded?', bcs2_faq1a: 'No. Template generation and compliance checks run entirely in your browser locally; AI polishing is also a local offline simulation that sends no requests.',
+        bcs2_faq2q: 'Does AI decide platform rules?', bcs2_faq2a: 'No. Platform rules (word count/banned words/tag count) are enforced by the deterministic engine; AI only drafts/polishes, and output must pass validation to enter the draft area.',
+        bcs2_faq3q: 'Are results reproducible?', bcs2_faq3a: 'Template mode is reproducible (same product + same rules + same template → identical output); AI mode is marked "needs manual confirmation".',
+        bcs2_faq4q: 'Is 1000 products × 5 platforms fast?', bcs2_faq4a: 'Local template generation of 5000 rows completes in about a second, rendered with virtual scrolling.',
+        bcs2_faq5q: 'Does it work offline?', bcs2_faq5a: 'After the first load, the PWA caches the app shell, so local template generation and export still work offline.',
+        bcs2_faq6q: 'Can one selling point produce copy for different platforms?', bcs2_faq6a: 'Yes. After importing the product table and selecting platforms, the same selling point is generated per each platform\'s title length, body length, tag count and banned-word rules, then exported as a multi-platform copy table.',
+        bcs2_related: 'Related Tools',
+        bcs2_rel1n: 'E-commerce Compliance Pre-check', bcs2_rel1d: 'Banned words / absolute terms / qualification check',
+        bcs2_rel2n: 'SKU Batch Cleaning & Mapping', bcs2_rel2d: 'Clean tables, unit conversion, header mapping',
+        bcs2_rel3n: 'E-commerce Main Image Batch', bcs2_rel3d: 'Natural-language rules, local batch image processing',
+        bcs2_rel4n: 'E-commerce Profit Batch Calc', bcs2_rel4d: 'Compute true profit per SKU',
+        bcs2_rel5n: 'Multi-Platform Bill Reconciliation', bcs2_rel5d: 'Local zero-upload reconciliation engine',
+        bcs2_rel6n: 'JSON ↔ YAML ↔ CSV Convert', bcs2_rel6d: 'Convert among three formats',
+        bcs2_editModal: 'Edit Copy', bcs2_edTitle: 'Title', bcs2_edBody: 'Body', bcs2_edTags: 'Tags (space-separated)',
+        bcs2_cancel: 'Cancel', bcs2_saveRecheck: 'Save and re-check',
+        bcs2_noscriptTitle: 'JavaScript required', bcs2_noscriptBody: 'This tool needs browser-local computation and requires JavaScript. Data is never uploaded.',
+        bcs2_parseFail: ' parse failed: ', bcs2_noData: 'No parseable data',
+        bcs2_metaImported: 'Imported {r} rows · {c} cols', bcs2_metaMultiAlign: ' (multi-file aligned to the first file\'s header order)', bcs2_metaMismatch: ' (headers differ; missing columns left blank)',
+        bcs2_prodCount: '{n}', bcs2_importedProducts: 'Imported {n} products',
+        bcs2_multiMismatch: 'Multi-file headers differ; aligned to the first file, imported {n} products',
+        bcs2_upstreamSkip: 'Local data already imported; upstream data not applied',
+        bcs2_autoFillMeta: 'Auto-filled upstream data ({r} rows · {c} cols)', bcs2_autoFillToast: 'Auto-filled upstream data ({r} rows)',
+        bcs2_firstImport: 'Import a product table first', bcs2_noMap: '(no mapping)', bcs2_selectPlatform: 'Select at least one platform',
+        bcs2_firstImport2: 'Please import a product table first', bcs2_selectValid: 'Select at least one valid platform',
+        bcs2_genFail: 'Generation failed: ', bcs2_generated: 'Generated {n} (in {ms}ms)',
+        bcs2_platforms: '{n} platforms', bcs2_countItems: ' ({n})',
+        bcs2_th1: 'Product', bcs2_th2: 'Title', bcs2_th3: 'Body', bcs2_th4: 'Tags', bcs2_th5: 'Compliance', bcs2_thAi: 'AI',
+        bcs2_pass: 'Pass', bcs2_hit: '⚠ {n} hit{over}', bcs2_titleOver: ' title over', bcs2_bodyOver: ' body over', bcs2_noDataRow: 'No data',
+        bcs2_editModalFor: 'Edit copy: {p} / {t}',
+        bcs2_bannedHit: 'Banned word "{w}" appears {n} times: {s}', bcs2_titleLen: 'Title over limit ({a}/{b})', bcs2_bodyLen: 'Body over limit ({a}/{b})',
+        bcs2_savedRecheck: 'Saved and re-checked',
+        bcs2_hitPrefix: 'Hit:', bcs2_aiNeedConfirm: 'AI generated, needs confirmation',
+        bcs2_ruleSnapshot: 'Rule Snapshot JSON', bcs2_ruleSheet: 'Rules',
+        bcs2_exportedXlsx: 'Exported Excel (split by platform sheet + rules)', bcs2_zipped: 'Packaged per-platform CSV + rules',
+        bcs2_editRulesPrompt: 'Edit platform rules JSON (overwrite on confirm): ', bcs2_rulesEmpty: 'Rules are empty', bcs2_ruleInvalid: 'Platform "{k}" has invalid rule format',
+        bcs2_rulesUpdated: 'Rules updated; please regenerate', bcs2_jsonFail: 'JSON parse failed: ',
+        bcs2_metaImportedShort: 'Imported {r} rows', bcs2_rulesCopied: 'Rules JSON copied',
+        bcs2_aiLocal: 'AI polish is a local offline simulation and sends no requests',
+        bcs2_unknownPlatform: 'Unknown platform: ', bcs2_sceneDaily: 'daily', bcs2_promoPrefix: 'Final price ',
+        bcs2_suggestDel: 'Delete or replace "{w}"',
+        bcs2_wfSummary: 'Copy generation done, {n} items total',
+        bcs2_wfTh1: 'Product', bcs2_wfTh2: 'Platform', bcs2_wfTh3: 'Title', bcs2_wfTh4: 'Body', bcs2_wfTh5: 'Tags', bcs2_wfTh6: 'Compliance', bcs2_wfTh7: 'AI',
+        bcs2_f_selling: 'Selling points', bcs2_f_attr: 'Attributes', bcs2_f_audience: 'Target audience', bcs2_f_price: 'Price band', bcs2_f_brand: 'Brand',
+        bcs2_excelLibMissing: 'Excel parsing library not loaded', bcs2_excelExportMissing: 'Excel export library not loaded', bcs2_zipLibMissing: 'Zip library not loaded', bcs2_copyPrompt: 'Copy: '
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+
+  <style>
+    /* 样式保持与原文件完全一致 */
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;}
+    [data-theme="dark"]{--bg:#0f172a;--surface:#1e293b;--surface-elev:#334155;--text:#f8fafc;--text-muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-hover:#3b82f6;--accent-light:#1e3a8a;--success:#4ade80;--warning:#fbbf24;--danger:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--shadow-md:0 4px 6px -1px rgb(0 0 0/.4);--ring-focus:rgba(96,165,250,.35);}
+    html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+    body{min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 10% 20%,rgba(59,130,246,.06) 0%,transparent 40%),radial-gradient(circle at 90% 80%,rgba(139,92,246,.04) 0%,transparent 40%);}
+    .navbar{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+    .navbar-inner{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;}
+    .nav-back{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);text-decoration:none;cursor:pointer;transition:var(--transition);flex-shrink:0;}
+    .nav-back:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .nav-icon{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+    .nav-icon img{width:20px;height:20px;border-radius:4px;}
+    .nav-brand{flex:1;min-width:0;display:flex;flex-direction:column;}
+    .nav-title{font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .nav-subtitle{font-size:.72rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .theme-toggle-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition);background:var(--surface);border:1px solid var(--border);color:var(--text-muted);font-family:inherit;white-space:nowrap;flex-shrink:0;}
+    .theme-toggle-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .theme-toggle-btn svg{width:15px;height:15px;}
+    .wrap{width:100%;max-width:1280px;margin:0 auto;padding:28px 20px 40px;position:relative;z-index:1;flex:1 1 auto;}
+    .page-head{margin-bottom:22px;}
+    .page-head h1{font-size:clamp(1.35rem,2.6vw,1.9rem);line-height:1.3;margin:0 0 8px;letter-spacing:-.01em;}
+    .page-head .sub{margin:0;color:var(--text-muted);font-size:15px;line-height:1.65;}
+    .privacy-pill{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent-light);color:var(--accent);border:1px solid var(--border);}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0;}
+    .card+.card{margin-top:20px;}
+    .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+    .card-title{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+    .card-title .step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;}
+    .card-title .count{font-size:14px;font-weight:500;color:var(--text-muted);}
+    .head-actions{display:flex;gap:6px;flex-wrap:wrap;}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:9px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;border:1px solid transparent;transition:var(--transition);white-space:nowrap;}
+    .btn:disabled{opacity:.45;cursor:not-allowed;}
+    .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .btn-primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);}
+    .btn-secondary{background:var(--surface-elev);color:var(--text);border-color:var(--border);}
+    .btn-secondary:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .btn-ghost{background:transparent;color:var(--text-muted);border-color:transparent;}
+    .btn-ghost:hover:not(:disabled){color:var(--accent);background:var(--accent-light);}
+    .btn-sm{padding:6px 12px;font-size:12.5px;border-radius:8px;}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+    .field>label{font-size:12px;font-weight:600;color:var(--text-muted);display:flex;justify-content:space-between;gap:6px;}
+    .form-input,.form-select{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:var(--transition);}
+    .form-input:focus,.form-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring-focus);background:var(--surface);}
+    select option{background:var(--surface);color:var(--text);}
+    .section-sub{font-size:13px;font-weight:700;color:var(--text);margin:14px 0 8px;display:flex;align-items:center;gap:8px;}
+    .section-sub:first-child{margin-top:0;}
+    .hint{font-size:12px;color:var(--text-muted);}
+    .chip-row{display:flex;gap:8px;flex-wrap:wrap;}
+    .chip{padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition);font-family:inherit;}
+    .chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .chip.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .switch-row{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:8px 0;}
+    .switch-row input{width:16px;height:16px;}
+    .switch-row label{cursor:pointer;}
+    .upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:20px 14px;text-align:center;cursor:pointer;background:var(--surface-elev);transition:var(--transition);touch-action:manipulation;}
+    .upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);background:var(--accent-light);}
+    .upload-zone .uz-hint{font-weight:700;}
+    .upload-zone .uz-sub{font-size:.76rem;color:var(--text-muted);margin-top:4px;}
+    .map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+    .map-item{display:flex;align-items:center;gap:8px;font-size:12.5px;}
+    .map-item label{flex:0 0 84px;font-weight:600;color:var(--text-muted);}
+    .map-item select{flex:1;}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+    .kpi{border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface-elev);}
+    .kpi .k{font-size:12px;color:var(--text-muted);font-weight:600;}
+    .kpi .v{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;}
+    .kpi .v.neg{color:var(--danger);}
+    .kpi .s{font-size:11.5px;color:var(--text-muted);margin-top:2px;}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+    .tab{padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition);font-family:inherit;}
+    .tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .tab .n{opacity:.7;font-size:11px;margin-left:4px;}
+    .vt-wrap{border:1px solid var(--border);border-radius:10px;overflow:auto;height:420px;background:var(--surface);}
+    table.vt{border-collapse:collapse;width:max-content;min-width:100%;font-size:12px;}
+    table.vt th,table.vt td{border-bottom:1px solid var(--border);border-right:1px solid var(--border);padding:0 8px;height:30px;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis;}
+    table.vt th{position:sticky;top:0;background:var(--surface-elev);font-weight:700;z-index:2;}
+    table.vt td{background:var(--surface);}
+    table.vt tr.clickable{cursor:pointer;}
+    table.vt tr.clickable:hover td{background:var(--accent-light);}
+    table.vt td.bad{color:var(--danger);}
+    .neg{color:var(--danger);} .pos{color:var(--success);}
+    .modal-overlay{position:fixed;inset:0;z-index:1500;background:rgba(2,6,23,.8);display:none;align-items:center;justify-content:center;padding:20px;}
+    .modal-overlay.show{display:flex;}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:760px;width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:var(--shadow-md);}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);}
+    .modal-head h3{font-size:15px;font-weight:700;}
+    .modal-close{background:transparent;border:none;font-size:18px;cursor:pointer;color:var(--text-muted);}
+    .modal-body{padding:14px 18px;overflow:auto;display:flex;flex-direction:column;gap:10px;}
+    .modal-body textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:13.5px;font-family:inherit;line-height:1.6;resize:vertical;}
+    .modal-foot{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;}
+    .warn-list{margin-top:8px;display:flex;flex-direction:column;gap:6px;}
+    .warn-item{font-size:12.5px;padding:8px 11px;border-radius:9px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);line-height:1.5;}
+    .toast-container{position:fixed;right:16px;bottom:16px;z-index:2000;display:flex;flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px));pointer-events:none;}
+    .toast{padding:10px 16px;border-radius:10px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);box-shadow:var(--shadow-md);font-size:13px;font-weight:500;animation:toastIn .25s ease-out;word-break:break-word;}
+    .toast.success{border-left-color:var(--success);} .toast.error{border-left-color:var(--danger);} .toast.info{border-left-color:var(--accent);}
+    @keyframes toastIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+    .empty-tip{text-align:center;color:var(--text-muted);font-size:13px;padding:16px 0 4px;}
+    .info-section h2{font-size:1.1rem;font-weight:700;margin-bottom:14px;}
+    .steps{margin:0;padding-left:20px;color:var(--text-muted);font-size:14px;line-height:1.75;}
+    .steps li{margin-bottom:8px;} .steps li:last-child{margin-bottom:0;} .steps strong{color:var(--text);}
+    .faq-item{border:1px solid var(--border);border-radius:10px;background:var(--surface-elev);padding:12px 14px;margin-bottom:10px;}
+    .faq-item:last-child{margin-bottom:0;}
+    .faq-q{font-size:13.5px;font-weight:700;margin-bottom:4px;}
+    .faq-a{font-size:13px;color:var(--text-muted);line-height:1.7;}
+    .related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
+    .related-item{display:block;padding:13px 15px;border:1px solid var(--border);border-radius:10px;background:var(--surface-elev);text-decoration:none;color:var(--text);transition:var(--transition);min-width:0;}
+    .related-item:hover{border-color:var(--accent);background:var(--accent-light);}
+    .related-name{display:block;font-weight:600;font-size:13.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .related-desc{display:block;font-size:12px;color:var(--text-muted);line-height:1.55;}
+    @media(max-width:980px){.kpis{grid-template-columns:1fr 1fr;}}
+    @media(max-width:767px){.navbar-inner{padding:8px 14px;gap:10px;}.nav-title{font-size:.92rem;}.nav-subtitle{font-size:.68rem;}.nav-icon{width:32px;height:32px;}.theme-toggle-btn span{display:none;}.wrap{padding:18px 14px 28px;}.page-head h1{font-size:1.2rem;}.page-head .sub{font-size:13.5px;}.card{padding:14px;}.grid2,.kpis{grid-template-columns:1fr;}.related-grid{grid-template-columns:1fr;}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}html{scroll-behavior:auto;}}
+    /* 滚动条暗色适配 */
+    :root{color-scheme:light dark;}
+    [data-theme="dark"]{color-scheme:dark;}
+    [data-theme="light"]{color-scheme:light;}
+    *{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+    *::-webkit-scrollbar{width:10px;height:10px;}
+    *::-webkit-scrollbar-track{background:transparent;}
+    *::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;border:2px solid var(--surface);}
+    *::-webkit-scrollbar-thumb:hover{background:var(--text-muted);}
+    *::-webkit-scrollbar-corner{background:transparent;}
+      [data-theme="dark"] .tab.active { color: #0f172a; }
+  </style>
+
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bcs2_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="bcs2_title">批量文案生成与多平台适配工作台</div>
+        <div class="nav-subtitle" data-i18n="bcs2_navsub">Batch Copy Studio · 本地模板批量出文案</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bcs2_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
+        <span id="theme-label" data-i18n-dark="bcs2_themeDark" data-i18n-light="bcs2_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="bcs2_h1">批量文案生成与多平台适配工作台：一套商品，批量出五平台文案</h1>
+      <p class="sub" data-i18n="bcs2_head_sub">导入商品表（标题、卖点、属性、目标人群、价格带），选择目标平台，系统按平台规则用本地确定性模板批量生成文案草稿；可逐条确认修改，一键合规预检（禁用词/字数/标签数），按平台分 Sheet 导出 Excel。模板生成完全本地、不上传；AI 只做草稿/润色且必须通过规则校验。</p>
+      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span data-i18n="bcs2_privacy">商品信息不外传 · 全部本地模板生成</span></span>
+    </header>
+    <section class="card scene-module" aria-labelledby="scene-module-title">
+      <h2 class="scene-title" id="scene-module-title" data-i18n="bcs2_sceneTitle">🎯 典型场景</h2>
+      <p class="scene-sub" data-i18n="bcs2_sceneSub">搜这些问题的人，通常就是在这个场景里用它的。</p>
+      <div class="scene-cards"><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">✍️</span><span data-i18n="bcs2_scene1t">一套卖点出多平台文案</span></div><p class="scene-card-d" data-i18n="bcs2_scene1d">淘宝 30 字、抖音 55 字、小红书 20 字，按各平台规则分别适配。</p></div><div class="scene-card"><div class="scene-card-t"><span class="scene-ico">📋</span><span data-i18n="bcs2_scene2t">批量标题 + 卖点</span></div><p class="scene-card-d" data-i18n="bcs2_scene2d">导入商品表，按平台规则批量生成并可复检、导出。</p></div></div>
+      <div class="scene-users"><span data-i18n="bcs2_sceneUsers">典型用户：</span><span class="scene-chip" data-i18n="bcs2_chip1">电商运营</span><span class="scene-chip" data-i18n="bcs2_chip2">内容岗</span></div>
+      <div class="scene-ctas"><a class="scene-cta primary" href="../../tools/batch-copy-studio/" data-i18n="bcs2_cta1">试试文案生成 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/ecommerce-new-product/" data-i18n="bcs2_cta2">了解完整上新流程 →</a><a class="scene-cta ghost" href="https://www.toolion.cn/solutions/store-move/" data-i18n="bcs2_cta3">了解搬店流程 →</a></div>
+    </section>
+
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">1</span> <span data-i18n="bcs2_import">导入商品表</span> <span class="count" id="prod-count"></span></div>
+        <div class="head-actions"><button type="button" class="btn btn-secondary btn-sm" id="btn-clear" hidden data-i18n="bcs2_clear">清空</button></div>
+      </div>
+      <div class="upload-zone" id="zone" role="button" tabindex="0">
+        <div class="uz-hint" data-i18n="bcs2_uzHint">拖入商品表（CSV / Excel）或点击选择</div>
+        <div class="uz-sub" data-i18n="bcs2_uzSub">含 标题 / 卖点 / 属性 / 目标人群 / 价格带 列 · 本地解析不上传</div>
+        <input type="file" id="file" accept=".csv,.xlsx,.xls" multiple hidden>
+      </div>
+      <div class="field" style="max-width:240px;margin-top:10px;"><label data-i18n="bcs2_hdrRow">表头所在行</label><input type="number" class="form-input" id="hdr" min="1" value="1"></div>
+      <div class="hint" id="meta" style="margin-top:6px;" data-i18n="bcs2_notImported">未导入</div>
+      <div class="section-sub" data-i18n="bcs2_colMap">列映射（商品表 → 标准字段）</div>
+      <div class="map-grid" id="map"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">2</span> <span data-i18n="bcs2_platformTitle">目标平台与规则库</span></div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-rules" data-i18n="bcs2_editRules">编辑规则 JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-rules" data-i18n="bcs2_copyRules">复制规则</button>
+        </div>
+      </div>
+      <div class="chip-row" id="platforms"></div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bcs2_ruleHint">每个平台规则（标题字数、正文字数、标签数、禁用词、标题格式、卖点结构）均为 JSON，可编辑；模板引擎据此确定性生成。</div>
+      <div class="warn-list" id="rule-warn"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div class="card-title"><span class="step">3</span> <span data-i18n="bcs2_genOptions">生成选项</span></div></div>
+      <div class="switch-row"><input type="checkbox" id="opt-ai"><label for="opt-ai" data-i18n="bcs2_optAi">AI 润色（本地离线模拟，输出标注「AI 生成，需人工确认」，并强制过规则校验）</label></div>
+      <div class="switch-row"><input type="checkbox" id="opt-local" checked disabled><label for="opt-local" data-i18n="bcs2_optLocal">本工具永远不上传商品数据（含 AI 模式，仅本地模拟）</label></div>
+      <div style="margin-top:12px;"><button type="button" class="btn btn-primary" id="btn-gen" data-i18n="bcs2_genBtn">🚀 批量生成</button></div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bcs2_detHint">确定性：同一商品 + 同一平台规则 + 同一模板，输出完全一致（AI 模式除外，且会标注需人工确认）。</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">4</span> <span data-i18n="bcs2_resultTitle">生成结果</span> <span class="count" id="res-count"></span></div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-xlsx" disabled data-i18n="bcs2_exportXlsx">导出 Excel（按平台分 Sheet）</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-zip" disabled>ZIP</button>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="k" data-i18n="bcs2_kpiProd">商品数</div><div class="v" id="kpi-prod">0</div><div class="s" data-i18n="bcs2_kpiProdSub">导入商品</div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs2_kpiTotal">生成条数</div><div class="v" id="kpi-total">0</div><div class="s" id="kpi-total-sub"></div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs2_kpiBad">合规命中</div><div class="v neg" id="kpi-bad">0</div><div class="s" data-i18n="bcs2_kpiBadSub">含禁用词/超限</div></div>
+        <div class="kpi"><div class="k" data-i18n="bcs2_kpiAi">AI 草稿</div><div class="v" id="kpi-ai">0</div><div class="s" data-i18n="bcs2_kpiAiSub">需人工确认</div></div>
+      </div>
+      <div class="tabs" style="margin-top:14px;" id="tabs"></div>
+      <div class="vt-wrap" id="vt"></div>
+      <div class="hint" style="margin-top:8px;" data-i18n="bcs2_editHint">点击任意行可编辑标题/正文/标签，保存后自动重新合规校验；命中的禁用词标红并给替换建议。</div>
+    </section>
+
+    <section class="card info-section">
+      <h2 data-i18n="bcs2_howto">怎么用？</h2>
+      <ol class="steps">
+        <li><strong data-i18n="bcs2_howto1s">导入商品表</strong><span data-i18n="bcs2_howto1t">：拖入 CSV/Excel，设置表头行，确认列映射。</span></li>
+        <li><strong data-i18n="bcs2_howto2s">选平台 + 规则</strong><span data-i18n="bcs2_howto2t">：勾选淘宝/抖音/小红书/拼多多/京东，规则 JSON 可编辑。</span></li>
+        <li><strong data-i18n="bcs2_howto3s">生成与导出</strong><span data-i18n="bcs2_howto3t">：点「批量生成」，逐条核对/修改，合规预检自动标红，按平台分 Sheet 导出 Excel。</span></li>
+      </ol>
+    </section>
+
+    <section class="card info-section">
+      <h2 data-i18n="bcs2_faq">常见问题</h2>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq1q">商品信息会上传吗？</div><div class="faq-a" data-i18n="bcs2_faq1a">不会。模板生成与合规校验全在浏览器本地完成；AI 润色同样是本地离线模拟，不发送任何请求。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq2q">AI 会决定平台规则吗？</div><div class="faq-a" data-i18n="bcs2_faq2a">不会。平台规则（字数/禁用词/标签数）由确定性引擎执行；AI 只生成草稿/润色，输出必须通过校验才进入草稿区。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq3q">结果可复现吗？</div><div class="faq-a" data-i18n="bcs2_faq3a">模板模式可复现（同商品+同规则+同模板输出一致）；AI 模式会标注「需人工确认」。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq4q">1000 商品 × 5 平台快吗？</div><div class="faq-a" data-i18n="bcs2_faq4a">本地模板生成 5000 条在 1 秒级完成，结果虚拟滚动渲染。</div></div>
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq5q">断网能用吗？</div><div class="faq-a" data-i18n="bcs2_faq5a">首次加载后 PWA 缓存页面壳，断网仍可用本地模板生成与导出。</div></div>
+    
+      <div class="faq-item"><div class="faq-q" data-i18n="bcs2_faq6q">一套卖点能出不同平台的文案吗？</div><div class="faq-a" data-i18n="bcs2_faq6a">可以。导入商品表后勾选平台，同一套卖点会按各平台的标题字数、正文字数、标签数、禁用词规则分别生成，导出多平台文案表。</div></div>
+    </section>
+
+    <section class="card info-section related-section">
+      <h2 data-i18n="bcs2_related">相关工具</h2>
+      <div class="related-grid">
+        <a href="../../tools/batch-compliance-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel1n">电商合规批量预检</span><span class="related-desc" data-i18n="bcs2_rel1d">禁用词/绝对化用语/资质核验</span></a>
+        <a href="../../tools/batch-sku-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel2n">SKU 批量清洗与映射</span><span class="related-desc" data-i18n="bcs2_rel2d">清洗表格、单位换算、表头映射</span></a>
+        <a href="../../tools/batch-image-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel3n">电商主图批量处理</span><span class="related-desc" data-i18n="bcs2_rel3d">自然语言下规则，本地批量处理主图</span></a>
+        <a href="../../tools/batch-profit-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel4n">电商利润批量测算</span><span class="related-desc" data-i18n="bcs2_rel4d">算清每个 SKU 真实利润</span></a>
+        <a href="../../tools/batch-reconciliation-studio/" class="related-item"><span class="related-name" data-i18n="bcs2_rel5n">多平台财务账单对账</span><span class="related-desc" data-i18n="bcs2_rel5d">本地零上传对账引擎</span></a>
+        <a href="../../tools/json-convert/" class="related-item"><span class="related-name" data-i18n="bcs2_rel6n">JSON ↔ YAML ↔ CSV 互转</span><span class="related-desc" data-i18n="bcs2_rel6d">三种格式互相转换</span></a>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-overlay" id="modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head"><h3 id="modal-title" data-i18n="bcs2_editModal">编辑文案</h3><button type="button" class="modal-close" id="modal-close">✕</button></div>
+      <div class="modal-body">
+        <div class="field"><label data-i18n="bcs2_edTitle">标题</label><textarea id="ed-title" rows="2"></textarea></div>
+        <div class="field"><label data-i18n="bcs2_edBody">正文</label><textarea id="ed-body" rows="4"></textarea></div>
+        <div class="field"><label data-i18n="bcs2_edTags">标签（空格分隔）</label><textarea id="ed-tags" rows="2"></textarea></div>
+        <div class="warn-list" id="ed-warn"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary btn-sm" id="ed-cancel" data-i18n="bcs2_cancel">取消</button>
+        <button type="button" class="btn btn-primary btn-sm" id="ed-save" data-i18n="bcs2_saveRecheck">保存并复检</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bcs2_noscriptTitle">需要启用 JavaScript</h2><p data-i18n="bcs2_noscriptBody">本工具的文案生成依赖浏览器本地计算，需要启用 JavaScript。数据不会上传服务器。</p></div></noscript>
+
+  <script src="../../assets/theme.js"></script>
+  <script>
+  (function(){
+    'use strict';
+    var $=function(id){return document.getElementById(id);};
+    function t(k){return (window.I18n&&window.I18n.t)?window.I18n.t(k):k;}
+    function mergeSheets(wb, opts){ var names=wb.SheetNames||[]; var merged=null; for(var i=0;i<names.length;i++){ var arr=XLSX.utils.sheet_to_json(wb.Sheets[names[i]], opts); if(!arr||!arr.length) continue; var first=arr[0].map(function(c){return String(c==null?'':c);}).join('|'); if(/说明|填写说明|封面|目录|注意事项/.test(first)) continue; if(!merged){ merged=[arr[0].concat(['来源sheet'])]; } for(var r=1;r<arr.length;r++){ merged.push(arr[r].concat([names[i]])); } } return merged||[]; }
+    function pickSheet(wb){ var names=wb.SheetNames||[]; for(var i=0;i<names.length;i++){ var arr=XLSX.utils.sheet_to_json(wb.Sheets[names[i]],{header:1,defval:''}); if(!arr||!arr.length) continue; var first=arr[0].map(function(c){return String(c==null?'':c);}).join('|'); if(/说明|填写说明|封面|目录|注意事项/.test(first)) continue; return wb.Sheets[names[i]]; } return wb.Sheets[names[0]]; }
+
+
+    /* ============ 平台规则库 ============ */
+    var DEFAULT_RULES={
+      '淘宝':{ name:'淘宝', titleMax:30, bodyMax:500, tagCount:0, banned:['最','第一','国家级','顶级','治疗','消炎','根治'], titleFormat:'{brand} {selling} {scene}', structure:['selling','scene','promo'], join:'；' },
+      '抖音':{ name:'抖音', titleMax:55, bodyMax:1000, tagCount:5, banned:['最','第一','国家级','治疗','消炎','根治'], titleFormat:'{selling}｜{scene}', structure:['selling','scene','promo'], join:'；', tags:['好物推荐','种草'] },
+      '小红书':{ name:'小红书', titleMax:20, bodyMax:1000, tagCount:10, banned:['最','第一','国家级','治疗','消炎','根治'], titleFormat:'{scene}｜{selling}', structure:['scene','selling','promo'], join:'\n', tags:['种草','好物分享','日常'] },
+      '拼多多':{ name:'拼多多', titleMax:60, bodyMax:500, tagCount:0, banned:['最','第一','国家级','治疗','消炎'], titleFormat:'{brand}{selling}{scene}', structure:['selling','promo'], join:'，' },
+      '京东':{ name:'京东', titleMax:60, bodyMax:500, tagCount:0, banned:['最','第一','国家级','治疗','消炎'], titleFormat:'{brand} {selling} {scene}', structure:['selling','scene'], join:'；' }
+    };
+
+    var state={
+      rules:loadRules(),
+      products:[], headers:[], raw:[],
+      map:{ title:'标题', selling:'卖点', attr:'属性', audience:'目标人群', price:'价格带', brand:'品牌' },
+      targets:['淘宝','抖音','小红书'],
+      results:[],
+      tab:'淘宝',
+      editing:null,
+      vt:null
+    };
+    function loadRules(){ try{ var s=localStorage.getItem('bcop.rules'); if(s){ var o=JSON.parse(s); if(o&&Object.keys(o).length) return o; } }catch(e){} return JSON.parse(JSON.stringify(DEFAULT_RULES)); }
+    function saveRules(){ try{ localStorage.setItem('bcop.rules',JSON.stringify(state.rules)); }catch(e){} }
+
+    /* ============ 工具 ============ */
+    function escapeHtml(s){ return String(s==null?'':s).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];}); }
+    function stamp(){ var d=new Date();function p(n){return n<10?'0'+n:''+n;} return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds()); }
+    function toast(m,t){ var c=$('toast-container'); if(!c)return; var el=document.createElement('div'); el.className='toast '+(t||'info'); el.textContent=m; c.appendChild(el); setTimeout(function(){el.style.transition='opacity .25s,transform .25s';el.style.opacity='0';el.style.transform='translateY(8px)';setTimeout(function(){el.remove();},260);},3200); }
+    function downloadBlob(blob,name){ var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url;a.download=name;a.rel='noopener';a.style.display='none'; document.body.appendChild(a);a.click();document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(url);},5000); }
+    function csvCell(v){ v=v==null?'':String(v); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+    function toCSV(aoa){ return aoa.map(function(r){return r.map(csvCell).join(',');}).join('\r\n'); }
+    function truncate(s,n){ s=String(s==null?'':s); if(s.length<=n) return s; var cut=s.slice(0,n); var last=cut.charCodeAt(cut.length-1); if(last>=0xD800&&last<=0xDBFF) cut=cut.slice(0,-1); return cut; }
+    function unique(arr){ return arr.filter(function(x,i){return arr.indexOf(x)===i;}); }
+
+    /* ============ CSV 解析（离线） ============ */
+    function detectDelim(text){ var line=text.slice(0,2000).split(/\r?\n/)[0]||''; var c={',':(line.match(/,/g)||[]).length,'\t':(line.match(/\t/g)||[]).length,';':(line.match(/;/g)||[]).length}; var best=',',max=-1; for(var k in c){if(c[k]>max){max=c[k];best=k;}} return best; }
+    function parseCSV(text){ text=text.replace(/^\uFEFF/,''); var delim=detectDelim(text); var rows=[],row=[],field='',i=0,inQ=false,ch; while(i<text.length){ ch=text[i]; if(inQ){ if(ch==='"'){ if(text[i+1]==='"'){field+='"';i+=2;continue;} inQ=false;i++;continue;} field+=ch;i++;continue;} if(ch==='"'){inQ=true;i++;continue;} if(ch===delim){row.push(field);field='';i++;continue;} if(ch==='\r'){i++;continue;} if(ch==='\n'){row.push(field);rows.push(row);row=[];field='';i++;continue;} field+=ch;i++; } if(field.length||row.length){row.push(field);rows.push(row);} return rows; }
+
+    /* ============ 合规扫描（按词去重） ============ */
+    function complianceScan(text, rule){
+      text=String(text==null?'':text);
+      var banned=(rule.banned||[]).slice();
+      var result={};
+      banned.forEach(function(w){
+        if(!w) return;
+        var count=0, firstPos=-1, from=0, idx;
+        while((idx=text.indexOf(w,from))>=0){ count++; if(firstPos<0) firstPos=idx; from=idx+1; }
+        if(count>0){
+          if(!result[w]) result[w]={term:w,count:0,suggestion:t('bcs2_suggestDel').replace('{w}',w)};
+          result[w].count+=count;
+        }
+      });
+      var hits=Object.keys(result).map(function(k){return result[k];});
+      return { hits:hits };
+    }
+
+    /* ============ 模板引擎（确定性） ============ */
+    function deriveBrand(p){
+      if(p.brand) return String(p.brand).trim();
+      var t=String(p.title||'').trim();
+      var m=/^【([^】]+)】/.exec(t); if(m) return m[1];
+      return t.split(/\s+/)[0]||'';
+    }
+    function buildTags(p, rule){
+      var base=(rule.tags||[]).slice();
+      var extra=[];
+      if(p.attr){ var a=String(p.attr).split(/[，,、\s]+/)[0]; if(a) extra.push(a); }
+      if(p.audience){ var u=String(p.audience).split(/[，,、\s]+/)[0]; if(u) extra.push(u); }
+      var tagCount=Math.max(0, parseInt(rule.tagCount,10)||0);
+      var tags=unique(base.concat(extra)).filter(function(x){return String(x).trim()!=='';}).slice(0, tagCount);
+      return tags.map(function(t){ return '#'+t; }).join(' ');
+    }
+    function compose(product, platform, options){
+      var rule=state.rules[platform]||DEFAULT_RULES[platform];
+      if(!rule) throw new Error(t('bcs2_unknownPlatform')+platform);
+      var brand=deriveBrand(product);
+      var scene=((product.audience||product.attr||t('bcs2_sceneDaily')).toString().trim())||t('bcs2_sceneDaily');
+      var promo=product.price? (t('bcs2_promoPrefix')+product.price):'';
+      var map={ brand:brand, selling:(product.selling||product.title||'').toString().trim(), scene:scene, promo:promo, attr:(product.attr||'').toString().trim() };
+      var titleMax=rule.titleMax||60, bodyMax=rule.bodyMax||500;
+      var titleRaw=(rule.titleFormat||'{selling}').replace(/\{(\w+)\}/g,function(m,k){ return map[k]!=null?map[k]:m; }).replace(/\s+/g,' ').trim();
+      var bodyRaw=(rule.structure||['selling']).map(function(k){ return map[k]||''; }).filter(Boolean).join(rule.join||'；');
+      var title=titleRaw, body=bodyRaw, ai=false;
+      if(options&&options.ai){
+        var polished=aiPolish(titleRaw, bodyRaw, platform, rule);
+        title=polished.title; body=polished.body; ai=true;
+      }
+      var titleOver=title.length>titleMax, bodyOver=body.length>bodyMax;
+      title=truncate(title, titleMax);
+      body=truncate(body, bodyMax);
+      var tags=buildTags(product, rule);
+      var comp=complianceScan(title+'\n'+body+'\n'+tags, rule);
+      return { title:title, body:body, tags:tags, ai:ai, hits:comp.hits, titleOver:titleOver, bodyOver:bodyOver, truncated:(titleOver||bodyOver) };
+    }
+    function aiPolish(title, body, platform, rule){
+      var t=title, b=body;
+      if(platform==='小红书'){
+        if(t.indexOf('｜')<0){ var rep=t.replace(/\s+/,'｜'); if(rep!==t) t=rep; }
+        if(b.indexOf('✨')<0 && b.length<(rule.bodyMax||500)-2) b='✨'+b;
+      } else if(platform==='抖音'){
+        if(b.indexOf('🔥')<0 && b.length<(rule.bodyMax||500)-2) b='🔥'+b;
+      } else {
+        if(t.indexOf('，')<0 && t.length<(rule.titleMax||60)-1){ var rep2=t.replace(/\s+/,'，'); if(rep2!==t) t=rep2; }
+      }
+      return { title:t, body:b };
+    }
+
+    /* ============ 导入商品表 ============ */
+    var PROD_FIELDS=[{key:'title',label:'标题'},{key:'selling',label:'卖点'},{key:'attr',label:'属性'},{key:'audience',label:'目标人群'},{key:'price',label:'价格带'},{key:'brand',label:'品牌'}];
+    async function addFiles(list){
+      var files=Array.prototype.slice.call(list||[]); if(!files.length)return;
+      var hdrIdx=Math.max(0,(parseInt($('hdr').value,10)||1)-1);
+      function normRow(r){ return (r||[]).map(function(x){return String(x==null?'':x);}); }
+      var allRaw=[]; var firstCols=null; var firstHeader=null; var headerMismatch=false;
+      for(var f=0;f<files.length;f++){
+        var file=files[f]; var ext=(file.name.split('.').pop()||'').toLowerCase();
+        try{
+          var parsed;
+          if(ext==='csv'||file.type==='text/csv') parsed=parseCSV(await file.text());
+          else { if(typeof XLSX==='undefined') throw new Error(t('bcs2_excelLibMissing')); var wb=XLSX.read(await file.arrayBuffer(),{type:'array'}); parsed=mergeSheets(wb, {header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd HH:MM:SS'}); }
+          if(!parsed||!parsed.length) continue;
+          var cols=normRow(parsed[hdrIdx]).map(function(h){return h.trim();});
+          if(firstCols==null){
+            firstCols=cols; firstHeader=cols.join('|');
+            allRaw=allRaw.concat(parsed.map(normRow));
+          } else {
+            if(cols.join('|')!==firstHeader) headerMismatch=true;
+            for(var ri=hdrIdx+1;ri<parsed.length;ri++){
+              var row=normRow(parsed[ri]);
+              allRaw.push(firstCols.map(function(c){ var ci=cols.indexOf(c); return ci>=0?(row[ci]==null?'':row[ci]):''; }));
+            }
+          }
+        }catch(e){ toast(file.name+t('bcs2_parseFail')+(e&&e.message?e.message:''),'error'); }
+      }
+      if(!allRaw.length){ toast(t('bcs2_noData'),'error'); return; }
+      state.raw=allRaw;
+      state.results=[]; state.editing=null;
+      applyHeader(); autoMap(); applyHeader(); renderMap();
+      $('meta').textContent=t('bcs2_metaImported').replace('{r}',state.products.length).replace('{c}',state.headers.length)+(files.length>1?t('bcs2_metaMultiAlign'):'')+(headerMismatch?t('bcs2_metaMismatch'):'');
+      $('prod-count').textContent=t('bcs2_prodCount').replace('{n}',state.products.length);
+      $('btn-clear').hidden=false;
+      renderTabs(); renderTable(); updateKPIs();
+      toast(headerMismatch?(t('bcs2_multiMismatch').replace('{n}',state.products.length)):(t('bcs2_importedProducts').replace('{n}',state.products.length)), headerMismatch?'info':'success');
+    }
+
+    /* 工作流上游数据自动填充（不覆盖已有手动导入） */
+    function loadUpstreamCopy(payload){
+      if(!payload || !payload.headers || !payload.rows) return;
+      if(state.raw && state.raw.length>0){ toast(t('bcs2_upstreamSkip'),'info'); return; }
+      state.raw = [payload.headers.slice()].concat(payload.rows.map(function(r){ return r.slice(); }));
+      state.results = []; state.editing = null;
+      applyHeader(); autoMap(); applyHeader(); renderMap();
+      $('meta').textContent=t('bcs2_autoFillMeta').replace('{r}',state.products.length).replace('{c}',state.headers.length);
+      $('prod-count').textContent=t('bcs2_prodCount').replace('{n}',state.products.length);
+      $('btn-clear').hidden=false;
+      renderTabs(); renderTable(); updateKPIs();
+      toast(t('bcs2_autoFillToast').replace('{r}',state.products.length),'success');
+    }
+    function applyHeader(){
+      var n=Math.max(1,parseInt($('hdr').value,10)||1), idx=n-1;
+      state.headers=(state.raw[idx]||[]).map(function(h){return String(h==null?'':h).trim();});
+      var rows=[];
+      for(var i=idx+1;i<state.raw.length;i++){ var r=state.raw[i]; if(!r||!r.length) continue; if(r.every(function(c){return c==null||String(c).trim()==='';})) continue; rows.push(r); }
+      var w=state.headers.length;
+      state.products=rows.map(function(r){ var a=r.slice(); while(a.length<w)a.push(''); var o={_raw:a}; PROD_FIELDS.forEach(function(f){ var hi=state.headers.indexOf(state.map[f.key]); o[f.key]=hi>=0?String(a[hi]||''):''; }); return o; });
+    }
+    function autoMap(){
+      var syn={title:['标题','商品名称','商品标题','产品名称','名称','name','title'],selling:['卖点','卖点描述','短描述','selling'],attr:['属性','规格','参数','attr'],audience:['目标人群','人群','受众','audience'],price:['价格带','售价','价格','price'],brand:['品牌','brand']};
+      var headers=state.headers, map={}, used={};
+      function pickOne(list,mode){
+        for(var i=0;i<headers.length;i++){
+          var h=headers[i]; if(used[h]) continue;
+          var hl=h.toLowerCase();
+          for(var j=0;j<list.length;j++){
+            var kw=list[j].toLowerCase();
+            var ok = mode==='exact' ? hl===kw : (mode==='start' ? hl.lastIndexOf(kw,0)===0 : hl.indexOf(kw)>=0);
+            if(ok) return h;
+          }
+        }
+        return '';
+      }
+      PROD_FIELDS.forEach(function(f){
+        var list=syn[f.key]||[];
+        var h=pickOne(list,'exact')||pickOne(list,'start')||pickOne(list,'contains');
+        if(h){ map[f.key]=h; used[h]=true; }
+      });
+      state.map=map;
+    }
+    function renderMap(){
+      var box=$('map');
+      var FL={title:'bcs2_th2',selling:'bcs2_f_selling',attr:'bcs2_f_attr',audience:'bcs2_f_audience',price:'bcs2_f_price',brand:'bcs2_f_brand'};
+      if(!state.headers.length){ box.innerHTML='<div class="hint">'+t('bcs2_firstImport')+'</div>'; return; }
+      box.innerHTML=PROD_FIELDS.map(function(f){
+        var opts='<option value="">'+t('bcs2_noMap')+'</option>'+state.headers.map(function(h){return '<option value="'+escapeHtml(h)+'"'+(state.map[f.key]===h?' selected':'')+'>'+escapeHtml(h)+'</option>';}).join('');
+        return '<div class="map-item"><label>'+t(FL[f.key]||f.label)+'</label><select class="form-select" data-pf="'+f.key+'">'+opts+'</select></div>';
+      }).join('');
+      box.querySelectorAll('select').forEach(function(s){ s.addEventListener('change',function(){ state.map[s.dataset.pf]=s.value; applyHeader(); state.results=[]; renderTabs(); renderTable(); updateKPIs(); }); });
+    }
+
+    /* ============ 平台与规则渲染 ============ */
+    function renderPlatforms(){
+      state.targets=state.targets.filter(function(t){ return state.rules[t]; });
+      var box=$('platforms');
+      box.innerHTML=Object.keys(state.rules).map(function(n){ var on=state.targets.indexOf(n)>=0; return '<button type="button" class="chip'+(on?' active':'')+'" data-p="'+escapeHtml(n)+'">'+escapeHtml(n)+'</button>'; }).join('');
+      box.querySelectorAll('.chip').forEach(function(c){ c.addEventListener('click',function(){ var n=c.dataset.p; var i=state.targets.indexOf(n); if(i>=0)state.targets.splice(i,1); else state.targets.push(n); renderPlatforms(); }); });
+      renderTabs();
+    }
+    function renderTabs(){
+      var tabs=state.targets.slice();
+      if(state.tab&&tabs.indexOf(state.tab)<0) state.tab=tabs[0]||'';
+      if(!tabs.length){ $('tabs').innerHTML='<div class="hint">'+t('bcs2_selectPlatform')+'</div>'; return; }
+      $('tabs').innerHTML=tabs.map(function(t){ var n=state.results.filter(function(r){return r.platform===t;}).length; return '<button type="button" class="tab'+(state.tab===t?' active':'')+'" data-tab="'+escapeHtml(t)+'">'+escapeHtml(t)+'<span class="n">'+n+'</span></button>'; }).join('');
+      $('tabs').querySelectorAll('.tab').forEach(function(b){ b.addEventListener('click',function(){ state.tab=b.dataset.tab; state.vt=null; renderTabs(); renderTable(); }); });
+    }
+
+    /* ============ 生成 ============ */
+    function generate(){
+      if(!state.products.length){ toast(t('bcs2_firstImport2'),'error'); return; }
+      var targets=state.targets.filter(function(t){ return state.rules[t]; });
+      if(!targets.length){ toast(t('bcs2_selectValid'),'error'); return; }
+      var t0=Date.now();
+      var ai=$('opt-ai').checked;
+      var opts={ai:ai};
+      var res=[];
+      for(var i=0;i<state.products.length;i++){
+        var p=state.products[i];
+        for(var j=0;j<targets.length;j++){
+          var pf=targets[j];
+          try{
+            var c=compose(p,pf,opts);
+            res.push({ product:p, platform:pf, title:c.title, body:c.body, tags:c.tags, ai:c.ai, hits:c.hits, titleOver:c.titleOver, bodyOver:c.bodyOver });
+          }catch(e){ toast(t('bcs2_genFail')+pf+' / '+(p.title||'')+'：'+(e&&e.message?e.message:''),'error'); }
+        }
+      }
+      state.results=res;
+      if(targets.indexOf(state.tab)<0) state.tab=targets[0];
+      state.vt=null;
+      renderTabs(); renderTable(); updateKPIs();
+      toast(t('bcs2_generated').replace('{n}',res.length).replace('{ms}',Date.now()-t0), ai?'info':'success');
+      // 工作流回传：多平台文案表结构化数据
+      var copyRows = res.map(function(r){
+        var bad=(r.hits&&r.hits.length)||r.titleOver||r.bodyOver;
+        var hitText=bad?(t('bcs2_hitPrefix')+(r.hits||[]).map(function(h){return h.term+'('+h.count+')';}).join('/')):t('bcs2_pass');
+        return [(r.product&&r.product.title)||'', r.platform, r.title, r.body, r.tags, hitText, r.ai?t('bcs2_aiNeedConfirm'):''];
+      });
+      notifyWorkflow({ summary: t('bcs2_wfSummary').replace('{n}',res.length), headers: [t('bcs2_wfTh1'),t('bcs2_wfTh2'),t('bcs2_wfTh3'),t('bcs2_wfTh4'),t('bcs2_wfTh5'),t('bcs2_wfTh6'),t('bcs2_wfTh7')], rows: copyRows });
+    }
+    function updateKPIs(){
+      $('kpi-prod').textContent=state.products.length;
+      $('kpi-total').textContent=state.results.length;
+      $('kpi-total-sub').textContent=t('bcs2_platforms').replace('{n}',state.targets.length);
+      var bad=state.results.filter(function(r){ return (r.hits&&r.hits.length)||r.titleOver||r.bodyOver; }).length;
+      var ai=state.results.filter(function(r){ return r.ai; }).length;
+      $('kpi-bad').textContent=bad;
+      $('kpi-ai').textContent=ai;
+      $('res-count').textContent=state.results.length?(t('bcs2_countItems').replace('{n}',state.results.length)):'';
+      var has=state.results.length>0;
+      $('btn-export-xlsx').disabled=!has; $('btn-export-zip').disabled=!has;
+    }
+
+    /* ============ 结果表（虚拟滚动） ============ */
+    function curRows(){ return state.results.filter(function(r){ return r.platform===state.tab; }); }
+    function renderTable(opts){
+      opts=opts||{};
+      var headers=[t('bcs2_th1'),t('bcs2_th2'),t('bcs2_th3'),t('bcs2_th4'),t('bcs2_th5')];
+      function renderRow(i){
+        var r=curRows()[i]; if(!r) return '';
+        var bad=(r.hits&&r.hits.length)||r.titleOver||r.bodyOver;
+        var comp=bad?(t('bcs2_hit').replace('{n}',r.hits?r.hits.length:0).replace('{over}',(r.titleOver?t('bcs2_titleOver'):'')+(r.bodyOver?t('bcs2_bodyOver'):''))):t('bcs2_pass');
+        if(r.ai) comp+=' · AI';
+        return '<tr class="clickable"><td>'+escapeHtml((r.product.title||'').slice(0,16))+'</td>'+
+          '<td'+(r.titleOver?' class="bad"':'')+'>'+escapeHtml(r.title)+'</td>'+
+          '<td>'+escapeHtml(r.body)+'</td>'+
+          '<td>'+escapeHtml(r.tags)+'</td>'+
+          '<td'+(bad?' class="bad"':'')+'>'+escapeHtml(comp)+'</td></tr>';
+      }
+      if(!state.vt){ state.vt=createVirtual($('vt'),function(){return headers;},function(){return curRows();},renderRow,onRow); }
+      if(opts.reset!==false) state.vt.reset();
+      state.vt.update(headers,curRows(),renderRow);
+    }
+    function onRow(i){ var r=curRows()[i]; if(!r)return; openEdit(r); }
+    function createVirtual(el,getH,getR,renderRow,onClick){
+      var ROW=30,OVER=6;
+      var self=el.__vtSelf;
+      if(!self){
+        self=el.__vtSelf={st:0,raf:0,inst:null};
+        el.addEventListener('scroll',function(){ self.st=el.scrollTop; if(!self.raf) self.raf=requestAnimationFrame(function(){ self.raf=0; if(self.inst) self.inst.draw(); }); },{passive:true});
+      }
+      function draw(){ var ins=self.inst; if(!ins) return; var headers=ins.H(),rows=ins.R(),st=self.st; var h=el.clientHeight||420; var total=rows.length; var start=Math.max(0,Math.floor(st/ROW)-OVER); var end=Math.min(total,start+Math.ceil(h/ROW)+OVER*2);
+        var html='<table class="vt"><thead><tr>'+headers.map(function(x){return '<th>'+escapeHtml(x)+'</th>';}).join('')+'</tr></thead><tbody>';
+        if(start>0) html+='<tr style="height:'+(start*ROW)+'px"><td colspan="'+Math.max(1,headers.length)+'"></td></tr>';
+        for(var i=start;i<end;i++) html+=ins.RR(i);
+        if(end<total) html+='<tr style="height:'+((total-end)*ROW)+'px"><td colspan="'+Math.max(1,headers.length)+'"></td></tr>';
+        html+='</tbody></table>';
+        el.innerHTML=total?html:'<div style="padding:20px;color:var(--text-muted);text-align:center;">'+t('bcs2_noDataRow')+'</div>';
+        if(ins.OC){ var trs=el.querySelectorAll('tbody tr.clickable'); for(var k=0;k<trs.length;k++){ (function(idx){trs[k].addEventListener('click',function(){ins.OC(idx);});})(start+k); } }
+      }
+      self.inst={H:getH,R:getR,RR:renderRow,OC:onClick,draw:draw};
+      return { draw:draw,
+        update:function(h,r,rr){ var ins=self.inst; ins.H=function(){return h;}; ins.R=function(){return r;}; ins.RR=rr; self.st=el.scrollTop||0; draw(); },
+        reset:function(){ self.st=0; if(el.scrollTop) el.scrollTop=0; } };
+    }
+
+    /* ============ 编辑 + 复检 ============ */
+    function openEdit(r){
+      if(!r) return;
+      state.editing=r;
+      $('ed-title').value=r.title||''; $('ed-body').value=r.body||''; $('ed-tags').value=r.tags||'';
+      $('modal-title').textContent=t('bcs2_editModalFor').replace('{p}',r.platform).replace('{t}',(r.product&&r.product.title)||'');
+      renderEditWarn(); $('modal').classList.add('show');
+    }
+    function renderEditWarn(){
+      var r=state.editing; if(!r)return;
+      var rule=state.rules[r.platform]||DEFAULT_RULES[r.platform];
+      var title=$('ed-title').value||'', body=$('ed-body').value||'', tags=$('ed-tags').value||'';
+      var comp=complianceScan(title+'\n'+body+'\n'+tags,rule);
+      var warns=[];
+      comp.hits.forEach(function(h){ warns.push(t('bcs2_bannedHit').replace('{w}',h.term).replace('{n}',h.count).replace('{s}',h.suggestion)); });
+      if(title.length>(rule.titleMax||60)) warns.push(t('bcs2_titleLen').replace('{a}',title.length).replace('{b}',rule.titleMax||60));
+      if(body.length>(rule.bodyMax||500)) warns.push(t('bcs2_bodyLen').replace('{a}',body.length).replace('{b}',rule.bodyMax||500));
+      $('ed-warn').innerHTML=warns.map(function(w){return '<div class="warn-item">⚠️ '+escapeHtml(w)+'</div>';}).join('');
+    }
+    function saveEdit(){
+      var r=state.editing; if(!r)return;
+      r.title=$('ed-title').value||''; r.body=$('ed-body').value||''; r.tags=$('ed-tags').value||'';
+      var rule=state.rules[r.platform]||DEFAULT_RULES[r.platform];
+      var comp=complianceScan(r.title+'\n'+r.body+'\n'+r.tags,rule);
+      r.hits=comp.hits;
+      r.titleOver=r.title.length>(rule.titleMax||60);
+      r.bodyOver=r.body.length>(rule.bodyMax||500);
+      $('modal').classList.remove('show'); renderTable({reset:false}); updateKPIs(); toast(t('bcs2_savedRecheck'),'success');
+    }
+
+    /* ============ 导出 ============ */
+    function sanitizeSheetName(s){ return String(s||'').replace(/[\\\/\?\*\[\]:]/g,'_').slice(0,28) || 'Sheet'; }
+    function buildAoa(platform){
+      var rows=state.results.filter(function(r){return r.platform===platform;});
+      var aoa=[[t('bcs2_th1'),t('bcs2_th2'),t('bcs2_th3'),t('bcs2_th4'),t('bcs2_th5'),t('bcs2_thAi')]];
+      rows.forEach(function(r){
+        var bad=(r.hits&&r.hits.length)||r.titleOver||r.bodyOver;
+        var hitText=bad?(t('bcs2_hitPrefix')+(r.hits||[]).map(function(h){return h.term+'('+h.count+')';}).join('/')):t('bcs2_pass');
+        aoa.push([(r.product&&r.product.title)||'',r.title,r.body,r.tags,hitText,r.ai?t('bcs2_aiNeedConfirm'):'']);
+      });
+      return aoa;
+    }
+    function exportXLSX(){
+      if(!state.results.length)return;
+      if(typeof XLSX==='undefined'){ toast(t('bcs2_excelExportMissing'),'error'); return; }
+      var wb=XLSX.utils.book_new();
+      var platforms=unique(state.results.map(function(r){return r.platform;}));
+      platforms.forEach(function(pf){ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(buildAoa(pf)),sanitizeSheetName(pf)); });
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([[t('bcs2_ruleSnapshot')],[JSON.stringify({rules:state.rules,targets:state.targets},null,2)]]),t('bcs2_ruleSheet'));
+      var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+      downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'多平台文案-'+stamp()+'.xlsx');
+      toast(t('bcs2_exportedXlsx'),'success');
+    }
+    async function exportZip(){
+      if(!state.results.length)return;
+      if(typeof JSZip==='undefined'){ toast(t('bcs2_zipLibMissing'),'error'); return; }
+      var zip=new JSZip();
+      var platforms=unique(state.results.map(function(r){return r.platform;}));
+      platforms.forEach(function(pf){ zip.file(pf+'.csv','\ufeff'+toCSV(buildAoa(pf))); });
+      zip.file('规则.json',JSON.stringify({rules:state.rules,targets:state.targets},null,2));
+      var blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+      downloadBlob(blob,'多平台文案-'+stamp()+'.zip');
+      toast(t('bcs2_zipped'),'success');
+    }
+
+    /* ============ 规则编辑 ============ */
+    function editRules(){
+      var txt=prompt(t('bcs2_editRulesPrompt'), JSON.stringify(state.rules,null,2));
+      if(!txt)return;
+      try{
+        var o=JSON.parse(txt);
+        if(!o||typeof o!=='object'||!Object.keys(o).length) throw new Error(t('bcs2_rulesEmpty'));
+        Object.keys(o).forEach(function(k){
+          var r=o[k]; if(!r||typeof r!=='object') throw new Error(t('bcs2_ruleInvalid').replace('{k}',k));
+          r.name=r.name||k;
+          r.titleMax=parseInt(r.titleMax,10)||60;
+          r.bodyMax=parseInt(r.bodyMax,10)||500;
+          r.tagCount=Math.max(0,parseInt(r.tagCount,10)||0);
+          r.banned=Array.isArray(r.banned)?r.banned:[];
+          r.structure=Array.isArray(r.structure)&&r.structure.length?r.structure:['selling'];
+          r.titleFormat=r.titleFormat||'{selling}';
+          r.join=r.join||'；';
+        });
+        state.rules=o;
+        state.targets=state.targets.filter(function(t){return state.rules[t];});
+        state.results=[]; state.tab='';
+        saveRules(); renderPlatforms(); renderTable(); updateKPIs();
+        toast(t('bcs2_rulesUpdated'),'success');
+      }catch(e){ toast(t('bcs2_jsonFail')+(e&&e.message?e.message:''),'error'); }
+    }
+
+    /* ============ 主题 / 绑定 / 初始化 ============ */
+    function initTheme(){ var label=$('theme-label'); function sync(){var th=document.documentElement.getAttribute('data-theme')||'dark'; if(label)label.textContent=th==='dark'?t('bcs2_themeDark'):t('bcs2_themeLight');} sync(); document.addEventListener('theme:changed',sync); var b=$('theme-toggle-btn'); if(b)b.addEventListener('click',function(){if(window.ThemeManager)window.ThemeManager.toggleTheme();}); }
+    function bind(){
+      var zone=$('zone'), fi=$('file');
+      zone.addEventListener('click',function(){fi.click();}); zone.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click();}});
+      ['dragenter','dragover'].forEach(function(ev){zone.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();zone.classList.add('dragover');});});
+      ['dragleave','drop'].forEach(function(ev){zone.addEventListener(ev,function(e){e.preventDefault();e.stopPropagation();zone.classList.remove('dragover');});});
+      zone.addEventListener('drop',function(e){var dt=e.dataTransfer; if(dt&&dt.files&&dt.files.length)addFiles(dt.files);}); fi.addEventListener('change',function(){addFiles(fi.files); fi.value='';});
+      $('hdr').addEventListener('change',function(){ if(state.raw.length){ applyHeader(); state.results=[]; renderMap(); renderTable(); updateKPIs(); $('meta').textContent=t('bcs2_metaImportedShort').replace('{r}',state.products.length); $('prod-count').textContent=t('bcs2_prodCount').replace('{n}',state.products.length); } });
+      $('btn-clear').addEventListener('click',function(){
+        state.products=[];state.headers=[];state.raw=[];state.results=[];state.editing=null;state.vt=null;
+        $('meta').textContent=t('bcs2_notImported'); $('prod-count').textContent=''; $('btn-clear').hidden=true;
+        $('modal').classList.remove('show');
+        renderMap(); renderTabs(); renderTable(); updateKPIs();
+      });
+      $('btn-gen').addEventListener('click',generate);
+      $('btn-export-xlsx').addEventListener('click',exportXLSX);
+      $('btn-export-zip').addEventListener('click',exportZip);
+      $('btn-edit-rules').addEventListener('click',editRules);
+      $('btn-copy-rules').addEventListener('click',function(){ copyText(JSON.stringify(state.rules,null,2),t('bcs2_rulesCopied')); });
+      $('modal-close').addEventListener('click',function(){$('modal').classList.remove('show');});
+      $('ed-cancel').addEventListener('click',function(){$('modal').classList.remove('show');});
+      $('ed-save').addEventListener('click',saveEdit);
+      ['ed-title','ed-body','ed-tags'].forEach(function(id){ $(id).addEventListener('input',renderEditWarn); });
+      $('modal').addEventListener('click',function(e){ if(e.target===$('modal')) $('modal').classList.remove('show'); });
+      // AI 与本地模式联动（本工具始终不上传，AI 是本地离线模拟）
+      $('opt-ai').addEventListener('change',function(){
+        if(this.checked) toast(t('bcs2_aiLocal'),'info');
+      });
+    }
+    function copyText(txt,msg){ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){toast(msg,'success');},function(){prompt(t('bcs2_copyPrompt'),txt);}); else prompt(t('bcs2_copyPrompt'),txt); }
+
+    function init(){
+      initTheme(); renderPlatforms(); renderMap(); bind(); renderTable(); updateKPIs();
+      WorkflowBridge.init({ tool: 'copy-studio' });
+      window.__toolionDemoImporter = addFiles;
+      WorkflowBridge.onDataReceived(function(payload){ loadUpstreamCopy(payload); });
+      if('serviceWorker' in navigator && location.protocol==='https:'){
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('/batch-copy-studio/sw.js',{scope:'/batch-copy-studio/'}).catch(function(){}); });
+      }
+    }
+
+    /* ============ 对外 API ============ */
+    window.BatchCopyStudio={
+      version:'1.1.0',
+      defaultRules:DEFAULT_RULES,
+      generate:function(product, platform, options){
+        var rule=state.rules[platform]||DEFAULT_RULES[platform];
+        if(!rule) throw new Error(t('bcs2_unknownPlatform')+platform);
+        var p=Object.assign({title:'',selling:'',attr:'',audience:'',price:'',brand:''},product||{});
+        var brand=p.brand||deriveBrand(p);
+        var scene=((p.audience||p.attr||t('bcs2_sceneDaily')).toString().trim())||t('bcs2_sceneDaily');
+        var promo=p.price?(t('bcs2_promoPrefix')+p.price):'';
+        var map={brand:brand,selling:(p.selling||p.title||'').toString().trim(),scene:scene,promo:promo,attr:(p.attr||'').toString().trim()};
+        var titleMax=rule.titleMax||60, bodyMax=rule.bodyMax||500;
+        var titleRaw=(rule.titleFormat||'{selling}').replace(/\{(\w+)\}/g,function(m,k){return map[k]!=null?map[k]:m;}).replace(/\s+/g,' ').trim();
+        var bodyRaw=(rule.structure||['selling']).map(function(k){return map[k]||'';}).filter(Boolean).join(rule.join||'；');
+        var title=titleRaw, body=bodyRaw, ai=false;
+        if(options&&options.ai){ var pol=aiPolish(titleRaw,bodyRaw,platform,rule); title=pol.title; body=pol.body; ai=true; }
+        var titleOver=title.length>titleMax, bodyOver=body.length>bodyMax;
+        title=truncate(title,titleMax); body=truncate(body,bodyMax);
+        var tags=buildTags(p,rule);
+        var comp=complianceScan(title+'\n'+body+'\n'+tags,rule);
+        return { title:title, body:body, tags:tags, ai:ai, hits:comp.hits, titleOver:titleOver, bodyOver:bodyOver, truncated:(titleOver||bodyOver) };
+      },
+      complianceScan:complianceScan
+    };
+
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  })();
+  </script>
+
+  <script src="../../assets/footer.js"></script>
+  <script src="../batch-workspace/assets/workflow-bridge.js"></script>
+  <script src="../batch-workspace/demo-loader.js"></script>
+</body>
+</html>

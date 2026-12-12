@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="index, follow" />
+  <title>Toolion 财务工作区 - 财务数据不出本机</title>
+  <meta name="description" content="本地财务代账工作区：把 OCR、SKU 清洗、对账、利润测算、数据脱敏串成月度流水对账、发票核对、客户汇总、外发脱敏工作流，数据不上传。" />
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+<script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        bfw_back: '返回主页', bfw_title: 'Toolion 财务工作区', bfw_navsub: '财务数据不出本机 · 月度对账一键跑完',
+        bfw_switch: '切换工作区', bfw_switchTitle: '切换到电商工作区',
+        bfw_themeToggle: '切换主题', bfw_themeDark: '暗色', bfw_themeLight: '亮色',
+        bfw_h1: '财务代账工作区：把财务工具串成一条月度流程',
+        bfw_head_sub: '在一个项目里按顺序打开工具，每个工具的结果自动传给下一个：导入流水/发票 → 清洗 → 对账/核对 → 脱敏外发。数据只在本机流转，不上传、不落盘。',
+        bfw_privacy: '财务数据不外传 · 只在本机流转',
+        bfw_myprojects: '我的财务项目', bfw_newproject: '+ 新建项目',
+        bfw_filterClient_ph: '按客户名筛选', bfw_filterPeriod_ph: '按月份(2025-03)',
+        bfw_allStatus: '全部状态', bfw_statusDoneOpt: '已完成', bfw_statusDoingOpt: '进行中',
+        bfw_batchExport: '批量导出摘要', bfw_batchDel: '批量删除',
+        bfw_projectEmpty: '还没有项目，点「新建项目」或从下方模板一键创建。',
+        bfw_noMatch: '没有符合筛选条件的项目', bfw_noProjectShort: '还没有项目，点新建或从模板创建',
+        bfw_tplTitle: '财务工作流模板', bfw_detailTitle: '项目详情',
+        bfw_runWorkflow: '▶ 运行工作流', bfw_addStep: '+ 添加步骤', bfw_delProject: '删除项目', bfw_backToList: '← 返回列表',
+        bfw_newModalTitle: '新建财务项目', bfw_newNameLabel: '项目名称', bfw_newNamePh: '例如：2025年3月对账-客户A',
+        bfw_newClientLabel: '客户名（可选）', bfw_newClientPh: '例如：XX有限公司',
+        bfw_newPeriodLabel: '所属期间（可选）', bfw_newPeriodPh: '例如：2025-03',
+        bfw_newTplLabel: '从模板创建（可选）', bfw_cancel: '取消', bfw_create: '创建',
+        bfw_addStepTitle: '添加步骤', bfw_selectTool: '选择工具', bfw_add: '添加',
+        bfw_previewTitle: '步骤结果', bfw_close: '关闭', bfw_downloadCsv: '下载 CSV',
+        bfw_noscriptTitle: '需要启用 JavaScript', bfw_noscriptBody: '工作区依赖浏览器本地存储，需要启用 JavaScript。',
+        bfw_saveFail: '保存失败：', bfw_storageFull: '本地存储空间不足，结果未持久化（可导出 CSV 保存）',
+        bfw_stepError: '步骤出错：', bfw_unknownError: '未知错误', bfw_stepDonePrefix: '步骤完成：',
+        bfw_noClient: '未指定客户', bfw_stepsDone: '{n} 个步骤 · {m} 已完成', bfw_custom: '自定义', bfw_blankProject: '空白项目',
+        bfw_noSteps: '还没有步骤，点右上角「+ 添加步骤」把工具加进来。',
+        bfw_statusDone: '已完成', bfw_statusDoing: '进行中', bfw_statusError: '出错', bfw_statusPending: '未开始',
+        bfw_openTool: '打开工具', bfw_viewResult: '查看结果', bfw_rerun: '重跑', bfw_deleteStepTitle: '删除该步骤',
+        bfw_confirmDelStep: '删除该步骤？其后步骤的结果会被清空。',
+        bfw_noStepResult: '该步骤暂无结果', bfw_stepResult: '步骤结果', bfw_previewRows: '共 {n} 行，预览前 {m} 行',
+        bfw_toolUnregistered: '工具未注册', bfw_noChannel: '当前浏览器不支持跨页通信，请手动点工具内「完成并回传」',
+        bfw_unnamed: '未命名项目', bfw_converted: '已转为真实项目，可以开始用你自己的数据', bfw_demoRemoved: '示例项目已移除',
+        bfw_stepAdded: '已添加步骤：', bfw_confirmDeleteProject: '删除项目「{name}」？所有步骤结果将被清除，此操作不可撤销。',
+        bfw_projectDeleted: '项目已删除', bfw_allDone: '所有步骤已完成 ✓',
+        bfw_runHint: '依次打开每个工具（已带财务版参数），导入银行流水/发票/凭证，处理完成后点工具内的「完成并回传」，结果会自动传给下一步。',
+        bfw_confirmRerun: '重新运行会清除所有未完成步骤的结果，继续？', bfw_openingStep: '正在打开第 1 步：',
+        bfw_nextStep: '进入下一步：', bfw_allComplete: '🎉 财务工作流全部完成！',
+        bfw_allCompleteHint: '，可在每一步点「查看结果」预览，或「重跑」某一步。',
+        bfw_runHintLabel: '运行提示：', bfw_allCompleteLabel: '✓ 工作流全部完成',
+        bfw_noExport: '没有可导出的项目', bfw_csvProject: '项目名称', bfw_csvClient: '客户名', bfw_csvPeriod: '期间',
+        bfw_csvTemplate: '模板', bfw_csvSteps: '步骤数', bfw_csvDone: '已完成', bfw_csvUpdated: '更新时间',
+        bfw_exportedSummary: '已导出 {n} 个项目摘要', bfw_selectFirst: '请先勾选项目',
+        bfw_confirmBatchDelete: '删除选中的 {n} 个项目？此操作不可撤销。', bfw_deletedBatch: '已删除 {n} 个项目',
+        bfw_nameRequired: '请填写项目名称',
+        bfw_tool_ocr_name: '导入流水/发票', bfw_tool_ocr_desc: 'OCR + 结构化字段',
+        bfw_tool_sku_name: '凭证表清洗', bfw_tool_sku_desc: '清洗/多 sheet 合并/税号标准化',
+        bfw_tool_recon_name: '对账 / 发票核对', bfw_tool_recon_desc: '双边匹配 + 金额/日期容差',
+        bfw_tool_reconinv_name: '发票核对', bfw_tool_reconinv_desc: '按发票号 + 金额核对',
+        bfw_tool_profit_name: '税负 / 毛利测算', bfw_tool_profit_desc: '增值税/附加税/所得税',
+        bfw_tool_mask_name: '财务数据脱敏', bfw_tool_mask_desc: '公司名/账号/金额区间化',
+        bfw_tpl_monthly_name: '月度流水对账', bfw_tpl_monthly_desc: '银行流水 + 账面凭证 → 对账 → 底稿 → 脱敏',
+        bfw_tpl_invoice_name: '批量发票核对', bfw_tpl_invoice_desc: '税局明细 + 内部收票 → 缺票/重票/金额不符 → 差异清单',
+        bfw_tpl_client_name: '代账客户汇总', bfw_tpl_client_desc: '多 sheet 合并 + 清洗 → 总表',
+        bfw_tpl_mask_name: '数据外发脱敏', bfw_tpl_mask_desc: '公司名/账号/金额区间化 → 脱敏表'
+      };
+      var en = {
+        bfw_back: 'Back to Home', bfw_title: 'Toolion Finance Workspace', bfw_navsub: 'Finance data stays on this device · monthly reconciliation in one run',
+        bfw_switch: 'Switch Workspace', bfw_switchTitle: 'Switch to E-commerce Workspace',
+        bfw_themeToggle: 'Toggle theme', bfw_themeDark: 'Dark', bfw_themeLight: 'Light',
+        bfw_h1: 'Finance bookkeeping workspace: chain finance tools into one monthly workflow',
+        bfw_head_sub: 'Open tools in order inside one project; each tool\'s result is passed to the next: import statements/invoices → clean → reconcile/verify → mask for export. Data flows only on this device, never uploaded or written to disk.',
+        bfw_privacy: 'Finance data never leaves this device · flows locally only',
+        bfw_myprojects: 'My Finance Projects', bfw_newproject: '+ New Project',
+        bfw_filterClient_ph: 'Filter by client name', bfw_filterPeriod_ph: 'By month (2025-03)',
+        bfw_allStatus: 'All statuses', bfw_statusDoneOpt: 'Completed', bfw_statusDoingOpt: 'In progress',
+        bfw_batchExport: 'Batch export summary', bfw_batchDel: 'Batch delete',
+        bfw_projectEmpty: 'No projects yet. Click "New Project" or create one from a template below.',
+        bfw_noMatch: 'No projects match the filters', bfw_noProjectShort: 'No projects yet; create one or use a template',
+        bfw_tplTitle: 'Finance Workflow Templates', bfw_detailTitle: 'Project Details',
+        bfw_runWorkflow: '▶ Run Workflow', bfw_addStep: '+ Add Step', bfw_delProject: 'Delete Project', bfw_backToList: '← Back to List',
+        bfw_newModalTitle: 'New Finance Project', bfw_newNameLabel: 'Project name', bfw_newNamePh: 'e.g. March 2025 reconciliation - Client A',
+        bfw_newClientLabel: 'Client name (optional)', bfw_newClientPh: 'e.g. XX Co., Ltd.',
+        bfw_newPeriodLabel: 'Period (optional)', bfw_newPeriodPh: 'e.g. 2025-03',
+        bfw_newTplLabel: 'Create from template (optional)', bfw_cancel: 'Cancel', bfw_create: 'Create',
+        bfw_addStepTitle: 'Add Step', bfw_selectTool: 'Select tool', bfw_add: 'Add',
+        bfw_previewTitle: 'Step Result', bfw_close: 'Close', bfw_downloadCsv: 'Download CSV',
+        bfw_noscriptTitle: 'JavaScript required', bfw_noscriptBody: 'The workspace relies on browser local storage and requires JavaScript.',
+        bfw_saveFail: 'Save failed: ', bfw_storageFull: 'Local storage is full; results were not persisted (export CSV to keep them)',
+        bfw_stepError: 'Step error: ', bfw_unknownError: 'Unknown error', bfw_stepDonePrefix: 'Step complete: ',
+        bfw_noClient: 'No client specified', bfw_stepsDone: '{n} steps · {m} completed', bfw_custom: 'Custom', bfw_blankProject: 'Blank project',
+        bfw_noSteps: 'No steps yet. Click "+ Add Step" at the top right to add tools.',
+        bfw_statusDone: 'Completed', bfw_statusDoing: 'In progress', bfw_statusError: 'Error', bfw_statusPending: 'Not started',
+        bfw_openTool: 'Open tool', bfw_viewResult: 'View result', bfw_rerun: 'Rerun', bfw_deleteStepTitle: 'Delete this step',
+        bfw_confirmDelStep: 'Delete this step? Results of the following steps will be cleared.',
+        bfw_noStepResult: 'This step has no result yet', bfw_stepResult: 'Step Result', bfw_previewRows: '{n} rows total, previewing first {m}',
+        bfw_toolUnregistered: 'Tool not registered', bfw_noChannel: 'This browser does not support cross-tab messaging; please click "Done and send back" inside the tool',
+        bfw_unnamed: 'Untitled project', bfw_converted: 'Converted to a real project; you can start using your own data', bfw_demoRemoved: 'Demo project removed',
+        bfw_stepAdded: 'Step added: ', bfw_confirmDeleteProject: 'Delete project "{name}"? All step results will be cleared. This cannot be undone.',
+        bfw_projectDeleted: 'Project deleted', bfw_allDone: 'All steps completed ✓',
+        bfw_runHint: 'Open each tool in turn (with finance-mode params), import bank statements/invoices/vouchers, then click "Done and send back" inside the tool; results are passed to the next step automatically.',
+        bfw_confirmRerun: 'Rerunning will clear results of all unfinished steps. Continue?', bfw_openingStep: 'Opening step 1: ',
+        bfw_nextStep: 'Next step: ', bfw_allComplete: '🎉 Finance workflow fully completed!',
+        bfw_allCompleteHint: ', you can preview with "View result" on each step, or "Rerun" a step.',
+        bfw_runHintLabel: 'Run hint: ', bfw_allCompleteLabel: '✓ Workflow fully completed',
+        bfw_noExport: 'No projects to export', bfw_csvProject: 'Project', bfw_csvClient: 'Client', bfw_csvPeriod: 'Period',
+        bfw_csvTemplate: 'Template', bfw_csvSteps: 'Steps', bfw_csvDone: 'Completed', bfw_csvUpdated: 'Updated',
+        bfw_exportedSummary: 'Exported {n} project summaries', bfw_selectFirst: 'Please select projects first',
+        bfw_confirmBatchDelete: 'Delete the {n} selected projects? This cannot be undone.', bfw_deletedBatch: 'Deleted {n} projects',
+        bfw_nameRequired: 'Please enter a project name',
+        bfw_tool_ocr_name: 'Import statements/invoices', bfw_tool_ocr_desc: 'OCR + structured fields',
+        bfw_tool_sku_name: 'Voucher cleaning', bfw_tool_sku_desc: 'Clean / merge sheets / normalize tax IDs',
+        bfw_tool_recon_name: 'Reconcile / invoice check', bfw_tool_recon_desc: 'Two-sided matching + amount/date tolerance',
+        bfw_tool_reconinv_name: 'Invoice check', bfw_tool_reconinv_desc: 'Match by invoice number + amount',
+        bfw_tool_profit_name: 'Tax / gross margin', bfw_tool_profit_desc: 'VAT / surtax / income tax',
+        bfw_tool_mask_name: 'Finance data masking', bfw_tool_mask_desc: 'Company name/account/amount ranges',
+        bfw_tpl_monthly_name: 'Monthly statement reconciliation', bfw_tpl_monthly_desc: 'Bank statements + book vouchers → reconcile → worksheet → mask',
+        bfw_tpl_invoice_name: 'Batch invoice check', bfw_tpl_invoice_desc: 'Tax authority details + internal receipts → missing/duplicate/amount mismatch → diff list',
+        bfw_tpl_client_name: 'Bookkeeping client summary', bfw_tpl_client_desc: 'Merge sheets + clean → master table',
+        bfw_tpl_mask_name: 'Data export masking', bfw_tpl_mask_desc: 'Company name/account/amount ranges → masked table'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    :root{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;--shadow:0 1px 3px 0 rgb(0 0 0/.08),0 1px 2px -1px rgb(0 0 0/.06);--shadow-md:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.08);--radius:14px;--ring-focus:rgba(59,130,246,.15);--transition:all .3s cubic-bezier(.4,0,.2,1);}
+    [data-theme="light"]{--bg:#f8fafc;--surface:#fff;--surface-elev:#f1f5f9;--text:#0f172a;--text-muted:#64748b;--border:#e2e8f0;--accent:#3b82f6;--accent-hover:#2563eb;--accent-light:#eff6ff;--success:#22c55e;--warning:#b45309;--danger:#ef4444;}
+    [data-theme="dark"]{--bg:#0f172a;--surface:#1e293b;--surface-elev:#334155;--text:#f8fafc;--text-muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-hover:#3b82f6;--accent-light:#1e3a8a;--success:#4ade80;--warning:#fbbf24;--danger:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);--shadow-md:0 4px 6px -1px rgb(0 0 0/.4);--ring-focus:rgba(96,165,250,.35);}
+    html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+    body{min-height:100vh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;}
+    #site-footer{margin-top:auto;}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 10% 20%,rgba(59,130,246,.06) 0%,transparent 40%),radial-gradient(circle at 90% 80%,rgba(139,92,246,.04) 0%,transparent 40%);}
+    .navbar{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+    .navbar-inner{max-width:1200px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;}
+    .nav-back{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);text-decoration:none;cursor:pointer;transition:var(--transition);flex-shrink:0;}
+    .nav-back:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .nav-icon{width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .nav-icon img{width:100%;height:100%;object-fit:contain;}
+    .nav-brand{flex:1;min-width:0;display:flex;flex-direction:column;}
+    .nav-title{font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .nav-subtitle{font-size:.72rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .nav-switch{font-size:12.5px;font-weight:600;color:var(--accent);text-decoration:none;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);white-space:nowrap;flex-shrink:0;}
+    .nav-switch:hover{background:var(--accent-light);}
+    .theme-toggle-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition);background:var(--surface);border:1px solid var(--border);color:var(--text-muted);font-family:inherit;white-space:nowrap;flex-shrink:0;}
+    .theme-toggle-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .theme-toggle-btn svg{width:15px;height:15px;}
+    .wrap{width:100%;max-width:1200px;margin:0 auto;padding:28px 20px 40px;position:relative;z-index:1;flex:1 1 auto;}
+    .page-head{margin-bottom:22px;}
+    .page-head h1{font-size:clamp(1.35rem,2.6vw,1.9rem);line-height:1.3;margin:0 0 8px;letter-spacing:-.01em;}
+    .page-head .sub{margin:0;color:var(--text-muted);font-size:15px;line-height:1.65;}
+    .privacy-pill{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--accent-light);color:var(--accent);border:1px solid var(--border);}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0;}
+    .card+.card{margin-top:20px;}
+    .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+    .card-title{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+    .card-title .step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;}
+    .head-actions{display:flex;gap:6px;flex-wrap:wrap;}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:9px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;border:1px solid transparent;transition:var(--transition);white-space:nowrap;}
+    .btn:disabled{opacity:.45;cursor:not-allowed;}
+    .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .btn-primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);}
+    .btn-secondary{background:var(--surface-elev);color:var(--text);border-color:var(--border);}
+    .btn-secondary:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+    .btn-ghost{background:transparent;color:var(--text-muted);border-color:transparent;}
+    .btn-ghost:hover:not(:disabled){color:var(--accent);background:var(--accent-light);}
+    .btn-sm{padding:6px 12px;font-size:12.5px;border-radius:8px;}
+    .hint{font-size:12px;color:var(--text-muted);}
+    .field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+    .field>label{font-size:12px;font-weight:600;color:var(--text-muted);}
+    .form-input{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:var(--transition);}
+    .form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring-focus);background:var(--surface);}
+    .nl-box{display:flex;flex-direction:column;gap:10px;}
+    .nl-input{width:100%;min-height:70px;resize:vertical;padding:12px 14px;border-radius:11px;border:1px solid var(--border);background:var(--surface-elev);color:var(--text);font-size:14.5px;font-family:inherit;line-height:1.6;outline:none;transition:var(--transition);}
+    .nl-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring-focus);}
+    .nl-parse-card{border:1px dashed var(--border);border-radius:12px;background:var(--surface-elev);padding:14px 16px;margin-top:10px;}
+    .nl-parse-card .row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;}
+    .nl-parse-card .row span:first-child{color:var(--text-muted);}
+    .project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+    .project-card{border:1px solid var(--border);border-radius:12px;background:var(--surface-elev);padding:16px;cursor:pointer;transition:var(--transition);display:flex;flex-direction:column;gap:10px;}
+    .project-card:hover{border-color:var(--accent);background:var(--accent-light);}
+    .project-card h3{font-size:15px;font-weight:700;}
+    .project-card .meta{font-size:12px;color:var(--text-muted);display:flex;justify-content:space-between;gap:8px;}
+    .progress-mini{height:6px;border-radius:999px;background:var(--border);overflow:hidden;}
+    .progress-mini-fill{height:100%;background:var(--accent);border-radius:999px;transition:width .3s;}
+    .empty-tip{text-align:center;color:var(--text-muted);font-size:13px;padding:36px 0 8px;}
+    .step-list{display:flex;flex-direction:column;gap:10px;}
+    .step-item{border:1px solid var(--border);border-radius:12px;background:var(--surface-elev);padding:14px 16px;display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;transition:var(--transition);}
+    .step-item.done{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.05);}
+    .step-item.running{border-color:var(--accent);background:var(--accent-light);}
+    .step-item.error{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.05);}
+    .step-idx{width:32px;height:32px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+    .step-item.done .step-idx{background:var(--success);}
+    .step-item.error .step-idx{background:var(--danger);}
+    .step-body{min-width:0;display:flex;flex-direction:column;gap:3px;}
+    .step-name{font-size:14px;font-weight:700;color:var(--text);}
+    .step-desc{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .step-actions{display:flex;gap:6px;flex-wrap:wrap;}
+    .step-status{font-size:11px;font-weight:700;padding:2px 8px;border-radius:5px;background:var(--surface);border:1px solid var(--border);color:var(--text-muted);}
+    .step-status.done{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.4);color:var(--success);}
+    .step-status.running{background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.4);color:var(--accent);}
+    .step-status.error{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.4);color:var(--danger);}
+    .tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;}
+    .tpl-card{border:1px solid var(--border);border-radius:12px;background:var(--surface-elev);padding:16px;cursor:pointer;transition:var(--transition);display:flex;flex-direction:column;gap:6px;}
+    .tpl-card:hover{border-color:var(--accent);background:var(--accent-light);}
+    .tpl-card h4{font-size:14px;font-weight:700;}
+    .tpl-card p{font-size:12px;color:var(--text-muted);}
+    .modal-overlay{position:fixed;inset:0;z-index:1500;background:rgba(2,6,23,.6);display:none;align-items:center;justify-content:center;padding:20px;}
+    .modal-overlay.show{display:flex;}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;max-width:480px;width:100%;padding:20px;box-shadow:var(--shadow-md);}
+    .modal h3{font-size:15px;font-weight:700;margin-bottom:14px;}
+    .modal .btn-row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+    .toast-container{position:fixed;right:16px;bottom:16px;z-index:2000;display:flex;flex-direction:column;gap:8px;max-width:min(380px,calc(100vw - 32px));pointer-events:none;}
+    .toast{padding:10px 16px;border-radius:10px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);box-shadow:var(--shadow-md);font-size:13px;font-weight:500;animation:toastIn .25s ease-out;word-break:break-word;}
+    .toast.success{border-left-color:var(--success);} .toast.error{border-left-color:var(--danger);} .toast.info{border-left-color:var(--accent);}
+    @keyframes toastIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+    @media(max-width:767px){.navbar-inner{padding:8px 14px;gap:10px;}.nav-title{font-size:.92rem;}.nav-subtitle{font-size:.68rem;}.nav-icon{width:32px;height:32px;}.theme-toggle-btn span{display:none;}.nav-switch span{display:none;}.wrap{padding:18px 14px 28px;}.page-head h1{font-size:1.2rem;}.page-head .sub{font-size:13.5px;}.card{padding:14px;}.project-grid{grid-template-columns:1fr;}.step-item{grid-template-columns:28px 1fr;}.step-actions{grid-column:1/-1;justify-content:flex-end;}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}html{scroll-behavior:auto;}}
+    :root{color-scheme:light dark;}
+    [data-theme="dark"]{color-scheme:dark;}
+    [data-theme="light"]{color-scheme:light;}
+    *{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+    *::-webkit-scrollbar{width:10px;height:10px;}
+    *::-webkit-scrollbar-track{background:transparent;}
+    *::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;border:2px solid var(--surface);}
+    *::-webkit-scrollbar-thumb:hover{background:var(--text-muted);}
+    *::-webkit-scrollbar-corner{background:transparent;}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="bfw_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34"/></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="bfw_title">Toolion 财务工作区</div>
+        <div class="nav-subtitle" data-i18n="bfw_navsub">财务数据不出本机 · 月度对账一键跑完</div>
+      </div>
+      <a href="../../tools/batch-workspace/" class="nav-switch" title="切换到电商工作区" data-i18n-title="bfw_switchTitle"><span data-i18n="bfw_switch">切换工作区</span></a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="bfw_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z"/><path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z"/><path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z"/><path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59-1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z"/><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/></svg>
+        <span id="theme-label" data-i18n-dark="bfw_themeDark" data-i18n-light="bfw_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="bfw_h1">财务代账工作区：把财务工具串成一条月度流程</h1>
+      <p class="sub" data-i18n="bfw_head_sub">在一个项目里按顺序打开工具，每个工具的结果自动传给下一个：导入流水/发票 → 清洗 → 对账/核对 → 脱敏外发。数据只在本机流转，不上传、不落盘。</p>
+      <span class="privacy-pill"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span data-i18n="bfw_privacy">财务数据不外传 · 只在本机流转</span></span>
+    </header>
+
+    <!-- 自然语言入口（由 nl-parser.js + nl-ui.js 渲染） -->
+    <section class="card" id="nl-entry"></section>
+
+    <section class="card" id="view-list">
+      <div class="card-head">
+        <div class="card-title"><span class="step">1</span> <span data-i18n="bfw_myprojects">我的财务项目</span></div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-new-project" data-i18n="bfw_newproject">+ 新建项目</button>
+        </div>
+      </div>
+      <div class="head-actions" style="margin-bottom:10px;">
+        <input type="text" class="form-input" id="f-client" placeholder="按客户名筛选" data-i18n-placeholder="bfw_filterClient_ph" style="max-width:180px">
+        <input type="text" class="form-input" id="f-period" placeholder="按月份(2025-03)" data-i18n-placeholder="bfw_filterPeriod_ph" style="max-width:150px">
+        <select class="form-select" id="f-status" style="max-width:150px"><option value="" data-i18n="bfw_allStatus">全部状态</option><option value="done" data-i18n="bfw_statusDoneOpt">已完成</option><option value="doing" data-i18n="bfw_statusDoingOpt">进行中</option></select>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-batch-export" data-i18n="bfw_batchExport">批量导出摘要</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-batch-del" data-i18n="bfw_batchDel">批量删除</button>
+      </div>
+      <div class="project-grid" id="project-grid"></div>
+      <div class="empty-tip" id="project-empty" data-i18n="bfw_projectEmpty">还没有项目，点「新建项目」或从下方模板一键创建。</div>
+    </section>
+
+    <section class="card" id="view-tpls">
+      <div class="card-head"><div class="card-title"><span class="step">2</span> <span data-i18n="bfw_tplTitle">财务工作流模板</span></div></div>
+      <div class="tpl-grid" id="tpl-grid"></div>
+    </section>
+
+    <section class="card" id="view-detail" hidden>
+      <div class="card-head">
+        <div class="card-title" id="detail-title" data-i18n="bfw_detailTitle">项目详情</div>
+        <div class="head-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-run-workflow" data-i18n="bfw_runWorkflow">▶ 运行工作流</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-add-step" data-i18n="bfw_addStep">+ 添加步骤</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-delete-project" data-i18n="bfw_delProject">删除项目</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-back" data-i18n="bfw_backToList">← 返回列表</button>
+        </div>
+      </div>
+      <div class="hint" id="run-hint" style="margin-bottom:10px;display:none;"></div>
+      <div class="step-list" id="step-list"></div>
+    </section>
+  </div>
+
+  <div class="modal-overlay" id="modal-new">
+    <div class="modal">
+      <h3 data-i18n="bfw_newModalTitle">新建财务项目</h3>
+      <div class="field"><label data-i18n="bfw_newNameLabel">项目名称</label><input type="text" class="form-input" id="new-name" placeholder="例如：2025年3月对账-客户A" data-i18n-placeholder="bfw_newNamePh"></div>
+      <div class="field" style="margin-top:10px;"><label data-i18n="bfw_newClientLabel">客户名（可选）</label><input type="text" class="form-input" id="new-client" placeholder="例如：XX有限公司" data-i18n-placeholder="bfw_newClientPh"></div>
+      <div class="field" style="margin-top:10px;"><label data-i18n="bfw_newPeriodLabel">所属期间（可选）</label><input type="text" class="form-input" id="new-period" placeholder="例如：2025-03" data-i18n-placeholder="bfw_newPeriodPh"></div>
+      <div class="field" style="margin-top:10px;"><label data-i18n="bfw_newTplLabel">从模板创建（可选）</label><select class="form-input" id="new-tpl"></select></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-new" data-i18n="bfw_cancel">取消</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-new" data-i18n="bfw_create">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-addstep">
+    <div class="modal">
+      <h3 data-i18n="bfw_addStepTitle">添加步骤</h3>
+      <div class="field"><label data-i18n="bfw_selectTool">选择工具</label><select class="form-input" id="addstep-tool"></select></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-addstep" data-i18n="bfw_cancel">取消</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-addstep" data-i18n="bfw_add">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-preview">
+    <div class="modal" style="max-width:720px;max-height:80vh;display:flex;flex-direction:column;">
+      <h3 id="preview-title" data-i18n="bfw_previewTitle">步骤结果</h3>
+      <div id="preview-body" style="flex:1;overflow:auto;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface-elev);border:1px solid var(--border);border-radius:8px;padding:12px;margin-top:10px;max-height:50vh;"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-close-preview" data-i18n="bfw_close">关闭</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-download-csv" data-i18n="bfw_downloadCsv">下载 CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <noscript><div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;"><h2 style="font-size:1.1rem;" data-i18n="bfw_noscriptTitle">需要启用 JavaScript</h2><p data-i18n="bfw_noscriptBody">工作区依赖浏览器本地存储，需要启用 JavaScript。</p></div></noscript>
+
+  <script src="../../assets/theme.js"></script>
+  <script>
+  (function(){
+    'use strict';
+    var $=function(id){return document.getElementById(id);};
+    function t(k){return (window.I18n&&window.I18n.t)?window.I18n.t(k):k;}
+
+    /* ============ 工具注册表（财务版入口，复用现有工具 + ?mode） ============ */
+    var TOOLS={
+      'ocr-studio':{name:'导入流水/发票',desc:'OCR + 结构化字段',url:'../batch-ocr-studio/?mode=finance'},
+      'sku-studio':{name:'凭证表清洗',desc:'清洗/多 sheet 合并/税号标准化',url:'../batch-sku-studio/?mode=finance'},
+      'reconciliation-studio':{name:'对账 / 发票核对',desc:'双边匹配 + 金额/日期容差',url:'../batch-reconciliation-studio/?mode=finance'},
+      'reconciliation-invoice':{name:'发票核对',desc:'按发票号 + 金额核对',url:'../batch-reconciliation-studio/?mode=invoice'},
+      'profit-studio':{name:'税负 / 毛利测算',desc:'增值税/附加税/所得税',url:'../batch-profit-studio/?mode=finance'},
+      'data-masking-studio':{name:'财务数据脱敏',desc:'公司名/账号/金额区间化',url:'../batch-data-masking-studio/?mode=finance'}
+    };
+
+    /* ============ 财务工作流模板 ============ */
+    var TEMPLATES={
+      'monthly-reconciliation':{name:'月度流水对账',desc:'银行流水 + 账面凭证 → 对账 → 底稿 → 脱敏',steps:[{tool:'ocr-studio',label:'导入银行流水'},{tool:'ocr-studio',label:'导入账面凭证'},{tool:'reconciliation-studio',label:'对账'},{tool:'reconciliation-studio',label:'导出对账底稿'},{tool:'data-masking-studio',label:'脱敏外发（可选）'}]},
+      'invoice-check':{name:'批量发票核对',desc:'税局明细 + 内部收票 → 缺票/重票/金额不符 → 差异清单',steps:[{tool:'ocr-studio',label:'导入税局发票明细'},{tool:'sku-studio',label:'清洗内部收票记录'},{tool:'reconciliation-invoice',label:'发票核对'},{tool:'reconciliation-invoice',label:'导出差异清单'}]},
+      'client-summary':{name:'代账客户汇总',desc:'多 sheet 合并 + 清洗 → 总表',steps:[{tool:'sku-studio',label:'导入并清洗客户凭证'},{tool:'sku-studio',label:'导出总表'}]},
+      'data-masking':{name:'数据外发脱敏',desc:'公司名/账号/金额区间化 → 脱敏表',steps:[{tool:'data-masking-studio',label:'导入并脱敏财务数据'},{tool:'data-masking-studio',label:'导出脱敏表 + 规则'}]}
+    };
+
+    var TOOL_I18N={'ocr-studio':'ocr','sku-studio':'sku','reconciliation-studio':'recon','reconciliation-invoice':'reconinv','profit-studio':'profit','data-masking-studio':'mask'};
+    var TPL_I18N={'monthly-reconciliation':'monthly','invoice-check':'invoice','client-summary':'client','data-masking':'mask'};
+    function toolName(k){ var s=TOOL_I18N[k]; return s?t('bfw_tool_'+s+'_name'):(TOOLS[k]&&TOOLS[k].name)||k; }
+    function toolDesc(k){ var s=TOOL_I18N[k]; return s?t('bfw_tool_'+s+'_desc'):(TOOLS[k]&&TOOLS[k].desc)||''; }
+    function tplName(k){ var s=TPL_I18N[k]; return s?t('bfw_tpl_'+s+'_name'):(TEMPLATES[k]&&TEMPLATES[k].name)||k; }
+    function tplDesc(k){ var s=TPL_I18N[k]; return s?t('bfw_tpl_'+s+'_desc'):(TEMPLATES[k]&&TEMPLATES[k].desc)||''; }
+
+    /* ============ 存储（与电商工作区隔离） ============ */
+    var STORE_KEY='toolion.finance.workspace.v1';
+    var DATA_KEY='toolion.finance.workspace.data.v1';
+    function loadStore(){ try{ var s=localStorage.getItem(STORE_KEY); if(s) return JSON.parse(s); }catch(e){} return {projects:[]}; }
+    function saveStore(s){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(s)); }catch(e){ toast(t('bfw_saveFail')+e.message,'error'); } }
+    function loadData(){ try{ var s=localStorage.getItem(DATA_KEY); if(s) return JSON.parse(s); }catch(e){} return {}; }
+    function saveData(d){ try{ localStorage.setItem(DATA_KEY,JSON.stringify(d)); }catch(e){ toast(t('bfw_storageFull'),'error'); } }
+    var store=loadStore();
+    var dataStore=loadData();
+    var memStore={};   // 会话内完整结果（含 rows），持久化只写摘要
+    var current=null;
+    var filter={client:'',period:'',status:''};
+    var selected={};
+
+    /* ============ 工具函数 ============ */
+    function escapeHtml(s){ return String(s==null?'':s).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];}); }
+    function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
+    function stamp(dt){ var d=dt?new Date(dt):new Date();function p(n){return n<10?'0'+n:''+n;} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+    function toast(m,t){ var c=$('toast-container'); if(!c)return; var el=document.createElement('div'); el.className='toast '+(t||'info'); el.textContent=m; c.appendChild(el); setTimeout(function(){el.style.transition='opacity .25s,transform .25s';el.style.opacity='0';el.style.transform='translateY(8px)';setTimeout(function(){el.remove();},260);},3000); }
+
+    /* ============ 跨标签页桥接（财务独立 channel，支持 mode） ============ */
+    var channel=null;
+    try{ channel=new BroadcastChannel('toolion-finance-workspace'); }catch(e){ channel=null; }
+    if(channel){
+      channel.addEventListener('message',function(ev){
+        var msg=ev.data; if(!msg||!msg.type) return;
+        if(msg.type==='workflow:ready'){
+          markStep(msg.project,msg.step,'running');
+          setTimeout(function(){ sendDataToStep(msg.project,msg.step); }, 300);
+        } else if(msg.type==='workflow:result'){
+          var st=store.projects.filter(function(p){return p.id===msg.project;})[0];
+          var cur=st&&st.steps.filter(function(s){return s.id===msg.step;})[0];
+          if(!cur||cur.status!=='running') return; // 忽略非当前/迟到结果
+          saveStepResult(msg.project,msg.step,msg.payload);
+          markStep(msg.project,msg.step,'done');
+          if(current===msg.project){ setTimeout(function(){ continueToNext(msg.step); }, 800); }
+        } else if(msg.type==='workflow:error'){
+          markStep(msg.project,msg.step,'error');
+          toast(t('bfw_stepError')+(msg.msg||msg.message||t('bfw_unknownError')),'error');
+        } else if(msg.type==='workflow:request'){ sendDataToStep(msg.project,msg.step); }
+      });
+    }
+
+    function saveStepResult(projectId,stepId,result){
+      if(!projectId||!stepId) return;
+      var key=projectId+'|'+stepId;
+      memStore[key]={result:result,savedAt:Date.now()};
+      // 持久化完整结果（含 rows），保证刷新后仍可流转与预览；超配额时 saveData 会提示
+      dataStore[key]={result:result,savedAt:Date.now()};
+      saveData(dataStore);
+      toast(t('bfw_stepDonePrefix')+(result&&result.summary?result.summary:''),'success');
+    }
+    function markStep(projectId,stepId,status){
+      var proj=store.projects.filter(function(p){return p.id===projectId;})[0];
+      if(!proj) return;
+      var step=proj.steps.filter(function(s){return s.id===stepId;})[0];
+      if(!step) return;
+      step.status=status; step.updatedAt=Date.now();
+      saveStore(store);
+      if(current===projectId) renderDetail(proj);
+    }
+    function sendDataToStep(projectId,stepId){
+      var proj=store.projects.filter(function(p){return p.id===projectId;})[0];
+      if(!proj) return;
+      var idx=proj.steps.findIndex(function(s){return s.id===stepId;});
+      if(idx<0) return;
+      var payload={mode:'finance',project:{id:proj.id,name:proj.name,clientName:proj.clientName,period:proj.period},step:{id:stepId,index:idx},upstream:[]};
+      for(var i=0;i<idx;i++){
+        var s=proj.steps[i]; var d=memStore[proj.id+'|'+s.id]||dataStore[proj.id+'|'+s.id];
+        if(d&&d.result) payload.upstream.push({tool:s.tool,label:s.label,result:d.result});
+      }
+      // 顶层直接暴露最近一步的 {headers,rows,summary}，兼容读取顶层字段的工具
+      var last=payload.upstream[payload.upstream.length-1];
+      if(last&&last.result){ payload.headers=last.result.headers||[]; payload.rows=last.result.rows||[]; payload.summary=last.result.summary||''; }
+      if(channel) channel.postMessage({type:'workflow:data',project:projectId,step:stepId,payload:payload});
+    }
+
+    /* ============ 渲染 ============ */
+    function renderList(){
+      $('view-list').hidden=false; $('view-tpls').hidden=false; $('view-detail').hidden=true;
+      var grid=$('project-grid');
+      var list=store.projects.slice().sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);}).filter(function(p){
+        if(filter.client && (p.clientName||'').indexOf(filter.client)<0) return false;
+        if(filter.period && (p.period||'')!==filter.period) return false;
+        if(filter.status==='done' && !p.steps.every(function(s){return s.status==='done';})) return false;
+        if(filter.status==='doing' && p.steps.every(function(s){return s.status==='done';})) return false;
+        return true;
+      });
+      if(!list.length){ grid.innerHTML=''; $('project-empty').hidden=false; $('project-empty').textContent=store.projects.length?t('bfw_noMatch'):t('bfw_noProjectShort'); }
+      else{
+        $('project-empty').hidden=true;
+        grid.innerHTML=list.map(function(p){
+          var done=p.steps.filter(function(s){return s.status==='done';}).length;
+          var pct=p.steps.length?Math.round(done/p.steps.length*100):0;
+          return '<div class="project-card" data-id="'+p.id+'">'+
+            '<div class="meta"><input type="checkbox" class="proj-ck" data-id="'+p.id+'"'+(selected[p.id]?' checked':'')+'><span>'+escapeHtml(p.clientName||t('bfw_noClient'))+' · '+escapeHtml(p.period||'')+'</span><span>'+escapeHtml(stamp(p.createdAt).slice(0,10))+'</span></div>'+
+            '<h3>'+escapeHtml(p.name)+'</h3>'+
+            '<div class="meta"><span>'+t('bfw_stepsDone').replace('{n}',p.steps.length).replace('{m}',done)+'</span><span>'+escapeHtml(p.templateName||t('bfw_custom'))+'</span></div>'+
+            '<div class="progress-mini"><div class="progress-mini-fill" style="width:'+pct+'%"></div></div>'+
+            '<div class="meta"><span>'+pct+'%</span><span>'+escapeHtml(p.mode||'finance')+'</span></div>'+
+            '</div>';
+        }).join('');
+        grid.querySelectorAll('.project-card').forEach(function(c){
+          c.addEventListener('click',function(e){ if(e.target.classList.contains('proj-ck')) return; openDetail(c.dataset.id); });
+        });
+        grid.querySelectorAll('.proj-ck').forEach(function(ck){
+          ck.addEventListener('change',function(){ if(ck.checked) selected[ck.dataset.id]=1; else delete selected[ck.dataset.id]; });
+        });
+      }
+      $('tpl-grid').innerHTML=Object.keys(TEMPLATES).map(function(k){
+        return '<div class="tpl-card" data-tpl="'+k+'"><h4>'+escapeHtml(tplName(k))+'</h4><p>'+escapeHtml(tplDesc(k))+'</p></div>';
+      }).join('');
+      $('tpl-grid').querySelectorAll('.tpl-card').forEach(function(c){ c.addEventListener('click',function(){ createFromTemplate(c.dataset.tpl); }); });
+      $('new-tpl').innerHTML='<option value="">'+t('bfw_blankProject')+'</option>'+Object.keys(TEMPLATES).map(function(k){ return '<option value="'+k+'">'+escapeHtml(tplName(k))+'</option>'; }).join('');
+    }
+
+    function openDetail(projectId){
+      current=projectId;
+      var proj=store.projects.filter(function(p){return p.id===projectId;})[0];
+      if(!proj) return;
+      $('view-list').hidden=true; $('view-tpls').hidden=true; $('view-detail').hidden=false;
+      renderDetail(proj);
+    }
+    function renderDetail(proj){
+      $('detail-title').textContent=proj.name;
+      var box=$('step-list');
+      if(!proj.steps.length){ box.innerHTML='<div class="empty-tip">'+t('bfw_noSteps')+'</div>'; bindDetailActions(proj); return; }
+      box.innerHTML=proj.steps.map(function(s,i){
+        var statusCls=s.status==='done'?'done':(s.status==='running'?'running':(s.status==='error'?'error':''));
+        var statusLabel=s.status==='done'?t('bfw_statusDone'):(s.status==='running'?t('bfw_statusDoing'):(s.status==='error'?t('bfw_statusError'):t('bfw_statusPending')));
+        var label=s.label||toolName(s.tool);
+        var resultSummary='';
+        if(s.status==='done'){ var d=dataStore[proj.id+'|'+s.id]; if(d&&d.result&&d.result.summary) resultSummary='<div class="step-desc">'+escapeHtml(d.result.summary)+'</div>'; }
+        return '<div class="step-item '+statusCls+'">'+
+          '<div class="step-idx">'+(i+1)+'</div>'+
+          '<div class="step-body">'+
+            '<div class="step-name">'+escapeHtml(label)+'</div>'+
+            '<div class="step-desc">'+escapeHtml(toolName(s.tool))+' · '+escapeHtml(toolDesc(s.tool))+'</div>'+
+            resultSummary+
+          '</div>'+
+          '<div class="step-actions">'+
+            '<span class="step-status '+statusCls+'">'+statusLabel+'</span>'+
+            '<button type="button" class="btn btn-secondary btn-sm" data-open="'+s.id+'">'+t('bfw_openTool')+'</button>'+
+            (s.status==='done'?'<button type="button" class="btn btn-ghost btn-sm" data-preview="'+s.id+'">'+t('bfw_viewResult')+'</button>':'')+
+            (s.status==='done'?'<button type="button" class="btn btn-ghost btn-sm" data-reset="'+s.id+'">'+t('bfw_rerun')+'</button>':'')+
+            '<button type="button" class="btn btn-ghost btn-sm" data-delstep="'+s.id+'" title="'+t('bfw_deleteStepTitle')+'">×</button>'+
+          '</div>'+
+          '</div>';
+      }).join('');
+      bindDetailActions(proj);
+    }
+    function bindDetailActions(proj){
+      var box=$('step-list');
+      box.querySelectorAll('[data-open]').forEach(function(b){ b.addEventListener('click',function(){ openTool(proj.id,b.dataset.open); }); });
+      box.querySelectorAll('[data-reset]').forEach(function(b){ b.addEventListener('click',function(){
+        var step=proj.steps.filter(function(s){return s.id===b.dataset.reset;})[0];
+        if(step){ step.status='pending'; step.updatedAt=Date.now(); delete dataStore[proj.id+'|'+step.id]; saveStore(store); saveData(dataStore); renderDetail(proj); }
+      }); });
+      box.querySelectorAll('[data-preview]').forEach(function(b){ b.addEventListener('click',function(){ previewStep(proj.id,b.dataset.preview); }); });
+      box.querySelectorAll('[data-delstep]').forEach(function(b){ b.addEventListener('click',function(){
+        if(!confirm(t('bfw_confirmDelStep'))) return;
+        var idx=proj.steps.findIndex(function(s){return s.id===b.dataset.delstep;}); if(idx<0) return;
+        proj.steps.slice(idx).forEach(function(s){ delete dataStore[proj.id+'|'+s.id]; s.status='pending'; });
+        proj.steps.splice(idx,1); proj.updatedAt=Date.now(); saveStore(store); saveData(dataStore); renderDetail(proj);
+      }); });
+    }
+
+    var __previewData=null;
+    function previewStep(projectId,stepId){
+      var d=dataStore[projectId+'|'+stepId];
+      if(!d||!d.result){ toast(t('bfw_noStepResult'),'error'); return; }
+      var r=d.result;
+      $('preview-title').textContent = r.summary||t('bfw_stepResult');
+      var body=$('preview-body');
+      if(r.headers && r.rows){
+        __previewData = {headers:r.headers, rows:r.rows};
+        var n = Math.min(r.rows.length, 200);
+        var html = '<div style="margin-bottom:8px;color:var(--text-muted);">'+t('bfw_previewRows').replace('{n}',r.rows.length).replace('{m}',n)+'</div>';
+        html += '<table style="border-collapse:collapse;width:100%;font-size:12px;">';
+        html += '<thead><tr>'+r.headers.map(function(h){return '<th style="border:1px solid var(--border);padding:4px 8px;background:var(--surface);text-align:left;white-space:nowrap;">'+escapeHtml(h)+'</th>';}).join('')+'</tr></thead><tbody>';
+        for(var i=0;i<n;i++){ var row=r.rows[i]||[]; html += '<tr>'+r.headers.map(function(_,j){return '<td style="border:1px solid var(--border);padding:4px 8px;white-space:pre-wrap;max-width:320px;vertical-align:top;">'+escapeHtml(row[j]==null?'':String(row[j]))+'</td>';}).join('')+'</tr>'; }
+        html += '</tbody></table>';
+        body.innerHTML = html; $('btn-download-csv').style.display='';
+      } else {
+        __previewData = r; body.textContent = JSON.stringify(r, null, 2); $('btn-download-csv').style.display='none';
+      }
+      $('modal-preview').classList.add('show');
+    }
+    function downloadCsv(){
+      if(!__previewData||!__previewData.headers) return;
+      var rows = [__previewData.headers].concat(__previewData.rows||[]);
+      var csv = rows.map(function(r){ return r.map(function(v){ var s=String(v==null?'':v); if(/[",\n\r]/.test(s)) s='"'+s.replace(/"/g,'""')+'"'; return s; }).join(','); }).join('\r\n');
+      var blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'step-result-'+Date.now()+'.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+    }
+
+    function openTool(projectId,stepId){
+      var proj=store.projects.filter(function(p){return p.id===projectId;})[0];
+      var step=proj.steps.filter(function(s){return s.id===stepId;})[0];
+      if(!step) return;
+      var tool=TOOLS[step.tool];
+      if(!tool||!tool.url){ toast(t('bfw_toolUnregistered'),'error'); return; }
+      var url=tool.url+'&project='+encodeURIComponent(projectId)+'&step='+encodeURIComponent(stepId)+'&tool='+encodeURIComponent(step.tool)+'&channel=toolion-finance-workspace';
+      if(step.demoData&&step.demoData.length){ url+='&demoData='+encodeURIComponent(JSON.stringify(step.demoData))+'&demoMode='+encodeURIComponent(step.demoMode||'single'); }
+      if(proj.isDemo){ url+='&demo=1'; }
+      window.open(url,'_blank','noopener');
+      if(!channel){ toast(t('bfw_noChannel'),'info'); }
+      step.status='running'; step.updatedAt=Date.now(); saveStore(store); renderDetail(proj);
+    }
+
+    /* ============ 项目创建 ============ */
+    function createProject(name,templateKey,clientName,period,toolsOverride){
+      var tpl=templateKey?TEMPLATES[templateKey]:null;
+      var rawSteps=(toolsOverride&&toolsOverride.length)?toolsOverride:(tpl?tpl.steps:[{tool:'ocr-studio'},{tool:'reconciliation-studio'}]);
+      var steps=rawSteps.map(function(s){
+        var o=(typeof s==='string')?{tool:s}:s;
+        return {id:uid(),tool:o.tool,label:o.label||toolName(o.tool)||o.tool,status:'pending',createdAt:Date.now()};
+      });
+      var proj={id:uid(),name:name||t('bfw_unnamed'),clientName:clientName||'',period:period||'',templateName:tpl?tplName(templateKey):t('bfw_custom'),mode:'finance',steps:steps,createdAt:Date.now(),updatedAt:Date.now()};
+      store.projects.push(proj); saveStore(store);
+      closeNew(); renderList(); openDetail(proj.id);
+      return proj;
+    }
+    function createFromTemplate(key){
+      var tpl=TEMPLATES[key]; if(!tpl) return;
+      openNewWith({name:tplName(key)+' '+stamp().slice(0,10), clientName:'', period:'', templateKey:key});
+    }
+
+    /* ============ 示例项目 API（新增能力，不改动既有逻辑） ============ */
+    function createDemoProject(def){
+      if(!def||!def.steps||!def.steps.length) return null;
+      var steps=def.steps.map(function(s){
+        return {id:uid(),tool:s.tool,label:s.label||toolName(s.tool)||s.tool,hint:s.hint||'',demoData:s.demoData||null,demoMode:s.demoMode||'single',upstream:s.upstream||null,status:'pending',createdAt:Date.now()};
+      });
+      var proj={id:'demo_'+uid(),isDemo:true,demoType:def.key,name:def.name,clientName:'',period:'',templateName:def.templateName,icon:def.icon||'',mode:'finance',steps:steps,createdAt:Date.now(),updatedAt:Date.now()};
+      store.projects.push(proj); saveStore(store);
+      closeNew(); renderList(); openDetail(proj.id);
+      return proj;
+    }
+    function convertDemoProject(projectId){
+      var proj=store.projects.filter(function(p){return p.id===projectId;})[0];
+      if(!proj||!proj.isDemo) return;
+      proj.isDemo=false; proj.demoType=null;
+      proj.name=String(proj.name||'').replace(/^示例：/,'');
+      proj.templateName=String(proj.templateName||'').replace(/（示例）$/,'');
+      proj.steps.forEach(function(s){ s.demoData=null; s.demoMode=null; s.hint=''; s.status='pending'; delete dataStore[proj.id+'|'+s.id]; });
+      proj.updatedAt=Date.now();
+      saveStore(store); saveData(dataStore);
+      if(current===projectId) renderDetail(proj);
+      renderList();
+      toast(t('bfw_converted'),'success');
+    }
+    function removeDemoProject(projectId){
+      var proj=store.projects.filter(function(p){return p.id===projectId;})[0];
+      if(!proj) return;
+      proj.steps.forEach(function(s){ delete dataStore[proj.id+'|'+s.id]; });
+      store.projects=store.projects.filter(function(p){return p.id!==projectId;});
+      if(current===projectId) current=null;
+      saveData(dataStore); saveStore(store); renderList();
+      toast(t('bfw_demoRemoved'),'info');
+    }
+
+    /* ============ 自然语言解析 ============
+     * 解析与界面已抽到共享模块 nl-parser.js + nl-ui.js，
+     * 由 window.WorkspaceNL.parse 提供纯规则解析，此处不再内联。
+     */
+    function openNewWith(res){
+      $('new-name').value=res.name; $('new-client').value=res.clientName||''; $('new-period').value=res.period||''; $('new-tpl').value=res.templateKey||'';
+      $('modal-new').classList.add('show');
+    }
+
+    /* ============ 新建弹窗 ============ */
+    function openNew(){ $('new-name').value=''; $('new-client').value=''; $('new-period').value=''; $('new-tpl').value=''; $('modal-new').classList.add('show'); setTimeout(function(){$('new-name').focus();},50); }
+    function closeNew(){ $('modal-new').classList.remove('show'); }
+    function openAddStep(){
+      var sel=$('addstep-tool');
+      sel.innerHTML=Object.keys(TOOLS).map(function(k){ return '<option value="'+k+'">'+escapeHtml(toolName(k))+' — '+escapeHtml(toolDesc(k))+'</option>';}).join('');
+      $('modal-addstep').classList.add('show');
+    }
+    function closeAddStep(){ $('modal-addstep').classList.remove('show'); }
+    function addStep(toolKey){
+      var proj=store.projects.filter(function(p){return p.id===current;})[0];
+      if(!proj) return;
+      proj.steps.push({id:uid(),tool:toolKey,label:toolName(toolKey),status:'pending',createdAt:Date.now()});
+      proj.updatedAt=Date.now(); saveStore(store); renderDetail(proj);
+      toast(t('bfw_stepAdded')+toolName(toolKey),'success');
+    }
+    function deleteProject(){
+      var proj=store.projects.filter(function(p){return p.id===current;})[0];
+      if(!proj) return;
+      if(!confirm(t('bfw_confirmDeleteProject').replace('{name}',proj.name))) return;
+      proj.steps.forEach(function(s){ delete dataStore[proj.id+'|'+s.id]; });
+      store.projects = store.projects.filter(function(p){return p.id!==current;});
+      saveData(dataStore); saveStore(store);
+      current=null; renderList();
+      toast(t('bfw_projectDeleted'),'info');
+    }
+
+    /* ============ 运行工作流 ============ */
+    function runWorkflow(){
+      var proj=store.projects.filter(function(p){return p.id===current;})[0];
+      if(!proj) return;
+      var next = proj.steps.filter(function(s){return s.status!=='done';})[0];
+      if(!next){ toast(t('bfw_allDone'),'success'); return; }
+      var hint=$('run-hint'); hint.style.display='';
+      hint.innerHTML='<strong style="color:var(--accent);">'+t('bfw_runHintLabel')+'</strong>'+t('bfw_runHint');
+      var hasData=proj.steps.some(function(s){return dataStore[proj.id+'|'+s.id];});
+      if(hasData && !confirm(t('bfw_confirmRerun'))) return;
+      proj.steps.forEach(function(s){ if(s.status!=='done'){ s.status='pending'; delete dataStore[proj.id+'|'+s.id];} });
+      saveStore(store); saveData(dataStore); renderDetail(proj);
+      openTool(proj.id, next.id);
+      toast(t('bfw_openingStep')+(next.label||toolName(next.tool)),'info');
+    }
+    function continueToNext(stepId){
+      var proj=store.projects.filter(function(p){return p.id===current;})[0];
+      if(!proj) return;
+      var idx=proj.steps.findIndex(function(s){return s.id===stepId;}); if(idx<0) return;
+      var next=proj.steps[idx+1];
+      if(next){ openTool(proj.id, next.id); toast(t('bfw_nextStep')+(next.label||toolName(next.tool)),'info'); }
+      else { toast(t('bfw_allComplete'),'success'); var hint=$('run-hint'); hint.innerHTML='<strong style="color:var(--success);">'+t('bfw_allCompleteLabel')+'</strong>'+t('bfw_allCompleteHint'); }
+    }
+
+    /* ============ 主题 ============ */
+    function initTheme(){
+      var label=$('theme-label');
+      function sync(){var th=document.documentElement.getAttribute('data-theme')||'dark'; if(label)label.textContent=th==='dark'?t('bfw_themeDark'):t('bfw_themeLight');}
+      sync(); document.addEventListener('theme:changed',sync);
+      var b=$('theme-toggle-btn'); if(b) b.addEventListener('click',function(){if(window.ThemeManager)window.ThemeManager.toggleTheme();});
+    }
+
+    /* ============ 绑定 ============ */
+    function bind(){
+      document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ document.querySelectorAll('.modal-overlay.show').forEach(function(m){ m.classList.remove('show'); }); } });
+      $('btn-new-project').addEventListener('click',openNew);
+      ['f-client','f-period','f-status'].forEach(function(id){ var el=$(id); if(!el)return; var h=function(){ filter.client=$('f-client').value.trim(); filter.period=$('f-period').value.trim(); filter.status=$('f-status').value; renderList(); }; el.addEventListener('input',h); el.addEventListener('change',h); });
+      $('btn-batch-export').addEventListener('click',batchExportSummary);
+      $('btn-batch-del').addEventListener('click',batchDelete);
+      $('btn-cancel-new').addEventListener('click',closeNew);
+      $('btn-confirm-new').addEventListener('click',function(){
+        var name=$('new-name').value.trim();
+        if(!name){ toast(t('bfw_nameRequired'),'error'); return; }
+        createProject(name,$('new-tpl').value||null,$('new-client').value.trim(),$('new-period').value.trim());
+      });
+      $('btn-back').addEventListener('click',function(){ current=null; renderList(); });
+      $('modal-new').addEventListener('click',function(e){ if(e.target===$('modal-new')) closeNew(); });
+      $('btn-run-workflow').addEventListener('click',runWorkflow);
+      $('btn-add-step').addEventListener('click',openAddStep);
+      $('btn-delete-project').addEventListener('click',deleteProject);
+      $('btn-cancel-addstep').addEventListener('click',closeAddStep);
+      $('btn-confirm-addstep').addEventListener('click',function(){ var tool=$('addstep-tool').value; if(!tool) return; addStep(tool); closeAddStep(); });
+      $('modal-addstep').addEventListener('click',function(e){ if(e.target===$('modal-addstep')) closeAddStep(); });
+      $('btn-close-preview').addEventListener('click',function(){$('modal-preview').classList.remove('show');});
+      $('modal-preview').addEventListener('click',function(e){ if(e.target===$('modal-preview')) $('modal-preview').classList.remove('show');});
+      $('btn-download-csv').addEventListener('click',downloadCsv);
+    }
+
+    /* ============ 导出辅助 ============ */
+    function csvCell(v){ v=v==null?'':String(v); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+    function toCSV(aoa){ return aoa.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n'); }
+    function downloadBlob(blob,name){ var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download=name; a.rel='noopener'; a.style.display='none'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); },5000); }
+
+    /* ============ 批量操作 ============ */
+    function batchExportSummary(){
+      var list=store.projects.filter(function(p){
+        if(filter.client && (p.clientName||'').indexOf(filter.client)<0) return false;
+        if(filter.period && (p.period||'')!==filter.period) return false;
+        return true;
+      });
+      if(!list.length){ toast(t('bfw_noExport'),'error'); return; }
+      var aoa=[[t('bfw_csvProject'),t('bfw_csvClient'),t('bfw_csvPeriod'),t('bfw_csvTemplate'),t('bfw_csvSteps'),t('bfw_csvDone'),t('bfw_csvUpdated')]];
+      list.forEach(function(p){ var done=p.steps.filter(function(s){return s.status==='done';}).length; aoa.push([p.name,p.clientName||'',p.period||'',p.templateName||'',p.steps.length,done,stamp(p.updatedAt)]); });
+      downloadBlob(new Blob(['\ufeff'+toCSV(aoa)],{type:'text/csv;charset=utf-8'}),'项目摘要-'+stamp().slice(0,10)+'.csv');
+      toast(t('bfw_exportedSummary').replace('{n}',list.length),'success');
+    }
+    function batchDelete(){
+      var ids=Object.keys(selected); if(!ids.length){ toast(t('bfw_selectFirst'),'error'); return; }
+      if(!confirm(t('bfw_confirmBatchDelete').replace('{n}',ids.length))) return;
+      ids.forEach(function(id){ var proj=store.projects.filter(function(p){return p.id===id;})[0]; if(proj) proj.steps.forEach(function(s){ delete dataStore[id+'|'+s.id]; }); });
+      store.projects=store.projects.filter(function(p){ return ids.indexOf(p.id)<0; });
+      selected={}; saveData(dataStore); saveStore(store); renderList();
+      toast(t('bfw_deletedBatch').replace('{n}',ids.length),'info');
+    }
+
+    function init(){
+      try{ localStorage.setItem('toolion.workspace.last','finance'); }catch(e){}
+      initTheme(); bind(); renderList();
+      if('serviceWorker' in navigator && location.protocol==='https:'){
+        window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){}); });
+      }
+    }
+
+    /* ============ 对外 API ============ */
+    window.FinanceWorkspace={
+      version:'1.0.0',
+      workspace:'finance',
+      workspaceName:'财务代账工作区',
+      tools:TOOLS, templates:TEMPLATES,
+      getStore:function(){ return store; },
+      getStepData:function(projectId,stepId){ return dataStore[projectId+'|'+stepId]||null; },
+      createProject:function(config){ config=config||{}; return createProject(config.name,config.template,config.clientName,config.period); },
+      /* 供自然语言入口调用：plan = {name, templateId, tools, client, period} */
+      createFromPlan:function(plan){
+        plan=plan||{};
+        return createProject(plan.name, plan.templateId||null, plan.client||'', plan.period||'', plan.tools||null);
+      },
+      parseNL:function(text){ return window.WorkspaceNL ? window.WorkspaceNL.parse(text,{workspace:'finance'}) : null; },
+      /* ===== 示例项目 API（新增；供引导层调用，不影响既有能力） ===== */
+      createDemo:function(def){ return createDemoProject(def); },
+      convertDemo:function(id){ return convertDemoProject(id); },
+      removeDemo:function(id){ return removeDemoProject(id); },
+      getCurrent:function(){ return current; }
+    };
+
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  })();
+  </script>
+
+  <script src="nl-parser.js"></script>
+  <script src="nl-ui.js"></script>
+
+  <script src="../../assets/footer.js"></script>
+  <script src="../batch-workspace/demo-projects.js"></script>
+  <script src="../batch-workspace/onboarding.js"></script>
+</body>
+</html>

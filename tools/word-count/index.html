@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>字数统计 | 在线字符、单词、行数统计工具</title>
+  <meta name="description"
+    content="字数统计工具，实时统计字符数、中文字数、英文单词数、数字、标点、行数、段落数与字节数，估算阅读/朗读时间，支持文件上传、文本清洗、词频统计与平台字数提示，本地处理无需上传，免费无需登录。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        wc_back: '返回主页', wc_title: '字数统计', wc_navsub: '字符 · 单词 · 行数 · 阅读时长',
+        wc_themeToggle: '切换主题', wc_themeDark: '暗色', wc_themeLight: '亮色',
+        wc_head_sub: '实时统计字符数、中文字数、英文单词数、数字、标点、行数、段落数与字节数，估算阅读/朗读时间，支持文件上传、文本清洗、词频统计与平台字数提示，所有处理在本地完成，内容不会上传。',
+        wc_input_label: '输入文本', wc_input_hint: '在此粘贴、输入或拖拽文本文件',
+        wc_input_ph: '在此输入或粘贴需要统计的文本，也可以拖拽 .txt/.md/.csv 等文本文件到此处，统计结果将实时更新…… 快捷键：Ctrl/Cmd+K 清空，Ctrl/Cmd+S 复制结果',
+        wc_upload: '上传文件', wc_sample: '示例文本', wc_copy_stats: '复制统计结果', wc_clear: '清空',
+        wc_clean_label: '文本清洗：',
+        wc_trim_lines: '去除空行', wc_trim_lines_title: '删除所有空白行，内容行之间仅保留一个换行分隔',
+        wc_trim_spaces: '智能排版空格', wc_trim_spaces_title: '智能排版空格：中文之间空格全删除，英文单词间保留一个空格，中英文之间自动保留一个空格，删除行首尾空格',
+        wc_trim_all_spaces: '删除所有空格', wc_trim_all_spaces_title: '删除所有半角/全角空格、制表符，保留换行和段落结构，不会把文本挤成一行',
+        wc_trim_punct: '去除标点符号', wc_trim_punct_title: '删除所有中英文标点符号',
+        wc_result_title: '统计结果',
+        wc_k_totalwords: '总字数（中文字+英文词）', wc_k_total: '总字符数（含空格）', wc_k_nospace: '字符数（不含空格）',
+        wc_k_spaces: '空格数', wc_k_chinese: '中文字数', wc_k_words: '英文单词', wc_k_numbers: '数字', wc_k_punct: '标点符号',
+        wc_k_lines: '总行数', wc_k_nonemptylines: '非空行数', wc_k_paragraphs: '段落数', wc_k_sentences: '句子数',
+        wc_k_bytes: '字节数 (UTF-8)', wc_k_reading: '预计阅读时间', wc_k_speaking: '预计朗读/说话时间',
+        wc_platform_title: '平台字数限制检查', wc_platform_empty: '输入文本后将自动检查各平台字数限制。',
+        wc_freq_word: '词频', wc_freq_char: '字频',
+        wc_note_prefix: '说明：',
+        wc_note_body: '本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。中文字数按 CJK 统一表意文字统计（包含扩展A-G区），英文单词按连续字母序列统计，句子按中英文句号/问号/感叹号/换行分割。阅读时间按中文 300 字/分钟、英文 200 词/分钟估算；朗读时间按中文 200 字/分钟、英文 130 词/分钟估算，仅供参考。文本自动保存到浏览器本地，刷新不会丢失。',
+        wc_related: '相关工具',
+        wc_rel1_name: '文本 Diff 对比', wc_rel1_desc: '逐行/逐字对比两段文本的差异并高亮',
+        wc_rel2_name: 'JSON 格式化 / 压缩 / 转义', wc_rel2_desc: 'JSON 字符串格式化美化、压缩与转义',
+        wc_rel3_name: '全能加密 / 解密工具箱', wc_rel3_desc: 'MD5、SHA、HMAC、AES、Base64 等多种算法',
+        wc_rel4_name: '正则表达式测试器 / 解释器', wc_rel4_desc: '在线测试正则表达式，查看匹配结果',
+        wc_rel5_name: 'UUID 生成器', wc_rel5_desc: '批量生成 UUID / GUID，支持多种格式选项',
+        wc_rel6_name: 'Unix 时间戳转换', wc_rel6_desc: '时间戳与日期时间双向转换，秒/毫秒自适应',
+        wc_rel7_name: 'Cron 表达式可视化生成器', wc_rel7_desc: 'Cron 表达式生成与解析，查看下次执行时间',
+        wc_rel8_name: 'Mock 数据生成器', wc_rel8_desc: '输入 JSON Schema 生成随机 Mock 数据',
+        wc_dur_zero: '0 秒', wc_dur_sec: '{n} 秒', wc_dur_hms: '{h} 时 {m} 分 {s} 秒', wc_dur_hm: '{h} 时 {m} 分钟',
+        wc_dur_ms: '{m} 分 {s} 秒', wc_dur_m: '{m} 分钟', wc_meta: '{total} 字符 · {lines} 行 · {words} 字',
+        wc_pl_remain: '剩余 {n}', wc_pl_near: '接近上限', wc_pl_over: '超出 {n}', wc_pl_limit: '限制 {n}{unit}',
+        wc_freq_empty_word: '输入文本后将在此显示高频词统计。', wc_freq_empty_char: '输入文本后将在此显示高频字符统计。',
+        wc_freq_title_word: '高频词 Top {n}', wc_freq_title_char: '高频字 Top {n}',
+        wc_disp_space: '空格', wc_disp_tab: '制表符', wc_disp_newline: '换行',
+        wc_stats_header: '【字数统计结果】',
+        wc_stats_totalwords: '总字数（中文字+英文词+数字）：{n}', wc_stats_total: '总字符数（含空格）：{n}',
+        wc_stats_nospace: '字符数（不含空格）：{n}', wc_stats_spaces: '空格数：{n}', wc_stats_chinese: '中文字数：{n}',
+        wc_stats_words: '英文单词：{n}', wc_stats_numbers: '数字：{n}', wc_stats_punct: '标点符号：{n}',
+        wc_stats_lines: '总行数：{n}', wc_stats_nonemptylines: '非空行数：{n}', wc_stats_paragraphs: '段落数：{n}',
+        wc_stats_sentences: '句子数：{n}', wc_stats_bytes: '字节数（UTF-8）：{n}',
+        wc_stats_reading: '预计阅读时间：{n}', wc_stats_speaking: '预计朗读/说话时间：{n}',
+        wc_err_filebig: '文件过大，请上传10MB以内的文本文件',
+        wc_confirm_replace: '当前已有内容，是否替换？点击"确定"替换，点击"取消"追加到末尾。',
+        wc_file_read: '已读取文件：{name}', wc_err_read: '文件读取失败，请检查文件是否为文本格式',
+        wc_trim_lines_done: '已去除所有空行', wc_trim_spaces_done: '已智能排版空格：中文之间空格全删，英文单词间保留一个空格',
+        wc_trim_all_spaces_done: '已删除所有空格（保留换行和段落结构）', wc_trim_punct_done: '已去除标点符号',
+        wc_confirm_clear: '确定要清空所有文本吗？', wc_err_empty: '请先输入文本',
+        wc_copied: '已复制统计结果', wc_copy_fail: '复制失败，请手动选择复制',
+        wc_pl_weibo: '微博（单条）', wc_pl_wechat: '微信公众号（单篇）', wc_pl_xhs: '小红书笔记', wc_pl_douyin: '抖音文案',
+        wc_pl_zhihu: '知乎回答', wc_pl_gaokao: '高考作文（一般要求）', wc_pl_sms: '短信（单条）', wc_pl_twitter: 'Twitter/X 单条',
+        wc_unit_char: '字', wc_unit_chars: '字符'
+      };
+      var en = {
+        wc_back: 'Back to Home', wc_title: 'Word Count', wc_navsub: 'Characters · Words · Lines · Reading time',
+        wc_themeToggle: 'Toggle theme', wc_themeDark: 'Dark', wc_themeLight: 'Light',
+        wc_head_sub: 'Real-time counts of characters, Chinese characters, English words, numbers, punctuation, lines, paragraphs and bytes, with estimated reading/speaking time; supports file upload, text cleanup, word frequency and platform limit checks, all processed locally—content is never uploaded.',
+        wc_input_label: 'Input text', wc_input_hint: 'Paste, type or drag a text file here',
+        wc_input_ph: 'Type or paste the text to analyze, or drag a .txt/.md/.csv text file here; results update in real time…… Shortcuts: Ctrl/Cmd+K to clear, Ctrl/Cmd+S to copy results',
+        wc_upload: 'Upload file', wc_sample: 'Sample text', wc_copy_stats: 'Copy statistics', wc_clear: 'Clear',
+        wc_clean_label: 'Text cleanup:',
+        wc_trim_lines: 'Remove blank lines', wc_trim_lines_title: 'Remove all blank lines, keeping only a single newline between content lines',
+        wc_trim_spaces: 'Smart spacing', wc_trim_spaces_title: 'Smart spacing: remove all spaces between Chinese, keep one space between English words, keep one space between Chinese and English, trim leading/trailing spaces',
+        wc_trim_all_spaces: 'Remove all spaces', wc_trim_all_spaces_title: 'Remove all half/full-width spaces and tabs, preserving newlines and paragraph structure (will not squeeze text into one line)',
+        wc_trim_punct: 'Remove punctuation', wc_trim_punct_title: 'Remove all Chinese and English punctuation',
+        wc_result_title: 'Statistics',
+        wc_k_totalwords: 'Total words (Chinese + English)', wc_k_total: 'Total characters (with spaces)', wc_k_nospace: 'Characters (no spaces)',
+        wc_k_spaces: 'Spaces', wc_k_chinese: 'Chinese characters', wc_k_words: 'English words', wc_k_numbers: 'Numbers', wc_k_punct: 'Punctuation',
+        wc_k_lines: 'Total lines', wc_k_nonemptylines: 'Non-empty lines', wc_k_paragraphs: 'Paragraphs', wc_k_sentences: 'Sentences',
+        wc_k_bytes: 'Bytes (UTF-8)', wc_k_reading: 'Estimated reading time', wc_k_speaking: 'Estimated speaking time',
+        wc_platform_title: 'Platform character limit check', wc_platform_empty: 'Enter text to automatically check platform character limits.',
+        wc_freq_word: 'Words', wc_freq_char: 'Chars',
+        wc_note_prefix: 'Note: ',
+        wc_note_body: 'This tool processes data only locally and never uploads content to a server. Chinese characters are counted as CJK unified ideographs (including extensions A–G), English words as consecutive letter sequences, and sentences are split by Chinese/English periods, question marks, exclamation marks and line breaks. Reading time is estimated at 300 Chinese chars/min and 200 English words/min; speaking time at 200 Chinese chars/min and 130 English words/min, for reference only. Text is auto-saved locally in your browser and will not be lost on refresh.',
+        wc_related: 'Related Tools',
+        wc_rel1_name: 'Text Diff', wc_rel1_desc: 'Compare two texts line by line and character by character with highlighting',
+        wc_rel2_name: 'JSON Format / Compress / Escape', wc_rel2_desc: 'Format, beautify, compress and escape JSON strings',
+        wc_rel3_name: 'All-in-One Encrypt / Decrypt Toolbox', wc_rel3_desc: 'MD5, SHA, HMAC, AES, Base64 and more algorithms',
+        wc_rel4_name: 'Regex Tester / Interpreter', wc_rel4_desc: 'Test regular expressions online and view matches',
+        wc_rel5_name: 'UUID Generator', wc_rel5_desc: 'Batch-generate UUID / GUID with multiple format options',
+        wc_rel6_name: 'Unix Timestamp Converter', wc_rel6_desc: 'Bidirectional timestamp/date-time conversion, auto s/ms',
+        wc_rel7_name: 'Cron Expression Visual Generator', wc_rel7_desc: 'Generate and parse Cron expressions, view next run time',
+        wc_rel8_name: 'Mock Data Generator', wc_rel8_desc: 'Generate random mock data from a JSON Schema',
+        wc_dur_zero: '0 sec', wc_dur_sec: '{n} sec', wc_dur_hms: '{h} h {m} min {s} sec', wc_dur_hm: '{h} h {m} min',
+        wc_dur_ms: '{m} min {s} sec', wc_dur_m: '{m} min', wc_meta: '{total} chars · {lines} lines · {words} words',
+        wc_pl_remain: '{n} left', wc_pl_near: 'near limit', wc_pl_over: '{n} over', wc_pl_limit: 'limit {n}{unit}',
+        wc_freq_empty_word: 'Enter text to see top words here.', wc_freq_empty_char: 'Enter text to see top characters here.',
+        wc_freq_title_word: 'Top {n} words', wc_freq_title_char: 'Top {n} characters',
+        wc_disp_space: 'Space', wc_disp_tab: 'Tab', wc_disp_newline: 'Newline',
+        wc_stats_header: '【Word Count Result】',
+        wc_stats_totalwords: 'Total words (Chinese + English + numbers): {n}', wc_stats_total: 'Total characters (with spaces): {n}',
+        wc_stats_nospace: 'Characters (no spaces): {n}', wc_stats_spaces: 'Spaces: {n}', wc_stats_chinese: 'Chinese characters: {n}',
+        wc_stats_words: 'English words: {n}', wc_stats_numbers: 'Numbers: {n}', wc_stats_punct: 'Punctuation: {n}',
+        wc_stats_lines: 'Total lines: {n}', wc_stats_nonemptylines: 'Non-empty lines: {n}', wc_stats_paragraphs: 'Paragraphs: {n}',
+        wc_stats_sentences: 'Sentences: {n}', wc_stats_bytes: 'Bytes (UTF-8): {n}',
+        wc_stats_reading: 'Estimated reading time: {n}', wc_stats_speaking: 'Estimated speaking time: {n}',
+        wc_err_filebig: 'File too large; please upload a text file under 10 MB',
+        wc_confirm_replace: 'There is existing content. Replace it? Click "OK" to replace, "Cancel" to append to the end.',
+        wc_file_read: 'File loaded: {name}', wc_err_read: 'Failed to read file; please check that it is a text format',
+        wc_trim_lines_done: 'All blank lines removed', wc_trim_spaces_done: 'Smart spacing applied: spaces between Chinese removed, one space kept between English words',
+        wc_trim_all_spaces_done: 'All spaces removed (newlines and paragraph structure preserved)', wc_trim_punct_done: 'Punctuation removed',
+        wc_confirm_clear: 'Clear all text?', wc_err_empty: 'Please enter text first',
+        wc_copied: 'Statistics copied', wc_copy_fail: 'Copy failed, please copy manually',
+        wc_pl_weibo: 'Weibo (single post)', wc_pl_wechat: 'WeChat Official Account (article)', wc_pl_xhs: 'Xiaohongshu note', wc_pl_douyin: 'Douyin caption',
+        wc_pl_zhihu: 'Zhihu answer', wc_pl_gaokao: 'Gaokao essay (general)', wc_pl_sms: 'SMS (single message)', wc_pl_twitter: 'Twitter/X (single post)',
+        wc_unit_char: 'chars', wc_unit_chars: 'chars'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 68px; align-self: start; max-height: calc(100vh - 80px); overflow: auto }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 输入区 ---------- */
+    .text-label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px }
+    .text-label { font-size: 13px; font-weight: 600; color: var(--ink-soft) }
+    .text-meta { font-size: 12px; color: var(--ink-mute) }
+    .text-input {
+      width: 100%; min-height: 320px; resize: vertical; padding: 14px 16px;
+      border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px; line-height: 1.7; outline: none; transition: border-color .15s, background-color .15s;
+    }
+    .text-input:focus { border-color: var(--brand); background: var(--card) }
+    .text-input::placeholder { color: var(--ink-mute) }
+    .text-input.dragover { border-color: var(--brand); background: var(--brand-soft); border-style: dashed; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 16px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 13.5px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; width: auto }
+    .btn:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand) }
+    .btn svg { width: 15px; height: 15px }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand) }
+    .btn-primary:hover:not(:disabled) { background: #1a6aa8; border-color: #1a6aa8 }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #7dd3fc; border-color: #7dd3fc; }
+    .btn-ghost { color: var(--ink-soft) }
+    .btn-ghost:hover:not(:disabled) { color: var(--danger); border-color: var(--danger); background: rgba(239, 68, 68, .08) }
+    [data-theme="dark"] .btn-ghost:hover:not(:disabled) { background: rgba(248, 113, 113, .12) }
+    .btn-accent { color: var(--accent); }
+    .btn-accent:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: .5; cursor: not-allowed }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+
+    .clean-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+    /* ---------- 统计卡片 ---------- */
+    .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+    .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px }
+    .stat .k { font-size: 12px; color: var(--ink-mute); margin-bottom: 4px; display: flex; align-items: center; gap: 5px }
+    .stat .k svg { width: 13px; height: 13px; }
+    .stat .v { font-size: 20px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.2 }
+    .stat .v small { font-size: 12px; font-weight: 500; color: var(--ink-mute); margin-left: 2px }
+    .stat.wide { grid-column: 1 / -1 }
+    .stat-emphasis { background: var(--brand-soft); border-color: transparent }
+    .stat-emphasis .v { color: var(--brand) }
+    .stat-accent { background: var(--accent-soft); border-color: transparent }
+    .stat-accent .v { color: var(--accent) }
+    .stat-warn { background: var(--warn-soft); border-color: transparent }
+    .stat-warn .v { color: var(--warn) }
+
+    .read-time { display: flex; align-items: baseline; gap: 6px }
+    .read-time .v { font-size: 17px }
+
+    /* ---------- 平台字数提示 ---------- */
+    .platform-block { margin-top: 18px }
+    .platform-list { display: flex; flex-direction: column; gap: 8px }
+    .platform-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); }
+    .platform-name { font-weight: 600; color: var(--ink); }
+    .platform-limit { color: var(--ink-mute); font-size: 12px; }
+    .platform-status { font-weight: 600; font-size: 12px; padding: 2px 8px; border-radius: 6px; }
+    .status-ok { background: var(--accent-soft); color: var(--accent); }
+    .status-warn { background: var(--warn-soft); color: var(--warn); }
+    .status-over { background: rgba(239,68,68,.1); color: var(--danger); }
+
+    /* ---------- 高频词 ---------- */
+    .freq-block { margin-top: 18px }
+    .freq-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .freq-tabs { display: flex; gap: 4px; background: var(--surface-2); border-radius: 8px; padding: 3px; border: 1px solid var(--line); }
+    .freq-tab { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--ink-mute); transition: all .15s; border: none; background: transparent; font-family: inherit; }
+    .freq-tab.active { background: var(--card); color: var(--brand); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+    .freq-size-select { padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-soft); font-size: 12px; font-family: inherit; cursor: pointer; }
+    .freq-list { display: flex; flex-direction: column; gap: 6px }
+    .freq-row { display: flex; align-items: center; gap: 8px; font-size: 13px }
+    .freq-row .fw { flex: 0 0 96px; color: var(--ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .freq-row .fbar { flex: 1; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden }
+    .freq-row .fbar > i { display: block; height: 100%; background: var(--brand); border-radius: 4px; transition: width .25s ease }
+    .freq-row .fc { flex: 0 0 40px; text-align: right; color: var(--ink-mute); font-variant-numeric: tabular-nums }
+    .freq-empty { color: var(--ink-mute); font-size: 13px; }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px; margin-top: 26px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- Toast ---------- */
+    .toast { position: fixed; left: 50%; bottom: 36px; transform: translateX(-50%) translateY(20px); background: #1e293b; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,.2); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 100 }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) }
+
+    .hidden-file-input { display: none; }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; max-height: none; }
+      .input-panel { order: 1; }
+      .wrap { padding: 20px 14px 48px }
+      .text-input { min-height: 220px }
+    }
+    @media (max-width:480px) {
+      .stat-grid { grid-template-columns: 1fr }
+      .action-row .btn { padding: 8px 12px; font-size: 13px; }
+      .freq-row .fw { flex: 0 0 70px; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="wc_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="wc_title">字数统计</div>
+        <div class="nav-subtitle" data-i18n="wc_navsub">字符 · 单词 · 行数 · 阅读时长</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="wc_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="wc_themeDark" data-i18n-light="wc_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="wc_title">字数统计</h1>
+      <p class="sub" data-i18n="wc_head_sub">实时统计字符数、中文字数、英文单词数、数字、标点、行数、段落数与字节数，估算阅读/朗读时间，支持文件上传、文本清洗、词频统计与平台字数提示，所有处理在本地完成，内容不会上传。</p>
+    </header>
+
+    <div class="layout">
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="wc_input_label">输入文本</h2>
+        <div class="text-label-row">
+          <label class="text-label" for="text-input" data-i18n="wc_input_hint">在此粘贴、输入或拖拽文本文件</label>
+          <span class="text-meta" id="input-meta">0 字符</span>
+        </div>
+        <textarea class="text-input" id="text-input" placeholder="在此输入或粘贴需要统计的文本，也可以拖拽 .txt/.md/.csv 等文本文件到此处，统计结果将实时更新…… 快捷键：Ctrl/Cmd+K 清空，Ctrl/Cmd+S 复制结果" data-i18n-placeholder="wc_input_ph"></textarea>
+
+        <div class="action-row">
+          <button type="button" class="btn" id="btn-upload">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span data-i18n="wc_upload">上传文件</span>
+          </button>
+          <input type="file" id="file-input" class="hidden-file-input" accept=".txt,.md,.markdown,.csv,.json,.log,.xml,.html,.css,.js,text/*" multiple>
+          <button type="button" class="btn" id="btn-sample">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+            <span data-i18n="wc_sample">示例文本</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-copy">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-i18n="wc_copy_stats">复制统计结果</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-clear">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+            <span data-i18n="wc_clear">清空</span>
+          </button>
+        </div>
+
+        <div class="clean-row">
+          <span style="font-size:12px;color:var(--ink-mute);font-weight:600;align-self:center;margin-right:4px;" data-i18n="wc_clean_label">文本清洗：</span>
+          <button type="button" class="btn btn-sm btn-accent" id="btn-trim-lines" title="删除所有空白行，内容行之间仅保留一个换行分隔" data-i18n-title="wc_trim_lines_title" data-i18n="wc_trim_lines">去除空行</button>
+          <button type="button" class="btn btn-sm btn-accent" id="btn-trim-spaces" title="智能排版空格：中文之间空格全删除，英文单词间保留一个空格，中英文之间自动保留一个空格，删除行首尾空格" data-i18n-title="wc_trim_spaces_title" data-i18n="wc_trim_spaces">智能排版空格</button>
+          <button type="button" class="btn btn-sm btn-accent" id="btn-trim-all-spaces" title="删除所有半角/全角空格、制表符，保留换行和段落结构，不会把文本挤成一行" data-i18n-title="wc_trim_all_spaces_title" data-i18n="wc_trim_all_spaces">删除所有空格</button>
+          <button type="button" class="btn btn-sm btn-accent" id="btn-trim-punct" title="删除所有中英文标点符号" data-i18n-title="wc_trim_punct_title" data-i18n="wc_trim_punct">去除标点符号</button>
+        </div>
+      </section>
+
+      <aside class="card result-panel" aria-labelledby="result-title">
+        <h2 id="result-title" data-i18n="wc_result_title">统计结果</h2>
+
+        <div class="stat-grid">
+          <div class="stat stat-emphasis">
+            <div class="k" data-i18n="wc_k_totalwords">总字数（中文字+英文词）</div>
+            <div class="v" id="stat-totalwords">0</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="wc_k_total">总字符数（含空格）</div>
+            <div class="v" id="stat-total">0</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="wc_k_nospace">字符数（不含空格）</div>
+            <div class="v" id="stat-nospace">0</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="wc_k_spaces">空格数</div>
+            <div class="v" id="stat-spaces">0</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="wc_k_chinese">中文字数</div>
+            <div class="v" id="stat-chinese">0</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="wc_k_words">英文单词</div>
+            <div class="v" id="stat-words">0</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="wc_k_numbers">数字</div>
+            <div class="v" id="stat-numbers">0</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="wc_k_punct">标点符号</div>
+            <div class="v" id="stat-punct">0</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="wc_k_lines">总行数</div>
+            <div class="v" id="stat-lines">0</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="wc_k_nonemptylines">非空行数</div>
+            <div class="v" id="stat-nonemptylines">0</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="wc_k_paragraphs">段落数</div>
+            <div class="v" id="stat-paragraphs">0</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="wc_k_sentences">句子数</div>
+            <div class="v" id="stat-sentences">0</div>
+          </div>
+          <div class="stat">
+            <div class="k" data-i18n="wc_k_bytes">字节数 (UTF-8)</div>
+            <div class="v" id="stat-bytes">0</div>
+          </div>
+          <div class="stat read-time">
+            <div>
+              <div class="k" data-i18n="wc_k_reading">预计阅读时间</div>
+              <div class="v" id="stat-reading">0 秒</div>
+            </div>
+          </div>
+          <div class="stat read-time stat-accent">
+            <div>
+              <div class="k" data-i18n="wc_k_speaking">预计朗读/说话时间</div>
+              <div class="v" id="stat-speaking">0 秒</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="platform-block">
+          <h2 style="font-size: 1rem;" data-i18n="wc_platform_title">平台字数限制检查</h2>
+          <div class="platform-list" id="platform-list">
+            <div class="freq-empty" data-i18n="wc_platform_empty">输入文本后将自动检查各平台字数限制。</div>
+          </div>
+        </div>
+
+        <div class="freq-block">
+          <div class="freq-header">
+            <h2 style="font-size:1rem;margin:0;" id="freq-title">高频词 Top 10</h2>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <div class="freq-tabs">
+                <button type="button" class="freq-tab active" data-mode="word" data-i18n="wc_freq_word">词频</button>
+                <button type="button" class="freq-tab" data-mode="char" data-i18n="wc_freq_char">字频</button>
+              </div>
+              <select class="freq-size-select" id="freq-size">
+                <option value="10">Top 10</option>
+                <option value="20">Top 20</option>
+                <option value="30">Top 30</option>
+              </select>
+            </div>
+          </div>
+          <div class="freq-list" id="freq-list">
+            <div class="freq-empty" data-i18n="wc_freq_empty_word">输入文本后将在此显示高频词统计。</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="wc_note_prefix">说明：</strong><span data-i18n="wc_note_body">本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。中文字数按 CJK 统一表意文字统计（包含扩展A-G区），英文单词按连续字母序列统计，句子按中英文句号/问号/感叹号/换行分割。阅读时间按中文 300 字/分钟、英文 200 词/分钟估算；朗读时间按中文 200 字/分钟、英文 130 词/分钟估算，仅供参考。文本自动保存到浏览器本地，刷新不会丢失。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="wc_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/text-diff/">
+          <span class="related-name" data-i18n="wc_rel1_name">文本 Diff 对比</span>
+          <span class="related-desc" data-i18n="wc_rel1_desc">逐行/逐字对比两段文本的差异并高亮</span>
+        </a>
+        <a class="related-item" href="../../tools/json-format/">
+          <span class="related-name" data-i18n="wc_rel2_name">JSON 格式化 / 压缩 / 转义</span>
+          <span class="related-desc" data-i18n="wc_rel2_desc">JSON 字符串格式化美化、压缩与转义</span>
+        </a>
+        <a class="related-item" href="../../tools/encode-decode/">
+          <span class="related-name" data-i18n="wc_rel3_name">全能加密 / 解密工具箱</span>
+          <span class="related-desc" data-i18n="wc_rel3_desc">MD5、SHA、HMAC、AES、Base64 等多种算法</span>
+        </a>
+        <a class="related-item" href="../../tools/regex-tester/">
+          <span class="related-name" data-i18n="wc_rel4_name">正则表达式测试器 / 解释器</span>
+          <span class="related-desc" data-i18n="wc_rel4_desc">在线测试正则表达式，查看匹配结果</span>
+        </a>
+        <a class="related-item" href="../../tools/uuid-generator/">
+          <span class="related-name" data-i18n="wc_rel5_name">UUID 生成器</span>
+          <span class="related-desc" data-i18n="wc_rel5_desc">批量生成 UUID / GUID，支持多种格式选项</span>
+        </a>
+        <a class="related-item" href="../../tools/unix-timestamp/">
+          <span class="related-name" data-i18n="wc_rel6_name">Unix 时间戳转换</span>
+          <span class="related-desc" data-i18n="wc_rel6_desc">时间戳与日期时间双向转换，秒/毫秒自适应</span>
+        </a>
+        <a class="related-item" href="../../tools/cron-expression/">
+          <span class="related-name" data-i18n="wc_rel7_name">Cron 表达式可视化生成器</span>
+          <span class="related-desc" data-i18n="wc_rel7_desc">Cron 表达式生成与解析，查看下次执行时间</span>
+        </a>
+        <a class="related-item" href="../../tools/mock-data-generator/">
+          <span class="related-name" data-i18n="wc_rel8_name">Mock 数据生成器</span>
+          <span class="related-desc" data-i18n="wc_rel8_desc">输入 JSON Schema 生成随机 Mock 数据</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      var STORAGE_KEY = 'toolion_wordcount_text';
+      var FREQ_MODE_KEY = 'toolion_wordcount_freqmode';
+      var FREQ_SIZE_KEY = 'toolion_wordcount_freqsize';
+
+      var input = document.getElementById('text-input');
+      var inputMeta = document.getElementById('input-meta');
+      var toast = document.getElementById('toast');
+      var fileInput = document.getElementById('file-input');
+
+      var el = {
+        totalwords: document.getElementById('stat-totalwords'),
+        total: document.getElementById('stat-total'),
+        nospace: document.getElementById('stat-nospace'),
+        spaces: document.getElementById('stat-spaces'),
+        chinese: document.getElementById('stat-chinese'),
+        words: document.getElementById('stat-words'),
+        numbers: document.getElementById('stat-numbers'),
+        punct: document.getElementById('stat-punct'),
+        lines: document.getElementById('stat-lines'),
+        nonemptylines: document.getElementById('stat-nonemptylines'),
+        paragraphs: document.getElementById('stat-paragraphs'),
+        sentences: document.getElementById('stat-sentences'),
+        bytes: document.getElementById('stat-bytes'),
+        reading: document.getElementById('stat-reading'),
+        speaking: document.getElementById('stat-speaking')
+      };
+      var freqList = document.getElementById('freq-list');
+      var platformList = document.getElementById('platform-list');
+      var freqTitle = document.getElementById('freq-title');
+      var freqSizeSelect = document.getElementById('freq-size');
+
+      var lastStats = null;
+      var freqMode = localStorage.getItem(FREQ_MODE_KEY) || 'word';
+      var freqSize = parseInt(localStorage.getItem(FREQ_SIZE_KEY) || '10', 10);
+
+      // 平台字数限制配置
+      var platforms = [
+        { name: t('wc_pl_weibo'), limit: 2000, unit: t('wc_unit_char'), type: 'chinese' },
+        { name: t('wc_pl_wechat'), limit: 20000, unit: t('wc_unit_char'), type: 'chinese' },
+        { name: t('wc_pl_xhs'), limit: 1000, unit: t('wc_unit_char'), type: 'chinese' },
+        { name: t('wc_pl_douyin'), limit: 300, unit: t('wc_unit_char'), type: 'chinese' },
+        { name: t('wc_pl_zhihu'), limit: 50000, unit: t('wc_unit_char'), type: 'chinese' },
+        { name: t('wc_pl_gaokao'), limit: 800, unit: t('wc_unit_char'), type: 'chinese' },
+        { name: t('wc_pl_sms'), limit: 70, unit: t('wc_unit_char'), type: 'all' },
+        { name: t('wc_pl_twitter'), limit: 280, unit: t('wc_unit_chars'), type: 'all' }
+      ];
+
+      /* ---------- Toast ---------- */
+      var toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1800);
+      }
+
+      /* ---------- 格式化 ---------- */
+      function fmt(n) { return n.toLocaleString('zh-CN'); }
+
+      function formatTime(seconds) {
+        seconds = Math.max(0, Math.round(seconds));
+        if (seconds <= 0) return t('wc_dur_zero');
+        if (seconds < 60) return t('wc_dur_sec').replace('{n}', seconds);
+        var h = Math.floor(seconds / 3600);
+        var m = Math.floor((seconds % 3600) / 60);
+        var s = seconds % 60;
+        if (h > 0) {
+          return s > 0
+            ? t('wc_dur_hms').replace('{h}', h).replace('{m}', m).replace('{s}', s)
+            : t('wc_dur_hm').replace('{h}', h).replace('{m}', m);
+        }
+        return s > 0
+          ? t('wc_dur_ms').replace('{m}', m).replace('{s}', s)
+          : t('wc_dur_m').replace('{m}', m);
+      }
+
+      /* ---------- 轻量中文分词（前向最大匹配，内置常用词库） ---------- */
+      var STOP_WORDS = {'的':1,'了':1,'在':1,'是':1,'我':1,'有':1,'和':1,'就':1,'不':1,'人':1,'都':1,'一':1,'一个':1,'上':1,'也':1,'很':1,'到':1,'说':1,'要':1,'去':1,'你':1,'会':1,'着':1,'没有':1,'看':1,'好':1,'自己':1,'这':1,'那':1,'他':1,'她':1,'它':1,'们':1,'而':1,'与':1,'或':1,'及':1,'等':1,'把':1,'被':1,'让':1,'给':1,'从':1,'向':1,'对':1,'于':1,'但':1,'但是':1,'却':1,'并':1,'并且':1,'还':1,'又':1,'再':1,'才':1,'能':1,'可以':1,'能够':1,'将':1,'已经':1,'正在':1,'将要':1,'吗':1,'呢':1,'吧':1,'啊':1,'呀':1,'哦':1,'嗯':1,'哎':1,'唉':1,'之':1,'其':1,'此':1,'该':1,'这些':1,'那些':1,'这个':1,'那个':1,'里':1,'中':1,'内':1,'外':1,'间':1,'时':1,'时候':1,'时间':1,'今天':1,'明天':1,'昨天':1,'现在':1,'以前':1,'以后':1,'因为':1,'所以':1,'如果':1,'虽然':1,'可是':1,'于是':1,'而且':1,'或者':1,'还有':1,'一些':1,'很多':1,'许多':1,'多少':1,'几':1,'什么':1,'怎么':1,'为什么':1,'哪':1,'哪里':1,'谁':1,'多少':1,'第':1,'次':1,'年':1,'月':1,'日':1,'天':1};
+
+      // 简易二字词汇表，覆盖常用词
+      var COMMON_2WORDS = {
+        '我们':1,'你们':1,'他们':1,'她们':1,'它们':1,'自己':1,'大家':1,'别人':1,'人们':1,
+        '中国':1,'北京':1,'上海':1,'广州':1,'深圳':1,'香港':1,'台湾':1,'美国':1,'日本':1,'英国':1,'法国':1,'德国':1,
+        '可以':1,'可能':1,'应该':1,'需要':1,'想要':1,'得到':1,'成为':1,'觉得':1,'认为':1,'知道':1,'理解':1,'了解':1,
+        '问题':1,'方法':1,'方式':1,'原因':1,'结果':1,'过程':1,'情况':1,'内容':1,'方面':1,'问题':1,'事情':1,'东西':1,
+        '工作':1,'生活':1,'学习':1,'发展':1,'开始':1,'结束':1,'继续':1,'进行':1,'实现':1,'完成':1,'成功':1,'失败':1,
+        '今天':1,'明天':1,'昨天':1,'现在':1,'过去':1,'未来':1,'以后':1,'之前':1,'之后':1,'当时':1,'时候':1,'时间':1,
+        '不是':1,'就是':1,'还是':1,'而是':1,'但是':1,'可是':1,'不过':1,'然后':1,'于是':1,'因此':1,'所以':1,'因为':1,
+        '如果':1,'只要':1,'只有':1,'除非':1,'即使':1,'虽然':1,'尽管':1,'不管':1,'无论':1,'而且':1,'并且':1,'同时':1,
+        '一定':1,'肯定':1,'确实':1,'实在':1,'真的':1,'非常':1,'十分':1,'特别':1,'极其':1,'比较':1,'稍微':1,'有点':1,
+        '手机':1,'电脑':1,'网络':1,'科技':1,'技术':1,'数据':1,'信息':1,'内容':1,'产品':1,'用户':1,'客户':1,'市场':1,
+        '经济':1,'文化':1,'社会':1,'政治':1,'历史':1,'科学':1,'教育':1,'医疗':1,'健康':1,'环境':1,'安全':1,'发展':1,
+        '一个':1,'一些':1,'一点':1,'很多':1,'许多':1,'多少':1,'几个':1,'这种':1,'那种':1,'这样':1,'那样':1,'怎么':1,
+        '什么':1,'为什么':1,'哪里':1,'什么时候':1,'怎么样':1,'多少':1,'几':1,'谁':1,'哪':1
+      };
+
+      function segmentChinese(text) {
+        var words = [];
+        var i = 0;
+        var len = text.length;
+        while (i < len) {
+          var ch = text[i];
+          // 不是中文直接跳过
+          if (!/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/.test(ch)) {
+            i++;
+            continue;
+          }
+          var matched = false;
+          // 优先匹配二字词
+          if (i + 1 < len) {
+            var w2 = text.substr(i, 2);
+            if (COMMON_2WORDS[w2] && !STOP_WORDS[w2]) {
+              words.push(w2);
+              i += 2;
+              matched = true;
+            }
+          }
+          // 三字词（简单处理：如果没匹配到二字词，看是否能组成三字常见词，否则取单字）
+          if (!matched && i + 2 < len) {
+            var w3 = text.substr(i, 3);
+            // 简单匹配常见三字词，这里先简化，后续可扩展
+            if (w3 === '为什么' || w3 === '怎么样' || w3 === '什么时候' || w3 === '怎么办') {
+              words.push(w3);
+              i += 3;
+              matched = true;
+            }
+          }
+          if (!matched) {
+            if (!STOP_WORDS[ch]) {
+              words.push(ch);
+            }
+            i++;
+          }
+        }
+        return words;
+      }
+
+      /* ---------- 核心统计 ---------- */
+      function analyze(text) {
+        var codePoints = Array.from(text);
+        var total = codePoints.length;
+
+        var noSpace = 0;
+        var spaces = 0;
+        var chinese = 0;
+        var englishUpper = 0;
+        var englishLower = 0;
+        var punct = 0;
+        var charFreq = Object.create(null);
+        var wordFreq = Object.create(null);
+
+        // 中文字符范围：扩展A(3400-4dbf)、基本区(4e00-9fff)、扩展B-G(20000-3134f)、兼容区(f900-faff)
+        var chineseRegex = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u{20000}-\u{3134f}]/u;
+        var cjkPunctRegex = /[\u3000-\u303f\uff00-\uffef]/; // CJK标点和全角符号
+        var punctRegex = /[\p{P}]/u;
+
+        var chineseText = '';
+
+        for (var i = 0; i < codePoints.length; i++) {
+          var ch = codePoints[i];
+          if (/\s/.test(ch)) {
+            spaces++;
+          } else {
+            noSpace++;
+          }
+          if (chineseRegex.test(ch)) {
+            chinese++;
+            chineseText += ch;
+          }
+          if (punctRegex.test(ch) || cjkPunctRegex.test(ch)) {
+            punct++;
+          }
+          if (/[A-Z]/.test(ch)) englishUpper++;
+          if (/[a-z]/.test(ch)) englishLower++;
+          if (!/\s/.test(ch)) {
+            charFreq[ch] = (charFreq[ch] || 0) + 1;
+          }
+        }
+
+        // 分词统计词频
+        var cnWords = segmentChinese(text);
+        for (var j = 0; j < cnWords.length; j++) {
+          var w = cnWords[j];
+          wordFreq[w] = (wordFreq[w] || 0) + 1;
+        }
+
+        // 英文单词匹配
+        var englishMatches = text.match(/[A-Za-z]+(?:[''\u2019\-][A-Za-z]+)*/g) || [];
+        var englishWords = englishMatches.length;
+        for (var k = 0; k < englishMatches.length; k++) {
+          var ew = englishMatches[k].toLowerCase();
+          if (ew.length > 1 && !STOP_WORDS[ew]) { // 过滤单字母和停用词
+            wordFreq[ew] = (wordFreq[ew] || 0) + 1;
+          }
+        }
+
+        // 数字匹配：支持带千分位和小数点的数字
+        var numbers = (text.match(/\d+(?:[.,]\d+)*/g) || []).length;
+
+        // 行数统计
+        var lines = text.length === 0 ? 0 : text.split(/\r\n|\r|\n/).length;
+        var nonEmptyLines = text.length === 0 ? 0 : text.split(/\r\n|\r|\n/).filter(function(l) { return l.trim().length > 0; }).length;
+        var paragraphs = text.split(/\n\s*\n/).map(function (s) { return s.trim(); }).filter(Boolean).length;
+        if (paragraphs === 0 && text.trim().length > 0) paragraphs = 1;
+
+        // 句子数统计：按中英文句号、问号、感叹号、省略号分割
+        var sentences = 0;
+        if (text.trim().length > 0) {
+          sentences = (text.match(/[。！？!?…]+(.|$)/g) || []).length;
+          if (sentences === 0) sentences = 1; // 没有标点的算一个句子
+        }
+
+        var bytes;
+        if (typeof TextEncoder !== 'undefined') {
+          bytes = new TextEncoder().encode(text).length;
+        } else {
+          bytes = unescape(encodeURIComponent(text)).length;
+        }
+
+        // 总字数：中文字 + 英文词 + 数字
+        var totalWords = chinese + englishWords + numbers;
+
+        // 阅读时间：中文300字/分钟，英文200词/分钟
+        var readSeconds = Math.round(chinese / 300 * 60 + englishWords / 200 * 60);
+        // 朗读/说话时间：中文200字/分钟，英文130词/分钟（正常语速）
+        var speakSeconds = Math.round(chinese / 200 * 60 + englishWords / 130 * 60);
+
+        return {
+          totalWords: totalWords,
+          total: total,
+          nospace: noSpace,
+          spaces: spaces,
+          chinese: chinese,
+          words: englishWords,
+          numbers: numbers,
+          punct: punct,
+          lines: lines,
+          nonEmptyLines: nonEmptyLines,
+          paragraphs: paragraphs,
+          sentences: sentences,
+          bytes: bytes,
+          readSeconds: readSeconds,
+          speakSeconds: speakSeconds,
+          charFreq: charFreq,
+          wordFreq: wordFreq
+        };
+      }
+
+      /* ---------- 平台字数检查 ---------- */
+      function renderPlatforms(s) {
+        if (s.total === 0) {
+          platformList.innerHTML = '<div class="freq-empty">' + t('wc_platform_empty') + '</div>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < platforms.length; i++) {
+          var p = platforms[i];
+          var count;
+          if (p.type === 'chinese') {
+            count = s.totalWords; // 中文字+英文词+数字
+          } else {
+            count = s.total;
+          }
+          var status, statusText;
+          var ratio = count / p.limit;
+          if (ratio <= 0.9) {
+            status = 'status-ok';
+            statusText = t('wc_pl_remain').replace('{n}', fmt(p.limit - count));
+          } else if (ratio <= 1) {
+            status = 'status-warn';
+            statusText = t('wc_pl_near');
+          } else {
+            status = 'status-over';
+            statusText = t('wc_pl_over').replace('{n}', fmt(count - p.limit));
+          }
+          html += '<div class="platform-row">'
+            + '<div><div class="platform-name">' + p.name + '</div><div class="platform-limit">' + t('wc_pl_limit').replace('{n}', fmt(p.limit)).replace('{unit}', p.unit) + '</div></div>'
+            + '<div class="platform-status ' + status + '">' + statusText + '</div>'
+            + '</div>';
+        }
+        platformList.innerHTML = html;
+      }
+
+      /* ---------- 渲染高频词/字 ---------- */
+      function renderFreq(s) {
+        var freq = freqMode === 'word' ? s.wordFreq : s.charFreq;
+        var entries = Object.keys(freq).map(function (k) {
+          return { text: k, count: freq[k] };
+        }).sort(function (a, b) { return b.count - a.count; }).slice(0, freqSize);
+
+        if (entries.length === 0) {
+          freqList.innerHTML = '<div class="freq-empty">' + (freqMode === 'word' ? t('wc_freq_empty_word') : t('wc_freq_empty_char')) + '</div>';
+          return;
+        }
+
+        var max = entries[0].count || 1;
+        var html = '';
+        for (var i = 0; i < entries.length; i++) {
+          var e = entries[i];
+          var pct = Math.round(e.count / max * 100);
+          var display = e.text;
+          if (e.text === ' ') display = t('wc_disp_space');
+          else if (e.text === '\t') display = t('wc_disp_tab');
+          else if (e.text === '\n') display = t('wc_disp_newline');
+          display = escapeHtml(display);
+          html += '<div class="freq-row">'
+            + '<span class="fw" title="' + escapeHtml(e.text) + '">' + display + '</span>'
+            + '<span class="fbar"><i style="width:' + pct + '%"></i></span>'
+            + '<span class="fc">' + fmt(e.count) + '</span>'
+            + '</div>';
+        }
+        freqList.innerHTML = html;
+        freqTitle.textContent = (freqMode === 'word' ? t('wc_freq_title_word') : t('wc_freq_title_char')).replace('{n}', freqSize);
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[<>&"']/g, function (c) {
+          return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function update() {
+        var text = input.value;
+        var s = analyze(text);
+        lastStats = s;
+
+        el.totalwords.textContent = fmt(s.totalWords);
+        el.total.textContent = fmt(s.total);
+        el.nospace.textContent = fmt(s.nospace);
+        el.spaces.textContent = fmt(s.spaces);
+        el.chinese.textContent = fmt(s.chinese);
+        el.words.textContent = fmt(s.words);
+        el.numbers.textContent = fmt(s.numbers);
+        el.punct.textContent = fmt(s.punct);
+        el.lines.textContent = fmt(s.lines);
+        el.nonemptylines.textContent = fmt(s.nonEmptyLines);
+        el.paragraphs.textContent = fmt(s.paragraphs);
+        el.sentences.textContent = fmt(s.sentences);
+        el.bytes.textContent = fmt(s.bytes);
+        el.reading.textContent = formatTime(s.readSeconds);
+        el.speaking.textContent = formatTime(s.speakSeconds);
+
+        inputMeta.textContent = t('wc_meta').replace('{total}', fmt(s.total)).replace('{lines}', fmt(s.lines)).replace('{words}', fmt(s.totalWords));
+
+        renderFreq(s);
+        renderPlatforms(s);
+
+        // 自动保存
+        localStorage.setItem(STORAGE_KEY, text);
+      }
+
+      /* ---------- 统计结果文本 ---------- */
+      function statsToText(s) {
+        return [
+          t('wc_stats_header'),
+          t('wc_stats_totalwords').replace('{n}', s.totalWords),
+          t('wc_stats_total').replace('{n}', s.total),
+          t('wc_stats_nospace').replace('{n}', s.nospace),
+          t('wc_stats_spaces').replace('{n}', s.spaces),
+          t('wc_stats_chinese').replace('{n}', s.chinese),
+          t('wc_stats_words').replace('{n}', s.words),
+          t('wc_stats_numbers').replace('{n}', s.numbers),
+          t('wc_stats_punct').replace('{n}', s.punct),
+          t('wc_stats_lines').replace('{n}', s.lines),
+          t('wc_stats_nonemptylines').replace('{n}', s.nonEmptyLines),
+          t('wc_stats_paragraphs').replace('{n}', s.paragraphs),
+          t('wc_stats_sentences').replace('{n}', s.sentences),
+          t('wc_stats_bytes').replace('{n}', s.bytes),
+          t('wc_stats_reading').replace('{n}', formatTime(s.readSeconds)),
+          t('wc_stats_speaking').replace('{n}', formatTime(s.speakSeconds))
+        ].join('\n');
+      }
+
+      /* ---------- 文件上传处理 ---------- */
+      function handleFiles(files) {
+        if (!files || files.length === 0) return;
+        var file = files[0];
+        if (file.size > 10 * 1024 * 1024) {
+          showToast(t('wc_err_filebig'));
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var content = e.target.result;
+          if (input.value.length > 0 && !confirm(t('wc_confirm_replace'))) {
+            input.value += content;
+          } else {
+            input.value = content;
+          }
+          update();
+          showToast(t('wc_file_read').replace('{name}', file.name));
+          input.focus();
+        };
+        reader.onerror = function() {
+          showToast(t('wc_err_read'));
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      /* ---------- 文本清洗功能 ---------- */
+      // 判断字符是否为中文字符或CJK标点
+      function isCJK(ch) {
+        return /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u{20000}-\u{3134f}\u3000-\u303f\uff00-\uffef]/u.test(ch);
+      }
+      // 判断字符是否为英文字母/数字
+      function isAlphaNum(ch) {
+        return /[A-Za-z0-9]/.test(ch);
+      }
+
+      function trimEmptyLines() {
+        var text = input.value;
+        // 真正去除所有空白行：删除由任意空白字符组成的行，仅保留非空内容行
+        text = text.replace(/^[\s\u3000]*[\r\n]+|[\r\n]+[\s\u3000]*$/g, ''); // 先去除首尾空行
+        text = text.replace(/[\r\n]+[\s\u3000]*[\r\n]+/g, '\n'); // 把行之间所有空白行直接删掉，仅保留一个换行分隔内容
+        input.value = text;
+        update();
+        showToast(t('wc_trim_lines_done'));
+      }
+
+      function trimExtraSpaces() {
+        var text = input.value;
+        // 第一步：把所有连续的半角/全角空格、制表符都替换成单个半角空格
+        text = text.replace(/[ \t\u3000]+/g, ' ');
+        // 第二步：按字符智能处理空格，适配中英文混排
+        var result = '';
+        for (var i = 0; i < text.length; i++) {
+          var ch = text[i];
+          if (ch === ' ') {
+            var prev = i > 0 ? text[i-1] : '';
+            var next = i < text.length - 1 ? text[i+1] : '';
+            // 换行前后、行首尾的空格全部删除
+            if (prev === '\n' || next === '\n' || prev === '' || next === '') continue;
+            // 两边都是中文/CJK标点：空格删除（中文之间不需要空格）
+            if (isCJK(prev) && isCJK(next)) continue;
+            // 两边都是英文字母/数字：保留空格（英文单词之间需要分隔）
+            if (isAlphaNum(prev) && isAlphaNum(next)) { result += ch; continue; }
+            // 中文和英文/数字之间：保留一个空格（中英文混排推荐加空格，可读性更好）
+            result += ch;
+          } else {
+            result += ch;
+          }
+        }
+        // 第三步：处理换行前后残留的空格
+        result = result.replace(/ *\r?\n */g, '\n');
+        input.value = result;
+        update();
+        showToast(t('wc_trim_spaces_done'));
+      }
+
+      function trimAllSpaces() {
+        var text = input.value;
+        // 删除所有空格和制表符（保留换行符，不会把所有文本挤成一行）
+        text = text.replace(/[ \t\u3000]+/g, '');
+        input.value = text;
+        update();
+        showToast(t('wc_trim_all_spaces_done'));
+      }
+
+      function trimPunctuation() {
+        var text = input.value;
+        text = text.replace(/[\p{P}\p{S}\u3000-\u303f\uff00-\uffef]/gu, '');
+        input.value = text;
+        update();
+        showToast(t('wc_trim_punct_done'));
+      }
+
+      /* ---------- 事件 ---------- */
+      var debounceTimer = null;
+      function onInput() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(update, 80);
+      }
+      input.addEventListener('input', onInput);
+
+      // 拖拽上传
+      input.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        input.classList.add('dragover');
+      });
+      input.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        input.classList.remove('dragover');
+      });
+      input.addEventListener('drop', function(e) {
+        e.preventDefault();
+        input.classList.remove('dragover');
+        handleFiles(e.dataTransfer.files);
+      });
+
+      // 点击上传
+      document.getElementById('btn-upload').addEventListener('click', function() {
+        fileInput.click();
+      });
+      fileInput.addEventListener('change', function(e) {
+        handleFiles(e.target.files);
+        fileInput.value = ''; // 重置，允许重复上传同一文件
+      });
+
+      document.getElementById('btn-sample').addEventListener('click', function () {
+        input.value = '字数统计工具是写作、文案、论文创作中不可或缺的辅助工具。\n\n'
+          + '无论是学生写作文、新媒体运营写公众号文章、小红书笔记、微博文案，还是产品经理写需求文档、程序员写注释，都需要准确了解文本的字数、行数、段落数等信息。\n\n'
+          + 'Toolion 字数统计工具支持中英文混合统计：例如 Hello World，共 2 个英文单词，数字 2024 会被计入数字项。中文标点，如逗号、句号、感叹号！问号？都会被单独统计。\n\n'
+          + '本工具还支持文件上传，你可以直接拖拽 txt、md 等文本文件到输入框，自动读取内容统计。同时提供文本清洗功能，可以一键去除空行、多余空格、标点符号。\n\n'
+          + '所有处理均在浏览器本地完成，文本不会上传到任何服务器，充分保护你的隐私安全。统计结果会自动保存到浏览器本地，刷新页面也不会丢失。\n\n'
+          + '快来试试吧！这是一个非常好用的在线字数统计工具。';
+        update();
+        input.focus();
+      });
+
+      document.getElementById('btn-clear').addEventListener('click', function () {
+        if (input.value.length > 0 && !confirm(t('wc_confirm_clear'))) return;
+        input.value = '';
+        update();
+        input.focus();
+      });
+
+      document.getElementById('btn-copy').addEventListener('click', function () {
+        if (!lastStats || lastStats.total === 0) { showToast(t('wc_err_empty')); return; }
+        var text = statsToText(lastStats);
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(t('wc_copied'));
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      // 文本清洗按钮
+      document.getElementById('btn-trim-lines').addEventListener('click', trimEmptyLines);
+      document.getElementById('btn-trim-spaces').addEventListener('click', trimExtraSpaces);
+      document.getElementById('btn-trim-all-spaces').addEventListener('click', trimAllSpaces);
+      document.getElementById('btn-trim-punct').addEventListener('click', trimPunctuation);
+
+      // 高频词切换
+      document.querySelectorAll('.freq-tab').forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          document.querySelectorAll('.freq-tab').forEach(function(t) { t.classList.remove('active'); });
+          tab.classList.add('active');
+          freqMode = tab.dataset.mode;
+          localStorage.setItem(FREQ_MODE_KEY, freqMode);
+          renderFreq(lastStats);
+        });
+        if (tab.dataset.mode === freqMode) tab.classList.add('active');
+      });
+
+      // 高频数量切换
+      freqSizeSelect.value = String(freqSize);
+      freqSizeSelect.addEventListener('change', function() {
+        freqSize = parseInt(this.value, 10);
+        localStorage.setItem(FREQ_SIZE_KEY, String(freqSize));
+        renderFreq(lastStats);
+      });
+
+      // 键盘快捷键
+      document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          document.getElementById('btn-clear').click();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          document.getElementById('btn-copy').click();
+        }
+      });
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        showToast(ok ? t('wc_copied') : t('wc_copy_fail'));
+      }
+
+      /* ---------- 主题切换 ---------- */
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('wc_themeLight') : t('wc_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+      /* ---------- 初始化：恢复本地保存的内容 ---------- */
+      var savedText = localStorage.getItem(STORAGE_KEY);
+      if (savedText) {
+        input.value = savedText;
+      }
+      update();
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

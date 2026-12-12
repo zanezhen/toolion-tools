@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>颜色选择器 / 调色板生成器 | 从图片提取主色 · 配色方案</title>
+  <meta name="description"
+    content="颜色选择器 + 调色板生成器：支持从图片提取主色、生成配色方案，输出 HEX/RGB/HSL，适用于设计与开发场景，本地处理无需上传。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        cp_back: '返回主页', cp_title: '颜色选择器 / 调色板生成器', cp_navsub: '从图片提取主色 · 生成配色方案 · HEX/RGB/HSL',
+        cp_themeToggle: '切换主题', cp_themeDark: '暗色', cp_themeLight: '亮色',
+        cp_head_sub: '从图片提取主色、生成配色方案，输出 HEX/RGB/HSL，适用于设计与开发场景，本地处理无需上传。',
+        cp_upload: '上传图片', cp_drop_title: '点击或将图片拖拽到此处', cp_drop_hint: '支持 JPG, PNG, WebP，将在本地提取颜色',
+        cp_change: '更换图片', cp_palette_title: '主色调色板', cp_empty: '请上传图片后生成调色板',
+        cp_disclaimer_prefix: '免责声明：',
+        cp_disclaimer_body: '本工具使用原生 Canvas 提取颜色，所有处理均在浏览器本地完成，不会上传任何图片。提取结果可能受图片压缩、色彩空间等因素影响，请以设计软件吸色结果为准。',
+        cp_related: '相关工具',
+        cp_rel1_name: 'ImageFlow 图像处理', cp_rel1_desc: '自动压缩、格式转换、尺寸调整',
+        cp_rel2_name: 'ImageFlow（纯前端版）', cp_rel2_desc: '纯前端图像处理，无需上传，本地完成',
+        cp_rel3_name: 'ImageCraft 批量图片设计', cp_rel3_desc: '批量水印、滤镜、文字叠加',
+        cp_rel4_name: 'ImageCraft（纯前端版）', cp_rel4_desc: '纯前端批量处理，无需上传，本地完成',
+        cp_rel5_name: '对比度检查器', cp_rel5_desc: 'WCAG 无障碍标准对比度检测',
+        cp_rel6_name: '色盲模拟器', cp_rel6_desc: '色觉障碍模拟与无障碍设计辅助',
+        cp_rel7_name: 'CSS 渐变生成器', cp_rel7_desc: '可视化调节线性/径向渐变',
+        cp_rel8_name: '二维码美化与批量解码', cp_rel8_desc: '艺术二维码生成与批量识别',
+        cp_rel9_name: '图片批量转 PDF', cp_rel9_desc: '多图片合并为 PDF，本地处理',
+        cp_rel10_name: 'PDF 转图片 / 图片转 PDF', cp_rel10_desc: 'PDF 与图片互相转换，本地处理',
+        cp_toast: '已复制色值', cp_toast_copied: '已复制 {v}', cp_copy_fail: '复制失败，请手动复制',
+        cp_err_notimage: '请选择图片文件！', cp_err_toobig: '图片过大（超过 20MB），请先压缩后再试。',
+        cp_err_readfail: '文件读取失败，请重试。', cp_err_loadfail: '图片加载失败，可能是格式不支持或文件已损坏。',
+        cp_err_resolution: '图片分辨率过高（超过 5000 万像素），可能导致处理缓慢或浏览器崩溃，请先压缩后再试。',
+        cp_err_extract: '无法提取颜色，请尝试其他图片。',
+        cp_err_nocolor: '未能提取到明显的颜色', cp_err_nocolor_hint: '图片可能过于单一（如纯黑/纯白），请上传颜色更丰富的图片。'
+      };
+      var en = {
+        cp_back: 'Back to Home', cp_title: 'Color Picker / Palette Generator', cp_navsub: 'Extract dominant colors · Generate palettes · HEX/RGB/HSL',
+        cp_themeToggle: 'Toggle theme', cp_themeDark: 'Dark', cp_themeLight: 'Light',
+        cp_head_sub: 'Extract dominant colors and generate color schemes from images, output HEX/RGB/HSL, for design and development, all processed locally with no upload.',
+        cp_upload: 'Upload Image', cp_drop_title: 'Click or drag an image here', cp_drop_hint: 'Supports JPG, PNG, WebP; colors are extracted locally',
+        cp_change: 'Change Image', cp_palette_title: 'Dominant Color Palette', cp_empty: 'Upload an image to generate a palette',
+        cp_disclaimer_prefix: 'Disclaimer: ',
+        cp_disclaimer_body: 'This tool uses native Canvas to extract colors; all processing is done locally in your browser and no images are uploaded. Results may be affected by image compression, color space and other factors; please refer to your design software color picker for accuracy.',
+        cp_related: 'Related Tools',
+        cp_rel1_name: 'ImageFlow Image Processing', cp_rel1_desc: 'Auto compress, format conversion, resize',
+        cp_rel2_name: 'ImageFlow (Pure Frontend)', cp_rel2_desc: 'Pure frontend image processing, no upload, done locally',
+        cp_rel3_name: 'ImageCraft Batch Image Design', cp_rel3_desc: 'Batch watermark, filters, text overlay',
+        cp_rel4_name: 'ImageCraft (Pure Frontend)', cp_rel4_desc: 'Pure frontend batch processing, no upload, done locally',
+        cp_rel5_name: 'Contrast Checker', cp_rel5_desc: 'WCAG accessibility contrast checking',
+        cp_rel6_name: 'Color Blindness Simulator', cp_rel6_desc: 'Color vision deficiency simulation and accessibility design aid',
+        cp_rel7_name: 'CSS Gradient Generator', cp_rel7_desc: 'Visually adjust linear/radial gradients',
+        cp_rel8_name: 'QR Code Beautify & Batch Decode', cp_rel8_desc: 'Artistic QR code generation and batch recognition',
+        cp_rel9_name: 'Batch Images to PDF', cp_rel9_desc: 'Merge multiple images into a PDF, processed locally',
+        cp_rel10_name: 'PDF to Images / Images to PDF', cp_rel10_desc: 'Convert between PDF and images, processed locally',
+        cp_toast: 'Color value copied', cp_toast_copied: 'Copied {v}', cp_copy_fail: 'Copy failed, please copy manually',
+        cp_err_notimage: 'Please select an image file!', cp_err_toobig: 'Image is too large (over 20MB), please compress it first and try again.',
+        cp_err_readfail: 'Failed to read the file, please try again.', cp_err_loadfail: 'Failed to load the image; the format may be unsupported or the file may be corrupted.',
+        cp_err_resolution: 'Image resolution is too high (over 50 megapixels), which may slow processing or crash the browser; please compress it first and try again.',
+        cp_err_extract: 'Unable to extract colors, please try another image.',
+        cp_err_nocolor: 'No obvious colors could be extracted', cp_err_nocolor_hint: 'The image may be too uniform (e.g. pure black/white); please upload an image with richer colors.'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s; flex-shrink: 0; }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card); flex-shrink: 0; }
+    .nav-icon img { width: 20px; height: 20px; border-radius: 4px; }
+    .theme-toggle-btn { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 布局 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px; display: flex; flex-direction: column; }
+    .result-panel { padding: 22px; position: sticky; top: 20px; display: flex; flex-direction: column; }
+
+    /* ---------- 上传区 ---------- */
+    .dropzone {
+      border: 2px dashed var(--line); border-radius: var(--radius); padding: 40px 20px;
+      text-align: center; cursor: pointer; background: var(--surface-2); transition: all .15s; margin-bottom: 20px;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--brand); background: var(--brand-soft); }
+    .dz-icon { font-size: 2.5rem; margin-bottom: 12px; color: var(--ink-mute); }
+    .dropzone h3 { font-size: 1rem; margin: 0 0 6px; color: var(--ink); }
+    .dropzone p { margin: 0; color: var(--ink-mute); font-size: 13.5px; }
+
+    /* 图片预览 */
+    .image-preview-wrap {
+      position: relative; width: 100%; border-radius: 9px; overflow: hidden;
+      border: 1px solid var(--line); background: var(--surface-3); display: none;
+      align-items: center; justify-content: center; min-height: 200px; max-height: 400px;
+    }
+    .image-preview-wrap.show { display: flex; }
+    .image-preview-wrap img { max-width: 100%; max-height: 400px; object-fit: contain; display: block; }
+    .btn-change {
+      position: absolute; bottom: 12px; right: 12px;
+      background: rgba(0,0,0,0.6); color: #fff; border: none; padding: 6px 12px;
+      border-radius: 6px; font-size: 12px; cursor: pointer; backdrop-filter: blur(4px);
+    }
+    .btn-change:hover { background: rgba(0,0,0,0.8); }
+
+    /* ---------- 结果区 ---------- */
+    .palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .color-card {
+      display: flex; flex-direction: column; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--line); cursor: pointer; transition: transform .15s, box-shadow .15s;
+      background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .color-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .color-swatch { height: 80px; width: 100%; }
+    .color-info { padding: 8px; text-align: center; background: var(--surface-2); }
+    .color-hex { font-family: 'SF Mono', monospace; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .color-rgb { font-size: 11px; color: var(--ink-mute); margin-top: 2px; }
+
+    .empty-state { 
+      text-align: center; color: var(--ink-mute); padding: 40px 20px; font-size: 14px; 
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      /* 修复 8：让空状态占满整行，避免被 grid 撑成格子 */
+      grid-column: 1 / -1;
+    }
+    .empty-state svg { opacity: 0.3; }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 复制提示 Toast ---------- */
+    .toast {
+      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--ink); color: var(--bg); padding: 10px 20px; border-radius: 8px;
+      font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none; transition: all 0.3s;
+      z-index: 100; box-shadow: var(--shadow);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; padding: 16px; }
+      .input-panel { order: 1; padding: 16px; }
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (max-width: 768px) {
+      .navbar-inner { padding: 10px 14px; gap: 8px; }
+      .nav-subtitle { display: none; }
+      .theme-toggle-btn { flex: 1 1 100%; margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line); justify-content: center; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="cp_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="cp_title">颜色选择器 / 调色板生成器</div>
+        <div class="nav-subtitle" data-i18n="cp_navsub">从图片提取主色 · 生成配色方案 · HEX/RGB/HSL</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="cp_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="cp_themeDark" data-i18n-light="cp_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="cp_title">颜色选择器 / 调色板生成器</h1>
+      <p class="sub" data-i18n="cp_head_sub">从图片提取主色、生成配色方案，输出 HEX/RGB/HSL，适用于设计与开发场景，本地处理无需上传。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧上传面板 -->
+      <section class="card input-panel">
+        <h2 data-i18n="cp_upload">上传图片</h2>
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="file-input" accept="image/*" hidden>
+          <div class="dz-icon">🖼️</div>
+          <h3 data-i18n="cp_drop_title">点击或将图片拖拽到此处</h3>
+          <p data-i18n="cp_drop_hint">支持 JPG, PNG, WebP，将在本地提取颜色</p>
+        </div>
+        
+        <div class="image-preview-wrap" id="image-preview-wrap">
+          <img id="image-preview" src="" alt="图片预览">
+          <button type="button" class="btn-change" id="btn-change" data-i18n="cp_change">更换图片</button>
+        </div>
+        
+        <canvas id="canvas" style="display: none;"></canvas>
+      </section>
+
+      <!-- 右侧结果面板 -->
+      <aside class="card result-panel">
+        <h2 data-i18n="cp_palette_title">主色调色板</h2>
+        <div class="palette-grid" id="palette-grid">
+          <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+            </svg>
+            <p data-i18n="cp_empty">请上传图片后生成调色板</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="cp_disclaimer_prefix">免责声明：</strong><span data-i18n="cp_disclaimer_body">本工具使用原生 Canvas 提取颜色，所有处理均在浏览器本地完成，不会上传任何图片。提取结果可能受图片压缩、色彩空间等因素影响，请以设计软件吸色结果为准。</span></p>
+    </div>
+
+    <!-- ============ 相关工具 ============ -->
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="cp_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="https://www.toolion.cn/imageflow/">
+          <span class="related-name" data-i18n="cp_rel1_name">ImageFlow 图像处理</span>
+          <span class="related-desc" data-i18n="cp_rel1_desc">自动压缩、格式转换、尺寸调整</span>
+        </a>
+        <a class="related-item" href="../../tools/imageflow-pure/">
+          <span class="related-name" data-i18n="cp_rel2_name">ImageFlow（纯前端版）</span>
+          <span class="related-desc" data-i18n="cp_rel2_desc">纯前端图像处理，无需上传，本地完成</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/imagecraft/">
+          <span class="related-name" data-i18n="cp_rel3_name">ImageCraft 批量图片设计</span>
+          <span class="related-desc" data-i18n="cp_rel3_desc">批量水印、滤镜、文字叠加</span>
+        </a>
+        <a class="related-item" href="../../tools/imagecraft-pure/">
+          <span class="related-name" data-i18n="cp_rel4_name">ImageCraft（纯前端版）</span>
+          <span class="related-desc" data-i18n="cp_rel4_desc">纯前端批量处理，无需上传，本地完成</span>
+        </a>
+        <a class="related-item" href="../../tools/contrast-checker/">
+          <span class="related-name" data-i18n="cp_rel5_name">对比度检查器</span>
+          <span class="related-desc" data-i18n="cp_rel5_desc">WCAG 无障碍标准对比度检测</span>
+        </a>
+        <a class="related-item" href="../../tools/color-blindness-simulator/">
+          <span class="related-name" data-i18n="cp_rel6_name">色盲模拟器</span>
+          <span class="related-desc" data-i18n="cp_rel6_desc">色觉障碍模拟与无障碍设计辅助</span>
+        </a>
+        <a class="related-item" href="../../tools/css-gradient-generator/">
+          <span class="related-name" data-i18n="cp_rel7_name">CSS 渐变生成器</span>
+          <span class="related-desc" data-i18n="cp_rel7_desc">可视化调节线性/径向渐变</span>
+        </a>
+        <a class="related-item" href="../../tools/qr-art-decode/">
+          <span class="related-name" data-i18n="cp_rel8_name">二维码美化与批量解码</span>
+          <span class="related-desc" data-i18n="cp_rel8_desc">艺术二维码生成与批量识别</span>
+        </a>
+        <a class="related-item" href="../../tools/image-to-pdf/">
+          <span class="related-name" data-i18n="cp_rel9_name">图片批量转 PDF</span>
+          <span class="related-desc" data-i18n="cp_rel9_desc">多图片合并为 PDF，本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/pdf-img-convert/">
+          <span class="related-name" data-i18n="cp_rel10_name">PDF 转图片 / 图片转 PDF</span>
+          <span class="related-desc" data-i18n="cp_rel10_desc">PDF 与图片互相转换，本地处理</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" data-i18n="cp_toast">已复制色值</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('file-input');
+      const imagePreviewWrap = document.getElementById('image-preview-wrap');
+      const imagePreview = document.getElementById('image-preview');
+      const btnChange = document.getElementById('btn-change');
+      const paletteGrid = document.getElementById('palette-grid');
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const toast = document.getElementById('toast');
+
+      // 提取的颜色数量
+      const COLOR_COUNT = 8;
+      // 文件大小限制 20MB
+      const MAX_FILE_SIZE = 20 * 1024 * 1024;
+      // 分辨率上限 5000 万像素
+      const MAX_PIXELS = 50000000;
+
+      // 修复 5：文件类型兼容判断
+      function isImageFile(file) {
+        if (file.type && file.type.startsWith('image/')) return true;
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        return ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg'].includes(ext);
+      }
+
+      // 监听文件选择
+      dropzone.addEventListener('click', () => fileInput.click());
+      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+      });
+      
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) handleFile(e.target.files[0]);
+        fileInput.value = '';
+      });
+
+      btnChange.addEventListener('click', () => fileInput.click());
+
+      // 处理图片
+      function handleFile(file) {
+        if (!isImageFile(file)) {
+          alert(t('cp_err_notimage'));
+          return;
+        }
+        // 修复 7：文件大小限制
+        if (file.size > MAX_FILE_SIZE) {
+          alert(t('cp_err_toobig'));
+          return;
+        }
+
+        const reader = new FileReader();
+        // 修复 3：FileReader 错误处理
+        reader.onerror = () => alert(t('cp_err_readfail'));
+        reader.onload = (e) => {
+          const img = new Image();
+          // 修复 3：Image 加载错误处理
+          img.onerror = () => alert(t('cp_err_loadfail'));
+          img.onload = () => {
+            // 修复 2：分辨率限制
+            if (img.width * img.height > MAX_PIXELS) {
+              alert(t('cp_err_resolution'));
+              return;
+            }
+            imagePreview.src = img.src;
+            imagePreviewWrap.classList.add('show');
+            dropzone.style.display = 'none';
+            extractColors(img);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // 颜色提取核心算法
+      function extractColors(img) {
+        const maxSize = 200;
+        let width = img.width;
+        let height = img.height;
+        
+        if (width > maxSize || height > maxSize) {
+          const ratio = Math.min(maxSize / width, maxSize / height);
+          // 修复 4：保证宽高至少为 1，防止极端长宽比图片尺寸为 0
+          width = Math.max(1, Math.floor(width * ratio));
+          height = Math.max(1, Math.floor(height * ratio));
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+
+        try {
+          const imageData = ctx.getImageData(0, 0, width, height).data;
+          const colorMap = {};
+          
+          for (let i = 0; i < imageData.length; i += 4) {
+            const r = imageData[i];
+            const g = imageData[i + 1];
+            const b = imageData[i + 2];
+            const a = imageData[i + 3];
+
+            if (a < 128) continue;
+            if (r > 240 && g > 240 && b > 240) continue;
+            if (r < 15 && g < 15 && b < 15) continue;
+
+            // 修复 1：量化颜色时防止溢出 255，导致 HEX 非法
+            const qr = Math.min(255, Math.floor(r / 16) * 16);
+            const qg = Math.min(255, Math.floor(g / 16) * 16);
+            const qb = Math.min(255, Math.floor(b / 16) * 16);
+            const key = qr + ',' + qg + ',' + qb;
+
+            if (colorMap[key]) {
+              colorMap[key].count++;
+            } else {
+              colorMap[key] = { r: qr, g: qg, b: qb, count: 1 };
+            }
+          }
+
+          let colors = Object.values(colorMap).sort((a, b) => b.count - a.count);
+
+          // 合并相近颜色
+          const mergedColors = [];
+          colors.forEach(c => {
+            let found = false;
+            for (let m of mergedColors) {
+              const dist = Math.sqrt(
+                Math.pow(c.r - m.r, 2) +
+                Math.pow(c.g - m.g, 2) +
+                Math.pow(c.b - m.b, 2)
+              );
+              if (dist < 30) {
+                m.count += c.count;
+                found = true;
+                break;
+              }
+            }
+            if (!found) mergedColors.push({ r: c.r, g: c.g, b: c.b, count: c.count });
+          });
+
+          mergedColors.sort((a, b) => b.count - a.count);
+          const finalColors = mergedColors.slice(0, COLOR_COUNT);
+
+          renderPalette(finalColors);
+          
+        } catch (err) {
+          console.error('提取颜色失败:', err);
+          alert(t('cp_err_extract'));
+        }
+      }
+
+      // 渲染调色板
+      function renderPalette(colors) {
+        // 修复 6：颜色过于单一时给出友好提示
+        if (colors.length === 0) {
+          paletteGrid.innerHTML = 
+            '<div class="empty-state">' +
+              '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+                '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' +
+              '</svg>' +
+              '<p>' + t('cp_err_nocolor') + '</p>' +
+              '<p style="font-size:12px;color:var(--ink-mute);margin:0;">' + t('cp_err_nocolor_hint') + '</p>' +
+            '</div>';
+          return;
+        }
+
+        paletteGrid.innerHTML = '';
+        colors.forEach(c => {
+          const hex = rgbToHex(c.r, c.g, c.b);
+          const rgbStr = 'rgb(' + c.r + ', ' + c.g + ', ' + c.b + ')';
+
+          const card = document.createElement('div');
+          card.className = 'color-card';
+          card.innerHTML = 
+            '<div class="color-swatch" style="background-color: ' + hex + '"></div>' +
+            '<div class="color-info">' +
+              '<div class="color-hex">' + hex + '</div>' +
+              '<div class="color-rgb">' + rgbStr + '</div>' +
+            '</div>';
+
+          card.addEventListener('click', () => {
+            copyToClipboard(hex);
+          });
+
+          paletteGrid.appendChild(card);
+        });
+      }
+
+      // RGB 转 HEX
+      function rgbToHex(r, g, b) {
+        const toHex = (n) => {
+          const hex = Math.max(0, Math.min(255, n)).toString(16);
+          return hex.length === 1 ? '0' + hex : hex;
+        };
+        return '#' + toHex(r) + toHex(g) + toHex(b);
+      }
+
+      // 复制到剪贴板
+      function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(t('cp_toast_copied').replace('{v}', text));
+          }).catch(() => {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      // 降级复制方案
+      function fallbackCopy(text) {
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        textArea.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand('copy');
+          showToast(t('cp_toast_copied').replace('{v}', text));
+        } catch (e) {
+          showToast(t('cp_copy_fail'));
+        }
+        document.body.removeChild(textArea);
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        if (toastTimer) clearTimeout(toastTimer);
+        toast.textContent = msg;
+        toast.classList.add('show');
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2000);
+      }
+
+      // 主题切换
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('cp_themeDark') : t('cp_themeLight');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+</html>

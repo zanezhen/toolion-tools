@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>电子宠物 | 虚拟宠物养成 · 喂食玩耍 · 本地存档</title>
+  <meta name="description"
+    content="电子宠物养成小游戏：喂食、玩耍、清洁、陪伴宠物成长，数据本地存档，无需上传，无需登录。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f4c81" />
+  <link rel="apple-touch-icon" href="../../assets/icons/toolion-192.png" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        ep_back: '返回主页', ep_title: '电子宠物', ep_navsub: '虚拟宠物养成 · 本地存档',
+        ep_hungry: '咕噜…', ep_itchy: '有点痒…', ep_sad: '……', ep_hello: '你好呀，我是{name}～',
+        ep_themeToggle: '切换主题', ep_themeDark: '暗色', ep_themeLight: '亮色',
+        ep_head_sub: '养成你的虚拟宠物，喂食、玩耍、清洁，陪伴它健康成长。数据本地存档，无需上传。',
+        ep_canvas_aria: '你的电子宠物', ep_stats_aria: '宠物状态',
+        ep_hunger: '饱腹', ep_mood: '心情', ep_clean_stat: '清洁',
+        ep_feed: '喂食', ep_play: '玩耍', ep_clean_btn: '清洁',
+        ep_hint: '宠物不会死亡，也不会催你打卡。离开再回来，它会想你。',
+        ep_disclaimer_prefix: '免责声明：',
+        ep_disclaimer_body: '本工具为前端本地运行的小游戏，宠物数据保存在浏览器 localStorage 中，不会上传至任何服务器。清除浏览器数据后宠物进度将丢失。',
+        ep_update_toast: '有新版本', ep_refresh: '刷新'
+      };
+      var en = {
+        ep_back: 'Back to Home', ep_title: 'Electronic Pet', ep_navsub: 'Virtual pet raising · local save',
+        ep_hungry: 'Grrr…', ep_itchy: 'A bit itchy…', ep_sad: '……', ep_hello: "Hi, I'm {name}!",
+        ep_themeToggle: 'Toggle theme', ep_themeDark: 'Dark', ep_themeLight: 'Light',
+        ep_head_sub: 'Raise your virtual pet: feed, play and clean, and watch it grow up healthy. Data is saved locally with no upload.',
+        ep_canvas_aria: 'Your electronic pet', ep_stats_aria: 'Pet status',
+        ep_hunger: 'Fullness', ep_mood: 'Mood', ep_clean_stat: 'Cleanliness',
+        ep_feed: 'Feed', ep_play: 'Play', ep_clean_btn: 'Clean',
+        ep_hint: 'Your pet never dies and never nags you to check in. Leave and come back, it will miss you.',
+        ep_disclaimer_prefix: 'Disclaimer: ',
+        ep_disclaimer_body: 'This is a small game that runs locally in your browser. Pet data is stored in browser localStorage and is never uploaded to any server. Clearing browser data will lose your pet progress.',
+        ep_update_toast: 'New version available', ep_refresh: 'Refresh'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s; flex-shrink: 0; }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card); flex-shrink: 0; }
+    .nav-icon img { width: 20px; height: 20px; border-radius: 4px; }
+    .theme-toggle-btn { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s; font-family: inherit; white-space: nowrap; flex-shrink: 0; }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 电子宠物主体 ---------- */
+    .pet-card { padding: 18px; }
+    @media (min-width: 768px) { .pet-card { padding: 22px; } }
+
+    .pet-stage-wrap {
+      position: relative;
+      height: clamp(260px, 42vh, 360px);
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      background:
+        radial-gradient(120% 90% at 50% 12%, var(--brand-soft), transparent 72%),
+        var(--surface-2);
+    }
+
+    #pet-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    .pet-bubble {
+      position: absolute;
+      left: 50%;
+      top: 18px;
+      transform: translateX(-50%) translateY(6px);
+      padding: 8px 14px;
+      max-width: 82%;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s ease, transform .22s ease;
+    }
+    .pet-bubble.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .pet-bubble::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      width: 9px;
+      height: 9px;
+      margin-left: -5px;
+      background: var(--card);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      transform: rotate(45deg);
+    }
+
+    .pet-stats { display: grid; gap: 9px; margin: 16px 0 18px; }
+    .stat-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-soft); }
+    .stat-label { width: 40px; flex-shrink: 0; letter-spacing: .02em; }
+    .stat-bar {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .stat-fill {
+      height: 100%;
+      width: 80%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width .45s ease, background-color .45s ease;
+    }
+    .stat-fill.warn { background: var(--warn); }
+    .stat-fill.low { background: var(--danger); }
+
+    .pet-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .pet-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 12px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: transform .12s ease, border-color .15s ease, background-color .15s ease, color .15s ease, opacity .2s ease;
+    }
+    .pet-btn .emoji { font-size: 20px; line-height: 1; }
+    .pet-btn:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+    .pet-btn:active:not(:disabled) { transform: scale(.96); }
+    .pet-btn:disabled { opacity: .42; cursor: default; }
+
+    .pet-hint {
+      margin: 14px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-mute);
+      text-align: center;
+    }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 900px) {
+      .wrap { padding: 20px 14px 48px }
+    }
+    @media (max-width: 768px) {
+      .navbar-inner { padding: 10px 14px; gap: 8px; }
+      .nav-subtitle { display: none; }
+      .theme-toggle-btn { flex: 1 1 100%; margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line); justify-content: center; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <!-- ================= 导航栏（Header） ================= -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="ep_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="ep_title">电子宠物</div>
+        <div class="nav-subtitle" data-i18n="ep_navsub">虚拟宠物养成 · 本地存档</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="ep_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="ep_themeDark" data-i18n-light="ep_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="ep_title">电子宠物</h1>
+      <p class="sub" data-i18n="ep_head_sub">养成你的虚拟宠物，喂食、玩耍、清洁，陪伴它健康成长。数据本地存档，无需上传。</p>
+    </header>
+
+    <!-- ================= 电子宠物主体内容 ================= -->
+    <section class="card pet-card">
+      <div class="pet-stage-wrap">
+        <canvas id="pet-canvas" role="img" aria-label="你的电子宠物" data-i18n-aria="ep_canvas_aria"></canvas>
+        <div class="pet-bubble" id="pet-bubble" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="pet-stats" id="pet-stats" aria-label="宠物状态" data-i18n-aria="ep_stats_aria">
+        <div class="stat-row">
+          <span class="stat-label" data-i18n="ep_hunger">饱腹</span>
+          <div class="stat-bar"><div class="stat-fill" data-fill="hunger"></div></div>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label" data-i18n="ep_mood">心情</span>
+          <div class="stat-bar"><div class="stat-fill" data-fill="mood"></div></div>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label" data-i18n="ep_clean_stat">清洁</span>
+          <div class="stat-bar"><div class="stat-fill" data-fill="clean"></div></div>
+        </div>
+      </div>
+
+      <div class="pet-actions" id="pet-actions">
+        <button type="button" class="pet-btn" data-action="feed" aria-label="喂食" data-i18n-aria="ep_feed">
+          <span class="emoji">🍚</span><span data-i18n="ep_feed">喂食</span>
+        </button>
+        <button type="button" class="pet-btn" data-action="play" aria-label="玩耍" data-i18n-aria="ep_play">
+          <span class="emoji">🎾</span><span data-i18n="ep_play">玩耍</span>
+        </button>
+        <button type="button" class="pet-btn" data-action="clean" aria-label="清洁" data-i18n-aria="ep_clean_btn">
+          <span class="emoji">🧼</span><span data-i18n="ep_clean_btn">清洁</span>
+        </button>
+      </div>
+
+      <p class="pet-hint" data-i18n="ep_hint">宠物不会死亡，也不会催你打卡。离开再回来，它会想你。</p>
+    </section>
+
+    <!-- ================= 底部免责声明（Footer） ================= -->
+    <div class="disclaimer">
+      <p><strong data-i18n="ep_disclaimer_prefix">免责声明：</strong><span data-i18n="ep_disclaimer_body">本工具为前端本地运行的小游戏，宠物数据保存在浏览器 localStorage 中，不会上传至任何服务器。清除浏览器数据后宠物进度将丢失。</span></p>
+    </div>
+  </div>
+
+    <script>
+  (function () {
+    function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+    if (!('serviceWorker' in navigator)) return;
+
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/electronic-pet/sw.js', {
+        scope: '/electronic-pet/'
+      }).then(function (reg) {
+        // 首次安装不算"更新"，只有已有 controller 时 updatefound 才值得提示
+        if (!navigator.serviceWorker.controller) return;
+
+        reg.addEventListener('updatefound', function () {
+          var newWorker = reg.installing;
+          if (!newWorker) return;
+
+          newWorker.addEventListener('statechange', function () {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              showUpdateToast(reg);
+            }
+          });
+        });
+      }).catch(function () {
+        // 注册失败静默处理，不打断游戏
+      });
+    });
+
+    function showUpdateToast(reg) {
+      if (document.getElementById('sw-update-toast')) return;
+
+      var el = document.createElement('div');
+      el.id = 'sw-update-toast';
+      el.style.cssText =
+        'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);' +
+        'z-index:9999;display:flex;align-items:center;gap:12px;' +
+        'padding:10px 16px;border-radius:10px;font-size:14px;' +
+        'background:var(--card);color:var(--ink);border:1px solid var(--line);' +
+        'box-shadow:var(--shadow);font-family:inherit;';
+      el.innerHTML =
+        '<span>' + t('ep_update_toast') + '</span>' +
+        '<button type="button" style="padding:5px 12px;border-radius:7px;' +
+        'border:1px solid var(--brand);background:var(--brand);color:#fff;' +
+        'font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;">' + t('ep_refresh') + '</button>';
+
+      el.querySelector('button').addEventListener('click', function () {
+        reg.waiting && reg.waiting.postMessage('SKIP_WAITING');
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (window.__swRefreshing) return;
+          window.__swRefreshing = true;
+          location.reload();
+        });
+      });
+
+      document.body.appendChild(el);
+    }
+  })();
+  </script>
+
+  <script>
+    function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+    var themeBtn = document.getElementById('theme-toggle-btn');
+    var themeLabel = document.getElementById('theme-label');
+    function updateThemeLabel(theme) {
+      if (themeLabel) themeLabel.textContent = theme === 'light' ? t('ep_themeDark') : t('ep_themeLight');
+    }
+    if (themeBtn) themeBtn.addEventListener('click', function () {
+      if (window.ThemeManager) window.ThemeManager.toggleTheme();
+    });
+    window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+    if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+  </script>
+  <script type="module" src="./main.js"></script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

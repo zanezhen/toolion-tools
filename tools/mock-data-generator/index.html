@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API 调试辅助：Mock 数据生成器 | JSON Schema / TS 类型生成随机 Mock 数据</title>
+  <meta name="description"
+    content="API 调试辅助：Mock 数据生成器，输入 JSON Schema 或 TypeScript 类型，生成符合结构的随机 Mock 数据，支持多种数据类型，本地处理无需上传，免费无需登录。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        mdg_back: '返回主页', mdg_title: 'API 调试辅助：Mock 数据生成器', mdg_navsub: 'JSON Schema / TS 类型生成 Mock 数据 · 本地处理',
+        mdg_themeToggle: '切换主题', mdg_themeDark: '暗色', mdg_themeLight: '亮色',
+        mdg_head_sub: '输入 JSON Schema 或 TypeScript 类型，生成符合结构的随机 Mock 数据，支持多种数据类型，本地处理无需上传，免费无需登录。',
+        mdg_input: '结构输入', mdg_input_fmt_aria: '输入格式',
+        mdg_ph: '在此输入 JSON Schema 或 TS 接口定义...',
+        mdg_generate: '生成 Mock 数据', mdg_example: '填充示例',
+        mdg_result: '生成结果', mdg_copy: '复制', mdg_download: '下载 JSON',
+        mdg_out_ph: '生成后的 Mock 数据将显示在这里...',
+        mdg_disclaimer_prefix: '免责声明：',
+        mdg_disclaimer_body: '本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。Mock 数据由算法随机生成，不保证真实业务逻辑。TS 类型解析为轻量级解析器，复杂泛型、交叉类型可能无法完美还原。',
+        mdg_related: '相关工具',
+        mdg_ph_schema: '在此输入 JSON Schema...', mdg_ph_ts: '在此输入 TypeScript 接口...',
+        mdg_err_empty: '请先输入内容。', mdg_success: '生成成功', mdg_err_parse: '解析失败: ',
+        mdg_copied: '已复制', mdg_copy_fail: '复制失败，请手动选择复制',
+        mdg_err_ts: '无法解析出有效的 TS 类型结构（需要 interface 或 type 定义）',
+        mdg_rel1_name: 'JSON 格式化 / 压缩 / 转义', mdg_rel1_desc: 'JSON 格式化美化 · 压缩 · 转义',
+        mdg_rel2_name: 'JSON ↔ YAML ↔ CSV 互转', mdg_rel2_desc: 'JSON/YAML/CSV 互相转换',
+        mdg_rel3_name: 'JSON Diff（对比两个 JSON 的差异）', mdg_rel3_desc: 'JSON 差异对比 · 本地处理',
+        mdg_rel4_name: 'Cron 表达式可视化生成器', mdg_rel4_desc: 'Cron 表达式生成与解析 · 本地处理',
+        mdg_rel5_name: '正则表达式测试器 / 解释器', mdg_rel5_desc: '正则表达式测试与解释 · 本地处理',
+        mdg_rel6_name: '.gitignore 生成器（按语言/框架勾选）', mdg_rel6_desc: '按语言/框架勾选生成 .gitignore',
+        mdg_rel7_name: 'Git 命令速查 / 交互式解释器', mdg_rel7_desc: 'Git 命令查询与交互式解释',
+        mdg_rel8_name: 'Conventional Commits 提交信息生成器', mdg_rel8_desc: 'Commit Message 生成工具 · 本地处理',
+        mdg_rel9_name: '随机密码/用户名/API Key 生成器', mdg_rel9_desc: '随机字符串生成工具',
+        mdg_rel10_name: '全能加密/解密工具箱', mdg_rel10_desc: 'Base64 / URL / HTML / 十六进制 / Unicode 互转',
+        mdg_rel11_name: '开源项目健康度检测', mdg_rel11_desc: '开源项目活跃度、安全性和维护状况评估',
+        mdg_rel12_name: '开源许可证合规检测', mdg_rel12_desc: '自动检测依赖许可证合规性'
+      };
+      var en = {
+        mdg_back: 'Back to Home', mdg_title: 'API Debugging: Mock Data Generator', mdg_navsub: 'Generate mock data from JSON Schema / TS types · locally',
+        mdg_themeToggle: 'Toggle theme', mdg_themeDark: 'Dark', mdg_themeLight: 'Light',
+        mdg_head_sub: 'Enter a JSON Schema or TypeScript type to generate structure-conforming random mock data. Supports many data types, processed locally with no upload, free and no login.',
+        mdg_input: 'Structure Input', mdg_input_fmt_aria: 'Input format',
+        mdg_ph: 'Enter a JSON Schema or TS interface definition here...',
+        mdg_generate: 'Generate Mock Data', mdg_example: 'Load Example',
+        mdg_result: 'Result', mdg_copy: 'Copy', mdg_download: 'Download JSON',
+        mdg_out_ph: 'Generated mock data will appear here...',
+        mdg_disclaimer_prefix: 'Disclaimer: ',
+        mdg_disclaimer_body: 'This tool processes data locally only; content is never uploaded to a server, so use it with confidence. Mock data is generated randomly by the algorithm and does not guarantee real business logic. TS parsing uses a lightweight parser; complex generics and intersection types may not be perfectly reconstructed.',
+        mdg_related: 'Related Tools',
+        mdg_ph_schema: 'Enter a JSON Schema here...', mdg_ph_ts: 'Enter a TypeScript interface here...',
+        mdg_err_empty: 'Please enter something first.', mdg_success: 'Generated successfully', mdg_err_parse: 'Parse failed: ',
+        mdg_copied: 'Copied', mdg_copy_fail: 'Copy failed, please copy manually',
+        mdg_err_ts: 'Could not parse a valid TS type structure (requires an interface or type definition)',
+        mdg_rel1_name: 'JSON Format / Compress / Escape', mdg_rel1_desc: 'Format, beautify, compress and escape JSON',
+        mdg_rel2_name: 'JSON ↔ YAML ↔ CSV Converter', mdg_rel2_desc: 'Convert between JSON/YAML/CSV',
+        mdg_rel3_name: 'JSON Diff (compare two JSON)', mdg_rel3_desc: 'JSON diff comparison · processed locally',
+        mdg_rel4_name: 'Cron Expression Visual Generator', mdg_rel4_desc: 'Generate & parse Cron expressions · locally',
+        mdg_rel5_name: 'Regex Tester / Interpreter', mdg_rel5_desc: 'Test and explain regular expressions · locally',
+        mdg_rel6_name: '.gitignore Generator (by language/framework)', mdg_rel6_desc: 'Generate .gitignore by language/framework',
+        mdg_rel7_name: 'Git Cheatsheet / Interactive Interpreter', mdg_rel7_desc: 'Look up and interactively interpret Git commands',
+        mdg_rel8_name: 'Conventional Commits Message Generator', mdg_rel8_desc: 'Commit message generator · processed locally',
+        mdg_rel9_name: 'Random Password / Username / API Key Generator', mdg_rel9_desc: 'Random string generator',
+        mdg_rel10_name: 'All-in-One Encrypt / Decrypt Toolbox', mdg_rel10_desc: 'Base64 / URL / HTML / Hex / Unicode conversion',
+        mdg_rel11_name: 'Open Source Project Health Check', mdg_rel11_desc: 'Assess activity, security and maintenance',
+        mdg_rel12_name: 'Open Source License Compliance Check', mdg_rel12_desc: 'Automatically detect dependency license compliance'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 布局 ---------- */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start }
+    .input-panel, .result-panel { padding: 22px; display: flex; flex-direction: column; }
+    .result-panel { position: sticky; top: 20px; }
+
+    /* ---------- 控件与文本域 ---------- */
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+    .toolbar-group { display: flex; align-items: center; gap: 8px; }
+    
+    .segmented {
+      display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2);
+    }
+    .segmented label { flex: 1; position: relative; cursor: pointer; font-size: 13px; color: var(--ink-soft); margin: 0; text-align: center; }
+    .segmented input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .segmented span { display: block; padding: 6px 12px; border-radius: 7px; font-weight: 600; transition: all .15s; white-space: nowrap; }
+    .segmented input:checked+span { background: var(--brand-soft); color: var(--brand); }
+
+    textarea {
+      width: 100%; min-height: 450px; padding: 14px; border: 1px solid var(--line); border-radius: 9px;
+      font-family: 'SF Mono', 'Consolas', 'Monaco', 'Menlo', monospace; font-size: 13.5px; line-height: 1.5;
+      color: var(--ink); background: var(--surface-2); resize: vertical; outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 76, 129, .12); }
+    textarea[readonly] { background: var(--card); cursor: default; }
+
+    .action-bar { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 14px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; flex: 1; white-space: nowrap; }
+    .btn:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover:not(:disabled) { background: #1a6aa8; border-color: #1a6aa8; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #7dd3fc; border-color: #7dd3fc; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-text {
+      background: none; border: none; color: var(--brand); font-weight: 600;
+      cursor: pointer; padding: 4px 8px; border-radius: 6px; font-size: 13px; font-family: inherit;
+      transition: all .15s;
+    }
+    .btn-text:hover:not(:disabled) { background: var(--brand-soft); }
+    .btn-text:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* ---------- 状态提示 ---------- */
+    .status-msg { margin-top: 12px; font-size: 13px; font-weight: 500; text-align: center; min-height: 20px; }
+    .status-msg.error { color: var(--danger); }
+    .status-msg.success { color: var(--accent); }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; }
+      .input-panel { order: 1; }
+      .wrap { padding: 20px 14px 48px }
+      textarea { min-height: 300px; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="mdg_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="mdg_title">API 调试辅助：Mock 数据生成器</div>
+        <div class="nav-subtitle" data-i18n="mdg_navsub">JSON Schema / TS 类型生成 Mock 数据 · 本地处理</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="mdg_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="mdg_themeDark" data-i18n-light="mdg_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="mdg_title">API 调试辅助：Mock 数据生成器</h1>
+      <p class="sub" data-i18n="mdg_head_sub">输入 JSON Schema 或 TypeScript 类型，生成符合结构的随机 Mock 数据，支持多种数据类型，本地处理无需上传，免费无需登录。</p>
+    </header>
+
+    <div class="layout">
+      <!-- 左侧输入面板 -->
+      <section class="card input-panel" aria-labelledby="input-title">
+        <div class="toolbar">
+          <h2 id="input-title" style="margin:0;" data-i18n="mdg_input">结构输入</h2>
+          <div class="segmented" role="radiogroup" aria-label="输入格式" data-i18n-aria="mdg_input_fmt_aria">
+            <label><input type="radio" name="input-mode" value="schema" checked><span>JSON Schema</span></label>
+            <label><input type="radio" name="input-mode" value="ts"><span>TypeScript</span></label>
+          </div>
+        </div>
+        
+        <textarea id="input-data" placeholder="在此输入 JSON Schema 或 TS 接口定义..." data-i18n-placeholder="mdg_ph"></textarea>
+        
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" id="btn-generate" data-i18n="mdg_generate">生成 Mock 数据</button>
+          <button type="button" class="btn" id="btn-example" data-i18n="mdg_example">填充示例</button>
+        </div>
+        
+        <div class="status-msg" id="input-status"></div>
+      </section>
+
+      <!-- 右侧输出面板 -->
+      <aside class="card result-panel" aria-labelledby="output-title">
+        <div class="toolbar">
+          <h2 id="output-title" style="margin:0;" data-i18n="mdg_result">生成结果</h2>
+          <div class="toolbar-group">
+            <button type="button" class="btn-text" id="btn-copy" disabled data-i18n="mdg_copy">复制</button>
+            <button type="button" class="btn-text" id="btn-download" disabled data-i18n="mdg_download">下载 JSON</button>
+          </div>
+        </div>
+        
+        <textarea id="output-data" readonly placeholder="生成后的 Mock 数据将显示在这里..." data-i18n-placeholder="mdg_out_ph"></textarea>
+
+        <div class="status-msg" id="output-status"></div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="mdg_disclaimer_prefix">免责声明：</strong><span data-i18n="mdg_disclaimer_body">本工具仅在本地处理数据，内容不会上传到服务器，请放心使用。Mock 数据由算法随机生成，不保证真实业务逻辑。TS 类型解析为轻量级解析器，复杂泛型、交叉类型可能无法完美还原。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="mdg_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/json-format/">
+          <span class="related-name" data-i18n="mdg_rel1_name">JSON 格式化 / 压缩 / 转义</span>
+          <span class="related-desc" data-i18n="mdg_rel1_desc">JSON 格式化美化 · 压缩 · 转义</span>
+        </a>
+        <a class="related-item" href="../../tools/json-convert/">
+          <span class="related-name" data-i18n="mdg_rel2_name">JSON ↔ YAML ↔ CSV 互转</span>
+          <span class="related-desc" data-i18n="mdg_rel2_desc">JSON/YAML/CSV 互相转换</span>
+        </a>
+        <a class="related-item" href="../../tools/json-diff/">
+          <span class="related-name" data-i18n="mdg_rel3_name">JSON Diff（对比两个 JSON 的差异）</span>
+          <span class="related-desc" data-i18n="mdg_rel3_desc">JSON 差异对比 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/cron-expression/">
+          <span class="related-name" data-i18n="mdg_rel4_name">Cron 表达式可视化生成器</span>
+          <span class="related-desc" data-i18n="mdg_rel4_desc">Cron 表达式生成与解析 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/regex-tester/">
+          <span class="related-name" data-i18n="mdg_rel5_name">正则表达式测试器 / 解释器</span>
+          <span class="related-desc" data-i18n="mdg_rel5_desc">正则表达式测试与解释 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/gitignore-generator/">
+          <span class="related-name" data-i18n="mdg_rel6_name">.gitignore 生成器（按语言/框架勾选）</span>
+          <span class="related-desc" data-i18n="mdg_rel6_desc">按语言/框架勾选生成 .gitignore</span>
+        </a>
+        <a class="related-item" href="../../tools/git-cheatsheet/">
+          <span class="related-name" data-i18n="mdg_rel7_name">Git 命令速查 / 交互式解释器</span>
+          <span class="related-desc" data-i18n="mdg_rel7_desc">Git 命令查询与交互式解释</span>
+        </a>
+        <a class="related-item" href="../../tools/conventional-commits/">
+          <span class="related-name" data-i18n="mdg_rel8_name">Conventional Commits 提交信息生成器</span>
+          <span class="related-desc" data-i18n="mdg_rel8_desc">Commit Message 生成工具 · 本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/random-generator/">
+          <span class="related-name" data-i18n="mdg_rel9_name">随机密码/用户名/API Key 生成器</span>
+          <span class="related-desc" data-i18n="mdg_rel9_desc">随机字符串生成工具</span>
+        </a>
+        <a class="related-item" href="../../tools/encode-decode/">
+          <span class="related-name" data-i18n="mdg_rel10_name">全能加密/解密工具箱</span>
+          <span class="related-desc" data-i18n="mdg_rel10_desc">Base64 / URL / HTML / 十六进制 / Unicode 互转</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/oss-health/">
+          <span class="related-name" data-i18n="mdg_rel11_name">开源项目健康度检测</span>
+          <span class="related-desc" data-i18n="mdg_rel11_desc">开源项目活跃度、安全性和维护状况评估</span>
+        </a>
+        <a class="related-item" href="https://www.toolion.cn/licscan/">
+          <span class="related-name" data-i18n="mdg_rel12_name">开源许可证合规检测</span>
+          <span class="related-desc" data-i18n="mdg_rel12_desc">自动检测依赖许可证合规性</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      const inputModeRadios = document.querySelectorAll('input[name="input-mode"]');
+      const inputData = document.getElementById('input-data');
+      const outputData = document.getElementById('output-data');
+      const btnGenerate = document.getElementById('btn-generate');
+      const btnExample = document.getElementById('btn-example');
+      const btnCopy = document.getElementById('btn-copy');
+      const btnDownload = document.getElementById('btn-download');
+      const inputStatus = document.getElementById('input-status');
+      const outputStatus = document.getElementById('output-status');
+
+      // --- 示例数据 ---
+      const EXAMPLES = {
+        schema: `{
+  "type": "object",
+  "required": ["id", "name", "email"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1, "maximum": 10000 },
+    "name": { "type": "string", "minLength": 5 },
+    "email": { "type": "string", "format": "email" },
+    "isActive": { "type": "boolean" },
+    "age": { "type": "number", "minimum": 18, "maximum": 65 },
+    "tags": { 
+      "type": "array", 
+      "items": { "type": "string" },
+      "minItems": 2,
+      "maxItems": 4
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "bio": { "type": "string" },
+        "website": { "type": "string", "format": "uri" }
+      }
+    }
+  }
+}`,
+        ts: `interface User {
+  id: number;
+  name: string;
+  email: string;
+  isActive: boolean;
+  age?: number;
+  tags: string[];
+  profile: {
+    bio: string;
+    website: string;
+  };
+  roles: 'admin' | 'user' | 'guest';
+}`
+      };
+
+      // --- 状态处理 ---
+      function setStatus(el, msg, type) {
+        el.textContent = msg;
+        el.className = 'status-msg ' + (type || '');
+      }
+
+      function updateActionButtons() {
+        var hasOutput = !!outputData.value;
+        btnCopy.disabled = !hasOutput;
+        btnDownload.disabled = !hasOutput;
+      }
+
+      // --- 工具函数：按指定字符做「顶层」分割（跳过 {} () <> [] 内部） ---
+      function splitTopLevel(str, sep) {
+        var parts = [];
+        var depth = 0;
+        var cur = '';
+        for (var i = 0; i < str.length; i++) {
+          var ch = str[i];
+          if (ch === '{' || ch === '(' || ch === '<' || ch === '[') depth++;
+          else if (ch === '}' || ch === ')' || ch === '>' || ch === ']') depth--;
+          else if (ch === sep && depth === 0) {
+            parts.push(cur);
+            cur = '';
+            continue;
+          }
+          cur += ch;
+        }
+        if (cur) parts.push(cur);
+        return parts;
+      }
+
+      // --- 1. TS 类型解析 ---
+
+      // 修复核心：提取完整的 interface body（用大括号配平，而不是懒惰正则只匹配到第一个 }）。
+      // 原实现遇到嵌套对象（如 profile: { bio: string }）会提前截断，导致内层属性丢失、
+      // 外层 profile 被当成一段垃圾字符串输出。
+      function extractInterfaceBody(tsCode) {
+        var startMatch = tsCode.match(/(?:interface|type)\s+\w+\s*(?:=\s*)?\{/);
+        if (!startMatch) return null;
+
+        var startIdx = startMatch.index + startMatch[0].length - 1; // 指向第一个 {
+        var depth = 0;
+        var bodyEnd = -1;
+
+        for (var i = startIdx; i < tsCode.length; i++) {
+          var ch = tsCode[i];
+          if (ch === '{') depth++;
+          else if (ch === '}') {
+            depth--;
+            if (depth === 0) { bodyEnd = i; break; }
+          }
+        }
+        if (bodyEnd === -1) return null;
+        return tsCode.substring(startIdx + 1, bodyEnd);
+      }
+
+      // 解析 interface body 内的属性列表（按顶层分号分割）
+      function parseTSBody(body) {
+        var obj = {};
+        var parts = splitTopLevel(body, ';');
+
+        for (var p = 0; p < parts.length; p++) {
+          var line = parts[p].trim();
+          if (!line) continue;
+          if (line.startsWith('//') || line.startsWith('/*')) continue;
+
+          // 匹配：key?: type，允许 readonly 前缀
+          var propMatch = line.match(/^(?:readonly\s+)?([\w$]+)(\?)?\s*:\s*([\s\S]+)$/);
+          if (!propMatch) continue;
+
+          var key = propMatch[1];
+          var isOptional = !!propMatch[2];
+          var typeStr = propMatch[3].trim();
+          if (!typeStr) continue;
+
+          if (isOptional && Math.random() > 0.5) continue;
+          obj[key] = parseTSType(typeStr);
+        }
+        return obj;
+      }
+
+      // 解析单个 TS 类型字符串
+      function parseTSType(typeStr) {
+        typeStr = String(typeStr).trim();
+
+        // 对象字面量类型：递归解析
+        if (typeStr.startsWith('{') && typeStr.endsWith('}')) {
+          return parseTSBody(typeStr.slice(1, -1));
+        }
+
+        // 联合类型：随机选一个分支
+        if (typeStr.indexOf('|') >= 0) {
+          var unionTypes = splitTopLevel(typeStr, '|')
+            .map(function (t) { return t.trim(); })
+            .filter(Boolean);
+          if (unionTypes.length === 0) return null;
+          var chosen = unionTypes[Math.floor(Math.random() * unionTypes.length)];
+          return parseTSType(chosen);
+        }
+
+        // 交叉类型：合并对象
+        if (typeStr.indexOf('&') >= 0) {
+          var interTypes = splitTopLevel(typeStr, '&').map(function (t) { return t.trim(); }).filter(Boolean);
+          var merged = {};
+          var hasObject = false;
+          for (var m = 0; m < interTypes.length; m++) {
+            var v = parseTSType(interTypes[m]);
+            if (v && typeof v === 'object' && !Array.isArray(v)) {
+              Object.assign(merged, v);
+              hasObject = true;
+            }
+          }
+          return hasObject ? merged : {};
+        }
+
+        // 数组 T[]
+        if (typeStr.slice(-2) === '[]') {
+          var itemType = typeStr.slice(0, -2);
+          var count1 = Math.floor(Math.random() * 3) + 1;
+          var arr1 = [];
+          for (var i1 = 0; i1 < count1; i1++) arr1.push(parseTSType(itemType));
+          return arr1;
+        }
+
+        // Array<T> / ReadonlyArray<T>
+        var arrMatch = typeStr.match(/^(?:Array|ReadonlyArray)<([\s\S]+)>$/);
+        if (arrMatch) {
+          var itemT = arrMatch[1];
+          var count2 = Math.floor(Math.random() * 3) + 1;
+          var arr2 = [];
+          for (var i2 = 0; i2 < count2; i2++) arr2.push(parseTSType(itemT));
+          return arr2;
+        }
+
+        // 基础类型
+        if (typeStr === 'string') return 'mock_string_' + Math.random().toString(36).slice(2, 6);
+        if (typeStr === 'number' || typeStr === 'bigint') return Math.floor(Math.random() * 1000);
+        if (typeStr === 'boolean') return Math.random() > 0.5;
+        if (typeStr === 'any' || typeStr === 'unknown') return { mock: true };
+        if (typeStr === 'null') return null;
+        if (typeStr === 'undefined' || typeStr === 'void') return null;
+        if (typeStr === 'Date') return new Date().toISOString();
+        if (typeStr === 'true') return true;
+        if (typeStr === 'false') return false;
+
+        // 字符串字面量
+        if ((typeStr.charAt(0) === '"' && typeStr.charAt(typeStr.length - 1) === '"') ||
+            (typeStr.charAt(0) === "'" && typeStr.charAt(typeStr.length - 1) === "'")) {
+          return typeStr.slice(1, -1);
+        }
+
+        // 数字字面量
+        if (typeStr !== '' && !isNaN(Number(typeStr))) return Number(typeStr);
+
+        // 其他未知类型：生成可读的占位字符串
+        return 'mock_' + typeStr.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      }
+
+      function generateFromTS(tsCode) {
+        var body = extractInterfaceBody(tsCode);
+        if (body === null) {
+          throw new Error(t('mdg_err_ts'));
+        }
+        return parseTSBody(body);
+      }
+
+      // --- 2. JSON Schema 生成 ---
+
+      function resolveRef(schema, root) {
+        if (schema && schema.$ref && schema.$ref.indexOf('#/') === 0) {
+          var path = schema.$ref.replace(/^#\//, '').split('/');
+          var target = root;
+          for (var i = 0; i < path.length; i++) {
+            target = target && target[path[i]];
+          }
+          return target;
+        }
+        return schema;
+      }
+
+      // 修复：原实现没有深度保护，schema 出现循环 $ref（$ref 指向包含自己的对象）时
+      // 会无限递归直到栈溢出，整页卡死。现加入深度上限与 $ref 访问栈检测。
+      function generateFromSchema(schema, root, depth, refStack) {
+        if (depth === undefined) depth = 0;
+        if (refStack === undefined) refStack = [];
+        if (depth > 15) return null;
+
+        if (!schema || typeof schema !== 'object') return null;
+
+        // $ref 循环检测
+        if (schema.$ref && schema.$ref.indexOf('#/') === 0) {
+          if (refStack.indexOf(schema.$ref) >= 0) return null;
+          var newStack = refStack.concat([schema.$ref]);
+          var resolved = resolveRef(schema, root);
+          if (!resolved) return null;
+          return generateFromSchema(resolved, root, depth + 1, newStack);
+        }
+
+        // oneOf / anyOf
+        if (Array.isArray(schema.oneOf) && schema.oneOf.length) {
+          return generateFromSchema(schema.oneOf[Math.floor(Math.random() * schema.oneOf.length)], root, depth + 1, refStack);
+        }
+        if (Array.isArray(schema.anyOf) && schema.anyOf.length) {
+          return generateFromSchema(schema.anyOf[Math.floor(Math.random() * schema.anyOf.length)], root, depth + 1, refStack);
+        }
+
+        // enum 优先
+        if (Array.isArray(schema.enum) && schema.enum.length) {
+          return schema.enum[Math.floor(Math.random() * schema.enum.length)];
+        }
+
+        // 修复：type 为数组（如 ["string", "null"]）时，原实现 switch 直接落到 default。
+        // 现随机选一个非 null 分支继续处理。
+        if (Array.isArray(schema.type)) {
+          var nonNull = schema.type.filter(function (t) { return t !== 'null'; });
+          if (nonNull.length === 0) return null;
+          var chosenType = nonNull[Math.floor(Math.random() * nonNull.length)];
+          var cloned = Object.assign({}, schema, { type: chosenType });
+          return generateFromSchema(cloned, root, depth + 1, refStack);
+        }
+
+        switch (schema.type) {
+          case 'string':
+            if (schema.format === 'date-time') return new Date().toISOString();
+            if (schema.format === 'date') return new Date().toISOString().split('T')[0];
+            if (schema.format === 'email') return 'user' + Math.floor(Math.random() * 1000) + '@example.com';
+            if (schema.format === 'uri' || schema.format === 'url') return 'https://example.com/' + Math.random().toString(36).slice(2, 7);
+            if (schema.format === 'uuid') return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+              var r = Math.random() * 16 | 0;
+              var v = c === 'x' ? r : (r & 0x3 | 0x8);
+              return v.toString(16);
+            });
+            if (schema.pattern) return 'matched_pattern_' + Math.random().toString(36).slice(2, 6);
+            var len = (typeof schema.minLength === 'number' && schema.minLength > 0) ? schema.minLength : 5;
+            var maxLen = (typeof schema.maxLength === 'number' && schema.maxLength > 0) ? schema.maxLength : len;
+            if (maxLen < len) maxLen = len;
+            var targetLen = Math.floor(Math.random() * (maxLen - len + 1)) + len;
+            return Math.random().toString(36).substring(2, 2 + targetLen).padEnd(targetLen, 'a');
+
+          case 'number':
+          case 'integer':
+            var min = (typeof schema.minimum === 'number') ? schema.minimum : 0;
+            var max = (typeof schema.maximum === 'number') ? schema.maximum : 100;
+            if (max < min) { var tmp = min; min = max; max = tmp; }
+            var num = Math.random() * (max - min) + min;
+            return schema.type === 'integer' ? Math.floor(num) : parseFloat(num.toFixed(2));
+
+          case 'boolean':
+            return Math.random() > 0.5;
+
+          case 'array':
+            var minItems = (typeof schema.minItems === 'number') ? schema.minItems : 1;
+            var maxItems = (typeof schema.maxItems === 'number') ? schema.maxItems : 3;
+            if (maxItems < minItems) maxItems = minItems;
+            var count = Math.floor(Math.random() * (maxItems - minItems + 1)) + minItems;
+            var arr = [];
+            for (var a = 0; a < count; a++) {
+              arr.push(generateFromSchema(schema.items, root, depth + 1, refStack));
+            }
+            return arr;
+
+          case 'object':
+            var obj = {};
+            if (schema.properties) {
+              var requiredList = Array.isArray(schema.required) ? schema.required : [];
+              for (var key in schema.properties) {
+                if (!Object.prototype.hasOwnProperty.call(schema.properties, key)) continue;
+                var isRequired = requiredList.indexOf(key) >= 0;
+                if (isRequired || Math.random() > 0.5) {
+                  obj[key] = generateFromSchema(schema.properties[key], root, depth + 1, refStack);
+                }
+              }
+            }
+            return obj;
+
+          default:
+            if (schema.properties) {
+              var clonedObj = Object.assign({}, schema, { type: 'object' });
+              return generateFromSchema(clonedObj, root, depth + 1, refStack);
+            }
+            return 'mock_value';
+        }
+      }
+
+      // --- 3. 核心逻辑控制 ---
+      function getMode() {
+        var checked = document.querySelector('input[name="input-mode"]:checked');
+        return checked ? checked.value : 'schema';
+      }
+
+      function updatePlaceholder() {
+        inputData.placeholder = getMode() === 'schema'
+          ? t('mdg_ph_schema')
+          : t('mdg_ph_ts');
+      }
+
+      // 填充示例
+      function loadExample() {
+        var mode = getMode();
+        inputData.value = EXAMPLES[mode];
+        setStatus(inputStatus, '', '');
+        setStatus(outputStatus, '', '');
+        outputData.value = '';
+        updateActionButtons();
+        updatePlaceholder();
+      }
+
+      btnExample.addEventListener('click', loadExample);
+
+      // 切换模式
+      inputModeRadios.forEach(function (radio) {
+        radio.addEventListener('change', loadExample);
+      });
+
+      // 生成按钮点击
+      btnGenerate.addEventListener('click', function () {
+        var raw = inputData.value.trim();
+        if (!raw) {
+          setStatus(inputStatus, t('mdg_err_empty'), 'error');
+          setStatus(outputStatus, '', '');
+          return;
+        }
+
+        var mode = getMode();
+        setStatus(inputStatus, '', '');
+        setStatus(outputStatus, '', '');
+
+        try {
+          var resultObj;
+          if (mode === 'schema') {
+            var schemaObj = JSON.parse(raw);
+            resultObj = generateFromSchema(schemaObj, schemaObj);
+          } else {
+            resultObj = generateFromTS(raw);
+          }
+
+          outputData.value = JSON.stringify(resultObj, null, 2);
+          setStatus(outputStatus, t('mdg_success'), 'success');
+        } catch (e) {
+          setStatus(inputStatus, t('mdg_err_parse') + (e.message || e), 'error');
+          outputData.value = '';
+        }
+        updateActionButtons();
+      });
+
+      // 复制
+      var copyTimer = null;
+      function showCopied() {
+        btnCopy.textContent = t('mdg_copied');
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { btnCopy.textContent = t('mdg_copy'); }, 1500);
+      }
+
+      btnCopy.addEventListener('click', function () {
+        var text = outputData.value;
+        if (!text) return;
+
+        if (navigator.clipboard && window.isSecureContext) {
+          // 修复：原实现无 catch，writeText 被拒时用户无任何反馈。
+          navigator.clipboard.writeText(text).then(showCopied).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      // 修复：原降级路径用 outputData.select() + window.getSelection().removeAllRanges()，
+      // 后者对 textarea 内部选择无效；且 execCommand 返回值未检查。
+      function fallbackCopy(text) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) showCopied();
+          else setStatus(outputStatus, t('mdg_copy_fail'), 'error');
+        } catch (e) {
+          setStatus(outputStatus, t('mdg_copy_fail'), 'error');
+        }
+      }
+
+      // 下载
+      btnDownload.addEventListener('click', function () {
+        var text = outputData.value;
+        if (!text) return;
+
+        var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'mock-data.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        // 修复：同步 revoke 会导致 Safari / 部分 Firefox 下载失败，改为延迟释放
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      // 初始化
+      loadExample();
+
+      // 主题切换
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('mdg_themeLight') : t('mdg_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow" />
+  <meta name="description"
+    content="免费在线世界时钟：实时显示全球主要城市当前时间，一键添加多城市进行时区对比，自动处理夏令时切换，本地城市高亮显示，无需注册。" />
+  <meta name="keywords"
+    content="世界时钟, 在线世界时钟, 时区转换, 世界时间, 多时区对比, 全球城市时间, 夏令时, 时差计算, World Clock" />
+  <title>在线世界时钟 - 实时显示全球城市时间，多时区对比与时区转换 | Toolion</title>
+  <meta property="og:title" content="在线世界时钟 - 实时显示全球城市时间，多时区对比与时区转换 | Toolion" />
+  <meta property="og:description"
+    content="实时显示全球主要城市当前时间，一键添加多城市进行时区对比，自动处理夏令时切换，无需注册。" />
+  <meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        wc_back: '返回主页', wc_title: '世界时钟', wc_navsub: 'World Clock · 多时区实时时间',
+        wc_themeToggle: '切换主题', wc_themeDark: '暗色', wc_themeLight: '亮色',
+        wc_h1: '在线世界时钟：实时显示全球主要城市时间，支持多时区对比与夏令时自动切换',
+        wc_sub: '添加任意全球主要城市，实时查看当前时间、时区标识、与本地时间的时差，夏令时自动切换，无需注册即可使用。',
+        wc_addcity: '添加城市', wc_select_ph: '选择预设城市...', wc_add: '添加',
+        wc_added: '已添加城市', wc_empty: '暂未添加城市，请从左侧选择并添加。',
+        wc_howto_title: '如何用在线世界时钟对比多个城市的当前时间',
+        wc_howto_1_strong: '选择城市', wc_howto_1_text: '：在「添加城市」区域的下拉框中选择想要查看的预设城市，例如纽约、伦敦、东京、悉尼等。',
+        wc_howto_2_strong: '添加到时钟列表', wc_howto_2_text: '：点击「添加」按钮，该城市会出现在下方「已添加城市」网格中，实时显示当前时间、时区标识和与本地时间的时差。',
+        wc_howto_3_strong: '对比与管理', wc_howto_3_text: '：反复添加多个城市即可横向对比各城市当前时间；鼠标悬停任意城市卡片右上角可点击删除按钮移除该城市，本地城市会以高亮样式标记。',
+        wc_faq_title: '常见问题',
+        wc_faq_q1: '世界时钟的时区数据准不准？会自动处理夏令时吗？',
+        wc_faq_a1: '世界时钟基于浏览器内置的 IANA 时区数据库（通过 Intl API）计算每个城市的本地时间，包含夏令时（DST）规则。当某个城市进入或退出夏令时时，显示的时间会自动调整，无需手动切换。极端情况下，某些国家临时更改时区规则可能滞后于浏览器更新，建议以官方授时为准。',
+        wc_faq_q2: '如何对比多个城市的当前时间？',
+        wc_faq_a2: '在「添加城市」区域依次选择想要对比的城市并点击「添加」，每个城市会以独立卡片实时显示当前时间，卡片下方会标注时区名称和与本地时间的时差（如「+8 小时」「-5 小时」），方便直接横向对比。',
+        wc_faq_q3: '添加的城市会保存吗？刷新页面后还在吗？',
+        wc_faq_a3: '已添加的城市会保存在浏览器本地，刷新页面或下次重新打开时仍会保留；但如果清除浏览器数据、使用无痕窗口或更换设备，添加的城市列表会重置。',
+        wc_faq_q4: '为什么我所在城市的时间和其他网站显示的不一致？',
+        wc_faq_a4: '可能有三个原因：一是本机系统时间与实际时间有偏差（世界时钟以浏览器本地时间为基准计算）；二是浏览器时区数据库版本较旧，某些国家最近调整了夏令时或时区规则；三是网络延迟导致秒级差异。如果需要精确授时，请以国家授时中心或设备自动同步的时间为准。',
+        wc_faq_q5: '使用世界时钟需要注册或付费吗？',
+        wc_faq_a5: '不需要注册也不需要付费。打开页面直接选择城市即可使用，全部功能免费。',
+        wc_disclaimer_prefix: '免责声明：', wc_disclaimer_body: '本工具仅提供参考时间，实际时间可能因夏令时调整、网络延迟等因素存在误差。请以官方授时为准。',
+        wc_related: '相关工具',
+        wc_rel1_name: '年龄计算器', wc_rel1_desc: '周岁与虚岁 · 生日倒计时',
+        wc_rel2_name: '日期间隔计算器', wc_rel2_desc: '两个日期之间的天数差',
+        wc_rel3_name: '倒数日/纪念日', wc_rel3_desc: '倒数与已过天数 · 纪念日管理',
+        wc_rel4_name: '周数查询', wc_rel4_desc: '年份周数查询 · ISO 8601 标准',
+        wc_rel5_name: '睡眠计算器', wc_rel5_desc: '根据睡眠周期计算最佳就寝与起床时间'
+      };
+      var en = {
+        wc_back: 'Back to Home', wc_title: 'World Clock', wc_navsub: 'World Clock · Multi-timezone live time',
+        wc_themeToggle: 'Toggle theme', wc_themeDark: 'Dark', wc_themeLight: 'Light',
+        wc_h1: 'Online World Clock: live time for major cities worldwide, with multi-timezone comparison and automatic DST',
+        wc_sub: 'Add any major city worldwide to see its current time, timezone label and difference from your local time in real time. DST switches automatically. No sign-up required.',
+        wc_addcity: 'Add City', wc_select_ph: 'Select a preset city...', wc_add: 'Add',
+        wc_added: 'Added Cities', wc_empty: 'No cities added yet. Select and add one from the left.',
+        wc_howto_title: 'How to compare the current time of multiple cities with the online world clock',
+        wc_howto_1_strong: 'Select a city', wc_howto_1_text: ': in the "Add City" dropdown, choose a preset city you want to view, such as New York, London, Tokyo or Sydney.',
+        wc_howto_2_strong: 'Add to the clock list', wc_howto_2_text: ': click the "Add" button and the city appears in the "Added Cities" grid below, showing its current time, timezone label and difference from your local time in real time.',
+        wc_howto_3_strong: 'Compare and manage', wc_howto_3_text: ': add several cities to compare their current times side by side; hover over a city card and click the delete button in the top-right corner to remove it. The local city is highlighted.',
+        wc_faq_title: 'FAQ',
+        wc_faq_q1: 'Is the timezone data accurate? Does it handle DST automatically?',
+        wc_faq_a1: 'The world clock uses the browser built-in IANA timezone database (via the Intl API) to compute each city local time, including DST rules. When a city enters or leaves DST, the displayed time adjusts automatically with no manual switching. In rare cases, a country temporary timezone rule change may lag behind the browser update; official time signals are recommended.',
+        wc_faq_q2: 'How do I compare the current time of multiple cities?',
+        wc_faq_a2: 'In the "Add City" area, select the cities you want to compare one by one and click "Add". Each city shows its current time in real time on a separate card, with the timezone name and the difference from your local time (e.g. "+8 hours" "-5 hours") labeled below for easy side-by-side comparison.',
+        wc_faq_q3: 'Are added cities saved? Will they remain after refreshing?',
+        wc_faq_a3: 'Added cities are saved locally in your browser and remain after a refresh or when you reopen the page; but if you clear browser data, use incognito mode or switch devices, the added city list resets.',
+        wc_faq_q4: "Why does my city's time differ from other websites?",
+        wc_faq_a4: 'There may be three reasons: first, your system clock may deviate from the actual time (the world clock is based on your browser local time); second, the browser timezone database version may be old, and some countries recently adjusted DST or timezone rules; third, network latency may cause second-level differences. For precise time, rely on the national time center or your device auto-synced time.',
+        wc_faq_q5: 'Do I need to register or pay to use the world clock?',
+        wc_faq_a5: 'No registration and no payment required. Just open the page and select cities to use it; all features are free.',
+        wc_disclaimer_prefix: 'Disclaimer: ', wc_disclaimer_body: 'This tool provides reference time only; actual time may have errors due to DST adjustments, network latency and other factors. Please rely on official time signals.',
+        wc_related: 'Related Tools',
+        wc_rel1_name: 'Age Calculator', wc_rel1_desc: 'Real & nominal age · birthday countdown',
+        wc_rel2_name: 'Date Interval Calculator', wc_rel2_desc: 'Days between two dates',
+        wc_rel3_name: 'Countdown / Anniversary', wc_rel3_desc: 'Countdown & elapsed days · anniversary management',
+        wc_rel4_name: 'Week Number Lookup', wc_rel4_desc: 'Year week number lookup · ISO 8601 standard',
+        wc_rel5_name: 'Sleep Calculator', wc_rel5_desc: 'Calculate best bedtime & wake time by sleep cycles'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      --chart-principal: #0f4c81;
+      --chart-interest: #d97706;
+      --chart-grid: #e2e8f0;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      --chart-principal: #38bdf8;
+      --chart-interest: #fbbf24;
+      --chart-grid: #334155;
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+    h3 { font-size: 1rem; margin: 0 0 10px }
+
+    .layout { display: grid; grid-template-columns: 1fr; gap: 22px; align-items: start }
+    .input-panel { padding: 24px }
+
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px }
+    .field { display: flex; flex-direction: column; gap: 6px }
+    .field label { font-size: 13px; color: var(--ink-soft); font-weight: 500 }
+    .field .hint { font-size: 12px; color: var(--ink-mute); font-weight: 400 }
+
+    /* ---------- 世界时钟专用 ---------- */
+    .clock-section { padding: 28px; }
+    
+    .world-clock-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .clock-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 20px;
+      transition: border-color .15s, box-shadow .15s, background-color .15s;
+      position: relative;
+      min-width: 0; 
+      overflow: hidden;
+    }
+
+    .clock-card:hover {
+      border-color: var(--brand);
+      box-shadow: var(--shadow);
+      background: var(--card);
+    }
+
+    .clock-card.local {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .clock-city {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .clock-time {
+      font-size: 1.7rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Mono', monospace;
+      color: var(--ink);
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+
+    .clock-timezone {
+      font-size: 0.75rem;
+      color: var(--ink-mute);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      display: block;
+    }
+
+    .clock-diff {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .clock-day-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+
+    .clock-day-indicator.same-day { background: var(--accent-soft); color: var(--accent); }
+    .clock-day-indicator.next-day { background: var(--warn-soft); color: var(--warn); }
+    .clock-day-indicator.prev-day { background: var(--warn-soft); color: var(--warn); }
+
+    .add-city-form {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .add-city-form select,
+    .add-city-form input {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--card);
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    .add-city-form select:focus,
+    .add-city-form input:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, .12);
+    }
+
+    .add-city-form select {
+      scrollbar-width: thin;
+      scrollbar-color: var(--ink-mute) var(--card);
+    }
+
+    .add-city-form select::-webkit-scrollbar { width: 8px; }
+    .add-city-form select::-webkit-scrollbar-track { background: var(--card); }
+    .add-city-form select::-webkit-scrollbar-thumb { background: var(--ink-mute); border-radius: 4px; }
+    .add-city-form select::-webkit-scrollbar-thumb:hover { background: var(--ink-soft); }
+
+    .add-city-form select option {
+      background: var(--card);
+      color: var(--ink);
+    }
+
+    .add-city-form button {
+      padding: 10px 18px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color .15s, color .15s, border-color .15s;
+      touch-action: manipulation;
+    }
+
+    .add-city-form button:hover {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    [data-theme="dark"] .add-city-form button:hover {
+      color: #0f172a;
+    }
+
+    .delete-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: transparent;
+      border: none;
+      color: var(--ink-mute);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity .15s, background-color .15s;
+      touch-action: manipulation;
+    }
+
+    .clock-card:hover .delete-btn { opacity: 1; }
+    .delete-btn:hover { background: var(--line); }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--ink-mute);
+    }
+
+    .empty-state svg { width: 48px; height: 48px; margin-bottom: 16px; opacity: 0.5; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- HowTo 与 FAQ ---------- */
+    .howto-section, .faq-section {
+      padding: 24px;
+      margin-top: 26px;
+    }
+    .howto-section h2, .faq-section h2 {
+      font-size: 1.1rem;
+      margin: 0 0 14px;
+      letter-spacing: -.005em;
+    }
+    .howto-steps { margin: 0; padding-left: 20px; color: var(--ink-soft); font-size: 14px; }
+    .howto-steps li { margin-bottom: 10px; }
+    .howto-steps li:last-child { margin-bottom: 0; }
+    .howto-steps strong { color: var(--ink); }
+    .faq-list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .faq-item { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 14px 16px; }
+    .faq-q { font-size: 14px; font-weight: 600; margin: 0 0 6px; color: var(--ink); }
+    .faq-a { font-size: 13.5px; margin: 0; color: var(--ink-soft); line-height: 1.65; }
+
+    /* ---------- 底部与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0 }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 24px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .wrap { padding: 20px 14px 48px }
+      .clock-section { padding: 20px; }
+      .world-clock-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      }
+      .howto-section, .faq-section { padding: 16px; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="wc_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="wc_title">世界时钟</div>
+        <div class="nav-subtitle" data-i18n="wc_navsub">World Clock · 多时区实时时间</div>
+      </div>
+      <a href="https://www.toolion.cn/en/world-clock/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="wc_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="wc_themeDark" data-i18n-light="wc_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="wc_h1">在线世界时钟：实时显示全球主要城市时间，支持多时区对比与夏令时自动切换</h1>
+      <p class="sub" data-i18n="wc_sub">添加任意全球主要城市，实时查看当前时间、时区标识和与本地时间的时差，夏令时自动切换，无需注册即可使用。</p>
+    </header>
+
+    <div class="layout">
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="wc_addcity">添加城市</h2>
+        <div class="add-city-form" id="add-city-form">
+          <select id="city-select">
+            <option value="" data-i18n="wc_select_ph">选择预设城市...</option>
+          </select>
+          <button type="button" id="add-city-btn" data-i18n="wc_add">添加</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card clock-section" aria-labelledby="clocks-title">
+      <h2 id="clocks-title" data-i18n="wc_added">已添加城市</h2>
+      <div class="world-clock-grid" id="clocks-grid"></div>
+      <div class="empty-state" id="empty-state" style="display:none;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+        <p data-i18n="wc_empty">暂未添加城市，请从左侧选择并添加。</p>
+      </div>
+    </section>
+
+    <!-- ================= HowTo ================= -->
+    <section class="card howto-section" aria-labelledby="howto-title">
+      <h2 id="howto-title" data-i18n="wc_howto_title">如何用在线世界时钟对比多个城市的当前时间</h2>
+      <ol class="howto-steps">
+        <li><strong data-i18n="wc_howto_1_strong">选择城市</strong><span data-i18n="wc_howto_1_text">：在「添加城市」区域的下拉框中选择想要查看的预设城市，例如纽约、伦敦、东京、悉尼等。</span></li>
+        <li><strong data-i18n="wc_howto_2_strong">添加到时钟列表</strong><span data-i18n="wc_howto_2_text">：点击「添加」按钮，该城市会出现在下方「已添加城市」网格中，实时显示当前时间、时区标识和与本地时间的时差。</span></li>
+        <li><strong data-i18n="wc_howto_3_strong">对比与管理</strong><span data-i18n="wc_howto_3_text">：反复添加多个城市即可横向对比各城市当前时间；鼠标悬停任意城市卡片右上角可点击删除按钮移除该城市，本地城市会以高亮样式标记。</span></li>
+      </ol>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="card faq-section" aria-labelledby="faq-title">
+      <h2 id="faq-title" data-i18n="wc_faq_title">常见问题</h2>
+      <ul class="faq-list">
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="wc_faq_q1">世界时钟的时区数据准不准？会自动处理夏令时吗？</p>
+          <p class="faq-a" data-i18n="wc_faq_a1">世界时钟基于浏览器内置的 IANA 时区数据库（通过 Intl API）计算每个城市的本地时间，包含夏令时（DST）规则。当某个城市进入或退出夏令时时，显示的时间会自动调整，无需手动切换。极端情况下，某些国家临时更改时区规则可能滞后于浏览器更新，建议以官方授时为准。</p>
+        </li>
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="wc_faq_q2">如何对比多个城市的当前时间？</p>
+          <p class="faq-a" data-i18n="wc_faq_a2">在「添加城市」区域依次选择想要对比的城市并点击「添加」，每个城市会以独立卡片实时显示当前时间，卡片下方会标注时区名称和与本地时间的时差（如「+8 小时」「-5 小时」），方便直接横向对比。</p>
+        </li>
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="wc_faq_q3">添加的城市会保存吗？刷新页面后还在吗？</p>
+          <p class="faq-a" data-i18n="wc_faq_a3">已添加的城市会保存在浏览器本地，刷新页面或下次重新打开时仍会保留；但如果清除浏览器数据、使用无痕窗口或更换设备，添加的城市列表会重置。</p>
+        </li>
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="wc_faq_q4">为什么我所在城市的时间和其他网站显示的不一致？</p>
+          <p class="faq-a" data-i18n="wc_faq_a4">可能有三个原因：一是本机系统时间与实际时间有偏差（世界时钟以浏览器本地时间为基准计算）；二是浏览器时区数据库版本较旧，某些国家最近调整了夏令时或时区规则；三是网络延迟导致秒级差异。如果需要精确授时，请以国家授时中心或设备自动同步的时间为准。</p>
+        </li>
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="wc_faq_q5">使用世界时钟需要注册或付费吗？</p>
+          <p class="faq-a" data-i18n="wc_faq_a5">不需要注册也不需要付费。打开页面直接选择城市即可使用，全部功能免费。</p>
+        </li>
+      </ul>
+    </section>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="wc_disclaimer_prefix">免责声明：</strong><span data-i18n="wc_disclaimer_body">本工具仅提供参考时间，实际时间可能因夏令时调整、网络延迟等因素存在误差。请以官方授时为准。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="wc_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/age-calculator/">
+          <span class="related-name" data-i18n="wc_rel1_name">年龄计算器</span>
+          <span class="related-desc" data-i18n="wc_rel1_desc">周岁与虚岁 · 生日倒计时</span>
+        </a>
+        <a class="related-item" href="../../tools/date-interval/">
+          <span class="related-name" data-i18n="wc_rel2_name">日期间隔计算器</span>
+          <span class="related-desc" data-i18n="wc_rel2_desc">两个日期之间的天数差</span>
+        </a>
+        <a class="related-item" href="../../tools/countdown/">
+          <span class="related-name" data-i18n="wc_rel3_name">倒数日/纪念日</span>
+          <span class="related-desc" data-i18n="wc_rel3_desc">倒数与已过天数 · 纪念日管理</span>
+        </a>
+        <a class="related-item" href="../../tools/week-calculator/">
+          <span class="related-name" data-i18n="wc_rel4_name">周数查询</span>
+          <span class="related-desc" data-i18n="wc_rel4_desc">年份周数查询 · ISO 8601 标准</span>
+        </a>
+        <a class="related-item" href="../../tools/sleep-calculator/">
+          <span class="related-name" data-i18n="wc_rel5_name">睡眠计算器</span>
+          <span class="related-desc" data-i18n="wc_rel5_desc">根据睡眠周期计算最佳就寝与起床时间</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <noscript>
+    <div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;color:#14213d;">
+      <h2 style="font-size:1.1rem;margin:0 0 8px;">需要启用 JavaScript</h2>
+      <p>世界时钟的实时走时、城市添加与时差计算依赖 JavaScript，需要启用后才能使用。启用后，在「添加城市」区域选择全球主要城市，即可实时查看各城市当前时间、时区标识和与本地时间的时差，并自动处理夏令时切换。</p>
+    </div>
+  </noscript>
+
+  <script src="../../assets/theme.js"></script>
+  <script src="./app.js"></script>
+  <script>
+    (function () {
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('wc_themeDark') : t('wc_themeLight');
+      }
+
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

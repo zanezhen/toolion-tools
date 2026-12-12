@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF 压缩 | PDF 文件体积压缩工具</title>
+  <meta name="description"
+    content="PDF 压缩工具，支持在线压缩 PDF 文件体积，多种压缩等级可选，本地处理无需上传，免费无需登录，压缩过程中可随时取消。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        pdfc_back: '返回主页', pdfc_title: 'PDF 压缩', pdfc_navsub: '扫描件与图片型 PDF 压缩 · 本地处理 · 支持取消',
+        pdfc_themeToggle: '切换主题', pdfc_themeDark: '暗色', pdfc_themeLight: '亮色',
+        pdfc_head_sub: '针对扫描件和图片型 PDF，将页面重新渲染为图片并智能压缩，大幅缩减文件体积，压缩过程中可随时取消。',
+        pdfc_upload_title: '上传与设置', pdfc_upload_hint: '点击或拖拽 PDF 文件到此处',
+        pdfc_quality: '压缩质量', pdfc_q_high: '普通压缩', pdfc_q_medium: '强力压缩', pdfc_q_low: '极限压缩',
+        pdfc_compress_btn: '开始压缩', pdfc_processing: '正在处理...', pdfc_cancel: '取消压缩',
+        pdfc_result_title: '压缩结果',
+        pdfc_empty: '上传文件并开始压缩后，这里将显示结果对比。',
+        pdfc_orig_size: '原始大小', pdfc_new_size: '压缩后大小', pdfc_ratio: '节省比例', pdfc_download: '下载文件',
+        pdfc_disclaimer_prefix: '使用提示与免责声明：',
+        pdfc_disclaimer_body: '本工具通过将页面渲染为图片来实现压缩，特别适合扫描件或图片型 PDF，但处理后将丢失原文档中的可编辑文本层、超链接及表单。如果压缩后体积反而变大（常发生于原文件已极高压缩或纯文字文档），系统会自动为您保留原文件。压缩过程中可点击“取消压缩”随时中断，已占用的内存会自动释放。文件仅在本地处理，不会上传至服务器。',
+        pdfc_related: '相关工具',
+        pdfc_rel1_name: '文档格式转换', pdfc_rel1_desc: '文档格式转换 · docx/html/md ↔ PDF/文本/HTML',
+        pdfc_rel2_name: 'PDF 合并 / 拆分', pdfc_rel2_desc: 'PDF 页面合并与拆分，本地处理',
+        pdfc_rel3_name: 'PDF 转图片 / 图片转 PDF', pdfc_rel3_desc: 'PDF 与图片互相转换，本地处理',
+        pdfc_rel4_name: '图片批量转 PDF', pdfc_rel4_desc: '多图片合并为 PDF，本地处理',
+        pdfc_err_deps: '核心依赖库加载失败：', pdfc_deps_hint: '。请检查网络后刷新页面重试。',
+        pdfc_dur_zero: '0 秒', pdfc_dur_min: ' 分 ', pdfc_dur_sec: ' 秒',
+        pdfc_abort: '用户已取消压缩',
+        pdfc_cancelling: '正在取消...', pdfc_cancelling_wait: '正在取消，请稍候...',
+        pdfc_elapsed_zero: '已用 0 秒 · ', pdfc_elapsed_prefix: '已用 ', pdfc_elapsed_suffix: ' · ',
+        pdfc_cancelled: '已取消压缩，未生成文件。',
+        pdfc_unknown_err: '未知错误',
+        pdfc_err_invalid: 'PDF 文件格式无效或已损坏，无法解析。',
+        pdfc_err_encrypted: '该 PDF 文件受密码保护，请先解除加密后再压缩。',
+        pdfc_choose_pdf: '请选择 PDF 文件。',
+        pdfc_reading: '读取文件...', pdfc_parsing: '解析 PDF 结构...',
+        pdfc_processing_page: '正在处理第 {i} / {n} 页...', pdfc_done_page: '已完成第 {i} / {n} 页...',
+        pdfc_page_fail: '第 {i} 页图片转换失败，可能是页面尺寸过大或内存不足',
+        pdfc_generating: '生成文件中...', pdfc_done: '完成！',
+        pdfc_compress_fail: '压缩失败',
+        pdfc_orig_file: ' (原文件)', pdfc_no_reduce: '压缩后体积未减小，已保留原文件',
+        pdfc_reduced: '减少 {n}%', pdfc_download_orig: '下载原文件', pdfc_download_compressed: '下载压缩文件'
+      };
+      var en = {
+        pdfc_back: 'Back to Home', pdfc_title: 'Compress PDF', pdfc_navsub: 'Compress scanned & image-based PDFs · locally · cancellable',
+        pdfc_themeToggle: 'Toggle theme', pdfc_themeDark: 'Dark', pdfc_themeLight: 'Light',
+        pdfc_head_sub: 'For scanned and image-based PDFs, pages are re-rendered as images and intelligently compressed to greatly reduce file size. You can cancel at any time during compression.',
+        pdfc_upload_title: 'Upload & Settings', pdfc_upload_hint: 'Click or drag a PDF file here',
+        pdfc_quality: 'Compression Quality', pdfc_q_high: 'Standard', pdfc_q_medium: 'Strong', pdfc_q_low: 'Extreme',
+        pdfc_compress_btn: 'Start Compression', pdfc_processing: 'Processing...', pdfc_cancel: 'Cancel Compression',
+        pdfc_result_title: 'Compression Result',
+        pdfc_empty: 'Upload a file and start compressing to see the comparison here.',
+        pdfc_orig_size: 'Original Size', pdfc_new_size: 'Compressed Size', pdfc_ratio: 'Savings', pdfc_download: 'Download File',
+        pdfc_disclaimer_prefix: 'Tips & Disclaimer: ',
+        pdfc_disclaimer_body: 'This tool compresses by rendering pages as images. It works especially well for scanned or image-based PDFs, but the editable text layer, hyperlinks and forms of the original document will be lost. If the file grows larger instead (common with already highly compressed or text-only documents), the original file is kept automatically. You can click “Cancel Compression” at any time to stop, and the memory in use will be released. Files are processed locally and never uploaded to a server.',
+        pdfc_related: 'Related Tools',
+        pdfc_rel1_name: 'Document Format Conversion', pdfc_rel1_desc: 'Convert documents · docx/html/md ↔ PDF/text/HTML',
+        pdfc_rel2_name: 'Merge & Split PDF', pdfc_rel2_desc: 'Merge & split PDF pages, locally',
+        pdfc_rel3_name: 'PDF to Image / Image to PDF', pdfc_rel3_desc: 'Convert between PDF and images, locally',
+        pdfc_rel4_name: 'Batch Images to PDF', pdfc_rel4_desc: 'Merge multiple images into a PDF, locally',
+        pdfc_err_deps: 'Failed to load core libraries: ', pdfc_deps_hint: '. Please check your network and refresh the page.',
+        pdfc_dur_zero: '0s', pdfc_dur_min: 'm ', pdfc_dur_sec: 's',
+        pdfc_abort: 'Compression cancelled by user',
+        pdfc_cancelling: 'Cancelling...', pdfc_cancelling_wait: 'Cancelling, please wait...',
+        pdfc_elapsed_zero: 'Elapsed 0s · ', pdfc_elapsed_prefix: 'Elapsed ', pdfc_elapsed_suffix: ' · ',
+        pdfc_cancelled: 'Compression cancelled; no file was generated.',
+        pdfc_unknown_err: 'Unknown error',
+        pdfc_err_invalid: 'The PDF format is invalid or the file is corrupted and cannot be parsed.',
+        pdfc_err_encrypted: 'This PDF is password-protected; please remove the encryption before compressing.',
+        pdfc_choose_pdf: 'Please select a PDF file.',
+        pdfc_reading: 'Reading file...', pdfc_parsing: 'Parsing PDF structure...',
+        pdfc_processing_page: 'Processing page {i} / {n}...', pdfc_done_page: 'Finished page {i} / {n}...',
+        pdfc_page_fail: 'Page {i} failed to convert to an image; the page may be too large or the browser is out of memory',
+        pdfc_generating: 'Generating file...', pdfc_done: 'Done!',
+        pdfc_compress_fail: 'Compression failed',
+        pdfc_orig_file: ' (original file)', pdfc_no_reduce: 'The size did not decrease; the original file was kept',
+        pdfc_reduced: 'Reduced by {n}%', pdfc_download_orig: 'Download Original', pdfc_download_compressed: 'Download Compressed File'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<!-- 引入处理库 -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+
+    /* 修复：hidden 属性被 .btn 等 display 覆盖 */
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+    section { margin-top: 26px }
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 20px }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    /* ---------- 自定义控件 ---------- */
+    .segmented {
+      display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); margin-bottom: 20px;
+    }
+    .segmented label { flex: 1; position: relative; cursor: pointer; font-size: 14px; color: var(--ink-soft); margin: 0; text-align: center; }
+    .segmented input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .segmented span { display: block; padding: 8px 10px; border-radius: 7px; font-weight: 600; transition: all .15s; }
+    .segmented input:checked+span { background: var(--brand-soft); color: var(--brand); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .field label { font-size: 13px; color: var(--ink-soft); font-weight: 500; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border: 1px solid var(--line); background: var(--card); border-radius: 9px; font-size: 14px; color: var(--brand); font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s; width: 100%; }
+    .btn:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover:not(:disabled) { background: #1a6aa8; border-color: #1a6aa8; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; }
+    [data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #7dd3fc; border-color: #7dd3fc; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .upload-zone {
+      border: 2px dashed var(--line); border-radius: var(--radius); padding: 40px 20px;
+      text-align: center; cursor: pointer; background: var(--surface-2); transition: all .15s; margin-bottom: 20px;
+    }
+    .upload-zone:hover, .upload-zone.dragover { border-color: var(--brand); background: var(--brand-soft); }
+    .upload-zone p { margin: 0; color: var(--ink-mute); font-size: 14px; }
+
+    .file-info {
+      display: flex; align-items: center; justify-content: space-between; padding: 12px 16px;
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; margin-bottom: 20px;
+    }
+    .file-info-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; flex: 1; }
+    .file-info-size { font-size: 13px; color: var(--ink-mute); white-space: nowrap; margin-left: 12px; }
+
+    /* ---------- 进度条 ---------- */
+    .progress-wrap { display: none; margin-bottom: 20px; }
+    .progress-text { font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 12px; }
+    .progress-meta { display: inline-flex; gap: 8px; align-items: baseline; white-space: nowrap; }
+    .progress-bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+    .progress-inner { height: 100%; background: var(--brand); width: 0; transition: width .2s ease; }
+
+    .progress-actions { display: flex; justify-content: flex-end; }
+    .btn-cancel {
+      width: auto; margin-top: 10px; padding: 6px 16px; font-size: 13px;
+      color: var(--warn); border-color: var(--warn); background: var(--warn-soft);
+    }
+    .btn-cancel:hover:not(:disabled) { background: var(--warn); border-color: var(--warn); color: #fff; }
+    [data-theme="dark"] .btn-cancel:hover:not(:disabled) { color: #0f172a; }
+
+    /* ---------- 结果数据卡片 ---------- */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .stat .k { font-size: 12px; color: var(--ink-mute); }
+    .stat .v { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .stat .v.save { color: var(--accent); }
+
+    .empty-result { text-align: center; color: var(--ink-mute); padding: 30px 10px; font-size: 14px; }
+
+    /* ---------- 底部免责声明 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    /* ---------- 相关工具 ---------- */
+    .related-tools { padding: 22px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .wrap { padding: 20px 14px 48px }
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; }
+      .input-panel { order: 1; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="pdfc_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="pdfc_title">PDF 压缩</div>
+        <div class="nav-subtitle" data-i18n="pdfc_navsub">扫描件与图片型 PDF 压缩 · 本地处理 · 支持取消</div>
+      </div>
+      <a href="https://www.toolion.cn/en/pdf-compress/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="pdfc_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="pdfc_themeDark" data-i18n-light="pdfc_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="pdfc_title">PDF 压缩</h1>
+      <p class="sub" data-i18n="pdfc_head_sub">针对扫描件和图片型 PDF，将页面重新渲染为图片并智能压缩，大幅缩减文件体积，压缩过程中可随时取消。</p>
+    </header>
+
+    <div class="layout">
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="pdfc_upload_title">上传与设置</h2>
+
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="file-input" accept=".pdf" hidden>
+          <p data-i18n="pdfc_upload_hint">点击或拖拽 PDF 文件到此处</p>
+        </div>
+
+        <div id="file-info" class="file-info" hidden>
+          <span class="file-info-name" id="file-name">—</span>
+          <span class="file-info-size" id="file-size">—</span>
+        </div>
+
+        <div class="field">
+          <label data-i18n="pdfc_quality">压缩质量</label>
+          <div class="segmented" role="radiogroup">
+            <label><input type="radio" name="quality" value="high" checked><span data-i18n="pdfc_q_high">普通压缩</span></label>
+            <label><input type="radio" name="quality" value="medium"><span data-i18n="pdfc_q_medium">强力压缩</span></label>
+            <label><input type="radio" name="quality" value="low"><span data-i18n="pdfc_q_low">极限压缩</span></label>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="compress-btn" disabled data-i18n="pdfc_compress_btn">开始压缩</button>
+
+        <div class="progress-wrap" id="progress-wrap">
+          <div class="progress-text">
+            <span id="progress-label" data-i18n="pdfc_processing">正在处理...</span>
+            <span class="progress-meta">
+              <span id="progress-elapsed"></span>
+              <span id="progress-percent">0%</span>
+            </span>
+          </div>
+          <div class="progress-bar"><div class="progress-inner" id="progress-inner"></div></div>
+          <div class="progress-actions">
+            <button type="button" class="btn btn-cancel" id="btn-cancel" hidden data-i18n="pdfc_cancel">取消压缩</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card result-panel" aria-labelledby="result-title">
+        <h2 id="result-title" data-i18n="pdfc_result_title">压缩结果</h2>
+
+        <div id="result-empty" class="empty-result" data-i18n="pdfc_empty">
+          上传文件并开始压缩后，这里将显示结果对比。
+        </div>
+
+        <div id="result-data" hidden>
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="k" data-i18n="pdfc_orig_size">原始大小</div>
+              <div class="v" id="res-orig">—</div>
+            </div>
+            <div class="stat">
+              <div class="k" data-i18n="pdfc_new_size">压缩后大小</div>
+              <div class="v save" id="res-new">—</div>
+            </div>
+          </div>
+          <div class="breakdown" style="margin-bottom: 20px; font-size: 14px;">
+            <div style="display:flex; justify-content:space-between; padding: 6px 0; border-bottom: 1px dashed var(--line);">
+              <span style="color: var(--ink-soft);" data-i18n="pdfc_ratio">节省比例</span>
+              <span id="res-ratio" style="font-weight: 600;">—</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="download-btn" data-i18n="pdfc_download">下载文件</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="pdfc_disclaimer_prefix">使用提示与免责声明：</strong><span data-i18n="pdfc_disclaimer_body">本工具通过将页面渲染为图片来实现压缩，特别适合扫描件或图片型 PDF，但<strong>处理后将丢失原文档中的可编辑文本层、超链接及表单</strong>。如果压缩后体积反而变大（常发生于原文件已极高压缩或纯文字文档），系统会自动为您保留原文件。压缩过程中可点击“取消压缩”随时中断，已占用的内存会自动释放。文件仅在本地处理，不会上传至服务器。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="pdfc_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="https://www.toolion.cn/docconv/">
+          <span class="related-name" data-i18n="pdfc_rel1_name">文档格式转换</span>
+          <span class="related-desc" data-i18n="pdfc_rel1_desc">文档格式转换 · docx/html/md ↔ PDF/文本/HTML</span>
+        </a>
+        <a class="related-item" href="../../tools/pdf-merge-split/">
+          <span class="related-name" data-i18n="pdfc_rel2_name">PDF 合并 / 拆分</span>
+          <span class="related-desc" data-i18n="pdfc_rel2_desc">PDF 页面合并与拆分，本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/pdf-img-convert/">
+          <span class="related-name" data-i18n="pdfc_rel3_name">PDF 转图片 / 图片转 PDF</span>
+          <span class="related-desc" data-i18n="pdfc_rel3_desc">PDF 与图片互相转换，本地处理</span>
+        </a>
+        <a class="related-item" href="../../tools/image-to-pdf/">
+          <span class="related-name" data-i18n="pdfc_rel4_name">图片批量转 PDF</span>
+          <span class="related-desc" data-i18n="pdfc_rel4_desc">多图片合并为 PDF，本地处理</span>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
+
+    function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+    let selectedFile = null;
+    let compressedBlob = null;
+    let currentJob = null;
+
+    const uploadZone = $('upload-zone');
+    const fileInput = $('file-input');
+    const fileInfo = $('file-info');
+    const fileName = $('file-name');
+    const fileSize = $('file-size');
+    const compressBtn = $('compress-btn');
+    const progressWrap = $('progress-wrap');
+    const progressLabel = $('progress-label');
+    const progressPercent = $('progress-percent');
+    const progressInner = $('progress-inner');
+
+    const resultEmpty = $('result-empty');
+    const resultData = $('result-data');
+    const resOrig = $('res-orig');
+    const resNew = $('res-new');
+    const resRatio = $('res-ratio');
+    const downloadBtn = $('download-btn');
+
+    /* ============================================================
+     * 依赖检测
+     * ============================================================ */
+    function checkDependencies() {
+      var missing = [];
+      if (typeof pdfjsLib === 'undefined') missing.push('pdf.js');
+      if (typeof PDFLib === 'undefined') missing.push('pdf-lib');
+      if (missing.length > 0) {
+        alert(t('pdfc_err_deps') + missing.join('、') + t('pdfc_deps_hint'));
+        compressBtn.disabled = true;
+        return false;
+      }
+      if (typeof pdfjsLib !== 'undefined') {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+      return true;
+    }
+
+    function formatSize(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024, sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function formatDuration(ms) {
+      if (ms < 1000) return t('pdfc_dur_zero');
+      const total = Math.floor(ms / 1000);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return m > 0 ? (m + t('pdfc_dur_min') + s + t('pdfc_dur_sec')) : (s + t('pdfc_dur_sec'));
+    }
+
+    /* ============================================================
+     * 取消 / 任务生命周期
+     * ============================================================ */
+    function makeAbortError() {
+      const err = new Error(t('pdfc_abort'));
+      err.name = 'AbortError';
+      return err;
+    }
+
+    function isAbortLike(err) {
+      if (!err) return false;
+      if (err.name === 'AbortError') return true;
+      if (err.name === 'RenderingCancelledException') return true;
+      return false;
+    }
+
+    function beginJob() {
+      const job = {
+        cancelled: false,
+        renderTask: null,
+        pdfDoc: null,
+        hooks: []
+      };
+      currentJob = job;
+
+      const btn = $('btn-cancel');
+      btn.hidden = false;
+      btn.disabled = false;
+      btn.textContent = t('pdfc_cancel');
+
+      startProgressTimer();
+      return job;
+    }
+
+    function isCancelled(job) {
+      return !job || job.cancelled || currentJob !== job;
+    }
+
+    function runHooks(job) {
+      if (!job || !job.hooks || job.hooks.length === 0) return;
+      const hooks = job.hooks;
+      job.hooks = [];
+      hooks.forEach(fn => { try { fn(); } catch (e) { /* ignore */ } });
+    }
+
+    function cleanupJob(job) {
+      if (!job) return;
+      if (job.renderTask) {
+        try { job.renderTask.cancel(); } catch (e) { /* ignore */ }
+        job.renderTask = null;
+      }
+      if (job.pdfDoc) {
+        try { job.pdfDoc.destroy(); } catch (e) { /* ignore */ }
+        job.pdfDoc = null;
+      }
+      runHooks(job);
+    }
+
+    function endJob(job) {
+      if (currentJob === job) currentJob = null;
+      const btn = $('btn-cancel');
+      btn.hidden = true;
+      btn.disabled = false;
+      btn.textContent = t('pdfc_cancel');
+      stopProgressTimer();
+    }
+
+    function requestCancel() {
+      if (!currentJob || currentJob.cancelled) return;
+      currentJob.cancelled = true;
+
+      const btn = $('btn-cancel');
+      btn.disabled = true;
+      btn.textContent = t('pdfc_cancelling');
+
+      const label = $('progress-label');
+      if (label) label.textContent = t('pdfc_cancelling_wait');
+
+      if (currentJob.renderTask) {
+        try { currentJob.renderTask.cancel(); } catch (e) { /* ignore */ }
+      }
+      runHooks(currentJob);
+    }
+
+    $('btn-cancel').addEventListener('click', requestCancel);
+
+    /* ============================================================
+     * 进度条
+     * ============================================================ */
+    let progressTimer = null;
+    let progressStart = 0;
+
+    function updateProgress(percent, text) {
+      progressWrap.style.display = 'block';
+      progressInner.style.width = Math.round(percent) + '%';
+      progressPercent.textContent = Math.round(percent) + '%';
+      if (text) progressLabel.textContent = text;
+    }
+
+    function hideProgress() {
+      progressWrap.style.display = 'none';
+      stopProgressTimer();
+    }
+
+    function startProgressTimer() {
+      progressStart = Date.now();
+      stopProgressTimer();
+      const el = $('progress-elapsed');
+      if (el) el.textContent = t('pdfc_elapsed_zero');
+      progressTimer = setInterval(() => {
+        const node = $('progress-elapsed');
+        if (node) node.textContent = t('pdfc_elapsed_prefix') + formatDuration(Date.now() - progressStart) + t('pdfc_elapsed_suffix');
+      }, 500);
+    }
+
+    function stopProgressTimer() {
+      if (progressTimer) {
+        clearInterval(progressTimer);
+        progressTimer = null;
+      }
+    }
+
+    /* ============================================================
+     * 结果区
+     * ============================================================ */
+    function resetResult() {
+      resultEmpty.hidden = false;
+      resultEmpty.innerHTML = t('pdfc_empty');
+      resultData.hidden = true;
+      compressedBlob = null;
+    }
+
+    function showCancelled() {
+      resultEmpty.hidden = false;
+      resultEmpty.textContent = t('pdfc_cancelled');
+      resultData.hidden = true;
+      compressedBlob = null;
+    }
+
+    function handleJobError(job, error, prefix) {
+      hideProgress();
+      if (isCancelled(job) || isAbortLike(error)) {
+        showCancelled();
+        return;
+      }
+      console.error(error);
+      var msg = error.message || t('pdfc_unknown_err');
+      if (msg.indexOf('InvalidPDFException') >= 0 || msg.indexOf('Invalid PDF') >= 0) {
+        msg = t('pdfc_err_invalid');
+      } else if (msg.indexOf('PasswordException') >= 0 || msg.indexOf('encrypted') >= 0) {
+        msg = t('pdfc_err_encrypted');
+      }
+      alert(prefix + '：' + msg);
+    }
+
+    function restoreState() {
+      compressBtn.disabled = !selectedFile;
+      uploadZone.style.pointerEvents = 'auto';
+    }
+
+    /* ============================================================
+     * 文件上传
+     * ============================================================ */
+    uploadZone.addEventListener('click', () => {
+      if (currentJob) return;
+      fileInput.click();
+    });
+    uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (currentJob) return;
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (currentJob) return;
+      if (e.target.files.length) handleFile(e.target.files[0]);
+      fileInput.value = '';
+    });
+
+    function handleFile(file) {
+      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+        alert(t('pdfc_choose_pdf'));
+        return;
+      }
+      selectedFile = file;
+      compressedBlob = null;
+
+      fileName.textContent = file.name;
+      fileSize.textContent = formatSize(file.size);
+      fileInfo.hidden = false;
+      compressBtn.disabled = false;
+
+      resetResult();
+      hideProgress();
+    }
+
+    /* ============================================================
+     * 开始压缩
+     * ============================================================ */
+    compressBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+      if (!checkDependencies()) return;
+      if (currentJob) return;
+
+      const job = beginJob();
+      compressBtn.disabled = true;
+      uploadZone.style.pointerEvents = 'none';
+      resultEmpty.hidden = true;
+      resultData.hidden = true;
+      progressWrap.style.display = 'block';
+      updateProgress(0, t('pdfc_reading'));
+
+      const qualityMode = document.querySelector('input[name="quality"]:checked').value;
+
+      let scale = 1.2;
+      let jpegQuality = 0.6;
+
+      if (qualityMode === 'high') {
+        scale = 1.5;
+        jpegQuality = 0.65;
+      } else if (qualityMode === 'medium') {
+        scale = 1.0;
+        jpegQuality = 0.5;
+      } else if (qualityMode === 'low') {
+        scale = 0.7;
+        jpegQuality = 0.35;
+      }
+
+      try {
+        const arrayBuffer = await selectedFile.arrayBuffer();
+        if (isCancelled(job)) throw makeAbortError();
+
+        updateProgress(5, t('pdfc_parsing'));
+        const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer.slice(0)) });
+        const pdfJsDoc = await loadingTask.promise;
+        job.pdfDoc = pdfJsDoc;
+        if (isCancelled(job)) throw makeAbortError();
+
+        const numPages = pdfJsDoc.numPages;
+        const pdfLibDoc = await PDFLib.PDFDocument.create();
+        if (isCancelled(job)) throw makeAbortError();
+
+        for (let i = 1; i <= numPages; i++) {
+          if (isCancelled(job)) throw makeAbortError();
+          updateProgress(
+            Math.round(((i - 1) / numPages) * 90) + 5,
+            t('pdfc_processing_page').replace('{i}', i).replace('{n}', numPages)
+          );
+
+          const page = await pdfJsDoc.getPage(i);
+          if (isCancelled(job)) throw makeAbortError();
+
+          let viewport = page.getViewport({ scale: scale });
+          const MAX_DIM = 3000;
+          if (viewport.width > MAX_DIM || viewport.height > MAX_DIM) {
+            const fixScale = Math.min(MAX_DIM / viewport.width, MAX_DIM / viewport.height);
+            viewport = page.getViewport({ scale: scale * fixScale });
+          }
+
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d', { alpha: false });
+          canvas.width = Math.round(viewport.width);
+          canvas.height = Math.round(viewport.height);
+
+          const renderTask = page.render({ canvasContext: ctx, viewport: viewport });
+          job.renderTask = renderTask;
+          try {
+            await renderTask.promise;
+          } catch (renderErr) {
+            canvas.width = 0;
+            canvas.height = 0;
+            throw renderErr;
+          } finally {
+            if (job.renderTask === renderTask) job.renderTask = null;
+          }
+
+          if (isCancelled(job)) {
+            canvas.width = 0;
+            canvas.height = 0;
+            throw makeAbortError();
+          }
+
+          const blob = await new Promise((resolve) => {
+            canvas.toBlob(resolve, 'image/jpeg', jpegQuality);
+          });
+
+          canvas.width = 0;
+          canvas.height = 0;
+
+          if (isCancelled(job)) throw makeAbortError();
+          if (!blob) {
+            throw new Error(t('pdfc_page_fail').replace('{i}', i));
+          }
+
+          const jpegBuffer = await blob.arrayBuffer();
+          if (isCancelled(job)) throw makeAbortError();
+
+          const image = await pdfLibDoc.embedJpg(jpegBuffer);
+          if (isCancelled(job)) throw makeAbortError();
+
+          const newPage = pdfLibDoc.addPage([viewport.width, viewport.height]);
+          newPage.drawImage(image, {
+            x: 0, y: 0, width: viewport.width, height: viewport.height
+          });
+
+          updateProgress(
+            Math.round((i / numPages) * 90) + 5,
+            t('pdfc_done_page').replace('{i}', i).replace('{n}', numPages)
+          );
+
+          await new Promise(r => setTimeout(r, 10));
+        }
+
+        if (isCancelled(job)) throw makeAbortError();
+
+        updateProgress(98, t('pdfc_generating'));
+        const pdfBytes = await pdfLibDoc.save();
+        if (isCancelled(job)) throw makeAbortError();
+
+        compressedBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+
+        updateProgress(100, t('pdfc_done'));
+        hideProgress();
+
+        if (compressedBlob.size >= selectedFile.size) {
+          compressedBlob = selectedFile;
+          showResult(selectedFile.size, selectedFile.size, true);
+        } else {
+          showResult(selectedFile.size, compressedBlob.size, false);
+        }
+
+      } catch (error) {
+        handleJobError(job, error, t('pdfc_compress_fail'));
+      } finally {
+        cleanupJob(job);
+        endJob(job);
+        restoreState();
+      }
+    });
+
+    /* ============================================================
+     * 结果展示
+     * ============================================================ */
+    function showResult(origSize, newSize, isLarger) {
+      resultEmpty.hidden = true;
+      resultData.hidden = false;
+
+      resOrig.textContent = formatSize(origSize);
+
+      if (isLarger) {
+        resNew.textContent = formatSize(origSize) + t('pdfc_orig_file');
+        resNew.style.color = 'var(--warn)';
+        resRatio.textContent = t('pdfc_no_reduce');
+        resRatio.style.color = 'var(--warn)';
+        downloadBtn.textContent = t('pdfc_download_orig');
+      } else {
+        resNew.textContent = formatSize(newSize);
+        resNew.style.color = 'var(--accent)';
+        const diff = origSize - newSize;
+        const ratio = ((diff / origSize) * 100).toFixed(1);
+        resRatio.textContent = t('pdfc_reduced').replace('{n}', ratio);
+        resRatio.style.color = 'var(--accent)';
+        downloadBtn.textContent = t('pdfc_download_compressed');
+      }
+    }
+
+    /* ============================================================
+     * 下载
+     * ============================================================ */
+    downloadBtn.addEventListener('click', () => {
+      if (!compressedBlob) return;
+
+      let downloadName;
+      if (compressedBlob === selectedFile) {
+        downloadName = selectedFile.name;
+      } else {
+        const originalName = selectedFile.name.replace(/\.pdf$/i, '');
+        downloadName = originalName + '_compressed.pdf';
+      }
+
+      if (typeof saveAs === 'function') {
+        saveAs(compressedBlob, downloadName);
+      } else {
+        const url = URL.createObjectURL(compressedBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = downloadName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    });
+
+    /* ============================================================
+     * 主题切换
+     * ============================================================ */
+    (function () {
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('pdfc_themeDark') : t('pdfc_themeLight');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

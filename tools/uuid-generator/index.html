@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UUID 生成器 | 批量生成 UUID / GUID</title>
+  <meta name="description"
+    content="UUID 生成器，支持批量生成 UUID v1/v3/v4/v5，可配置大写、去除连字符、指定数量，一键复制，本地处理无需上传，免费无需登录。">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        uuid_back: '返回主页', uuid_title: 'UUID 生成器', uuid_navsub: '批量生成 UUID / GUID · 本地处理',
+        uuid_themeToggle: '切换主题', uuid_themeDark: '暗色', uuid_themeLight: '亮色',
+        uuid_head_sub: '批量生成 UUID / GUID，支持 v1/v3/v4/v5 版本、大写与去除连字符选项，一键复制，本地处理无需上传。',
+        uuid_cfg: '生成配置', uuid_ver: 'UUID 版本', uuid_v4: 'v4（随机）', uuid_v1: 'v1（时间戳）', uuid_v3: 'v3（MD5）', uuid_v5: 'v5（SHA-1）',
+        uuid_ns: '命名空间', uuid_ns_custom: '自定义', uuid_ns_ph: '自定义命名空间 UUID，例如 6ba7b810-9dad-11d1-80b4-00c04fd430c8',
+        uuid_name: '名称', uuid_name_ph: '输入用于哈希的名称，例如 example.com',
+        uuid_ns_hint: 'v3 / v5 为确定性哈希：相同命名空间与名称始终得到同一个 UUID。批量生成多条第 2 条起会在名称后追加序号区分，因此同一名称「生成 1 条」与「生成多条」时第一条结果不同；需要固定值请把数量设为 1。',
+        uuid_count: '生成数量', uuid_fmt: '输出格式', uuid_upper: '大写字母', uuid_nohyphen: '去除连字符（-）',
+        uuid_genbtn: '生成 UUID', uuid_copy: '复制结果', uuid_result: '生成结果', uuid_result_ph: '点击左侧「生成 UUID」按钮开始……',
+        uuid_disclaimer_prefix: '免责声明：',
+        uuid_disclaimer_body: '本工具仅在本地生成数据，内容不会上传到服务器，请放心使用。UUID 生成严格遵循 RFC 4122 规范：v4 优先使用浏览器 crypto.getRandomValues 密码学安全随机数（运行环境不支持时降级为 Math.random，届时结果区会给出提示）；v1 基于 100ns 时间戳与随机节点标识；v3 与 v5 分别基于 MD5、SHA-1 对命名空间+名称做哈希，其中 v5 需要 HTTPS 或 localhost 环境。v1 节点标识使用随机 MAC 地址（multicast 位置 1，不暴露真实 MAC）。',
+        uuid_related: '相关工具',
+        uuid_rel1_name: '随机密码 / 用户名 / API Key 生成器', uuid_rel1_desc: '随机密码、用户名、API Key 等随机字符串生成',
+        uuid_rel2_name: '全能加密 / 解密工具箱', uuid_rel2_desc: 'MD5、SHA、HMAC、AES、Base64 等多种算法',
+        uuid_rel3_name: 'JSON 格式化 / 压缩 / 转义', uuid_rel3_desc: 'JSON 字符串格式化美化、压缩与转义',
+        uuid_rel4_name: 'Cron 表达式可视化生成器', uuid_rel4_desc: 'Cron 表达式生成与解析，查看下次执行时间',
+        uuid_rel5_name: 'Unix 时间戳转换', uuid_rel5_desc: '时间戳与日期时间双向转换，秒/毫秒自适应',
+        uuid_rel6_name: '正则表达式测试器 / 解释器', uuid_rel6_desc: '在线测试正则表达式，查看匹配结果',
+        uuid_rel7_name: 'Mock 数据生成器', uuid_rel7_desc: '输入 JSON Schema 生成随机 Mock 数据',
+        uuid_rel8_name: 'Git 命令速查 / 交互式解释器', uuid_rel8_desc: 'Git 命令查询与交互式解释',
+        uuid_generating: '生成中...', uuid_copied: '✓ 已复制', uuid_copy_first: '请先生成 UUID。', uuid_copy_fail: '复制失败，请手动选择复制。',
+        uuid_insecure: '⚠ 当前环境不支持安全随机数', uuid_stat_count: '共 {n} 条', uuid_stat_chars: '{n} 字符',
+        uuid_err_v5: '当前环境不支持 Web Crypto（需在 HTTPS 或 localhost 下访问），无法生成 v5 UUID。可改用 v3，或换到安全环境后重试。',
+        uuid_err_gen: '生成失败：', uuid_err_gen_hint: '（v5 依赖 Web Crypto 的 SHA-1，请确认在 HTTPS 或 localhost 下访问）'
+      };
+      var en = {
+        uuid_back: 'Back to Home', uuid_title: 'UUID Generator', uuid_navsub: 'Batch-generate UUID / GUID · processed locally',
+        uuid_themeToggle: 'Toggle theme', uuid_themeDark: 'Dark', uuid_themeLight: 'Light',
+        uuid_head_sub: 'Batch-generate UUID / GUID with v1/v3/v4/v5 versions, uppercase and remove-hyphen options, one-click copy, all processed locally with no upload.',
+        uuid_cfg: 'Generation Settings', uuid_ver: 'UUID Version', uuid_v4: 'v4 (random)', uuid_v1: 'v1 (timestamp)', uuid_v3: 'v3 (MD5)', uuid_v5: 'v5 (SHA-1)',
+        uuid_ns: 'Namespace', uuid_ns_custom: 'Custom', uuid_ns_ph: 'Custom namespace UUID, e.g. 6ba7b810-9dad-11d1-80b4-00c04fd430c8',
+        uuid_name: 'Name', uuid_name_ph: 'Enter a name to hash, e.g. example.com',
+        uuid_ns_hint: 'v3 / v5 are deterministic hashes: the same namespace and name always produce the same UUID. When batch-generating multiple items, the 2nd onward appends a sequence number to the name, so the first result differs between "generate 1" and "generate multiple"; set quantity to 1 for a fixed value.',
+        uuid_count: 'Quantity', uuid_fmt: 'Output Format', uuid_upper: 'Uppercase', uuid_nohyphen: 'Remove hyphens (-)',
+        uuid_genbtn: 'Generate UUID', uuid_copy: 'Copy Result', uuid_result: 'Result', uuid_result_ph: 'Click "Generate UUID" on the left to start...',
+        uuid_disclaimer_prefix: 'Disclaimer: ',
+        uuid_disclaimer_body: 'This tool generates data locally only; content is never uploaded to a server, so use it with confidence. UUID generation strictly follows RFC 4122: v4 prefers the browser crypto.getRandomValues cryptographically secure RNG (falls back to Math.random when unavailable, with a notice in the result area); v1 is based on a 100ns timestamp and a random node identifier; v3 and v5 hash namespace+name with MD5 and SHA-1 respectively, and v5 requires HTTPS or localhost. The v1 node identifier uses a random MAC address (multicast bit set, does not expose the real MAC).',
+        uuid_related: 'Related Tools',
+        uuid_rel1_name: 'Random Password / Username / API Key Generator', uuid_rel1_desc: 'Generate random passwords, usernames, API keys and more',
+        uuid_rel2_name: 'All-in-One Encrypt / Decrypt Toolbox', uuid_rel2_desc: 'MD5, SHA, HMAC, AES, Base64 and more algorithms',
+        uuid_rel3_name: 'JSON Format / Compress / Escape', uuid_rel3_desc: 'Format, beautify, compress and escape JSON strings',
+        uuid_rel4_name: 'Cron Expression Visual Generator', uuid_rel4_desc: 'Generate and parse Cron expressions, view next run time',
+        uuid_rel5_name: 'Unix Timestamp Converter', uuid_rel5_desc: 'Bidirectional timestamp/date-time conversion, auto s/ms',
+        uuid_rel6_name: 'Regex Tester / Interpreter', uuid_rel6_desc: 'Test regular expressions online and view matches',
+        uuid_rel7_name: 'Mock Data Generator', uuid_rel7_desc: 'Generate random mock data from a JSON Schema',
+        uuid_rel8_name: 'Git Command Cheatsheet / Interpreter', uuid_rel8_desc: 'Look up and interactively interpret Git commands',
+        uuid_generating: 'Generating...', uuid_copied: '✓ Copied', uuid_copy_first: 'Please generate UUIDs first.', uuid_copy_fail: 'Copy failed, please copy manually.',
+        uuid_insecure: '⚠ Secure randomness unavailable', uuid_stat_count: '{n} items', uuid_stat_chars: '{n} chars',
+        uuid_err_v5: 'Web Crypto is not available in this environment (requires HTTPS or localhost); cannot generate v5 UUIDs. Try v3, or switch to a secure environment and retry.',
+        uuid_err_gen: 'Generation failed: ', uuid_err_gen_hint: '(v5 relies on Web Crypto SHA-1; please confirm you are on HTTPS or localhost)'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+<style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --surface-2: #f8fafc;
+      --surface-3: #fcfdff;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --surface-3: rgba(255, 255, 255, 0.03);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100% }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px }
+    header.page-head { margin-bottom: 22px }
+    h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.3; margin: 0 0 8px; letter-spacing: -.01em }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow) }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 22px; align-items: start }
+    .input-panel { padding: 22px }
+    .result-panel { padding: 22px; position: sticky; top: 20px; }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--line) }
+    .navbar-inner { max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 12px }
+    .nav-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .nav-brand { flex: 1; min-width: 0 }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .nav-icon { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 9px; border: 1px solid var(--line); background: var(--card) }
+    .nav-icon svg { width: 20px; height: 20px; color: var(--ink) }
+    .theme-toggle-btn { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--line); color: var(--ink-mute); transition: all .15s }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .theme-toggle-btn svg { width: 15px; height: 15px }
+
+    h2 { font-size: 1.1rem; margin: 0 0 14px; letter-spacing: -.005em }
+
+    /* ---------- 表单控件 ---------- */
+    .form-group { margin-bottom: 18px }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-bottom: 8px }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-3);
+      color: var(--ink);
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color .15s, box-shadow .15s;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+
+    /* ---------- 分段控件 ---------- */
+    .segmented {
+      display: inline-flex;
+      padding: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .segmented button {
+      padding: 7px 14px;
+      border: none;
+      background: transparent;
+      color: var(--ink-mute);
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .segmented button:hover { color: var(--ink) }
+    .segmented button.active {
+      background: var(--card);
+      color: var(--brand);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    [data-theme="dark"] .segmented button.active { box-shadow: 0 1px 3px rgba(0,0,0,0.4) }
+
+    /* ---------- 复选框 ---------- */
+    .check-group { display: flex; flex-direction: column; gap: 10px }
+    .check-item { display: flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; font-size: 14px; color: var(--ink-soft) }
+    .check-item input[type=checkbox] {
+      width: 17px; height: 17px;
+      accent-color: var(--brand);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ---------- 按钮 ---------- */
+    .btn-row { display: flex; gap: 10px; margin-top: 20px }
+    .btn-primary {
+      flex: 1;
+      padding: 11px 18px;
+      border: none;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px) }
+    .btn-secondary {
+      padding: 11px 18px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--ink-soft);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+    }
+    .btn-secondary:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft) }
+    .btn-primary:disabled, .btn-secondary:disabled { opacity: .55; cursor: not-allowed; transform: none }
+
+    /* ---------- 命名空间面板（v3/v5） ---------- */
+    .ns-panel {
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    /* ---------- 结果面板 ---------- */
+    .result-stats { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap }
+    .stat-chip {
+      padding: 6px 12px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .result-area {
+      width: 100%;
+      min-height: 320px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-3);
+      color: var(--ink);
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 13.5px;
+      line-height: 1.75;
+      resize: vertical;
+      outline: none;
+      word-break: break-all;
+    }
+    .result-area:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft) }
+    .result-empty { color: var(--ink-mute); text-align: center; padding: 40px 10px; font-family: inherit; font-size: 14px }
+
+    /* ---------- 底部免责声明与相关工具 ---------- */
+    .disclaimer { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6 }
+    .disclaimer p { margin: 0; }
+    .disclaimer strong { color: var(--ink-soft) }
+
+    .related-tools { padding: 22px; margin-top: 26px }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+    .related-item { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--surface-2); transition: border-color .15s, background-color .15s }
+    .related-item:hover { border-color: var(--brand); background: var(--brand-soft) }
+    .related-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 2px }
+    .related-desc { display: block; font-size: 12px; color: var(--ink-mute) }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width:900px) {
+      .layout { grid-template-columns: 1fr }
+      .result-panel { position: static; order: 2; }
+      .input-panel { order: 1; }
+      .wrap { padding: 20px 14px 48px }
+      .form-row { grid-template-columns: 1fr }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important } }
+
+    /* ---------- 焦点可见性 ---------- */
+    :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="uuid_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title" data-i18n="uuid_title">UUID 生成器</div>
+        <div class="nav-subtitle" data-i18n="uuid_navsub">批量生成 UUID / GUID · 本地处理</div>
+      </div>
+      <a href="https://www.toolion.cn/en/uuid-generator/" id="lang-switch-btn" class="theme-toggle-btn" data-i18n="langSwitch">EN</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="uuid_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="uuid_themeDark" data-i18n-light="uuid_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="uuid_title">UUID 生成器</h1>
+      <p class="sub" data-i18n="uuid_head_sub">批量生成 UUID / GUID，支持 v1/v3/v4/v5 版本、大写与去除连字符选项，一键复制，本地处理无需上传。</p>
+    </header>
+
+    <div class="layout">
+      <section class="card input-panel" aria-labelledby="input-title">
+        <h2 id="input-title" data-i18n="uuid_cfg">生成配置</h2>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="uuid_ver">UUID 版本</label>
+          <div class="segmented" id="version-seg" role="tablist">
+            <button type="button" data-ver="v4" class="active" data-i18n="uuid_v4">v4（随机）</button>
+            <button type="button" data-ver="v1" data-i18n="uuid_v1">v1（时间戳）</button>
+            <button type="button" data-ver="v3" data-i18n="uuid_v3">v3（MD5）</button>
+            <button type="button" data-ver="v5" data-i18n="uuid_v5">v5（SHA-1）</button>
+          </div>
+        </div>
+
+        <div class="form-group" id="ns-panel" hidden>
+          <label class="form-label" data-i18n="uuid_ns">命名空间</label>
+          <div class="segmented" id="ns-seg" role="tablist" style="margin-bottom:10px">
+            <button type="button" data-ns="dns" class="active">DNS</button>
+            <button type="button" data-ns="url">URL</button>
+            <button type="button" data-ns="oid">OID</button>
+            <button type="button" data-ns="x500">X.500</button>
+            <button type="button" data-ns="custom" data-i18n="uuid_ns_custom">自定义</button>
+          </div>
+          <input type="text" id="custom-ns-input" class="form-input" placeholder="自定义命名空间 UUID，例如 6ba7b810-9dad-11d1-80b4-00c04fd430c8" data-i18n-placeholder="uuid_ns_ph" hidden>
+          <label class="form-label" style="margin-top:10px" data-i18n="uuid_name">名称</label>
+          <input type="text" id="ns-name-input" class="form-input" placeholder="输入用于哈希的名称，例如 example.com" data-i18n-placeholder="uuid_name_ph" value="">
+          <p style="margin:8px 0 0;font-size:12px;color:var(--ink-mute);line-height:1.5" data-i18n="uuid_ns_hint">v3 / v5 为确定性哈希：相同命名空间与名称始终得到同一个 UUID。批量生成多条第 2 条起会在名称后追加序号区分，因此同一名称「生成 1 条」与「生成多条」时第一条结果不同；需要固定值请把数量设为 1。</p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="count-input" data-i18n="uuid_count">生成数量</label>
+            <input type="number" id="count-input" class="form-input" min="1" max="5000" value="10">
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="uuid_fmt">输出格式</label>
+            <div class="check-group">
+              <label class="check-item"><input type="checkbox" id="opt-uppercase"> <span data-i18n="uuid_upper">大写字母</span></label>
+              <label class="check-item"><input type="checkbox" id="opt-nohyphen"> <span data-i18n="uuid_nohyphen">去除连字符（-）</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="generate-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            <span data-i18n="uuid_genbtn">生成 UUID</span>
+          </button>
+          <button type="button" class="btn-secondary" id="copy-btn" data-i18n="uuid_copy">复制结果</button>
+        </div>
+      </section>
+
+      <aside class="card result-panel" aria-labelledby="result-title">
+        <h2 id="result-title" data-i18n="uuid_result">生成结果</h2>
+        <div class="result-stats" id="result-stats"></div>
+        <textarea id="result-area" class="result-area result-empty" readonly placeholder="点击左侧「生成 UUID」按钮开始……" data-i18n-placeholder="uuid_result_ph"></textarea>
+      </aside>
+    </div>
+
+    <div class="disclaimer">
+      <p><strong data-i18n="uuid_disclaimer_prefix">免责声明：</strong><span data-i18n="uuid_disclaimer_body">本工具仅在本地生成数据，内容不会上传到服务器，请放心使用。UUID 生成严格遵循 RFC 4122 规范：v4 优先使用浏览器 <code>crypto.getRandomValues</code> 密码学安全随机数（运行环境不支持时降级为 <code>Math.random</code>，届时结果区会给出提示）；v1 基于 100ns 时间戳与随机节点标识；v3 与 v5 分别基于 MD5、SHA-1 对命名空间+名称做哈希，其中 v5 需要 HTTPS 或 localhost 环境。v1 节点标识使用随机 MAC 地址（multicast 位置 1，不暴露真实 MAC）。</span></p>
+    </div>
+
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" data-i18n="uuid_related">相关工具</h2>
+      <div class="related-grid">
+        <a class="related-item" href="../../tools/random-generator/">
+          <span class="related-name" data-i18n="uuid_rel1_name">随机密码 / 用户名 / API Key 生成器</span>
+          <span class="related-desc" data-i18n="uuid_rel1_desc">随机密码、用户名、API Key 等随机字符串生成</span>
+        </a>
+        <a class="related-item" href="../../tools/encode-decode/">
+          <span class="related-name" data-i18n="uuid_rel2_name">全能加密 / 解密工具箱</span>
+          <span class="related-desc" data-i18n="uuid_rel2_desc">MD5、SHA、HMAC、AES、Base64 等多种算法</span>
+        </a>
+        <a class="related-item" href="../../tools/json-format/">
+          <span class="related-name" data-i18n="uuid_rel3_name">JSON 格式化 / 压缩 / 转义</span>
+          <span class="related-desc" data-i18n="uuid_rel3_desc">JSON 字符串格式化美化、压缩与转义</span>
+        </a>
+        <a class="related-item" href="../../tools/cron-expression/">
+          <span class="related-name" data-i18n="uuid_rel4_name">Cron 表达式可视化生成器</span>
+          <span class="related-desc" data-i18n="uuid_rel4_desc">Cron 表达式生成与解析，查看下次执行时间</span>
+        </a>
+        <a class="related-item" href="../../tools/unix-timestamp/">
+          <span class="related-name" data-i18n="uuid_rel5_name">Unix 时间戳转换</span>
+          <span class="related-desc" data-i18n="uuid_rel5_desc">时间戳与日期时间双向转换，秒/毫秒自适应</span>
+        </a>
+        <a class="related-item" href="../../tools/regex-tester/">
+          <span class="related-name" data-i18n="uuid_rel6_name">正则表达式测试器 / 解释器</span>
+          <span class="related-desc" data-i18n="uuid_rel6_desc">在线测试正则表达式，查看匹配结果</span>
+        </a>
+        <a class="related-item" href="../../tools/mock-data-generator/">
+          <span class="related-name" data-i18n="uuid_rel7_name">Mock 数据生成器</span>
+          <span class="related-desc" data-i18n="uuid_rel7_desc">输入 JSON Schema 生成随机 Mock 数据</span>
+        </a>
+        <a class="related-item" href="../../tools/git-cheatsheet/">
+          <span class="related-name" data-i18n="uuid_rel8_name">Git 命令速查 / 交互式解释器</span>
+          <span class="related-desc" data-i18n="uuid_rel8_desc">Git 命令查询与交互式解释</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+
+      /* ===== 主题切换 ===== */
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      var themeLabel = document.getElementById('theme-label');
+      function updateThemeLabel(theme) {
+        if (themeLabel) themeLabel.textContent = theme === 'light' ? t('uuid_themeLight') : t('uuid_themeDark');
+      }
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        if (window.ThemeManager) window.ThemeManager.toggleTheme();
+      });
+      window.addEventListener('theme:changed', function (e) { updateThemeLabel(e.detail.theme); });
+      if (themeLabel && window.ThemeManager) updateThemeLabel(window.ThemeManager.getTheme());
+
+      /* ===== DOM 引用 ===== */
+      var versionSeg = document.getElementById('version-seg');
+      var nsPanel = document.getElementById('ns-panel');
+      var nsSeg = document.getElementById('ns-seg');
+      var customNsInput = document.getElementById('custom-ns-input');
+      var nsNameInput = document.getElementById('ns-name-input');
+      var countInput = document.getElementById('count-input');
+      var optUppercase = document.getElementById('opt-uppercase');
+      var optNoHyphen = document.getElementById('opt-nohyphen');
+      var generateBtn = document.getElementById('generate-btn');
+      var copyBtn = document.getElementById('copy-btn');
+      var resultArea = document.getElementById('result-area');
+      var resultStats = document.getElementById('result-stats');
+
+      var state = {
+        version: 'v4',
+        nsType: 'dns'
+      };
+
+      /* ===== 工具函数 ===== */
+      function hex(bytes) {
+        var s = '';
+        for (var i = 0; i < bytes.length; i++) {
+          s += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16);
+        }
+        return s;
+      }
+
+      var textEncoder = new TextEncoder();   // 复用同一个编码器，避免每次哈希重复创建
+      // 安全随机能力检测：环境不支持 crypto.getRandomValues 时降级为 Math.random，并在结果区提示
+      var insecureRandom = !(window.crypto && window.crypto.getRandomValues);
+
+      function randBytes(n) {
+        var b = new Uint8Array(n);
+        if (!insecureRandom) {
+          window.crypto.getRandomValues(b);
+        } else {
+          for (var i = 0; i < n; i++) b[i] = Math.floor(Math.random() * 256);
+        }
+        return b;
+      }
+
+      function toUUID(hexStr, upper, noHyphen) {
+        var h = upper ? hexStr.toUpperCase() : hexStr;
+        if (noHyphen) return h;
+        return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+      }
+
+      function parseUUID(s) {
+        var h = s.replace(/-/g, '').toLowerCase();
+        if (h.length !== 32) return null;
+        if (!/^[0-9a-f]{32}$/.test(h)) return null;
+        var b = new Uint8Array(16);
+        for (var i = 0; i < 16; i++) {
+          b[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16);
+        }
+        return b;
+      }
+
+      /* ===== v4 随机 UUID（RFC 4122 §4.4）===== */
+      function v4() {
+        var b = randBytes(16);
+        b[6] = (b[6] & 0x0f) | 0x40;   // version 4
+        b[8] = (b[8] & 0x3f) | 0x80;   // variant 1
+        return hex(b);
+      }
+
+      /* ===== v1 时间戳 UUID（RFC 4122 §4.2）===== */
+      var v1Node = null;
+      var v1ClockSeq = null;
+      var v1Last = -1;
+      var v1Nanos = 0;
+      // 1582-10-15 到 1970-01-01 之间的 100ns 数：0x01B21DD213814000 = 122192928000000000
+      // 该值远超 Number 安全整数上限（约 9e15），必须用 BigInt，否则低位被浮点量化导致时间错误
+      var GREGORIAN_OFFSET = 122192928000000000n;
+      var V1_SCALE = 10000n;              // 1ms = 10000 × 100ns
+
+      function initV1State() {
+        if (v1Node && v1ClockSeq !== null) return;
+        v1Node = randBytes(6);
+        v1Node[0] = v1Node[0] | 0x01;       // multicast 位置 1，表示随机 MAC
+        var cs = randBytes(2);              // 一次取 2 字节，避免连续两次随机调用
+        v1ClockSeq = ((cs[0] << 8) | cs[1]) & 0x3fff;
+      }
+
+      function v1() {
+        initV1State();
+        var now = Date.now();
+        if (now > v1Last) {
+          v1Last = now;
+          v1Nanos = 0;
+        } else {
+          // 同一毫秒内或时钟回拨：递增毫秒内计数器，保证单调且不重复
+          v1Nanos++;
+          if (v1Nanos >= 10000) {           // 毫秒内槽位用尽则借用下一毫秒，避免环绕重复
+            v1Nanos = 0;
+            v1Last++;
+          }
+        }
+        var hundredNanos = BigInt(v1Last) * V1_SCALE + GREGORIAN_OFFSET + BigInt(v1Nanos);
+
+        var tl = Number(hundredNanos & 0xffffffffn);
+        var tm = Number((hundredNanos >> 32n) & 0xffffn);
+        var th = Number((hundredNanos >> 48n) & 0x0fffn) | 0x1000; // version 1
+
+        var csHi = ((v1ClockSeq >>> 8) & 0x3f) | 0x80; // variant 1
+        var csLo = v1ClockSeq & 0xff;
+
+        var b = new Uint8Array(16);
+        b[0] = (tl >>> 24) & 0xff; b[1] = (tl >>> 16) & 0xff; b[2] = (tl >>> 8) & 0xff; b[3] = tl & 0xff;
+        b[4] = (tm >>> 8) & 0xff; b[5] = tm & 0xff;
+        b[6] = (th >>> 8) & 0xff; b[7] = th & 0xff;
+        b[8] = csHi; b[9] = csLo;
+        for (var i = 0; i < 6; i++) b[10 + i] = v1Node[i];
+        return hex(b);
+      }
+
+      /* ===== MD5（纯 JS 实现，供 v3 使用） ===== */
+      function md5(data /* Uint8Array or string */) {
+        var input = (typeof data === 'string') ? textEncoder.encode(data) : data;
+        var s = [
+          7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+          5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+          4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+          6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21
+        ];
+        var K = new Uint32Array(64);
+        for (var i = 0; i < 64; i++) {
+          K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * Math.pow(2, 32)) >>> 0;
+        }
+        var origLen = input.length;
+        var bitLen = origLen * 8;
+        var padLen = origLen % 64 < 56 ? 56 - (origLen % 64) : 120 - (origLen % 64);
+        var padded = new Uint8Array(origLen + padLen + 8);
+        padded.set(input);
+        padded[origLen] = 0x80;
+        var view = new DataView(padded.buffer);
+        view.setUint32(origLen + padLen, bitLen >>> 0, true);
+        view.setUint32(origLen + padLen + 4, Math.floor(bitLen / 0x100000000) >>> 0, true);
+
+        var a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+        for (var offset = 0; offset < padded.length; offset += 64) {
+          var M = new Uint32Array(16);
+          for (var j = 0; j < 16; j++) {
+            M[j] = view.getUint32(offset + j * 4, true);
+          }
+          var A = a0, B = b0, C = c0, D = d0;
+          for (var r = 0; r < 64; r++) {
+            var f, g;
+            if (r < 16) { f = (B & C) | ((~B) & D); g = r; }
+            else if (r < 32) { f = (D & B) | ((~D) & C); g = (5 * r + 1) % 16; }
+            else if (r < 48) { f = B ^ C ^ D; g = (3 * r + 5) % 16; }
+            else { f = C ^ (B | (~D)); g = (7 * r) % 16; }
+            f = (f + A + K[r] + M[g]) >>> 0;
+            A = D;
+            D = C;
+            C = B;
+            B = (B + ((f << s[r]) | (f >>> (32 - s[r])))) >>> 0;
+          }
+          a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+        }
+        var out = new Uint8Array(16);
+        var dv = new DataView(out.buffer);
+        dv.setUint32(0, a0, true); dv.setUint32(4, b0, true); dv.setUint32(8, c0, true); dv.setUint32(12, d0, true);
+        return out;
+      }
+
+      /* ===== SHA-1（调用 Web Crypto，供 v5 使用） ===== */
+      function sha1(data) {
+        var input = (typeof data === 'string') ? textEncoder.encode(data) : data;
+        return window.crypto.subtle.digest('SHA-1', input).then(function (buf) {
+          return new Uint8Array(buf);
+        });
+      }
+
+      /* ===== v3 / v5 基于命名空间（RFC 4122 §4.3） ===== */
+      var NAMESPACES = {
+        dns:   '6ba7b810-9dad-11d1-80b4-00c04fd430c8',
+        url:   '6ba7b811-9dad-11d1-80b4-00c04fd430c8',
+        oid:   '6ba7b812-9dad-11d1-80b4-00c04fd430c8',
+        x500:  '6ba7b814-9dad-11d1-80b4-00c04fd430c8'
+      };
+
+      function hashUUID(nsBytes, name, version, hashFn) {
+        var nameBytes = (typeof name === 'string') ? textEncoder.encode(name) : name;
+        var concat = new Uint8Array(nsBytes.length + nameBytes.length);
+        concat.set(nsBytes, 0);
+        concat.set(nameBytes, nsBytes.length);
+        var digest = hashFn(concat);
+        var finish = function (hash /* Uint8Array */) {
+          var b = new Uint8Array(16);
+          b.set(hash.slice(0, 16));
+          b[6] = (b[6] & 0x0f) | (version << 4); // version
+          b[8] = (b[8] & 0x3f) | 0x80;           // variant
+          return hex(b);
+        };
+        return digest instanceof Promise ? digest.then(finish) : finish(digest);
+      }
+
+      function getNamespaceBytes() {
+        var nsStr;
+        if (state.nsType === 'custom') {
+          nsStr = customNsInput.value.trim();
+        } else {
+          nsStr = NAMESPACES[state.nsType];
+        }
+        var parsed = parseUUID(nsStr);
+        if (!parsed) throw new Error('命名空间 UUID 格式无效，请输入标准 8-4-4-4-12 格式的 UUID。');
+        return parsed;
+      }
+
+      /* ===== 批量生成 ===== */
+      function generate() {
+        var count = parseInt(countInput.value, 10);
+        if (!count || count < 1) count = 1;
+        if (count > 5000) count = 5000;
+        countInput.value = count;
+        var upper = optUppercase.checked;
+        var noHyphen = optNoHyphen.checked;
+        var ver = state.version;
+
+        var nsBytes;
+        if (ver === 'v3' || ver === 'v5') {
+          try {
+            nsBytes = getNamespaceBytes();
+          } catch (e) {
+            alert(e.message);
+            return;
+          }
+          var nameVal = nsNameInput.value;
+          if (!nameVal) {
+            alert('请输入用于哈希的名称。');
+            nsNameInput.focus();
+            return;
+          }
+        }
+
+        var results = [];
+        var pushFn = function (h) { results.push(toUUID(h, upper, noHyphen)); };
+
+        if (ver === 'v3') {
+          // v3 是确定性哈希，同输入同输出；要生成多条需加序号
+          var baseName = nameVal;
+          for (var k = 0; k < count; k++) {
+            var n = count === 1 ? baseName : (baseName + '\0' + k);
+            pushFn(hashUUID(nsBytes, n, 3, md5));
+          }
+          renderResult(results, ver, count);
+        } else if (ver === 'v5') {
+          // v5 依赖 Web Crypto 的 SHA-1：非安全上下文（非 HTTPS / 非 localhost）拿不到 crypto.subtle
+          if (!window.crypto || !window.crypto.subtle) {
+            alert(t('uuid_err_v5'));
+            return;
+          }
+          // v5 异步，因为 sha1 用了 Web Crypto Promise
+          var nsB = nsBytes;
+          var bName = nameVal;
+          var ps = [];
+          for (var m = 0; m < count; m++) {
+            var nm = count === 1 ? bName : (bName + '\0' + m);
+            ps.push(hashUUID(nsB, nm, 5, sha1));
+          }
+          generateBtn.disabled = true;
+          var genLabel = generateBtn.querySelector('[data-i18n]');
+          if (genLabel) genLabel.textContent = t('uuid_generating');
+          copyBtn.disabled = true;          // 结果就绪前禁止复制，避免复制到上一次的旧结果
+          Promise.all(ps).then(function (hexes) {
+            hexes.forEach(function (h) { pushFn(h); });
+            renderResult(results, ver, count);
+          }).catch(function (e) {
+            alert(t('uuid_err_gen') + e.message + '\n' + t('uuid_err_gen_hint'));
+          }).then(function () {
+            generateBtn.disabled = false;
+            copyBtn.disabled = false;
+            var genLabel2 = generateBtn.querySelector('[data-i18n]');
+            if (genLabel2) genLabel2.textContent = t('uuid_genbtn');
+          });
+          return;
+        } else if (ver === 'v1') {
+          for (var i = 0; i < count; i++) pushFn(v1());
+          renderResult(results, ver, count);
+        } else {
+          for (var j = 0; j < count; j++) pushFn(v4());
+          renderResult(results, ver, count);
+        }
+      }
+
+      function renderResult(list, ver, count) {
+        var text = list.join('\n');
+        resultArea.value = text;
+        resultArea.classList.remove('result-empty');
+        var chars = text.replace(/\n/g, '').length;   // 字符数不含换行分隔符
+        var html =
+          '<span class="stat-chip">' + ver.toUpperCase() + '</span>' +
+          '<span class="stat-chip">' + t('uuid_stat_count').replace('{n}', count) + '</span>' +
+          '<span class="stat-chip">' + t('uuid_stat_chars').replace('{n}', chars) + '</span>';
+        if (insecureRandom) {
+          html += '<span class="stat-chip" style="background:var(--warn-soft);color:var(--warn)">' + t('uuid_insecure') + '</span>';
+        }
+        resultStats.innerHTML = html;
+      }
+
+      function copyResult() {
+        if (!resultArea.value) { alert(t('uuid_copy_first')); return; }
+        var text = resultArea.value;
+        var done = function () {
+          var orig = copyBtn.textContent;
+          copyBtn.textContent = t('uuid_copied');
+          setTimeout(function () { copyBtn.textContent = orig; }, 1200);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, done) {
+        resultArea.select();
+        resultArea.setSelectionRange(0, 99999);
+        try {
+          document.execCommand('copy');
+          done();
+        } catch (e) {
+          alert(t('uuid_copy_fail'));
+        }
+      }
+
+      /* ===== 事件绑定 ===== */
+      // 分段控件的无障碍语义：容器 role=tablist，按钮补 role=tab 与 aria-selected
+      function syncSegmentAria(buttons, activeBtn) {
+        Array.prototype.forEach.call(buttons, function (b) {
+          b.setAttribute('role', 'tab');
+          b.setAttribute('aria-selected', b === activeBtn ? 'true' : 'false');
+        });
+      }
+
+      var versionBtns = versionSeg.querySelectorAll('button');
+      var nsBtns = nsSeg.querySelectorAll('button');
+
+      Array.prototype.forEach.call(versionBtns, function (btn) {
+        btn.addEventListener('click', function () {
+          Array.prototype.forEach.call(versionBtns, function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          syncSegmentAria(versionBtns, btn);
+          state.version = btn.dataset.ver;
+          nsPanel.hidden = !(state.version === 'v3' || state.version === 'v5');
+        });
+      });
+
+      Array.prototype.forEach.call(nsBtns, function (btn) {
+        btn.addEventListener('click', function () {
+          Array.prototype.forEach.call(nsBtns, function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          syncSegmentAria(nsBtns, btn);
+          state.nsType = btn.dataset.ns;
+          customNsInput.hidden = (state.nsType !== 'custom');
+          if (state.nsType !== 'custom') customNsInput.value = '';
+        });
+      });
+
+      // 初始化时同步一次选中态
+      syncSegmentAria(versionBtns, versionSeg.querySelector('button.active'));
+      syncSegmentAria(nsBtns, nsSeg.querySelector('button.active'));
+
+      generateBtn.addEventListener('click', generate);
+      copyBtn.addEventListener('click', copyResult);
+
+      // 页面加载时默认生成 10 个 v4
+      generate();
+    })();
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+
+</html>

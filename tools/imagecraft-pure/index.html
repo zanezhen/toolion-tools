@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow" />
+  <title>纯前端批量图片处理工具 - 图片不上传，本地水印/压缩/格式转换 | ImageCraft</title>
+  <meta name="description"
+    content="免费纯前端批量图片处理：拖入图片即可在浏览器本地加水印、压缩、转 WebP/JPEG/PNG、套滤镜、应用尺寸模板，一键打包 ZIP 下载。图片全程不上传服务器，无需注册。">
+  <meta name="keywords" content="纯前端图片处理, 图片不上传, 本地图片压缩, 图片批量水印, 图片格式转换, 图片滤镜, 尺寸模板, 浏览器图片处理, 隐私图片处理, ImageCraft 纯前端版">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+
+  <meta property="og:title" content="纯前端批量图片处理工具 - 图片不上传，本地水印/压缩/格式转换 | ImageCraft" />
+  <meta property="og:description" content="拖入图片即可在浏览器本地加水印、压缩、转 WebP/JPEG/PNG、套滤镜、应用尺寸模板，一键打包 ZIP 下载。图片全程不上传服务器。" />
+  <meta property="og:type" content="website" />
+<!-- 引入 zip 打包和文件保存库 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --card: #fff;
+      --ink: #14213d;
+      --ink-soft: #4a5568;
+      --ink-mute: #718096;
+      --line: #e2e8f0;
+      --brand: #0f4c81;
+      --brand-soft: #e8f1f9;
+      --accent: #0a7d5a;
+      --accent-soft: #e6f5ef;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --danger: #ef4444;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+      --surface-2: #f8fafc;
+      --focus-ring: rgba(15, 76, 129, .12);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --ink-mute: #94a3b8;
+      --line: #334155;
+      --brand: #38bdf8;
+      --brand-soft: rgba(56, 189, 248, 0.15);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+      --surface-2: rgba(255, 255, 255, 0.045);
+      --focus-ring: rgba(56, 189, 248, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 40px; }
+    header.page-head { margin-bottom: 22px; }
+    h1 {
+      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+      line-height: 1.3;
+      margin: 0 0 8px;
+      letter-spacing: -.01em;
+    }
+    .sub { margin: 0; color: var(--ink-soft); font-size: 15px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    /* ---------- 导航栏 ---------- */
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--card); border-bottom: 1px solid var(--line);
+    }
+    .navbar-inner {
+      max-width: 1160px; margin: 0 auto; padding: 10px 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .nav-back {
+      display: flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 9px;
+      border: 1px solid var(--line); background: var(--card);
+      color: var(--ink-mute); text-decoration: none; cursor: pointer; transition: all .15s;
+    }
+    .nav-back:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+    .nav-icon {
+      width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+      border-radius: 9px; border: 1px solid var(--line); background: var(--card);
+    }
+    .nav-icon img { width: 20px; height: 20px; border-radius: 4px; }
+    .nav-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-subtitle { font-size: 0.72rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    
+    .theme-toggle-btn {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      cursor: pointer; background: var(--card); border: 1px solid var(--line);
+      color: var(--ink-mute); transition: all .15s; font-family: inherit; white-space: nowrap;
+    }
+    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+    .theme-toggle-btn svg { width: 15px; height: 15px; }
+
+    /* ---------- 布局 ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 22px;
+      align-items: start;
+    }
+    .main-panel { display: flex; flex-direction: column; gap: 22px; }
+    .result-panel { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 22px; }
+
+    /* ---------- 组件通用 ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 9px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all .15s; font-family: inherit; border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+    .btn-secondary { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+    .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    
+    .form-input, .form-select {
+      width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+      background: var(--surface-2); color: var(--ink); font-size: 14px; font-family: inherit;
+      outline: none; transition: border-color .15s;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--focus-ring); }
+    .form-input-color { padding: 2px; height: 36px; cursor: pointer; }
+
+    /* 修复暗色模式下拉菜单 */
+    select option {
+      background-color: var(--card);
+      color: var(--ink);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; height: 6px;
+      background: var(--line); border-radius: 3px; outline: none; width: 100%;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 16px; height: 16px;
+      border-radius: 50%; background: var(--brand); cursor: pointer;
+    }
+
+    /* ---------- 上传区与素材库 ---------- */
+    .upload-zone {
+      border: 2px dashed var(--line); border-radius: var(--radius);
+      padding: 32px 20px; text-align: center; cursor: pointer; transition: all .15s;
+      background: var(--surface-2); margin-bottom: 20px;
+    }
+    .upload-zone:hover, .upload-zone.dragover { border-color: var(--brand); background: var(--brand-soft); }
+    .upload-zone .icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .upload-zone .hint { color: var(--ink-soft); font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .upload-zone .subhint { color: var(--ink-mute); font-size: 13px; }
+
+    .asset-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px;
+    }
+    .asset-item {
+      position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--line); cursor: pointer; background: var(--bg);
+    }
+    .asset-item img { width: 100%; height: 100%; object-fit: cover; }
+    .asset-item.selected { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
+    .asset-checkbox {
+      position: absolute; top: 6px; right: 6px; width: 20px; height: 20px;
+      border-radius: 4px; background: rgba(0,0,0,0.5); color: #fff;
+      display: none; align-items: center; justify-content: center;
+    }
+    .asset-item.selected .asset-checkbox { display: flex; background: var(--brand); }
+    .asset-actions {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.4);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      opacity: 0; transition: opacity .15s;
+    }
+    .asset-item:hover .asset-actions { opacity: 1; }
+    .asset-btn {
+      width: 28px; height: 28px; border-radius: 6px; border: none;
+      background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .15s;
+    }
+    .asset-btn:hover { background: var(--brand); color: #fff; }
+    .asset-btn.delete:hover { background: var(--danger); }
+
+    /* ---------- Tabs ---------- */
+    .tabs { display: flex; gap: 4px; background: var(--surface-2); border-radius: 10px; padding: 4px; margin-bottom: 20px; width: fit-content; border: 1px solid var(--line); }
+    .tab { padding: 8px 20px; border-radius: 7px; border: none; background: transparent; color: var(--ink-soft); cursor: pointer; font-size: 14px; font-weight: 600; transition: all .15s; }
+    .tab.active { background: var(--card); color: var(--brand); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* ---------- 折叠面板 (手风琴) ---------- */
+    .accordion {
+      border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px;
+      background: var(--card); overflow: hidden;
+    }
+    .accordion-header {
+      display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+      cursor: pointer; background: var(--surface-2); transition: background .15s;
+    }
+    .accordion-header:hover { background: var(--brand-soft); }
+    .accordion-icon {
+      width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      color: #fff; flex-shrink: 0;
+    }
+    .accordion-title { flex: 1; font-weight: 600; font-size: 14px; }
+    .switch {
+      position: relative; width: 40px; height: 22px; border-radius: 20px;
+      background: var(--line); cursor: pointer; transition: background .2s; flex-shrink: 0;
+    }
+    .switch::after {
+      content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+      border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    .switch.on { background: var(--brand); }
+    .switch.on::after { transform: translateX(18px); }
+    .accordion-body {
+      padding: 16px; border-top: 1px solid var(--line); display: none;
+    }
+    .accordion.open .accordion-body { display: block; }
+    
+    .form-row { display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start; flex-wrap: wrap; }
+    .form-group { flex: 1; min-width: 100px; display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+
+    /* ---------- 模板网格 ---------- */
+    .template-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    .template-card {
+      border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+      background: var(--surface-2); cursor: pointer; transition: all .15s; text-align: left;
+    }
+    .template-card:hover { border-color: var(--brand); background: var(--brand-soft); }
+    .template-card.selected { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 1px var(--brand); }
+    .template-card .name { font-weight: 600; font-size: 13px; color: var(--ink); margin-bottom: 4px; }
+    .template-card .size { font-size: 11px; color: var(--ink-mute); font-family: monospace; }
+
+    /* ---------- 右侧预览与操作面板 ---------- */
+    .preview-box {
+      background: var(--surface-2); border: 1px dashed var(--line); border-radius: 10px;
+      min-height: 200px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; padding: 10px; margin-bottom: 16px; position: relative;
+    }
+    .preview-box img { max-width: 100%; max-height: 300px; object-fit: contain; border-radius: 6px; }
+    .preview-box .empty-tip { color: var(--ink-mute); font-size: 13px; }
+    
+    .stats-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; color: var(--ink-soft); }
+    .stats-row span:last-child { font-weight: 600; color: var(--ink); }
+
+    .active-methods { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .method-tag { padding: 4px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; color: #fff; }
+
+    /* ---------- HowTo 与 FAQ ---------- */
+    .howto-section, .faq-section {
+      padding: 22px;
+      margin-top: 26px;
+    }
+    .howto-section h2, .faq-section h2 {
+      font-size: 1.1rem;
+      margin: 0 0 14px;
+      letter-spacing: -.005em;
+    }
+    .howto-steps { margin: 0; padding-left: 20px; color: var(--ink-soft); font-size: 14px; }
+    .howto-steps li { margin-bottom: 10px; }
+    .howto-steps li:last-child { margin-bottom: 0; }
+    .howto-steps strong { color: var(--ink); }
+    .faq-list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .faq-item { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 14px 16px; }
+    .faq-q { font-size: 14px; font-weight: 600; margin: 0 0 6px; color: var(--ink); }
+    .faq-a { font-size: 13.5px; margin: 0; color: var(--ink-soft); line-height: 1.65; }
+
+    /* ---------- 相关工具 ---------- */
+    .related-tools {
+      padding: 22px;
+      margin-top: 26px;
+    }
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .related-item {
+      display: block;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--surface-2);
+      transition: all .15s;
+    }
+    .related-item:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+    .related-name {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .related-desc {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-mute);
+      line-height: 1.5;
+    }
+
+    /* ---------- Toast ---------- */
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+    .toast {
+      padding: 12px 20px; border-radius: 9px; background: var(--card); border: 1px solid var(--line);
+      color: var(--ink); box-shadow: var(--shadow); font-size: 14px; font-weight: 500;
+      animation: slideIn .3s ease-out;
+    }
+    .toast.success { border-left: 4px solid var(--accent); }
+    .toast.error { border-left: 4px solid var(--danger); }
+    .toast.info { border-left: 4px solid var(--brand); }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ---------- 预览弹窗 ---------- */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-content { position: relative; max-width: 90vw; max-height: 90vh; }
+    .modal-content img { max-width: 100%; max-height: 80vh; border-radius: 8px; object-fit: contain; }
+    .modal-close {
+      position: absolute; top: -40px; right: 0; color: #fff; background: none; border: none;
+      font-size: 28px; cursor: pointer; padding: 0;
+    }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .result-panel { position: static; order: 2; }
+      .main-panel { order: 1; }
+      .wrap { padding: 20px 14px 48px; }
+      .howto-section, .faq-section { padding: 16px; }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition: none !important; } }
+  </style>
+  <script src="../../assets/theme.js"></script>
+  <script src="../../assets/i18n.js"></script>
+  <script>
+    (function () {
+      var zh = {
+        icp_title: '纯前端批量图片处理工具 - 图片不上传，本地水印/压缩/格式转换 | ImageCraft',
+        icp_back: '返回主页', icp_navsub: '批量图片处理与设计 · 全部在浏览器本地完成',
+        icp_themeToggle: '切换主题', icp_themeDark: '暗色', icp_themeLight: '亮色',
+        icp_headline: '纯前端批量图片处理：不上传服务器，本地完成水印 / 压缩 / 格式转换 / 尺寸调整',
+        icp_head_sub: 'ImageCraft 纯前端版全部在浏览器内处理图片——拖入图片即可批量加水印、压缩、转 WebP/JPEG/PNG、套滤镜或套用尺寸模板，一键打包下载 ZIP，图片不会离开你的设备。',
+        icp_assets: '素材库', icp_count: '{n} 张图片', icp_select_all: '全选', icp_deselect_all: '取消全选',
+        icp_drop_hint: '拖拽图片到此处，或点击选择文件', icp_drop_sub: '纯本地处理，不会上传服务器，支持多图',
+        icp_tab_process: '处理设置', icp_tab_templates: '尺寸模板',
+        icp_resize: '调整尺寸', icp_compress: '压缩质量', icp_convert: '格式转换', icp_filter: '滤镜效果',
+        icp_textwm: '文字水印', icp_imagewm: '图片水印',
+        icp_width: '宽度 (px)', icp_height: '高度 (px)', icp_auto: '自动', icp_fit: '适应模式',
+        icp_fit_cover: '覆盖裁剪 (cover)', icp_fit_contain: '等比包含 (contain)', icp_fit_fill: '拉伸填充 (fill)',
+        icp_quality: '质量', icp_target_format: '目标格式',
+        icp_f_none: '原图', icp_f_gray: '黑白', icp_f_sepia: '复古', icp_f_vintage: '怀旧', icp_f_warm: '暖色',
+        icp_f_cool: '冷色', icp_f_dramatic: '戏剧', icp_f_vivid: '鲜艳', icp_f_fade: '褪色', icp_f_invert: '反色',
+        icp_f_blur: '模糊', icp_f_sharpen: '锐化', icp_intensity: '强度',
+        icp_twm_text: '水印文字', icp_twm_text_ph: '输入文字...', icp_font_size: '字号', icp_color: '颜色',
+        icp_opacity: '透明度', icp_position: '位置',
+        icp_pos_br: '右下角', icp_pos_bl: '左下角', icp_pos_tr: '右上角', icp_pos_tl: '左上角',
+        icp_pos_center: '居中', icp_pos_tile: '平铺全图', icp_rotation: '旋转角度',
+        icp_iwm_select: '从素材库选择水印图片', icp_please_select: '请选择...', icp_preview_btn: '预览', icp_delete_btn: '删除',
+        icp_scale: '缩放比例 (%)', icp_opacity_pct: '透明度 (%)',
+        icp_preview_title: '处理预览与导出', icp_preview_empty: '选中单张图片即可预览',
+        icp_preview_multi: '已选中多张图片，不可预览',
+        icp_stat_selected: '已选中图片', icp_stat_total: '素材库图片', icp_count_short: '{n} 张',
+        icp_process_one: '⚡ 处理并下载单张', icp_process_batch: '📦 批量处理并打包下载 ZIP',
+        icp_howto_title: '如何用纯前端方式批量处理图片（水印 / 压缩 / 格式转换）',
+        icp_howto1_t: '上传图片', icp_howto1_d: '：拖拽或点击「素材库」上传区选择图片，支持多选，图片只在本机浏览器加载，不会上传服务器。',
+        icp_howto2_t: '配置处理参数或选择模板', icp_howto2_d: '：在「处理设置」中打开需要的功能开关——调整尺寸、压缩、格式转换、滤镜、文字水印、图片水印；或在「尺寸模板」中一键套用预设尺寸（如 Instagram、小红书、淘宝主图、1080p、4K、A4 等）。',
+        icp_howto3_t: '选中并导出', icp_howto3_d: '：在素材库勾选一张图片后点「处理并下载单张」，或直接点「批量处理并打包下载 ZIP」处理全部或已勾选的图片，结果会立即保存到本地。',
+        icp_faq_title: '常见问题',
+        icp_faq1_q: '图片会上传到服务器吗？', icp_faq1_a: '不会。所有处理都在你的浏览器内用 Canvas 完成，图片从头到尾都不离开本机，也不经过任何服务器。断网状态下只要页面已加载即可正常使用。',
+        icp_faq2_q: '支持哪些处理能力？', icp_faq2_a: '支持尺寸调整（cover / contain / fill 三种适应模式及尺寸模板）、压缩质量（1–100 可调）、格式转换（输出 JPEG / PNG / WebP）、13 种滤镜（黑白、复古、暖色、冷色、鲜艳、褪色、反色、模糊、锐化等）、文字水印（字号、颜色、透明度、旋转、位置、平铺）、图片水印（从素材库选择、缩放、透明度、位置、平铺）。导出支持单张下载或 ZIP 打包下载。',
+        icp_faq3_q: '批量处理有数量限制吗？', icp_faq3_a: '没有硬性数量限制，能处理多少取决于浏览器可用内存和单张图片大小。建议单次不超过几十张、单张不超过 20MB，否则可能出现处理变慢或失败。',
+        icp_faq4_q: '需要注册或付费吗？', icp_faq4_a: '不需要。纯前端版完全免费、免注册，打开页面即可使用。',
+        icp_faq5_q: '和 ImageCraft 普通版有什么区别？', icp_faq5_a: '纯前端版所有处理都在你的浏览器本地完成，不上传服务器，不需要登录，适合对图片隐私敏感的场景；普通版由服务器处理，需要登录，支持更大的批量上限和 Pro 权益，适合需要账号管理、跨设备批量处理的场景。',
+        icp_related: '相关工具',
+        icp_rel1_name: '图像处理服务', icp_rel1_desc: '自动压缩、格式转换、尺寸调整，支持同步和异步处理模式',
+        icp_rel2_name: '批量图片设计工具', icp_rel2_desc: '批量水印、滤镜、文字叠加、尺寸模板，打包下载',
+        icp_rel3_name: 'ImageFlow（纯前端版）', icp_rel3_desc: '纯前端图像处理，无需上传，全部在浏览器本地完成',
+        icp_rel4_name: '颜色选择器/调色板生成器', icp_rel4_desc: '从图片提取主色，生成配色方案',
+        icp_rel5_name: '色盲模拟器', icp_rel5_desc: '色觉障碍模拟与无障碍设计辅助',
+        icp_rel6_name: '对比度检查器', icp_rel6_desc: 'WCAG 无障碍标准对比度检测',
+        icp_rel7_name: 'CSS 渐变生成器', icp_rel7_desc: '生成 CSS 渐变代码，支持多种渐变类型',
+        icp_rel8_name: 'QR 艺术解码', icp_rel8_desc: '识别二维码/条码，支持艺术二维码解析',
+        icp_rel9_name: '图片转PDF', icp_rel9_desc: '将多张图片合并为 PDF 文档',
+        icp_rel10_name: 'PDF 图片转换', icp_rel10_desc: 'PDF 与图片格式相互转换',
+        icp_err_invalid: '请选择有效的图片文件', icp_added: '成功添加 {n} 张图片', icp_added_skip: '（{n} 张损坏已跳过）',
+        icp_tag_resize: '尺寸', icp_tag_compress: '压缩', icp_tag_convert: '转换', icp_tag_filter: '滤镜',
+        icp_tag_textwm: '文字水印', icp_tag_imagewm: '图片水印', icp_tag_template: '模板',
+        icp_template_applied: '已应用模板：{n}',
+        icp_err_filesaver: 'FileSaver 库未加载，请检查网络或刷新页面重试',
+        icp_err_jszip: 'JSZip 库未加载，请检查网络或刷新页面重试',
+        icp_processing: '处理中...', icp_done: '处理完成，已开始下载',
+        icp_err_process: '处理失败，请检查图片格式或尺寸', icp_err_error: '处理出错',
+        icp_err_none: '没有可处理的图片', icp_processing_batch: '正在处理...', icp_processing_n: '正在处理 {n}...',
+        icp_batch_partial: '{n} 张图片处理失败，其余已打包', icp_zipping: '正在打包 ZIP...',
+        icp_batch_done: '批量处理完成', icp_batch_fail: '批量处理失败',
+        'icp_tmpl_ins-post': 'Instagram 帖子', 'icp_tmpl_ins-story': 'Instagram 快拍',
+        'icp_tmpl_wechat-cover': '公众号首图', 'icp_tmpl_xiaohongshu': '小红书配图',
+        'icp_tmpl_taobao-main': '淘宝/天猫主图', 'icp_tmpl_jd-main': '京东主图',
+        'icp_tmpl_hd': 'HD 高清', 'icp_tmpl_fhd': 'Full HD 全高清',
+        'icp_tmpl_4k': '4K 超高清', 'icp_tmpl_a4': 'A4 纸'
+      };
+      var en = {
+        icp_title: 'Pure Frontend Batch Image Processing Tool - No Image Upload, Local Watermark/Compress/Convert | ImageCraft',
+        icp_back: 'Back to Home', icp_navsub: 'Batch image processing & design · all done locally in the browser',
+        icp_themeToggle: 'Toggle theme', icp_themeDark: 'Dark', icp_themeLight: 'Light',
+        icp_headline: 'Pure Frontend Batch Image Processing: No server upload; watermark / compress / convert / resize locally',
+        icp_head_sub: 'ImageCraft Pure Frontend processes images entirely in your browser—drop in images to batch add watermarks, compress, convert to WebP/JPEG/PNG, apply filters or size templates, then download a ZIP in one click. Your images never leave your device.',
+        icp_assets: 'Assets', icp_count: '{n} images', icp_select_all: 'Select All', icp_deselect_all: 'Deselect All',
+        icp_drop_hint: 'Drag images here, or click to select files', icp_drop_sub: 'Processed locally, never uploaded, multiple images supported',
+        icp_tab_process: 'Processing Settings', icp_tab_templates: 'Size Templates',
+        icp_resize: 'Resize', icp_compress: 'Compression Quality', icp_convert: 'Format Conversion', icp_filter: 'Filters',
+        icp_textwm: 'Text Watermark', icp_imagewm: 'Image Watermark',
+        icp_width: 'Width (px)', icp_height: 'Height (px)', icp_auto: 'Auto', icp_fit: 'Fit Mode',
+        icp_fit_cover: 'Cover (crop)', icp_fit_contain: 'Contain', icp_fit_fill: 'Fill (stretch)',
+        icp_quality: 'Quality', icp_target_format: 'Target Format',
+        icp_f_none: 'Original', icp_f_gray: 'Grayscale', icp_f_sepia: 'Sepia', icp_f_vintage: 'Vintage', icp_f_warm: 'Warm',
+        icp_f_cool: 'Cool', icp_f_dramatic: 'Dramatic', icp_f_vivid: 'Vivid', icp_f_fade: 'Fade', icp_f_invert: 'Invert',
+        icp_f_blur: 'Blur', icp_f_sharpen: 'Sharpen', icp_intensity: 'Intensity',
+        icp_twm_text: 'Watermark Text', icp_twm_text_ph: 'Enter text...', icp_font_size: 'Font Size', icp_color: 'Color',
+        icp_opacity: 'Opacity', icp_position: 'Position',
+        icp_pos_br: 'Bottom-right', icp_pos_bl: 'Bottom-left', icp_pos_tr: 'Top-right', icp_pos_tl: 'Top-left',
+        icp_pos_center: 'Center', icp_pos_tile: 'Tile', icp_rotation: 'Rotation',
+        icp_iwm_select: 'Select watermark image from assets', icp_please_select: 'Please select...', icp_preview_btn: 'Preview', icp_delete_btn: 'Delete',
+        icp_scale: 'Scale (%)', icp_opacity_pct: 'Opacity (%)',
+        icp_preview_title: 'Preview & Export', icp_preview_empty: 'Select a single image to preview',
+        icp_preview_multi: 'Multiple images selected; preview unavailable',
+        icp_stat_selected: 'Selected', icp_stat_total: 'In Library', icp_count_short: '{n}',
+        icp_process_one: '⚡ Process & Download One', icp_process_batch: '📦 Batch Process & Download ZIP',
+        icp_howto_title: 'How to batch process images fully on the frontend (watermark / compress / convert)',
+        icp_howto1_t: 'Upload images', icp_howto1_d: ': drag or click the "Assets" upload area to select images, multiple supported; images load only in your local browser and are never uploaded.',
+        icp_howto2_t: 'Configure parameters or pick a template', icp_howto2_d: ': in "Processing Settings" enable the features you need—resize, compress, convert, filters, text watermark, image watermark; or apply a preset size in "Size Templates" (e.g. Instagram, Xiaohongshu, Taobao main image, 1080p, 4K, A4).',
+        icp_howto3_t: 'Select and export', icp_howto3_d: ': check an image in the library and click "Process & Download One", or click "Batch Process & Download ZIP" to process all or selected images; results are saved locally immediately.',
+        icp_faq_title: 'FAQ',
+        icp_faq1_q: 'Will images be uploaded to a server?', icp_faq1_a: 'No. All processing is done with Canvas inside your browser; images never leave your machine and never pass through any server. As long as the page is loaded, it works even offline.',
+        icp_faq2_q: 'What processing capabilities are supported?', icp_faq2_a: 'Resizing (cover / contain / fill plus size templates), compression quality (1–100 adjustable), format conversion (JPEG / PNG / WebP), 13 filters (grayscale, sepia, warm, cool, vivid, fade, invert, blur, sharpen, etc.), text watermark (size, color, opacity, rotation, position, tile) and image watermark (pick from library, scale, opacity, position, tile). Export supports single download or ZIP.',
+        icp_faq3_q: 'Is there a batch count limit?', icp_faq3_a: 'No hard limit; how many you can process depends on available browser memory and per-image size. We recommend no more than a few dozen per batch and under 20MB each, otherwise processing may slow down or fail.',
+        icp_faq4_q: 'Do I need to register or pay?', icp_faq4_a: 'No. The pure frontend version is completely free with no registration; just open the page and use it.',
+        icp_faq5_q: 'How does this differ from the standard ImageCraft?', icp_faq5_a: 'The pure frontend version does all processing locally in your browser, with no server upload and no login, ideal for privacy-sensitive images; the standard version processes on the server, requires login, and supports larger batch limits and Pro benefits, suited to account management and cross-device batch processing.',
+        icp_related: 'Related Tools',
+        icp_rel1_name: 'Image Processing Service', icp_rel1_desc: 'Auto compress, format conversion, resize, with sync and async modes',
+        icp_rel2_name: 'Batch Image Design Tool', icp_rel2_desc: 'Batch watermark, filters, text overlay, size templates, packaged download',
+        icp_rel3_name: 'ImageFlow (Pure Frontend)', icp_rel3_desc: 'Pure frontend image processing, no upload, all done locally in the browser',
+        icp_rel4_name: 'Color Picker / Palette Generator', icp_rel4_desc: 'Extract dominant colors, generate color schemes',
+        icp_rel5_name: 'Color Blindness Simulator', icp_rel5_desc: 'Color vision deficiency simulation and accessibility design aid',
+        icp_rel6_name: 'Contrast Checker', icp_rel6_desc: 'WCAG accessibility contrast checking',
+        icp_rel7_name: 'CSS Gradient Generator', icp_rel7_desc: 'Generate CSS gradient code with multiple gradient types',
+        icp_rel8_name: 'QR Art Decode', icp_rel8_desc: 'Recognize QR/bar codes with artistic QR code parsing',
+        icp_rel9_name: 'Images to PDF', icp_rel9_desc: 'Merge multiple images into a PDF document',
+        icp_rel10_name: 'PDF Image Conversion', icp_rel10_desc: 'Convert between PDF and image formats',
+        icp_err_invalid: 'Please select valid image files', icp_added: 'Successfully added {n} images', icp_added_skip: ' ({n} corrupted skipped)',
+        icp_tag_resize: 'Size', icp_tag_compress: 'Compress', icp_tag_convert: 'Convert', icp_tag_filter: 'Filter',
+        icp_tag_textwm: 'Text WM', icp_tag_imagewm: 'Image WM', icp_tag_template: 'Template',
+        icp_template_applied: 'Template applied: {n}',
+        icp_err_filesaver: 'FileSaver library not loaded; check your network or refresh and retry',
+        icp_err_jszip: 'JSZip library not loaded; check your network or refresh and retry',
+        icp_processing: 'Processing...', icp_done: 'Done, download started',
+        icp_err_process: 'Processing failed; check the image format or dimensions', icp_err_error: 'Processing error',
+        icp_err_none: 'No images to process', icp_processing_batch: 'Processing...', icp_processing_n: 'Processing {n}...',
+        icp_batch_partial: '{n} images failed; the rest were packaged', icp_zipping: 'Packaging ZIP...',
+        icp_batch_done: 'Batch processing complete', icp_batch_fail: 'Batch processing failed',
+        'icp_tmpl_ins-post': 'Instagram Post', 'icp_tmpl_ins-story': 'Instagram Story',
+        'icp_tmpl_wechat-cover': 'WeChat Cover', 'icp_tmpl_xiaohongshu': 'Xiaohongshu Image',
+        'icp_tmpl_taobao-main': 'Taobao/Tmall Main', 'icp_tmpl_jd-main': 'JD Main',
+        'icp_tmpl_hd': 'HD', 'icp_tmpl_fhd': 'Full HD',
+        'icp_tmpl_4k': '4K Ultra HD', 'icp_tmpl_a4': 'A4 Paper'
+      };
+      if (window.I18n && I18n.registerTranslations) { I18n.registerTranslations('zh', zh); I18n.registerTranslations('en', en); }
+    })();
+  </script>
+</head>
+
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../../index.html" class="nav-back" title="返回主页" data-i18n-title="icp_back"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+      <div class="nav-icon" style="border:none;background:transparent;border-radius:0;padding:0;overflow:visible"><img src="../../assets/favicon.svg" alt="Toolion" width="34" height="34" style="border:none;background:transparent;border-radius:0;object-fit:contain;width:100%;height:100%" /></div>
+      <div class="nav-brand">
+        <div class="nav-title">ImageCraft</div>
+        <div class="nav-subtitle" data-i18n="icp_navsub">批量图片处理与设计 · 全部在浏览器本地完成</div>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题" data-i18n-title="icp_themeToggle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1z" />
+          <path d="M4.93 4.93a1 1 0 0 1 0 1.41l1.59 1.59a1 1 0 0 1-1.41 1.41L4.93 7.75a1 1 0 0 1 1.41-1.41zM7.05 15.95a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41zM16 21a1 1 0 0 1-1-1v-2a1 1 0 0 1 2 0v2a1 1 0 0 1-1 1z" />
+          <path d="M19.07 15.93a1 1 0 0 1 0 1.41l-1.59 1.59a1 1 0 0 1-1.41-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41zM12 20a1 1 0 0 1-1-1V9a1 1 0 0 1 2 0v10a1 1 0 0 1-1 1z" />
+          <path d="M6.76 8.76a1 1 0 0 1 0-1.41l1.59-1.59a1 1 0 0 1 1.41 1.41L8.17 8.76a1 1 0 0 1-1.41-1.41zM16.24 16.24a1 1 0 0 1 1.41 0l1.59 1.59a1 1 0 0 1-1.41 1.41L16.24 17.65a1 1 0 0 1-1.41-1.41z" />
+          <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
+        </svg>
+        <span id="theme-label" data-i18n-dark="icp_themeDark" data-i18n-light="icp_themeLight">暗色</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="page-head">
+      <h1 data-i18n="icp_headline">纯前端批量图片处理：不上传服务器，本地完成水印 / 压缩 / 格式转换 / 尺寸调整</h1>
+      <p class="sub" data-i18n="icp_head_sub">ImageCraft 纯前端版全部在浏览器内处理图片——拖入图片即可批量加水印、压缩、转 WebP/JPEG/PNG、套滤镜或套用尺寸模板，一键打包下载 ZIP，图片不会离开你的设备。</p>
+    </header>
+
+    <div class="layout">
+      <!-- ============ 左侧：控制台 ============ -->
+      <div class="main-panel">
+        
+        <!-- 1. 素材库 -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <h2 style="margin:0; font-size:1.1rem;"><span data-i18n="icp_assets">素材库</span> <span id="asset-count" style="font-size:14px; color:var(--ink-mute); font-weight:normal; margin-left:8px;">0 张图片</span></h2>
+            <button id="btn-select-all" class="btn btn-secondary" style="padding:6px 12px; font-size:13px; display:none;" onclick="toggleSelectAll()" data-i18n="icp_select_all">全选</button>
+          </div>
+          
+          <div class="upload-zone" id="upload-zone">
+            <div class="icon">📁</div>
+            <div class="hint" data-i18n="icp_drop_hint">拖拽图片到此处，或点击选择文件</div>
+            <div class="subhint" data-i18n="icp_drop_sub">纯本地处理，不会上传服务器，支持多图</div>
+            <input type="file" id="file-input" accept="image/*" multiple style="display:none;">
+          </div>
+
+          <div class="asset-grid" id="asset-list"></div>
+        </div>
+
+        <!-- 2. 处理设置 -->
+        <div class="card">
+          <div class="tabs">
+            <button class="tab active" onclick="switchTab('process')" data-i18n="icp_tab_process">处理设置</button>
+            <button class="tab" onclick="switchTab('templates')" data-i18n="icp_tab_templates">尺寸模板</button>
+          </div>
+
+          <div id="tab-process" class="tab-pane active">
+            <!-- 调整尺寸 -->
+            <div class="accordion" id="acc-resize">
+              <div class="accordion-header" onclick="toggleAccordion('resize')">
+                <div class="accordion-icon" style="background:linear-gradient(135deg, #3b82f6, #06b6d4);">📐</div>
+                <div class="accordion-title" data-i18n="icp_resize">调整尺寸</div>
+                <div class="switch" id="sw-resize" onclick="toggleSwitch(event, 'resize')"></div>
+              </div>
+              <div class="accordion-body">
+                <div class="form-row">
+                  <div class="form-group"><label data-i18n="icp_width">宽度 (px)</label><input type="number" class="form-input" id="set-resize-w" placeholder="自动" data-i18n-placeholder="icp_auto" onchange="updateSetting('resize', 'width', this.value)"></div>
+                  <div class="form-group"><label data-i18n="icp_height">高度 (px)</label><input type="number" class="form-input" id="set-resize-h" placeholder="自动" data-i18n-placeholder="icp_auto" onchange="updateSetting('resize', 'height', this.value)"></div>
+                </div>
+                <div class="form-group">
+                  <label data-i18n="icp_fit">适应模式</label>
+                  <select class="form-select" id="set-resize-fit" onchange="updateSetting('resize', 'fit', this.value)">
+                    <option value="cover" data-i18n="icp_fit_cover">覆盖裁剪 (cover)</option>
+                    <option value="contain" data-i18n="icp_fit_contain">等比包含 (contain)</option>
+                    <option value="fill" data-i18n="icp_fit_fill">拉伸填充 (fill)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- 压缩 -->
+            <div class="accordion" id="acc-compress">
+              <div class="accordion-header" onclick="toggleAccordion('compress')">
+                <div class="accordion-icon" style="background:linear-gradient(135deg, #10b981, #14b8a6);">🗜️</div>
+                <div class="accordion-title" data-i18n="icp_compress">压缩质量</div>
+                <div class="switch" id="sw-compress" onclick="toggleSwitch(event, 'compress')"></div>
+              </div>
+              <div class="accordion-body">
+                <div class="form-group">
+                  <label><span data-i18n="icp_quality">质量</span> <span id="val-compress">80</span>%</label>
+                  <input type="range" id="set-compress-q" min="1" max="100" value="80" oninput="updateSetting('compress', 'quality', parseInt(this.value)); document.getElementById('val-compress').innerText = this.value;">
+                </div>
+              </div>
+            </div>
+
+            <!-- 格式转换 -->
+            <div class="accordion" id="acc-convert">
+              <div class="accordion-header" onclick="toggleAccordion('convert')">
+                <div class="accordion-icon" style="background:linear-gradient(135deg, #8b5cf6, #d946ef);">🔄</div>
+                <div class="accordion-title" data-i18n="icp_convert">格式转换</div>
+                <div class="switch" id="sw-convert" onclick="toggleSwitch(event, 'convert')"></div>
+              </div>
+              <div class="accordion-body">
+                <div class="form-group">
+                  <label data-i18n="icp_target_format">目标格式</label>
+                  <select class="form-select" id="set-convert-format" onchange="updateSetting('convert', 'format', this.value)">
+                    <option value="jpeg">JPEG</option>
+                    <option value="png">PNG</option>
+                    <option value="webp">WebP</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- 滤镜 -->
+            <div class="accordion" id="acc-filter">
+              <div class="accordion-header" onclick="toggleAccordion('filter')">
+                <div class="accordion-icon" style="background:linear-gradient(135deg, #d946ef, #a855f7);">🎨</div>
+                <div class="accordion-title" data-i18n="icp_filter">滤镜效果</div>
+                <div class="switch" id="sw-filter" onclick="toggleSwitch(event, 'filter')"></div>
+              </div>
+              <div class="accordion-body">
+                <div class="form-group" style="margin-bottom:12px;">
+                  <select class="form-select" id="set-filter-type" onchange="updateSetting('filter', 'type', this.value)">
+                    <option value="none" data-i18n="icp_f_none">原图</option>
+                    <option value="grayscale" data-i18n="icp_f_gray">黑白</option>
+                    <option value="sepia" data-i18n="icp_f_sepia">复古</option>
+                    <option value="vintage" data-i18n="icp_f_vintage">怀旧</option>
+                    <option value="warm" data-i18n="icp_f_warm">暖色</option>
+                    <option value="cool" data-i18n="icp_f_cool">冷色</option>
+                    <option value="dramatic" data-i18n="icp_f_dramatic">戏剧</option>
+                    <option value="noir">Noir</option>
+                    <option value="vivid" data-i18n="icp_f_vivid">鲜艳</option>
+                    <option value="fade" data-i18n="icp_f_fade">褪色</option>
+                    <option value="invert" data-i18n="icp_f_invert">反色</option>
+                    <option value="blur" data-i18n="icp_f_blur">模糊</option>
+                    <option value="sharpen" data-i18n="icp_f_sharpen">锐化</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label><span data-i18n="icp_intensity">强度</span> <span id="val-filter">70</span>%</label>
+                  <input type="range" id="set-filter-intensity" min="0" max="100" value="70" oninput="updateSetting('filter', 'intensity', parseInt(this.value)/100); document.getElementById('val-filter').innerText = this.value;">
+                </div>
+              </div>
+            </div>
+
+            <!-- 文字水印 -->
+            <div class="accordion" id="acc-textWatermark">
+              <div class="accordion-header" onclick="toggleAccordion('textWatermark')">
+                <div class="accordion-icon" style="background:linear-gradient(135deg, #f59e0b, #f97316);">🔤</div>
+                <div class="accordion-title" data-i18n="icp_textwm">文字水印</div>
+                <div class="switch" id="sw-textWatermark" onclick="toggleSwitch(event, 'textWatermark')"></div>
+              </div>
+              <div class="accordion-body">
+                <div class="form-group" style="margin-bottom:12px;">
+                  <label data-i18n="icp_twm_text">水印文字</label>
+                  <input type="text" class="form-input" id="set-twm-text" placeholder="输入文字..." data-i18n-placeholder="icp_twm_text_ph" oninput="updateSetting('textWatermark', 'text', this.value)">
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label data-i18n="icp_font_size">字号</label>
+                    <input type="number" class="form-input" id="set-twm-size" value="24" onchange="updateSetting('textWatermark', 'fontSize', parseInt(this.value))">
+                  </div>
+                  <div class="form-group">
+                    <label data-i18n="icp_color">颜色</label>
+                    <input type="color" class="form-input form-input-color" id="set-twm-color" value="#ffffff" onchange="updateSetting('textWatermark', 'color', this.value)">
+                  </div>
+                  <div class="form-group">
+                    <label data-i18n="icp_opacity">透明度</label>
+                    <input type="number" class="form-input" id="set-twm-opacity" value="50" min="0" max="100" onchange="updateSetting('textWatermark', 'opacity', parseInt(this.value)/100)">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label data-i18n="icp_position">位置</label>
+                    <select class="form-select" id="set-twm-pos" onchange="updateSetting('textWatermark', 'position', this.value)">
+                      <option value="bottom-right" data-i18n="icp_pos_br">右下角</option>
+                      <option value="bottom-left" data-i18n="icp_pos_bl">左下角</option>
+                      <option value="top-right" data-i18n="icp_pos_tr">右上角</option>
+                      <option value="top-left" data-i18n="icp_pos_tl">左上角</option>
+                      <option value="center" data-i18n="icp_pos_center">居中</option>
+                      <option value="tile" data-i18n="icp_pos_tile">平铺全图</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label data-i18n="icp_rotation">旋转角度</label>
+                    <input type="number" class="form-input" id="set-twm-rotate" value="-30" onchange="updateSetting('textWatermark', 'rotation', parseInt(this.value))">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 图片水印 -->
+            <div class="accordion" id="acc-imageWatermark">
+              <div class="accordion-header" onclick="toggleAccordion('imageWatermark')">
+                <div class="accordion-icon" style="background:linear-gradient(135deg, #ef4444, #f43f5e);">🖼️</div>
+                <div class="accordion-title" data-i18n="icp_imagewm">图片水印</div>
+                <div class="switch" id="sw-imageWatermark" onclick="toggleSwitch(event, 'imageWatermark')"></div>
+              </div>
+              <div class="accordion-body">
+                <div class="form-group" style="margin-bottom:12px;">
+                  <label data-i18n="icp_iwm_select">从素材库选择水印图片</label>
+                  <select class="form-select" id="set-iwm-asset" onchange="updateSetting('imageWatermark', 'assetId', this.value)">
+                    <option value="" data-i18n="icp_please_select">请选择...</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label data-i18n="icp_scale">缩放比例 (%)</label>
+                    <input type="number" class="form-input" id="set-iwm-scale" value="15" onchange="updateSetting('imageWatermark', 'scale', parseInt(this.value)/100)">
+                  </div>
+                  <div class="form-group">
+                    <label data-i18n="icp_opacity_pct">透明度 (%)</label>
+                    <input type="number" class="form-input" id="set-iwm-opacity" value="50" onchange="updateSetting('imageWatermark', 'opacity', parseInt(this.value)/100)">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label data-i18n="icp_position">位置</label>
+                  <select class="form-select" id="set-iwm-pos" onchange="updateSetting('imageWatermark', 'position', this.value)">
+                    <option value="bottom-right" data-i18n="icp_pos_br">右下角</option>
+                    <option value="bottom-left" data-i18n="icp_pos_bl">左下角</option>
+                    <option value="top-right" data-i18n="icp_pos_tr">右上角</option>
+                    <option value="top-left" data-i18n="icp_pos_tl">左上角</option>
+                    <option value="center" data-i18n="icp_pos_center">居中</option>
+                    <option value="tile" data-i18n="icp_pos_tile">平铺全图</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+
+          <div id="tab-templates" class="tab-pane">
+            <div id="template-grid" class="template-grid"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ============ 右侧：操作与预览 ============ -->
+      <div class="result-panel">
+        <div class="card">
+          <h2 style="margin:0 0 16px; font-size:1.1rem;" data-i18n="icp_preview_title">处理预览与导出</h2>
+          
+          <div class="preview-box" id="preview-box">
+            <span class="empty-tip" data-i18n="icp_preview_empty">选中单张图片即可预览</span>
+          </div>
+
+          <div class="active-methods" id="active-methods">
+            <!-- 已启用的功能标签 -->
+          </div>
+
+          <div class="stats-row">
+            <span data-i18n="icp_stat_selected">已选中图片</span>
+            <span id="stat-selected-count">0 张</span>
+          </div>
+          <div class="stats-row" style="margin-bottom:16px;">
+            <span data-i18n="icp_stat_total">素材库图片</span>
+            <span id="stat-total-count">0 张</span>
+          </div>
+
+          <button class="btn btn-primary btn-block" style="margin-bottom:10px;" onclick="processSingle()" id="btn-process-one" disabled>
+            <span data-i18n="icp_process_one">⚡ 处理并下载单张</span>
+          </button>
+          <button class="btn btn-secondary btn-block" onclick="processBatch()" id="btn-process-batch" disabled>
+            <span data-i18n="icp_process_batch">📦 批量处理并打包下载 ZIP</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ HowTo ============ -->
+    <section class="card howto-section" aria-labelledby="howto-title">
+      <h2 id="howto-title" data-i18n="icp_howto_title">如何用纯前端方式批量处理图片（水印 / 压缩 / 格式转换）</h2>
+      <ol class="howto-steps">
+        <li><strong data-i18n="icp_howto1_t">上传图片</strong><span data-i18n="icp_howto1_d">：拖拽或点击「素材库」上传区选择图片，支持多选，图片只在本机浏览器加载，不会上传服务器。</span></li>
+        <li><strong data-i18n="icp_howto2_t">配置处理参数或选择模板</strong><span data-i18n="icp_howto2_d">：在「处理设置」中打开需要的功能开关——调整尺寸、压缩、格式转换、滤镜、文字水印、图片水印；或在「尺寸模板」中一键套用预设尺寸（如 Instagram、小红书、淘宝主图、1080p、4K、A4 等）。</span></li>
+        <li><strong data-i18n="icp_howto3_t">选中并导出</strong><span data-i18n="icp_howto3_d">：在素材库勾选一张图片后点「处理并下载单张」，或直接点「批量处理并打包下载 ZIP」处理全部或已勾选的图片，结果会立即保存到本地。</span></li>
+      </ol>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="card faq-section" aria-labelledby="faq-title">
+      <h2 id="faq-title" data-i18n="icp_faq_title">常见问题</h2>
+      <ul class="faq-list">
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="icp_faq1_q">图片会上传到服务器吗？</p>
+          <p class="faq-a" data-i18n="icp_faq1_a">不会。所有处理都在你的浏览器内用 Canvas 完成，图片从头到尾都不离开本机，也不经过任何服务器。断网状态下只要页面已加载即可正常使用。</p>
+        </li>
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="icp_faq2_q">支持哪些处理能力？</p>
+          <p class="faq-a" data-i18n="icp_faq2_a">支持尺寸调整（cover / contain / fill 三种适应模式及尺寸模板）、压缩质量（1–100 可调）、格式转换（输出 JPEG / PNG / WebP）、13 种滤镜（黑白、复古、暖色、冷色、鲜艳、褪色、反色、模糊、锐化等）、文字水印（字号、颜色、透明度、旋转、位置、平铺）、图片水印（从素材库选择、缩放、透明度、位置、平铺）。导出支持单张下载或 ZIP 打包下载。</p>
+        </li>
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="icp_faq3_q">批量处理有数量限制吗？</p>
+          <p class="faq-a" data-i18n="icp_faq3_a">没有硬性数量限制，能处理多少取决于浏览器可用内存和单张图片大小。建议单次不超过几十张、单张不超过 20MB，否则可能出现处理变慢或失败。</p>
+        </li>
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="icp_faq4_q">需要注册或付费吗？</p>
+          <p class="faq-a" data-i18n="icp_faq4_a">不需要。纯前端版完全免费、免注册，打开页面即可使用。</p>
+        </li>
+        <li class="faq-item">
+          <p class="faq-q" data-i18n="icp_faq5_q">和 ImageCraft 普通版有什么区别？</p>
+          <p class="faq-a" data-i18n="icp_faq5_a">纯前端版所有处理都在你的浏览器本地完成，不上传服务器，不需要登录，适合对图片隐私敏感的场景；普通版由服务器处理，需要登录，支持更大的批量上限和 Pro 权益，适合需要账号管理、跨设备批量处理的场景。</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============ 相关工具 ============ -->
+    <section class="card related-tools" aria-labelledby="related-title">
+      <h2 id="related-title" style="margin-bottom: 16px; font-size: 1.1rem;" data-i18n="icp_related">相关工具</h2>
+      <div class="related-grid">
+        <a href="https://www.toolion.cn/imageflow/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel1_name">图像处理服务</span>
+          <span class="related-desc" data-i18n="icp_rel1_desc">自动压缩、格式转换、尺寸调整，支持同步和异步处理模式</span>
+        </a>
+        <a href="https://www.toolion.cn/imagecraft/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel2_name">批量图片设计工具</span>
+          <span class="related-desc" data-i18n="icp_rel2_desc">批量水印、滤镜、文字叠加、尺寸模板，打包下载</span>
+        </a>
+        <a href="../../tools/imageflow-pure/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel3_name">ImageFlow（纯前端版）</span>
+          <span class="related-desc" data-i18n="icp_rel3_desc">纯前端图像处理，无需上传，全部在浏览器本地完成</span>
+        </a>
+        <a href="../../tools/color-picker/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel4_name">颜色选择器/调色板生成器</span>
+          <span class="related-desc" data-i18n="icp_rel4_desc">从图片提取主色，生成配色方案</span>
+        </a>
+        <a href="../../tools/color-blindness-simulator/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel5_name">色盲模拟器</span>
+          <span class="related-desc" data-i18n="icp_rel5_desc">色觉障碍模拟与无障碍设计辅助</span>
+        </a>
+        <a href="../../tools/contrast-checker/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel6_name">对比度检查器</span>
+          <span class="related-desc" data-i18n="icp_rel6_desc">WCAG 无障碍标准对比度检测</span>
+        </a>
+        <a href="../../tools/css-gradient-generator/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel7_name">CSS 渐变生成器</span>
+          <span class="related-desc" data-i18n="icp_rel7_desc">生成 CSS 渐变代码，支持多种渐变类型</span>
+        </a>
+        <a href="../../tools/qr-art-decode/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel8_name">QR 艺术解码</span>
+          <span class="related-desc" data-i18n="icp_rel8_desc">识别二维码/条码，支持艺术二维码解析</span>
+        </a>
+        <a href="../../tools/image-to-pdf/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel9_name">图片转PDF</span>
+          <span class="related-desc" data-i18n="icp_rel9_desc">将多张图片合并为 PDF 文档</span>
+        </a>
+        <a href="../../tools/pdf-img-convert/" class="related-item">
+          <span class="related-name" data-i18n="icp_rel10_name">PDF 图片转换</span>
+          <span class="related-desc" data-i18n="icp_rel10_desc">PDF 与图片格式相互转换</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- 预览大图弹窗 -->
+  <div class="modal-overlay" id="preview-modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <img id="modal-img" src="" alt="预览">
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <noscript>
+    <div style="max-width:760px;margin:24px auto;padding:0 20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;color:#14213d;">
+      <h2 style="font-size:1.1rem;margin:0 0 8px;">需要启用 JavaScript</h2>
+      <p>ImageCraft 纯前端版的图片处理能力依赖浏览器的 Canvas API，需要启用 JavaScript 才能使用。启用后，拖入图片即可在本地完成批量加水印、压缩、格式转换、滤镜、尺寸调整，图片不会上传服务器。</p>
+    </div>
+  </noscript>
+
+  <script>
+    function t(k) { return (window.I18n && window.I18n.t) ? window.I18n.t(k) : k; }
+    function tr(k) { return t(k); }
+
+    // ================= 状态管理 =================
+    const state = {
+      assets: [], // { id, url, file, name, width, height, size }
+      selectedIds: new Set(),
+      settings: {
+        resize: { enabled: false, width: '', height: '', fit: 'cover' },
+        compress: { enabled: false, quality: 80 },
+        convert: { enabled: false, format: 'webp' },
+        filter: { enabled: false, type: 'none', intensity: 0.7 },
+        textWatermark: { enabled: false, text: '', position: 'bottom-right', fontSize: 24, color: '#ffffff', opacity: 0.5, rotation: -30 },
+        imageWatermark: { enabled: false, assetId: '', position: 'bottom-right', scale: 0.15, opacity: 0.5 },
+        template: { enabled: false, id: '' }
+      }
+    };
+
+    const TEMPLATES_DATA = [
+      { id: 'ins-post', name: 'Instagram 帖子', w: 1080, h: 1080 },
+      { id: 'ins-story', name: 'Instagram 快拍', w: 1080, h: 1920 },
+      { id: 'wechat-cover', name: '公众号首图', w: 900, h: 383 },
+      { id: 'xiaohongshu', name: '小红书配图', w: 1080, h: 1440 },
+      { id: 'taobao-main', name: '淘宝/天猫主图', w: 800, h: 800 },
+      { id: 'jd-main', name: '京东主图', w: 800, h: 800 },
+      { id: 'hd', name: 'HD 高清', w: 1280, h: 720 },
+      { id: 'fhd', name: 'Full HD 全高清', w: 1920, h: 1080 },
+      { id: '4k', name: '4K 超高清', w: 3840, h: 2160 },
+      { id: 'a4', name: 'A4 纸', w: 2480, h: 3508 },
+    ];
+
+    // ================= 初始化 =================
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      initEvents();
+      renderTemplates();
+      updateUI();
+    });
+
+    function initTheme() {
+      const root = document.documentElement;
+      const saved = localStorage.getItem('theme');
+      if (saved === 'light' || saved === 'dark') {
+        root.setAttribute('data-theme', saved);
+        document.getElementById('theme-label').innerText = saved === 'light' ? t('icp_themeDark') : t('icp_themeLight');
+      } else {
+        root.setAttribute('data-theme', 'dark');
+        document.getElementById('theme-label').innerText = t('icp_themeDark');
+      }
+      
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        const current = root.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        document.getElementById('theme-label').innerText = next === 'light' ? t('icp_themeDark') : t('icp_themeLight');
+      });
+    }
+
+    function initEvents() {
+      const uploadZone = document.getElementById('upload-zone');
+      const fileInput = document.getElementById('file-input');
+
+      uploadZone.addEventListener('click', () => fileInput.click());
+      uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+      uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+      uploadZone.addEventListener('drop', e => {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+      });
+      fileInput.addEventListener('change', function() {
+        if (this.files.length) handleFiles(this.files);
+        this.value = '';
+      });
+
+      // 预览弹窗
+      document.getElementById('preview-modal').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+    }
+
+    // ================= 文件处理 =================
+    function handleFiles(files) {
+      const validFiles = Array.from(files).filter(f => f.type.startsWith('image/'));
+      if (!validFiles.length) return showToast(t('icp_err_invalid'), 'error');
+
+      let loaded = 0;
+      const newAssets = [];
+      
+      validFiles.forEach(file => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        
+        // 修复 1：图片加载失败时，也要减少总数，避免 Promise 永挂
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          loaded++;
+          if (loaded === validFiles.length && newAssets.length > 0) {
+            state.assets = [...newAssets, ...state.assets];
+            renderAssets();
+            updateUI();
+            showToast(t('icp_added').replace('{n}', newAssets.length) + (validFiles.length > newAssets.length ? t('icp_added_skip').replace('{n}', validFiles.length - newAssets.length) : ''));
+          }
+        };
+
+        img.onload = () => {
+          newAssets.push({
+            id: Math.random().toString(36).substring(2, 9),
+            url, file,
+            name: file.name,
+            width: img.width,
+            height: img.height,
+            size: file.size
+          });
+          loaded++;
+          if (loaded === validFiles.length) {
+            state.assets = [...newAssets, ...state.assets];
+            renderAssets();
+            updateUI();
+            showToast(t('icp_added').replace('{n}', newAssets.length));
+          }
+        };
+        img.src = url;
+      });
+    }
+
+    // ================= UI 渲染 =================
+    function renderAssets() {
+      const list = document.getElementById('asset-list');
+      const countEl = document.getElementById('asset-count');
+      countEl.innerText = t('icp_count').replace('{n}', state.assets.length);
+
+      if (state.assets.length === 0) {
+        list.innerHTML = '';
+        return;
+      }
+
+      list.innerHTML = state.assets.map(asset => `
+        <div class="asset-item ${state.selectedIds.has(asset.id) ? 'selected' : ''}" onclick="toggleSelect('${asset.id}')">
+          <img src="${asset.url}" alt="${escapeHtml(asset.name)}">
+          <div class="asset-checkbox">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div class="asset-actions" onclick="event.stopPropagation()">
+            <button class="asset-btn" title="${tr('icp_preview_btn')}" onclick="previewAsset('${asset.url}')">👁️</button>
+            <button class="asset-btn delete" title="${tr('icp_delete_btn')}" onclick="deleteAsset('${asset.id}')">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+
+      // 更新水印下拉框
+      const iwmSelect = document.getElementById('set-iwm-asset');
+      const currentVal = iwmSelect.value;
+      iwmSelect.innerHTML = '<option value="">' + t('icp_please_select') + '</option>' + 
+        state.assets.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+      // 保留原有选择
+      if (currentVal && state.assets.find(a => a.id === currentVal)) {
+        iwmSelect.value = currentVal;
+      }
+    }
+
+    // 修复 5：HTML 转义，防止特殊字符破坏结构
+    function escapeHtml(str) {
+      return String(str).replace(/[<>&"']/g, c => ({
+        '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;'
+      })[c]);
+    }
+
+    function renderTemplates() {
+      document.getElementById('template-grid').innerHTML = TEMPLATES_DATA.map(t => `
+        <div class="template-card" data-id="${t.id}" onclick="selectTemplate('${t.id}')">
+          <div class="name">${tr('icp_tmpl_' + t.id)}</div>
+          <div class="size">${t.w} × ${t.h}</div>
+        </div>
+      `).join('');
+    }
+
+    function updateUI() {
+      // 更新统计
+      document.getElementById('stat-selected-count').innerText = t('icp_count_short').replace('{n}', state.selectedIds.size);
+      document.getElementById('stat-total-count').innerText = t('icp_count_short').replace('{n}', state.assets.length);
+      
+      // 按钮状态
+      document.getElementById('btn-process-one').disabled = state.selectedIds.size !== 1;
+      document.getElementById('btn-process-batch').disabled = state.assets.length === 0;
+
+      // 全选按钮
+      const btnAll = document.getElementById('btn-select-all');
+      if (state.assets.length > 0) {
+        btnAll.style.display = 'inline-block';
+        btnAll.innerText = state.selectedIds.size === state.assets.length ? t('icp_deselect_all') : t('icp_select_all');
+      } else {
+        btnAll.style.display = 'none';
+      }
+
+      // 更新已启用的功能标签
+      const tags = [];
+      const s = state.settings;
+      if (s.resize.enabled) tags.push({ name: t('icp_tag_resize'), color: 'linear-gradient(135deg, #3b82f6, #06b6d4)' });
+      if (s.compress.enabled) tags.push({ name: t('icp_tag_compress'), color: 'linear-gradient(135deg, #10b981, #14b8a6)' });
+      if (s.convert.enabled) tags.push({ name: t('icp_tag_convert'), color: 'linear-gradient(135deg, #8b5cf6, #d946ef)' });
+      if (s.filter.enabled) tags.push({ name: t('icp_tag_filter'), color: 'linear-gradient(135deg, #d946ef, #a855f7)' });
+      if (s.textWatermark.enabled) tags.push({ name: t('icp_tag_textwm'), color: 'linear-gradient(135deg, #f59e0b, #f97316)' });
+      if (s.imageWatermark.enabled) tags.push({ name: t('icp_tag_imagewm'), color: 'linear-gradient(135deg, #ef4444, #f43f5e)' });
+      if (s.template.enabled) tags.push({ name: t('icp_tag_template'), color: 'linear-gradient(135deg, #0ea5e9, #3b82f6)' });
+
+      document.getElementById('active-methods').innerHTML = tags.map(tag => 
+        `<span class="method-tag" style="background:${tag.color}">${tag.name}</span>`
+      ).join('');
+
+      // 预览图
+      const previewBox = document.getElementById('preview-box');
+      if (state.selectedIds.size === 1) {
+        const id = Array.from(state.selectedIds)[0];
+        const asset = state.assets.find(a => a.id === id);
+        if (asset) {
+          previewBox.innerHTML = `<img src="${asset.url}" alt="${tr('icp_preview_btn')}">`;
+        }
+      } else {
+        previewBox.innerHTML = `<span class="empty-tip">${state.selectedIds.size > 1 ? t('icp_preview_multi') : t('icp_preview_empty')}</span>`;
+      }
+    }
+
+    // ================= 交互逻辑 =================
+    window.toggleSelect = function(id) {
+      if (state.selectedIds.has(id)) {
+        state.selectedIds.delete(id);
+      } else {
+        state.selectedIds.add(id);
+      }
+      renderAssets();
+      updateUI();
+    };
+
+    window.toggleSelectAll = function() {
+      if (state.selectedIds.size === state.assets.length) {
+        state.selectedIds.clear();
+      } else {
+        state.assets.forEach(a => state.selectedIds.add(a.id));
+      }
+      renderAssets();
+      updateUI();
+    };
+
+    window.deleteAsset = function(id) {
+      const asset = state.assets.find(a => a.id === id);
+      // 修复 6：释放 Blob URL 内存
+      if (asset && asset.url) URL.revokeObjectURL(asset.url);
+      state.assets = state.assets.filter(a => a.id !== id);
+      state.selectedIds.delete(id);
+      renderAssets();
+      updateUI();
+    };
+
+    window.previewAsset = function(url) {
+      document.getElementById('modal-img').src = url;
+      document.getElementById('preview-modal').classList.add('show');
+    };
+
+    window.closeModal = function() {
+      document.getElementById('preview-modal').classList.remove('show');
+    };
+
+    window.switchTab = function(tabId) {
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      
+      if (tabId === 'process') {
+        document.querySelectorAll('.tab')[0].classList.add('active');
+        document.getElementById('tab-process').classList.add('active');
+      } else {
+        document.querySelectorAll('.tab')[1].classList.add('active');
+        document.getElementById('tab-templates').classList.add('active');
+      }
+    };
+
+    window.toggleAccordion = function(key) {
+      const acc = document.getElementById('acc-' + key);
+      acc.classList.toggle('open');
+    };
+
+    window.toggleSwitch = function(e, key) {
+      e.stopPropagation();
+      const sw = document.getElementById('sw-' + key);
+      const isOn = sw.classList.contains('on');
+      
+      if (isOn) {
+        sw.classList.remove('on');
+        state.settings[key].enabled = false;
+      } else {
+        sw.classList.add('on');
+        state.settings[key].enabled = true;
+        // 开启时自动展开面板
+        document.getElementById('acc-' + key).classList.add('open');
+      }
+      updateUI();
+    };
+
+    // 修复 7：每次设置修改后刷新 UI 标签
+    window.updateSetting = function(section, field, value) {
+      if (state.settings[section]) {
+        state.settings[section][field] = value;
+        // 手动修改尺寸时，取消模板选中
+        if (section === 'resize') {
+          state.settings.template = { enabled: false, id: '' };
+          document.querySelectorAll('.template-card').forEach(el => el.classList.remove('selected'));
+        }
+        updateUI();
+      }
+    };
+
+    window.selectTemplate = function(id) {
+      const tmpl = TEMPLATES_DATA.find(t => t.id === id);
+      if (!tmpl) return;
+
+      // 设置模板状态
+      state.settings.template = { enabled: true, id };
+      
+      // 自动配置尺寸调整
+      state.settings.resize = { enabled: true, width: tmpl.w, height: tmpl.h, fit: 'cover' };
+      
+      // 更新 UI
+      document.getElementById('sw-resize').classList.add('on');
+      document.getElementById('set-resize-w').value = tmpl.w;
+      document.getElementById('set-resize-h').value = tmpl.h;
+      
+      // 切换回处理设置页
+      switchTab('process');
+      
+      // 修复 8：高亮当前选中的模板
+      document.querySelectorAll('.template-card').forEach(el => el.classList.remove('selected'));
+      const current = document.querySelector(`.template-card[data-id="${id}"]`);
+      if (current) current.classList.add('selected');
+      
+      updateUI();
+      showToast(tr('icp_template_applied').replace('{n}', tr('icp_tmpl_' + tmpl.id)));
+    };
+
+    // ================= Canvas 处理引擎 =================
+    function getFilterString(type, intensity) {
+      const pct = Math.round(intensity * 100);
+      switch (type) {
+        case 'grayscale': return `grayscale(${pct}%)`;
+        case 'sepia': return `sepia(${pct}%)`;
+        case 'vintage': return `sepia(${pct * 0.6}%) contrast(${100 + pct * 0.3}%) brightness(${100 - pct * 0.1}%)`;
+        case 'warm': return `sepia(${pct * 0.3}%) saturate(${100 + pct * 0.5}%) hue-rotate(-10deg)`;
+        case 'cool': return `saturate(${100 + pct * 0.5}%) hue-rotate(180deg)`;
+        case 'dramatic': return `contrast(${100 + pct * 0.5}%) brightness(${100 - pct * 0.2}%)`;
+        case 'noir': return `grayscale(100%) contrast(${100 + pct * 0.5}%)`;
+        case 'vivid': return `saturate(${100 + pct * 0.6}%) contrast(${100 + pct * 0.1}%)`;
+        case 'fade': return `opacity(${100 - pct * 0.3}%) contrast(${100 - pct * 0.2}%) brightness(${100 + pct * 0.1}%)`;
+        case 'invert': return `invert(${pct}%)`;
+        case 'blur': return `blur(${pct / 20}px)`;
+        case 'sharpen': return `contrast(${100 + pct * 0.2}%)`;
+        default: return 'none';
+      }
+    }
+
+    function processCanvas(asset) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.src = asset.url;
+        img.onload = async () => {
+          const s = state.settings;
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return resolve(null);
+
+          let targetW = img.width;
+          let targetH = img.height;
+
+          // 1. 尺寸计算
+          if (s.resize.enabled && (s.resize.width || s.resize.height)) {
+            const reqW = s.resize.width ? Math.max(1, parseInt(s.resize.width)) : 0;
+            const reqH = s.resize.height ? Math.max(1, parseInt(s.resize.height)) : 0;
+            const ratio = img.width / img.height;
+
+            if (reqW && reqH) {
+              targetW = reqW;
+              targetH = reqH;
+            } else if (reqW) {
+              targetW = reqW;
+              targetH = Math.max(1, Math.round(reqW / ratio));
+            } else if (reqH) {
+              targetH = reqH;
+              targetW = Math.max(1, Math.round(reqH * ratio));
+            }
+          }
+
+          // 修复 3：保证 canvas 尺寸至少为 1，防止抛错
+          targetW = Math.max(1, Math.floor(targetW));
+          targetH = Math.max(1, Math.floor(targetH));
+
+          canvas.width = targetW;
+          canvas.height = targetH;
+
+          // 2. 滤镜
+          if (s.filter.enabled && s.filter.type !== 'none') {
+            ctx.filter = getFilterString(s.filter.type, s.filter.intensity);
+          }
+
+          // 3. 绘制主图
+          let drawW = img.width;
+          let drawH = img.height;
+          let offsetX = 0;
+          let offsetY = 0;
+
+          if (s.resize.enabled && s.resize.fit) {
+            const imgRatio = img.width / img.height;
+            const targetRatio = targetW / targetH;
+            if (s.resize.fit === 'cover') {
+              if (imgRatio > targetRatio) {
+                drawH = targetH;
+                drawW = drawH * imgRatio;
+                offsetX = (targetW - drawW) / 2;
+              } else {
+                drawW = targetW;
+                drawH = drawW / imgRatio;
+                offsetY = (targetH - drawH) / 2;
+              }
+            } else if (s.resize.fit === 'contain') {
+              if (imgRatio > targetRatio) {
+                drawW = targetW;
+                drawH = drawW / imgRatio;
+                offsetY = (targetH - drawH) / 2;
+              } else {
+                drawH = targetH;
+                drawW = drawH * imgRatio;
+                offsetX = (targetW - drawW) / 2;
+              }
+            }
+          }
+          ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+          ctx.filter = 'none';
+
+          // 4. 文字水印
+          if (s.textWatermark.enabled && s.textWatermark.text) {
+            const tw = s.textWatermark;
+            const fontSize = Math.max(8, parseInt(tw.fontSize) || 24);
+            ctx.save();
+            ctx.font = `bold ${fontSize}px sans-serif`;
+            ctx.fillStyle = tw.color;
+            ctx.globalAlpha = tw.opacity;
+
+            const textW = ctx.measureText(tw.text).width;
+            const textH = fontSize;
+            const padding = 20;
+
+            const drawText = (x, y) => {
+              ctx.save();
+              ctx.translate(x, y);
+              ctx.rotate(((parseInt(tw.rotation) || 0) * Math.PI) / 180);
+              ctx.fillText(tw.text, 0, 0);
+              ctx.restore();
+            };
+
+            if (tw.position === 'tile') {
+              for (let y = 0; y < targetH; y += textH * 3) {
+                for (let x = 0; x < targetW; x += textW + 100) {
+                  drawText(x, y);
+                }
+              }
+            } else {
+              let x = padding, y = textH + padding;
+              if (tw.position.includes('center')) x = (targetW - textW) / 2;
+              if (tw.position.includes('right')) x = targetW - textW - padding;
+              if (tw.position === 'center') y = targetH / 2;
+              if (tw.position.includes('bottom')) y = targetH - padding;
+              drawText(x, y);
+            }
+            ctx.restore();
+          }
+
+          // 5. 图片水印
+          if (s.imageWatermark.enabled && s.imageWatermark.assetId) {
+            const wmAsset = state.assets.find(a => a.id === s.imageWatermark.assetId);
+            if (wmAsset) {
+              const iw = s.imageWatermark;
+              const wmImg = new Image();
+              wmImg.src = wmAsset.url;
+              
+              await new Promise(r => {
+                if (wmImg.complete) return r();
+                wmImg.onload = r;
+                wmImg.onerror = r;
+                setTimeout(r, 3000);
+              });
+
+              const wmW = Math.max(1, targetW * iw.scale);
+              const wmH = Math.max(1, (wmImg.height / wmImg.width) * wmW);
+              
+              // 修复 2：如果水印尺寸为 0，跳过绘制
+              if (wmW > 0 && wmH > 0 && isFinite(wmW) && isFinite(wmH)) {
+                ctx.save();
+                ctx.globalAlpha = iw.opacity;
+                
+                const drawWm = (x, y) => {
+                  ctx.save();
+                  ctx.translate(x, y);
+                  ctx.drawImage(wmImg, 0, 0, wmW, wmH);
+                  ctx.restore();
+                };
+                
+                if (iw.position === 'tile') {
+                  for (let y = 0; y < targetH; y += wmH * 2) {
+                    for (let x = 0; x < targetW; x += wmW * 2) {
+                      drawWm(x, y);
+                    }
+                  }
+                } else {
+                  let x = 20, y = 20;
+                  if (iw.position.includes('center')) x = (targetW - wmW) / 2;
+                  if (iw.position.includes('right')) x = targetW - wmW - 20;
+                  if (iw.position === 'center') y = (targetH - wmH) / 2;
+                  if (iw.position.includes('bottom')) y = targetH - wmH - 20;
+                  drawWm(x, y);
+                }
+                ctx.restore();
+              }
+            }
+          }
+
+          // 6. 导出
+          let format = 'jpeg';
+          if (s.convert.enabled) {
+            format = s.convert.format;
+          } else {
+            const originalMime = asset.file.type.split('/')[1];
+            if (['jpeg', 'jpg', 'png', 'webp'].includes(originalMime)) {
+              format = originalMime;
+            }
+          }
+          const finalMime = `image/${format === 'jpg' ? 'jpeg' : format}`;
+          const quality = s.compress.enabled ? s.compress.quality / 100 : 0.92;
+
+          canvas.toBlob((blob) => {
+            // 修复 4：导出失败时给出警告
+            if (!blob) {
+              console.warn('Canvas 导出图片失败：', asset.name);
+            }
+            resolve(blob);
+          }, finalMime, quality);
+        };
+        img.onerror = () => resolve(null);
+      });
+    }
+
+    // ================= 导出与下载 =================
+    async function processSingle() {
+      if (state.selectedIds.size !== 1) return;
+      const id = Array.from(state.selectedIds)[0];
+      const asset = state.assets.find(a => a.id === id);
+      if (!asset) return;
+
+      // 修复 9：检测 FileSaver 是否可用
+      if (typeof saveAs !== 'function') {
+        showToast(t('icp_err_filesaver'), 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-process-one');
+      btn.disabled = true;
+      btn.innerText = t('icp_processing');
+
+      try {
+        const blob = await processCanvas(asset);
+        if (blob) {
+          const format = state.settings.convert.enabled ? state.settings.convert.format : asset.name.split('.').pop();
+          const newName = asset.name.replace(/\.[^.]+$/, '') + `_processed.${format}`;
+          saveAs(blob, newName);
+          showToast(t('icp_done'));
+        } else {
+          showToast(t('icp_err_process'), 'error');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast(t('icp_err_error'), 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = t('icp_process_one');
+      }
+    }
+
+    async function processBatch() {
+      if (state.assets.length === 0) return;
+      
+      // 修复 9：检测 JSZip 是否可用
+      if (typeof JSZip === 'undefined') {
+        showToast(t('icp_err_jszip'), 'error');
+        return;
+      }
+      if (typeof saveAs !== 'function') {
+        showToast(t('icp_err_filesaver'), 'error');
+        return;
+      }
+      
+      const targets = state.selectedIds.size > 0 
+        ? state.assets.filter(a => state.selectedIds.has(a.id))
+        : state.assets;
+
+      if (targets.length === 0) {
+        showToast(t('icp_err_none'), 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-process-batch');
+      btn.disabled = true;
+      btn.innerText = t('icp_processing_batch');
+
+      try {
+        const zip = new JSZip();
+        const folder = zip.folder("imagecraft-batch");
+        const failed = [];
+
+        for (let i = 0; i < targets.length; i++) {
+          btn.innerText = t('icp_processing_n').replace('{n}', (i + 1) + ' / ' + targets.length);
+          const asset = targets[i];
+          const blob = await processCanvas(asset);
+          if (blob) {
+            const format = state.settings.convert.enabled ? state.settings.convert.format : asset.name.split('.').pop();
+            const newName = asset.name.replace(/\.[^.]+$/, '') + `_processed.${format}`;
+            folder.file(newName, blob);
+          } else {
+            failed.push(asset.name);
+          }
+          // 修复 10：让出主线程，防止页面假死
+          await new Promise(r => setTimeout(r, 10));
+        }
+
+        if (failed.length > 0) {
+          showToast(t('icp_batch_partial').replace('{n}', failed.length), 'info');
+        }
+
+        btn.innerText = t('icp_zipping');
+        const content = await zip.generateAsync({ type: "blob" });
+        saveAs(content, `imagecraft-batch-${Date.now()}.zip`);
+        showToast(t('icp_batch_done'));
+      } catch (err) {
+        console.error(err);
+        showToast(t('icp_batch_fail'), 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = t('icp_process_batch');
+      }
+    }
+
+    // ================= 工具函数 =================
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+  </script>
+  <script src="../../assets/footer.js"></script>
+</body>
+</html>

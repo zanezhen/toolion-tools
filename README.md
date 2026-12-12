@@ -3,7 +3,9 @@
 > **88 free, privacy-first web utilities that run entirely in your browser.** No accounts, no uploads, no backend, no build step — clone the repo, open a folder, and every tool just works.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Live version](https://img.shields.io/badge/live-www.toolion.cn-2f6fed)](https://www.toolion.cn)
+[![Live version](https://img.shields.io/badge/live-www.toolion.cn%2Fen-2f6fed)](https://www.toolion.cn/en/)
+
+**Live English build:** <https://www.toolion.cn/en/> &nbsp;·&nbsp; **中文版:** <https://www.toolion.cn/>
 
 Toolion is a collection of small, single-purpose tools: calculators, format converters, PDF/image utilities, developer helpers and a handful of mini-games. Everything is plain static HTML / JS / CSS and every file can be read and understood in a minute.
 
@@ -196,4 +198,4 @@ MIT © 2026 Toolion. See [LICENSE](LICENSE).
 ## Hosted version
 
 A hosted build with additional server-backed tools (short links, RSS, batch image pipelines) is
-available at **<https://www.toolion.cn>**.
+available in **English at <https://www.toolion.cn/en/>** (Simplified Chinese: <https://www.toolion.cn/>).

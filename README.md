@@ -14,7 +14,7 @@ Toolion is a collection of small, single-purpose tools: calculators, format conv
 - **Private by default** — file, text and image processing happens locally in the browser. Nothing is uploaded, because there is no server to upload to.
 - **Works offline** — drop it on any static host (GitHub Pages, Netlify, an intranet share) or open it from disk.
 - **Zero build step** — no bundler, no framework, no `npm install` needed to use the tools.
-- **Bilingual UI** — every tool ships with English and Simplified Chinese strings.
+- **English-first demo** — the GitHub Pages demo serves the English build of every tool; the hosted edition at [www.toolion.cn] also offers Simplified Chinese.
 - **MIT licensed** — fork it, rebrand it, embed it in your own product.
 
 ## Quick start
